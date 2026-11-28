@@ -92,14 +92,15 @@ The start logs once whether counting is on, and warns when it is on with `TRUSTE
 Behind an Ingress or a Gateway, `TRUSTED_PROXIES` must name the proxy range. Without it every
 request comes from the proxy, which is a private address, and nothing is counted. In the Helm
 chart the values are `config.umami.url`, `config.umami.websiteId` and `config.trustedProxyCidrs`.
+The chart passes the Umami values to the frontend only. The API gets `TRUSTED_PROXIES` and
+nothing else, and the frontend's NetworkPolicy allows Umami egress while `config.umami.url` is
+set.
 
 ## Wiring rule
 
-`internal/webapp` wraps the mux directly with the analytics middleware. It reads the route
-pattern the mux sets on the request, so no middleware that replaces the request, such as a
-request id or security header middleware, may sit between the two. The chain, outermost first,
-is the logger carrier (puts the slog logger into the request context), the access log, the
-analytics middleware, the mux. Only the logger carrier replaces the request, and it sits outside
-both. A page added to
-`internal/routes/routes.json` is counted under its pattern with no further work, for example
-`/en/` and `/de/` once those routes exist.
+The analytics middleware reads the route pattern the mux sets on the request, so no middleware
+that replaces the request may sit between the two. govue's `frontend` package builds the chain,
+the access log and the analytics middleware included, and `cmd/frontend` wraps the resulting
+server in no middleware of its own. Only the frontend image counts page views: `cmd/api` has no
+page and no counting. A page added to `internal/routes/routes.json` is counted under its pattern
+with no further work, for example `/en/` and `/de/`.

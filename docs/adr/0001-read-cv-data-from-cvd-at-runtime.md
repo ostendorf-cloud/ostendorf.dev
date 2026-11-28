@@ -18,14 +18,17 @@
 
 ## Decision
 
-The Go server reads the cv document from `cvd` on request into an in-memory cache, one entry
-per language, and serves the last good copy when `cvd` fails. The policy is:
+The API image (`cmd/api`, see [ADR 0002](0002-split-the-site-into-two-images.md)) reads the cv
+document from `cvd` on request into an in-memory cache, one entry per language, and serves the
+last good copy when `cvd` fails. The Vue frontend renders the data pages from the API in the
+browser. The policy is:
 
 - Fetch on request, no timer. The first request after the cache expired triggers one refresh,
   and concurrent requests share it. A request that finds an expired copy serves it and does
   not wait.
 - Only a request with no copy at all waits, bounded by `CVD_TIMEOUT`. If that read fails, the
-  data pages answer `503` with `Retry-After: 30`. Readiness never depends on `cvd`.
+  API answers `503` with `Retry-After: 30` and the Vue pages show their placeholder. Readiness
+  never depends on `cvd`.
 - After a failed read the next attempt waits at least 30 seconds, also when no copy exists.
   The gap is kept per language. A request inside the gap answers at once and calls nothing.
 - The last good copy never expires and lives in memory only. A document that does not decode,
@@ -39,10 +42,10 @@ per language, and serves the last good copy when `cvd` fails. The policy is:
 
 - Good: a `cvd` outage after one read changes no page, and the probes stay green.
 - Good: no GitHub token and no GitHub rate limit in this site.
-- Bad: with `cvd` down at start, the data pages show the `503` placeholder until a read works.
+- Bad: with `cvd` down at start, the data pages show the placeholder until a read works.
   A restart during an outage loses the copy.
-- Bad: the data pages cannot be prerendered with their data. The Go server renders them
-  per request, and how it combines with the prerendered shell is open.
+- Bad: the data pages cannot be prerendered with their data. The browser fills them from the
+  API, so a crawler that runs no JavaScript sees the prerendered shell and the placeholder.
 - Bad: the code round waits for two changes in `cv`, GitHub enrichment in `cvd` and the
   public client package. This site then depends on that package's release cadence.
 - Bad: the cache lifetime and the fact that `cvd` reads once at start bound how fresh a page is.

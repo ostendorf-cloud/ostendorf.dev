@@ -4,10 +4,15 @@ The developer site of Simon Ostendorf: projects, skills and contact.
 
 ## What it does
 
-A Go service serves a Vue 3 single page application built on the organisation's own `govue`
-framework. This milestone ships one placeholder page carrying the real contact and profile
-links from the predecessor link page; projects, skills and a contact form are later milestones,
-see `AGENTS.md`.
+Two Go services, released and deployed together:
+
+- The frontend serves a Vue 3 single page application built on the organisation's own `govue`
+  framework, prerendered per page under `/en/` and `/de/`.
+- The API serves everything under `/api`. It has no endpoint yet.
+
+This milestone ships one placeholder page carrying the real contact and profile links from the
+predecessor link page; projects, skills and a contact form are later milestones, see
+`AGENTS.md`.
 
 ## Install
 
@@ -20,14 +25,15 @@ Installs the pinned toolchain (Go, Node, pnpm, and the lint and release tooling)
 ## Use
 
 ```sh
-task web:build   # builds the SPA into cmd/website/dist
-task build        # compiles the website binary into bin/website
-bin/website
+task build        # builds the SPA, then compiles bin/frontend and bin/api
+bin/frontend
+bin/api
 ```
 
-The server listens on `:8080` and answers `/healthz`, `/readyz` and `/metrics` on a second,
+Each binary listens on `:8080` and answers `/healthz`, `/readyz` and `/metrics` on a second,
 administrative listener at `:8081`, never on the public one. Both addresses are configurable
-through `ADDR` and `ADMIN_ADDR`; see "Configuration" below.
+through `ADDR` and `ADMIN_ADDR`, so run the two on different ports on one machine. See
+"Configuration" below.
 
 ## Configuration
 
@@ -44,19 +50,23 @@ What is counted, and what is not, is in `docs/analytics.md`.
 docker compose up --build
 ```
 
-Builds the multi-stage `Dockerfile` (frontend, static Go binary, then a minimal non-root
-runtime stage with no shell) and serves the site at `http://localhost:8080`.
-`docker-compose.yaml` is for local development only; see `charts/ostendorf.dev/README.md` for a
-cluster installation.
+Builds the multi-stage `Dockerfile` once and starts two images from it, a `frontend` and an
+`api` target, each a static Go binary on a minimal non-root runtime stage with no shell. The
+frontend is at `http://localhost:8080`. The API is not published to the host: the frontend
+forwards `/api` to it through `FRONTEND_DEV_API_PROXY`, which is for `docker-compose.yaml` only
+and never part of the chart. In a cluster the Ingress routes `/api` instead. See
+`charts/ostendorf.dev/README.md` for a cluster installation.
 
-The published image is one manifest list covering `linux/amd64` and `linux/arm64`.
+The published images are `ghcr.io/ostendorf-cloud/ostendorf-dev-frontend` and
+`ghcr.io/ostendorf-cloud/ostendorf-dev-api`. Each is one manifest list covering `linux/amd64`
+and `linux/arm64`.
 
-`scripts/smoke-test-image.sh <image-ref>` starts an already built image the same way and
-asserts its admin listener (`:8081`) answers `/healthz`, `/readyz` and `/metrics`, its public
-listener serves a request, and the public listener itself does not answer `/metrics`. The
-`docker-build` job in `.github/workflows/checks.yaml` runs it against the image it just built,
-so the container has started and served a real request at least once before anyone ever runs it
-in the cluster.
+`scripts/smoke-test-image.sh <image-ref> frontend|api` starts an already built image the same
+way and asserts its admin listener (`:8081`) answers `/healthz`, `/readyz` and `/metrics`, its
+public listener answers what that image should, and the public listener itself does not answer
+`/metrics`. The `docker-build` job in `.github/workflows/checks.yaml` runs it against each image
+it just built, so every container has started and served a real request at least once before
+anyone ever runs it in the cluster.
 
 ## Development
 
@@ -66,8 +76,8 @@ task check
 ```
 
 `task check` runs every lint, build and test target one after another; `task --list` shows them
-individually. `task web:build` has to run before `task build` or `task test:go` can compile
-`cmd/website`, since it embeds that output; `task build` and `task test:go` already declare that
+individually. `task web:build` and `task prerender` have to run before `cmd/frontend` can
+compile, since it embeds their output; `task build` and `task test:go` already declare that
 dependency, so running either one through Task is enough.
 
 Releases are driven by [release-me](https://github.com/ostendorf-cloud/release-me): Conventional

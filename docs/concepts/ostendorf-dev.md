@@ -35,25 +35,27 @@
 
 ## Approach
 
-- The Go server reads the cv document from `cvd` at runtime, server to server, into a cache
+- The site is two images: a frontend that serves the prerendered Vue application and an API.
+  The Ingress sends `/api` to the API and everything else to the frontend, so the browser sees
+  one origin. [ADR 0002](../adr/0002-split-the-site-into-two-images.md) records the split.
+- The API reads the cv document from `cvd` at runtime, server to server, into a cache
   with the last good copy as fallback. [ADR 0001](../adr/0001-read-cv-data-from-cvd-at-runtime.md)
   records the decision and the cache, retry and placeholder policy.
 - Two prerequisites in the `cv` repository come first: GitHub enrichment in `cvd`, and a public
   Go client package that this site imports. The client ignores unknown keys, refuses only an
   unknown `schema_version`, and sends `If-None-Match` on a refresh after expiry. The code round
   of issue 4 waits for both.
-- The Go server renders every page that shows the data, from the cached document. Static pages
-  (home, uses, legal, 404) stay prerendered through `internal/routes` and `task prerender`.
-  How the Go server and the prerendered shell combine is for issue 5.
+- The Vue pages that show the data fetch it from the API in the browser and show a placeholder
+  while the API answers `503`. Static pages (home, uses, legal, 404) stay prerendered through
+  `internal/routes` and `task prerender`. The shape of the data endpoints is for issue 5.
 - Contact form, ported from `ostendorf.tech`/`old_simon-ostendorf.de`, needs pieces this
   scaffold does not have yet:
   - `internal/pow` (challenge issue and verify) and `internal/contact` (validate, build
     mail, send over SMTP).
-  - SMTP and recipient configuration in `internal/config`, with the `_FILE` secret
+  - SMTP and recipient configuration in `internal/apiconfig`, with the `_FILE` secret
     convention the sibling sites use.
-  - A session manager and CSRF protector wired into a new `internal/webapp`-shaped
-    handler, govue's `session.MemoryStore` and `csrf` package, not present in
-    `cmd/website/main.go` today.
+  - A session manager and CSRF protector wired into the API's public handler, govue's
+    `session.MemoryStore` and `csrf` package, not present in `cmd/api/main.go` today.
   - `GET /api/v1/challenge` and `POST /api/v1/contact` endpoints.
   - `web/src/lib` challenge client and `web/src/workers/pow.worker.ts`, the Web Worker
     that solves the challenge, cookie free and third party free, same as the sibling sites.
@@ -70,7 +72,7 @@
 
 ## Configuration and behaviour
 
-Decided by the owner on 2026-11-27. The names follow `internal/config/config.go` and
+Decided by the owner on 2026-11-27. The names follow `internal/apiconfig/config.go` and
 `.env.example`: upper case, the service prefix first, durations as Go duration strings.
 
 | Setting | Default | Notes |
@@ -98,7 +100,8 @@ Decided by the owner on 2026-11-27. The names follow `internal/config/config.go`
 
 ## Open questions
 
-- How do the Go server and the prerendered shell combine on the data pages? Owner: issue 5.
+- The data pages fill in the browser from the API, so a crawler that runs no JavaScript sees
+  the shell only. Is that acceptable, or do they need prerendering from the API? Owner: issue 5.
 - What is the final public URL of `cvd`? Owner: the site owner. It sets the chart value.
 - Which host is right, `cv.ostendorf.cloud` (the `cv` chart default) or
   `cv.ostendorf.systems` (the issue text)? Owner: the site owner.
