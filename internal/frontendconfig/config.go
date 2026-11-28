@@ -13,6 +13,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/ostendorf-cloud/govue/analytics"
 	"github.com/ostendorf-cloud/govue/clientip"
 	"github.com/ostendorf-cloud/govue/envconf"
 	"github.com/ostendorf-cloud/govue/logging"
@@ -44,7 +45,7 @@ type Config struct {
 	AdminListenAddr string
 	// SiteURL is the site's public origin. The pages, the sitemap and
 	// robots.txt carry the origin the build was made with (VITE_SITE_URL),
-	// so this value only names the site in the logs and the tests.
+	// so this value only names the host page views are reported under.
 	SiteURL  *url.URL
 	LogLevel slog.Level
 
@@ -60,6 +61,12 @@ type Config struct {
 	// AllowPlainHTTP drops the Strict-Transport-Security header, for a
 	// plain HTTP development run.
 	AllowPlainHTTP bool
+
+	// Umami is the connection to Umami, the zero value when page view
+	// counting is off. It is on only when UMAMI_URL and UMAMI_WEBSITE_ID are
+	// both set, and a half set pair is an error. Neither is a secret: the id
+	// is public in Umami's own script snippet and the URL names an endpoint.
+	Umami analytics.Config
 
 	// DevAPIProxy is FRONTEND_DEV_API_PROXY, empty in production. Only a
 	// development stack sets it; see EnvDevAPIProxy.
@@ -104,6 +111,10 @@ func Load(getenv func(string) string) (Config, error) {
 	prefixes, err := clientip.ParseCIDRs(getenv("TRUSTED_PROXIES"))
 	fail(wrap("TRUSTED_PROXIES", err))
 	cfg.TrustedProxies = prefixes
+
+	// LoadConfig reports every problem with the UMAMI_ variables at once.
+	cfg.Umami, err = analytics.LoadConfig(getenv)
+	fail(err)
 
 	if err := errors.Join(append(problems, loader.Err())...); err != nil {
 		return Config{}, err

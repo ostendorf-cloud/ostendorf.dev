@@ -86,6 +86,21 @@ func TestLoadOverridesEachVariable(t *testing.T) {
 				t.Error("AllowPlainHTTP is off")
 			}
 		}},
+		{"UMAMI", map[string]string{
+			"UMAMI_URL":        "https://umami.example.test",
+			"UMAMI_WEBSITE_ID": "0f1e2d3c-4b5a-4968-8776-655443322110",
+		}, func(t *testing.T, cfg Config) {
+			t.Helper()
+			if cfg.Umami.URL != "https://umami.example.test" || cfg.Umami.WebsiteID != "0f1e2d3c-4b5a-4968-8776-655443322110" {
+				t.Errorf("Umami = %+v", cfg.Umami)
+			}
+		}},
+		{"UMAMI unset counts nothing", map[string]string{}, func(t *testing.T, cfg Config) {
+			t.Helper()
+			if cfg.Umami.URL != "" || cfg.Umami.WebsiteID != "" {
+				t.Errorf("Umami = %+v, want no URL and no website id", cfg.Umami)
+			}
+		}},
 		{EnvDevAPIProxy, map[string]string{EnvDevAPIProxy: "http://api:8080"}, func(t *testing.T, cfg Config) {
 			t.Helper()
 			if cfg.DevAPIProxy != "http://api:8080" || !cfg.Development() {
@@ -119,6 +134,8 @@ func TestLoadRejectsInvalidValues(t *testing.T) {
 		{"burst below the bound", map[string]string{"RATE_LIMIT_BURST": "0"}},
 		{"period below the bound", map[string]string{"RATE_LIMIT_PER": "1ms"}},
 		{"plain http not a bool", map[string]string{"ALLOW_PLAIN_HTTP": "maybe"}},
+		{"umami url without a website id", map[string]string{"UMAMI_URL": "https://umami.example.test"}},
+		{"umami website id without a url", map[string]string{"UMAMI_WEBSITE_ID": "0f1e2d3c-4b5a-4968-8776-655443322110"}},
 	}
 
 	for _, tc := range tests {
