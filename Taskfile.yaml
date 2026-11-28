@@ -19,16 +19,18 @@ tasks:
 
   # Both targets typecheck cmd/website, whose go:embed patterns fail on an
   # empty dist/ or prerendered/, so the frontend has to exist before either
-  # one runs.
+  # one runs. They list prerender only: it depends on web:build, so listing
+  # both would start web:build twice in parallel, and vite 8.4 refuses a
+  # second build in the same project.
   lint:vet:
     desc: Go vet
-    deps: [web:build, prerender]
+    deps: [prerender]
     cmds:
       - go vet ./...
 
   lint:golangci:
     desc: golangci-lint run
-    deps: [web:build, prerender]
+    deps: [prerender]
     cmds:
       - golangci-lint run ./...
 
@@ -135,13 +137,13 @@ tasks:
 
   build:
     desc: Compile the website binary
-    deps: [web:build, prerender]
+    deps: [prerender]
     cmds:
       - go build -o bin/website ./cmd/website
 
   test:go:
     desc: Go test
-    deps: [web:build, prerender]
+    deps: [prerender]
     cmds:
       - go test -race -count=1 ./...
 
@@ -152,7 +154,7 @@ tasks:
 
   test:routes:
     desc: Route table conformance, the prerendered output against internal/routes' embedded table
-    deps: [web:build, prerender]
+    deps: [prerender]
     cmds:
       - go test -race -count=1 -run TestPrerenderedOutputMatchesRouteTable ./cmd/website/...
 
