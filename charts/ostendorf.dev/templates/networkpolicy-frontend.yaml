@@ -43,16 +43,20 @@ spec:
         - protocol: TCP
           port: {{ .Values.frontend.service.adminPort }}
     {{- end }}
-  egress:
-    # DNS; see frontend.networkPolicy.dns in values.yaml.
-    {{- include "ostendorf-dev.networkPolicy.dnsRule" $np | nindent 4 }}
     {{- if .Values.config.umami.url }}
+  egress:
     # Deviation from "the frontend needs no egress": page views are counted on
     # the server, so the frontend reports every counted page to Umami
-    # (config.umami.url). This one egress rule exists only while that is set.
-    # Its destination is frontend.networkPolicy.umami, required then: a Umami
-    # outside the cluster is an address, one inside it is a selector, and this
-    # chart cannot derive either from the URL.
+    # (config.umami.url). Without that URL the frontend resolves and reaches
+    # nothing, so no egress rule renders and Egress in policyTypes denies all
+    # egress. Both rules below exist only while the URL is set.
+    #
+    # DNS, so the frontend can resolve the Umami host; see
+    # frontend.networkPolicy.dns in values.yaml.
+    {{- include "ostendorf-dev.networkPolicy.dnsRule" $np | nindent 4 }}
+    # Umami itself. Its destination is frontend.networkPolicy.umami, required
+    # then: a Umami outside the cluster is an address, one inside it is a
+    # selector, and this chart cannot derive either from the URL.
     {{- $umami := $np.umami | default dict }}
     {{- if not (or $umami.cidr $umami.namespaceSelector $umami.podSelector) }}
     {{ fail "frontend.networkPolicy.umami needs a cidr, a namespaceSelector or a podSelector when frontend.networkPolicy.enabled and config.umami.url are set: the frontend's page views would be dropped without an egress rule for Umami." }}

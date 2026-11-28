@@ -104,5 +104,5 @@ site's content is not. Each item below adds a view, a route table entry and a na
 - `helm-unittest` is pinned in `mise.toml` through mise's generic `github:` backend with a
   `postinstall` hook, not a registry entry: it is not in the mise registry, and
   `helm plugin install <url>` is forbidden by the baseline.
-- The chart's NetworkPolicy defaults to off per workload, and the frontend's egress allows
-  Umami while `config.umami.url` is set. See ADR 0002.
+- The chart's NetworkPolicy defaults to off per workload, and the frontend has no egress
+  except DNS and Umami while `config.umami.url` is set. See ADR 0002.

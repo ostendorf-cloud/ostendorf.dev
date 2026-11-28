@@ -21,8 +21,10 @@ object name use `ostendorf-dev`: a literal dot is invalid in a `Service`'s `meta
 
 - `enabled` defaults to false per workload: the ingress controller's `namespaceSelector` has
   no default that fits every cluster, and enabling without it fails the render.
-- Egress is DNS to kube-dns only. The frontend adds Umami egress while `config.umami.url` is
-  set, and then needs a `cidr`, a `namespaceSelector` or a `podSelector`.
+- The API's egress is DNS to kube-dns only.
+- The frontend has no egress rule without `config.umami.url`, so its policy denies all egress.
+  While the URL is set it gets DNS and Umami, and then needs a `cidr`, a `namespaceSelector`
+  or a `podSelector`.
 - A values override of a default map is asserted to replace it, not to merge into it.
 
 ## Checks

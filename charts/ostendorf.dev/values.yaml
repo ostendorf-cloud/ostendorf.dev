@@ -92,9 +92,11 @@ frontend:
     metrics:
       namespaceSelector: {}
       podSelector: {}
-    # DNS egress destination, kube-dns by default. Helm merges maps key by key,
-    # so a different destination sets the keys it changes and nulls the
-    # others. Null both selectors for a rule on port 53 to any destination.
+    # DNS egress destination, kube-dns by default. The frontend renders this
+    # rule only while config.umami.url is set; without it the frontend has no
+    # egress at all. Helm merges maps key by key, so a different destination
+    # sets the keys it changes and nulls the others. Null both selectors for a
+    # rule on port 53 to any destination.
     dns:
       namespaceSelector:
         kubernetes.io/metadata.name: kube-system

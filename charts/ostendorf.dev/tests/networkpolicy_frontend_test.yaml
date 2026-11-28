@@ -104,11 +104,27 @@ tests:
               - protocol: TCP
                 port: 8081
 
-  - it: allows only DNS egress without Umami, UDP and TCP 53 to kube-dns by default
+  - it: renders no egress rule without Umami, so the Egress policy type denies all egress
     asserts:
-      - lengthEqual:
+      - notExists:
           path: spec.egress
-          count: 1
+      - contains:
+          path: spec.policyTypes
+          content: Egress
+
+  - it: allows DNS first, UDP and TCP 53 to kube-dns by default, when config.umami.url is set
+    set:
+      config:
+        umami:
+          url: http://umami.umami.svc.cluster.local:3000
+          websiteId: 0f1e2d3c-4b5a-4968-8776-655443322110
+      frontend:
+        networkPolicy:
+          umami:
+            podSelector:
+              app.kubernetes.io/name: umami
+            port: 3000
+    asserts:
       - equal:
           path: spec.egress[0]
           value:
@@ -127,8 +143,16 @@ tests:
 
   - it: replaces the default DNS destination instead of merging into it
     set:
+      config:
+        umami:
+          url: http://umami.umami.svc.cluster.local:3000
+          websiteId: 0f1e2d3c-4b5a-4968-8776-655443322110
       frontend:
         networkPolicy:
+          umami:
+            podSelector:
+              app.kubernetes.io/name: umami
+            port: 3000
           dns:
             namespaceSelector:
               kubernetes.io/metadata.name: custom-dns
@@ -209,13 +233,12 @@ tests:
               - ipBlock:
                   cidr: 198.51.100.0/24
 
-  - it: renders no Umami rule while config.umami.url is empty, whatever frontend.networkPolicy.umami holds
+  - it: renders no egress at all while config.umami.url is empty, whatever frontend.networkPolicy.umami holds
     set:
       frontend:
         networkPolicy:
           umami:
             cidr: 198.51.100.0/24
     asserts:
-      - lengthEqual:
+      - notExists:
           path: spec.egress
-          count: 1

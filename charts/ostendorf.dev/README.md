@@ -101,13 +101,14 @@ denies all other ingress and egress for its pods.
   `namespaceSelector` is required and the render fails without it.
 - Ingress to the admin port comes from `<workload>.networkPolicy.metrics`, when either of its
   selectors is set. With both empty only the node's own kubelet probes reach it.
+- The frontend has no egress unless `config.umami.url` is set, so its policy denies all egress
+  by default. While the URL is set, page views are counted on the server and the frontend gets
+  two egress rules: DNS, and Umami. `frontend.networkPolicy.umami` names the Umami destination
+  with a `cidr`, a `namespaceSelector` or a `podSelector`, and the render fails when all three
+  are empty. `port` is the port the Umami URL names, `443` by default.
 - Egress for DNS goes to kube-dns in `kube-system` on port 53 over UDP and TCP.
   `<workload>.networkPolicy.dns` replaces that destination. Null both selectors for a rule on
   port 53 to any destination.
-- The frontend also needs egress to Umami while `config.umami.url` is set, because page views
-  are counted on the server. `frontend.networkPolicy.umami` names the destination with a
-  `cidr`, a `namespaceSelector` or a `podSelector`, and the render fails when all three are
-  empty. `port` is the port the Umami URL names, `443` by default.
 - The API reaches nothing yet, so it gets the DNS rule only.
 
 ## Values

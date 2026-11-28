@@ -33,8 +33,8 @@ every other path to the frontend. The details:
 - CI builds both images on native runners for both platforms, pushes by digest, merges a
   manifest list and inspects it for both platforms.
 - The NetworkPolicy of each workload defaults to off, because the ingress controller's
-  namespace has no default that fits every cluster. The frontend's egress allows Umami while
-  `config.umami.url` is set.
+  namespace has no default that fits every cluster. The frontend has no egress, and so allows
+  none, unless `config.umami.url` is set. Then it allows DNS and Umami.
 
 ## Consequences
 
@@ -43,9 +43,9 @@ every other path to the frontend. The details:
 - Bad: two images, two Deployments and a larger chart and CI matrix to keep in step.
 - Bad: the values layout is nested per workload and differs from ostendorf.tech's top level
   API values. A cluster that installed the single image chart must rewrite its values.
-- Bad: the frontend's NetworkPolicy has an egress rule for Umami, so it is not DNS only. The
-  rule exists only while Umami is configured, and it needs a `cidr`, a `namespaceSelector` or
-  a `podSelector`.
+- Bad: the frontend's NetworkPolicy has egress rules for DNS and Umami while Umami is
+  configured, so it is not deny all then. Without Umami it allows no egress. With Umami it
+  needs a `cidr`, a `namespaceSelector` or a `podSelector`.
 - Bad: the API has no endpoint yet, so the split ships a workload that answers a JSON 404.
 - Bad: a default install has no NetworkPolicy until the operator names the ingress controller.
 
@@ -63,4 +63,5 @@ every other path to the frontend. The details:
   and the API values in one flat namespace that collides on `replicaCount`, `image` and
   `resources`.
 - A NetworkPolicy of DNS egress only for the frontend. Lost: counting page views would fail,
-  and Umami is the site's one outbound call.
+  and Umami is the site's one outbound call. DNS egress without Umami is also unneeded, since
+  the frontend then resolves nothing.
