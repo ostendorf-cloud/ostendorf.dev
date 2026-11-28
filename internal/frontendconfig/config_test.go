@@ -44,7 +44,7 @@ func TestLoadOverridesEachVariable(t *testing.T) {
 		env   map[string]string
 		check func(t *testing.T, cfg Config)
 	}{
-		{"LISTEN_ADDR", map[string]string{"LISTEN_ADDR": ":9090"}, func(t *testing.T, cfg Config) {
+		{"ADDR", map[string]string{"ADDR": ":9090"}, func(t *testing.T, cfg Config) {
 			t.Helper()
 			if cfg.ListenAddr != ":9090" {
 				t.Errorf("ListenAddr = %q", cfg.ListenAddr)
