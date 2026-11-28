@@ -99,7 +99,11 @@ var tooMany = map[string]string{
 func pageRateLimitRespond(w http.ResponseWriter, r *http.Request, wait time.Duration) {
 	locale, ok := pathLocale(r.URL.Path)
 	if !ok && r.URL.Path == "/" {
-		locale, _ = language.Negotiate(r.Header.Get("Accept-Language"), languages)
+		// No match, or no header at all, is the site default.
+		locale, ok = language.Negotiate(r.Header.Get("Accept-Language"), languages)
+		if !ok {
+			locale = languages[0]
+		}
 		ok = true
 	}
 	if !ok {
