@@ -1,0 +1,2 @@
+# A test URL literal that the generic-api-key rule matches by entropy. It is no secret.
+c367daa71670157ff397d32a084808312e876e8f:cmd/frontend/site_test.go:generic-api-key:461

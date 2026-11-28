@@ -65,25 +65,62 @@ tests:
           path: spec.hostnames[0]
           value: ostendorf.dev
 
-  - it: points its one rule at the chart's own Service and name
+  - it: sends the /api prefix to the API Service
+    template: templates/httproute.yaml
+    asserts:
+      - lengthEqual:
+          path: spec.rules
+          count: 2
+      - equal:
+          path: spec.rules[0].matches[0].path
+          value:
+            type: PathPrefix
+            value: /api
+      - equal:
+          path: spec.rules[0].backendRefs[0].name
+          value: RELEASE-NAME-ostendorf-dev-api
+      - equal:
+          path: spec.rules[0].backendRefs[0].port
+          value: 8080
+
+  - it: sends every other path to the frontend Service
     template: templates/httproute.yaml
     asserts:
       - equal:
-          path: spec.rules[0].backendRefs[0].name
-          value: RELEASE-NAME-ostendorf-dev
+          path: spec.rules[1].matches[0].path
+          value:
+            type: PathPrefix
+            value: /
+      - equal:
+          path: spec.rules[1].backendRefs[0].name
+          value: RELEASE-NAME-ostendorf-dev-frontend
+      - equal:
+          path: spec.rules[1].backendRefs[0].port
+          value: 8080
 
-  - it: routes only the public port, never govue's admin listener, even when the two differ from their defaults
+  - it: routes only the public ports, never an admin listener, even when the ports differ from their defaults
     template: templates/httproute.yaml
     set:
-      service:
-        port: 9000
-        adminPort: 9001
+      frontend:
+        service:
+          port: 9000
+          adminPort: 9001
+      api:
+        service:
+          port: 9100
+          adminPort: 9101
     asserts:
       - equal:
           path: spec.rules[0].backendRefs[0].port
+          value: 9100
+      - equal:
+          path: spec.rules[1].backendRefs[0].port
           value: 9000
       - notEqual:
           path: spec.rules[0].backendRefs[0].port
+          value: 9101
+      - notEqual:
+          path: spec.rules[1].backendRefs[0].port
           value: 9001
 
   - it: carries no tls field, unlike the Ingress alternative

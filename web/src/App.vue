@@ -6,7 +6,7 @@ import AppHeader from './components/AppHeader.vue'
 </script>
 
 <template>
-  <GovueSkipLink>Skip to content</GovueSkipLink>
+  <GovueSkipLink />
   <AppHeader />
   <router-view />
   <AppFooter />

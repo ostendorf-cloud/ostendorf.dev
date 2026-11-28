@@ -1,8 +1,11 @@
-import { routePath, routeTable } from './routeTable'
+import { hreflangLinks, localizedPath } from '@ostendorf-cloud/govue'
+
+import type { Locale } from './language'
+import { routeTable } from './routeTable'
 
 /** The site's canonical origin. Overridable through VITE_SITE_URL for a
- *  staging build; the default matches the Go service's own default
- *  (internal/config.DefaultSiteURL). */
+ *  staging build; the default matches the origin the frontend server
+ *  reads from SITE_URL (internal/frontendconfig.DefaultSiteURL). */
 export const SITE_URL = import.meta.env.VITE_SITE_URL ?? 'https://ostendorf.dev'
 
 /** NOT_FOUND is the 404 page's own pseudo route: it answers no path of
@@ -20,24 +23,48 @@ export const NOT_FOUND = 'notFound' as const
  *  descriptions below, in both directions. */
 export type PageRoute = string
 
-/** paths maps a route to its served path, derived from routeTable so a
- *  page added there needs no edit here. The 404 page has no path of
- *  its own, the same value the home page's own path happens to share. */
-const paths: Record<string, string> = Object.fromEntries(
-  routeTable.map((entry): [string, string] => [entry.name, routePath(entry)]),
+/** slugs maps a route to its path segment, relative to one locale's own
+ *  root, derived from routeTable so a page added there needs no edit
+ *  here. The 404 page has no segment of its own, the same empty value
+ *  the home page's own slug happens to share. */
+const slugs: Record<string, string> = Object.fromEntries(
+  routeTable.map((entry): [string, string] => [entry.name, entry.slug]),
 )
-paths[NOT_FOUND] = '/'
+slugs[NOT_FOUND] = ''
 
-/** path is the absolute path of route: it starts with a slash and ends
- *  with one, except for an exact route (the legal pages), which is
- *  served without it. */
-export function path(route: PageRoute): string {
-  return paths[route]
+/** path is the absolute path of route in locale, starting with a slash.
+ *  The home page ends in one, every other page does not: that is govue's
+ *  legal path /<code>/<page>, exactly what the server registers. */
+export function path(locale: Locale, route: PageRoute): string {
+  return localizedPath(slugs[route] === '' ? '/' : `/${slugs[route]}`, locale)
 }
 
-/** canonical is the absolute URL of route. */
-export function canonical(route: PageRoute): string {
-  return SITE_URL + path(route)
+/** canonical is the absolute URL of route in locale. */
+export function canonical(locale: Locale, route: PageRoute): string {
+  return SITE_URL + path(locale, route)
+}
+
+/** isIndexable is false for the 404 page only. It answers no path of its
+ *  own, so a canonical link to the home page or an hreflang pair would
+ *  tell a crawler the missing URL is a copy of the home page. */
+export function isIndexable(route: PageRoute): boolean {
+  return route !== NOT_FOUND
+}
+
+/** headLinks is the canonical link and the hreflang alternates of route in
+ *  locale, as govue writes them, so the head cannot disagree with the
+ *  sitemap govue-check-legal reads. Empty for the 404 page. */
+export function headLinks(locale: Locale, route: PageRoute): string {
+  if (!isIndexable(route)) {
+    return ''
+  }
+  const source = slugs[route] === '' ? '/' : `/${slugs[route]}`
+  return hreflangLinks({ source, locale, path: path(locale, route) }, SITE_URL)
+}
+
+/** ogLocale is the Open Graph og:locale value for locale. */
+export function ogLocale(locale: Locale): string {
+  return locale === 'de' ? 'de_DE' : 'en_US'
 }
 
 export interface PageMeta {
@@ -45,34 +72,46 @@ export interface PageMeta {
   description: string
 }
 
-/** titles and descriptions name each route's title and meta description.
- *  Kept separate from routes.json deliberately: routes.json is embedded
- *  into the Go binary via go:embed and read by Go code that has no use
- *  for page copy; coupling the Go-owned route table's schema to
+/** titles and descriptions name each route's title and meta description
+ *  per language. Kept separate from routes.json deliberately: routes.json
+ *  is embedded into the Go binary via go:embed and read by Go code that
+ *  has no use for page copy; coupling the Go-owned route table's schema to
  *  frontend-only text would leak a frontend concern into a shared,
  *  Go-consumed resource. Exported so seo.test.ts can check they cover
- *  exactly routeTable's names plus NOT_FOUND. */
-export const titles: Record<string, string> = {
-  home: 'Simon Ostendorf',
-  'imprint-de': 'Impressum',
-  'imprint-en': 'Imprint',
-  'privacy-de': 'Datenschutzerklärung',
-  'privacy-en': 'Privacy policy',
-  notFound: 'Page not found',
+ *  exactly routeTable's names plus NOT_FOUND, in every language. */
+export const titles: Record<Locale, Record<string, string>> = {
+  en: {
+    home: 'Simon Ostendorf',
+    imprint: 'Imprint',
+    privacy: 'Privacy policy',
+    notFound: 'Page not found',
+  },
+  de: {
+    home: 'Simon Ostendorf',
+    imprint: 'Impressum',
+    privacy: 'Datenschutzerklärung',
+    notFound: 'Seite nicht gefunden',
+  },
 }
 
-export const descriptions: Record<string, string> = {
-  home: 'Simon Ostendorf — DevOps & Cloud Engineer. Projects, skills and contact.',
-  'imprint-de': 'Impressum und Anbieterkennzeichnung von ostendorf.dev.',
-  'imprint-en': 'Imprint and provider details of ostendorf.dev.',
-  'privacy-de': 'Datenschutzerklärung von ostendorf.dev.',
-  'privacy-en': 'Privacy policy of ostendorf.dev.',
-  notFound: 'The page you were looking for does not exist.',
+export const descriptions: Record<Locale, Record<string, string>> = {
+  en: {
+    home: 'Simon Ostendorf — DevOps & Cloud Engineer. Projects, skills and contact.',
+    imprint: 'Imprint and provider details of ostendorf.dev.',
+    privacy: 'Privacy policy of ostendorf.dev.',
+    notFound: 'The page you were looking for does not exist.',
+  },
+  de: {
+    home: 'Simon Ostendorf — DevOps & Cloud Engineer. Projekte, Fähigkeiten und Kontakt.',
+    imprint: 'Impressum und Anbieterkennzeichnung von ostendorf.dev.',
+    privacy: 'Datenschutzerklärung von ostendorf.dev.',
+    notFound: 'Die gesuchte Seite existiert nicht.',
+  },
 }
 
-/** pageMeta resolves the title and meta description of route. */
-export function pageMeta(route: PageRoute): PageMeta {
-  return { title: titles[route], description: descriptions[route] }
+/** pageMeta resolves the title and meta description of route in locale. */
+export function pageMeta(locale: Locale, route: PageRoute): PageMeta {
+  return { title: titles[locale][route], description: descriptions[locale][route] }
 }
 
 /** fullTitle is the browser tab title: the page's own title for the home

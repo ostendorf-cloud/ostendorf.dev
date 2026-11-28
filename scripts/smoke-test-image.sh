@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
 #
-# Starts the container image given as $1 and asserts it actually serves
-# a request: health, readiness and metrics on the admin listener, and
-# the home page on the public one. Run by the docker-build job in
-# .github/workflows/checks.yaml right after it builds and loads the
-# image, so this never needs a registry.
+# Starts the container image given as $1, of the kind $2 ("frontend" or
+# "api"), and asserts it serves its part of the site the way the Helm chart
+# runs it: health, readiness and metrics on the admin listener, and on the
+# public one the prerendered home page in each language, robots.txt and the
+# sitemap for the frontend, or a JSON 404 and no page for the API. Run by
+# the docker-build job in .github/workflows/checks.yaml right after it
+# builds and loads the image, so this never needs a registry.
 set -euo pipefail
 
-if [[ $# -ne 1 ]]; then
-  echo "usage: $0 <image-ref>" >&2
+if [[ $# -ne 2 || ($2 != "frontend" && $2 != "api") ]]; then
+  echo "usage: $0 <image-ref> frontend|api" >&2
   exit 1
 fi
 
 image="$1"
+kind="$2"
 container="ostendorf-dev-smoke-$$"
 base_url="http://127.0.0.1:8080"
 admin_url="http://127.0.0.1:8081"
@@ -31,11 +34,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# ALLOW_PLAIN_HTTP matches docker-compose.yaml's own local run: this script
+# talks to the container directly over plain HTTP, with nothing terminating
+# TLS in front of it, unlike the chart's own default.
 docker run \
   --detach \
   --name "$container" \
   --publish "127.0.0.1:8080:8080" \
   --publish "127.0.0.1:8081:8081" \
+  --env "ALLOW_PLAIN_HTTP=true" \
   "$image" >/dev/null
 
 # wait_for_health polls /healthz on the admin listener for up to
@@ -65,9 +72,10 @@ if ! wait_for_health; then
   exit 1
 fi
 
-# assert_status records a failure and keeps going, checking every route
-# rather than stopping at the first failure. It defaults to base_url, the
-# public listener; a third argument points at the admin listener instead.
+# assert_status and assert_contains each record a failure and keep going,
+# checking every route rather than stopping at the first failure. Both
+# default to base_url, the public listener; a third argument points at a
+# different one, the admin listener's admin_url.
 assert_status() {
   local path="$1" want="$2" url="${3:-$base_url}" got
   got="$(curl --silent --output /dev/null --write-out '%{http_code}' "${url}${path}")" || got=""
@@ -77,20 +85,47 @@ assert_status() {
   fi
 }
 
+assert_contains() {
+  local path="$1" needle="$2" url="${3:-$base_url}" body
+  body="$(curl --silent "${url}${path}")" || body=""
+  if [[ $body != *"$needle"* ]]; then
+    echo "GET ${url}${path}: missing \"${needle}\"" >&2
+    fail=1
+  fi
+}
+
 assert_status "/healthz" "200" "$admin_url"
 assert_status "/readyz" "200" "$admin_url"
 assert_status "/metrics" "200" "$admin_url"
 
-# The public listener never answers /metrics: health and metrics only
-# live on the admin listener above.
+# The public listener answers none of the admin routes.
 assert_status "/metrics" "404"
 
-assert_status "/" "200"
-
-# /index.html is not in the route table and is not served from the
-# assets directory either, so it is an unknown path: the site's own 404
-# page, the same as any other path this site does not serve.
-assert_status "/index.html" "404"
+case "$kind" in
+  frontend)
+    # <h1 is structural markup of the home page, not copy: it exists only
+    # in the prerendered page, never in the empty SPA shell dist/index.html.
+    # Asserting on it proves the prerendered HTML survived into this image.
+    assert_status "/en/" "200"
+    assert_contains "/en/" "<h1"
+    assert_status "/de/" "200"
+    assert_contains "/de/" "<h1"
+    assert_status "/en/imprint" "200"
+    assert_status "/de/privacy" "200"
+    assert_status "/robots.txt" "200"
+    assert_status "/sitemap.xml" "200"
+    # The frontend serves no API: the Ingress routes /api to the API image.
+    assert_status "/api/v1/anything" "404"
+    ;;
+  api)
+    # The API has no endpoint yet and serves no page: every path, under /api
+    # or not, is govue's JSON 404.
+    assert_status "/api/v1/anything" "404"
+    assert_contains "/api/v1/anything" "\"error\""
+    assert_status "/en/" "404"
+    assert_status "/sitemap.xml" "404"
+    ;;
+esac
 
 if [[ $fail -ne 0 ]]; then
   echo "smoke test failed" >&2

@@ -17,11 +17,11 @@ tasks:
     cmds:
       - golangci-lint config verify
 
-  # Both targets typecheck cmd/website, whose go:embed patterns fail on an
-  # empty dist/ or prerendered/, so the frontend has to exist before either
-  # one runs. They list prerender only: it depends on web:build, so listing
-  # both would start web:build twice in parallel, and vite 8.4 refuses a
-  # second build in the same project.
+  # Both targets typecheck cmd/frontend, whose go:embed pattern fails on an
+  # empty dist/, so the frontend has to exist before either one runs. They list
+  # prerender only: it depends on web:build, so listing both would start
+  # web:build twice in parallel, and vite 8.4 refuses a second build in the
+  # same project.
   lint:vet:
     desc: Go vet
     deps: [prerender]
@@ -70,17 +70,23 @@ tasks:
     vars:
       INGRESS_SET1: config.trustedProxyCidrs=10.0.0.0/8,ingress.enabled=true,ingress.className=nginx
       INGRESS_SET2: ingress.hosts[0].host=ostendorf.dev
-      INGRESS_SET3: ingress.hosts[0].paths[0].path=/,ingress.hosts[0].paths[0].pathType=Prefix
       HTTPROUTE_SET1: httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.dev
       HTTPROUTE_SET2: httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system
+      NETWORKPOLICY_SET1: frontend.networkPolicy.enabled=true,frontend.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
+      NETWORKPOLICY_SET2: api.networkPolicy.enabled=true,api.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
+      NETWORKPOLICY_SET3: config.umami.url=https://umami.example.org,frontend.networkPolicy.umami.cidr=203.0.113.10/32
+      NETWORKPOLICY_SET4: config.umami.websiteId=3b6f1a52-7c1e-4d8e-9a43-0f5d2c8e1b77
     cmds:
       - helm lint charts/ostendorf.dev
       - >-
         helm lint charts/ostendorf.dev
-        --set {{.INGRESS_SET1}},{{.INGRESS_SET2}},{{.INGRESS_SET3}}
+        --set {{.INGRESS_SET1}},{{.INGRESS_SET2}}
       - >-
         helm lint charts/ostendorf.dev
         --set {{.HTTPROUTE_SET1}},{{.HTTPROUTE_SET2}}
+      - >-
+        helm lint charts/ostendorf.dev
+        --set {{.NETWORKPOLICY_SET1}},{{.NETWORKPOLICY_SET2}},{{.NETWORKPOLICY_SET3}},{{.NETWORKPOLICY_SET4}}
 
   # kubeconform's default schema location carries no Gateway API schemas. A second
   # -schema-location, after the default one, adds the community CRDs-catalog
@@ -92,9 +98,12 @@ tasks:
     vars:
       INGRESS_SET1: config.trustedProxyCidrs=10.0.0.0/8,ingress.enabled=true,ingress.className=nginx
       INGRESS_SET2: ingress.hosts[0].host=ostendorf.dev
-      INGRESS_SET3: ingress.hosts[0].paths[0].path=/,ingress.hosts[0].paths[0].pathType=Prefix
       HTTPROUTE_SET1: httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.dev
       HTTPROUTE_SET2: httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system
+      NETWORKPOLICY_SET1: frontend.networkPolicy.enabled=true,frontend.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
+      NETWORKPOLICY_SET2: api.networkPolicy.enabled=true,api.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
+      NETWORKPOLICY_SET3: config.umami.url=https://umami.example.org,frontend.networkPolicy.umami.cidr=203.0.113.10/32
+      NETWORKPOLICY_SET4: config.umami.websiteId=3b6f1a52-7c1e-4d8e-9a43-0f5d2c8e1b77
       GATEWAY_API_SCHEMA_1: 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{"{{"}}.Group{{"}}"}}'
       GATEWAY_API_SCHEMA_2: '/{{"{{"}}.ResourceKind{{"}}"}}_{{"{{"}}.ResourceAPIVersion{{"}}"}}.json'
     cmds:
@@ -104,12 +113,17 @@ tasks:
         -schema-location '{{.GATEWAY_API_SCHEMA_1}}{{.GATEWAY_API_SCHEMA_2}}'
       - >-
         helm template charts/ostendorf.dev
-        --set {{.INGRESS_SET1}},{{.INGRESS_SET2}},{{.INGRESS_SET3}}
+        --set {{.INGRESS_SET1}},{{.INGRESS_SET2}}
         | kubeconform -strict -summary -schema-location default
         -schema-location '{{.GATEWAY_API_SCHEMA_1}}{{.GATEWAY_API_SCHEMA_2}}'
       - >-
         helm template charts/ostendorf.dev
         --set {{.HTTPROUTE_SET1}},{{.HTTPROUTE_SET2}}
+        | kubeconform -strict -summary -schema-location default
+        -schema-location '{{.GATEWAY_API_SCHEMA_1}}{{.GATEWAY_API_SCHEMA_2}}'
+      - >-
+        helm template charts/ostendorf.dev
+        --set {{.NETWORKPOLICY_SET1}},{{.NETWORKPOLICY_SET2}},{{.NETWORKPOLICY_SET3}},{{.NETWORKPOLICY_SET4}}
         | kubeconform -strict -summary -schema-location default
         -schema-location '{{.GATEWAY_API_SCHEMA_1}}{{.GATEWAY_API_SCHEMA_2}}'
 
@@ -136,10 +150,23 @@ tasks:
       - helm unittest charts/ostendorf.dev
 
   build:
-    desc: Compile the website binary
+    desc: Compile both binaries, the frontend and the API
+    cmds:
+      - task: build:frontend
+      - task: build:api
+
+  build:frontend:
+    desc: Compile the frontend binary, with the built site embedded
     deps: [prerender]
     cmds:
-      - go build -o bin/website ./cmd/website
+      - go build -o bin/frontend ./cmd/frontend
+
+  # The API embeds nothing, on purpose: no frontend dependency. cmd/api's own
+  # test fails when it gains a go:embed directive.
+  build:api:
+    desc: Compile the API binary, which embeds no frontend
+    cmds:
+      - go build -o bin/api ./cmd/api
 
   test:go:
     desc: Go test
@@ -156,7 +183,7 @@ tasks:
     desc: Route table conformance, the prerendered output against internal/routes' embedded table
     deps: [prerender]
     cmds:
-      - go test -race -count=1 -run TestPrerenderedOutputMatchesRouteTable ./cmd/website/...
+      - go test -race -count=1 -run TestPrerenderedOutputMatchesRouteTable ./cmd/frontend/...
 
   web:deps:
     desc: Install the web/ dependencies
@@ -194,10 +221,10 @@ tasks:
       - pnpm run test
 
   web:build:
-    desc: Build the SPA bundle into cmd/website/dist
+    desc: Build the SPA bundle into cmd/frontend/dist
     dir: web
-    deps: [web:deps]
     run: once
+    deps: [web:deps]
     cmds:
       - pnpm run build
 
@@ -209,8 +236,9 @@ tasks:
       - pnpm run format
 
   prerender:
-    desc: Render every route to static HTML into cmd/website/prerendered, then check the legal pages
+    desc: Render every route to static HTML into cmd/frontend/dist, then check the legal pages
     dir: web
+    run: once
     deps: [web:build]
     cmds:
       - pnpm run prerender
@@ -241,10 +269,27 @@ tasks:
       - task: web:test
       - task: web:build
       - task: prerender
-      - task: build
+      - task: build:frontend
+      - task: build:api
       - task: test:go
       - task: check:govue-version
       - task: test:routes
+
+  # The PNG files are generated output and committed, never edited by hand. Run it again
+  # whenever web/public/favicon.svg changes. Follows govue's favicon:generate, same file
+  # names and same flags, which govue's frontend package requires at the root of the build.
+  favicon:generate:
+    desc: Generate the favicon PNG files from web/public/favicon.svg
+    dir: web
+    cmds:
+      - >-
+        magick -background none -density 1200 public/favicon.svg -resize 32x32
+        -depth 8 -strip -define png:exclude-chunks=date,time public/favicon-32x32.png
+      # The touch icon is opaque: iOS fills transparent pixels with black.
+      - >-
+        magick -background white -density 1200 public/favicon.svg -resize 180x180
+        -alpha remove -alpha off -depth 8 -strip -define png:exclude-chunks=date,time
+        public/apple-touch-icon.png
 
   fmt:
     desc: Format Go code

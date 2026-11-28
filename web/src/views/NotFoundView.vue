@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { GovuePage } from '@ostendorf-cloud/govue'
+import { GovuePage, useLanguage } from '@ostendorf-cloud/govue'
+
+import { useCopy } from '../lib/copy'
+
+const { locale } = useLanguage()
+const copy = useCopy()
 </script>
 
 <template>
-  <GovuePage
-    width="reading"
-    title="Page not found"
-    lead="The page you were looking for does not exist."
-  >
+  <GovuePage width="reading" :title="copy.notFoundTitle" :lead="copy.notFoundLead">
     <p>
-      <router-link class="text-accent-text hover:underline" :to="{ name: 'home' }">
-        Back to the home page
+      <router-link
+        class="text-accent-text hover:underline"
+        :to="{ name: 'home', params: { locale } }"
+      >
+        {{ copy.notFoundBack }}
       </router-link>
     </p>
   </GovuePage>

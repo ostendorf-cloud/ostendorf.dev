@@ -16,10 +16,8 @@ func TestLoadParsesTheCheckedInRouteTable(t *testing.T) {
 
 	want := []Route{
 		{Name: "home", Slug: "", File: "index.html"},
-		{Name: "imprint-de", Slug: "de/imprint", File: "de/imprint/index.html", Exact: true},
-		{Name: "imprint-en", Slug: "en/imprint", File: "en/imprint/index.html", Exact: true},
-		{Name: "privacy-de", Slug: "de/privacy", File: "de/privacy/index.html", Exact: true},
-		{Name: "privacy-en", Slug: "en/privacy", File: "en/privacy/index.html", Exact: true},
+		{Name: "imprint", Slug: "imprint", File: "imprint/index.html"},
+		{Name: "privacy", Slug: "privacy", File: "privacy/index.html"},
 	}
 	if len(table) != len(want) {
 		t.Fatalf("Load() returned %d routes, want %d: %+v", len(table), len(want), table)

@@ -1,18 +1,51 @@
 services:
-  website:
+  # The pages, on the one browser origin of this stack. govue's frontend
+  # forwards /api/ to the api service below, so the browser talks to one
+  # origin as it does in production, where the Ingress routes /api.
+  frontend:
     build:
       context: .
       dockerfile: Dockerfile
+      # Dockerfile builds the final stages "frontend" and "api"; naming the
+      # target keeps it explicit.
+      target: frontend
     restart: unless-stopped
     environment:
       ADDR: ":8080"
       ADMIN_ADDR: ":8081"
       LOG_LEVEL: "debug"
+      # This compose file serves the site over plain HTTP on localhost, with
+      # nothing terminating TLS in front of it. Without this the
+      # Strict-Transport-Security header would tell the browser to upgrade
+      # every later visit to localhost to HTTPS. Never set this on anything
+      # reachable from outside the machine it runs on.
+      ALLOW_PLAIN_HTTP: "true"
+      # The development switch: govue's frontend forwards /api/ to the api
+      # service. Only this stack sets it, the Helm chart never does. The port
+      # is the one the api service listens on.
+      FRONTEND_DEV_API_PROXY: "http://api:8080"
       # Page view counting is off unless both are set in .env or the shell.
       # Empty values count as unset.
       UMAMI_URL: "${UMAMI_URL:-}"
       UMAMI_WEBSITE_ID: "${UMAMI_WEBSITE_ID:-}"
       TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
     ports:
+      # Loopback only. The admin listener (8081) is not published.
       - "127.0.0.1:8080:8080"
-      - "127.0.0.1:8081:8081"
+    depends_on:
+      - api
+
+  # The API. Not published to the host: the browser reaches it through the
+  # frontend's /api/.
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    restart: unless-stopped
+    environment:
+      ADDR: ":8080"
+      ADMIN_ADDR: ":8081"
+      LOG_LEVEL: "debug"
+      ALLOW_PLAIN_HTTP: "true"
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"

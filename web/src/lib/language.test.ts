@@ -5,7 +5,7 @@ import { createMemoryHistory } from 'vue-router'
 
 import App from '../App.vue'
 import { createAppRouter } from '../router'
-import { createSiteI18n, followRoute, localeOfPath } from './language'
+import { createSiteI18n, detectPreferredLocale, followRoute, localeOfPath } from './language'
 
 async function renderAt(path: string) {
   const i18n = createSiteI18n(localeOfPath(path))
@@ -32,6 +32,18 @@ describe('localeOfPath', () => {
   })
 })
 
+describe('detectPreferredLocale', () => {
+  it.each([
+    [['de-DE', 'en'], 'de'],
+    [['fr-FR', 'en-US'], 'en'],
+    [['fr', 'de'], 'de'],
+    [['fr'], 'en'],
+    [[], 'en'],
+  ] as const)('picks the first supported language of %j: %s', (languages, want) => {
+    expect(detectPreferredLocale(languages)).toBe(want)
+  })
+})
+
 describe('the language follows the address', () => {
   it('returns to English when Back goes from a German page to the English one', async () => {
     const { i18n, router } = await renderAt('/en/imprint')
@@ -54,17 +66,18 @@ describe('the language follows the address', () => {
     expect(footerHrefs()).toEqual(['/en/imprint', '/en/privacy'])
   })
 
-  it('shows the English home page with English footer links from the brand link of a German page', async () => {
-    const { i18n } = await renderAt('/de/privacy')
+  it('stays German with German footer links from the brand link of a German page', async () => {
+    const { i18n, router } = await renderAt('/de/privacy')
     expect(footerHrefs()).toEqual(['/de/imprint', '/de/privacy'])
 
     await userEvent.click(screen.getByRole('banner').querySelector('a') as HTMLElement)
 
+    await waitFor(() => expect(router.currentRoute.value.path).toBe('/de/'))
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Simon Ostendorf'),
     )
-    expect(i18n.language.locale.value).toBe('en')
-    expect(footerHrefs()).toEqual(['/en/imprint', '/en/privacy'])
+    expect(i18n.language.locale.value).toBe('de')
+    expect(footerHrefs()).toEqual(['/de/imprint', '/de/privacy'])
   })
 
   it('keeps German when a German page is entered directly', async () => {

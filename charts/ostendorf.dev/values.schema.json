@@ -2,40 +2,106 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "ostendorf-dev",
   "type": "object",
-  "required": ["image", "service"],
-  "properties": {
-    "replicaCount": { "type": "integer", "minimum": 0 },
-    "image": {
+  "required": ["frontend", "api"],
+  "definitions": {
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "selector": {
       "type": "object",
-      "required": ["repository"],
+      "description": "A map of labels, rendered as matchLabels.",
+      "additionalProperties": { "type": "string" }
+    },
+    "peer": {
+      "type": "object",
       "properties": {
-        "repository": { "type": "string", "minLength": 1 },
-        "tag": { "type": "string" },
-        "pullPolicy": { "type": "string", "enum": ["Always", "IfNotPresent", "Never"] }
+        "namespaceSelector": { "$ref": "#/definitions/selector" },
+        "podSelector": { "$ref": "#/definitions/selector" }
       }
     },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "ingressController": {
+          "$ref": "#/definitions/peer",
+          "description": "Who may reach the http port. namespaceSelector is required when enabled; enforced by a template fail guard, not minProperties, since the empty default is valid while the policy is off."
+        },
+        "metrics": { "$ref": "#/definitions/peer" },
+        "dns": { "$ref": "#/definitions/peer" }
+      }
+    },
+    "workload": {
+      "type": "object",
+      "required": ["image", "service"],
+      "properties": {
+        "replicaCount": { "type": "integer", "minimum": 0 },
+        "image": {
+          "type": "object",
+          "required": ["repository"],
+          "properties": {
+            "repository": { "type": "string", "minLength": 1 },
+            "tag": { "type": "string" },
+            "pullPolicy": { "type": "string", "enum": ["Always", "IfNotPresent", "Never"] }
+          }
+        },
+        "serviceAccount": {
+          "type": "object",
+          "properties": {
+            "create": { "type": "boolean" },
+            "annotations": { "type": "object" },
+            "name": { "type": "string" }
+          }
+        },
+        "podAnnotations": { "type": "object" },
+        "podLabels": { "type": "object" },
+        "podSecurityContext": { "type": "object" },
+        "securityContext": { "type": "object" },
+        "service": {
+          "type": "object",
+          "required": ["type", "port", "adminPort"],
+          "properties": {
+            "type": { "type": "string" },
+            "port": { "$ref": "#/definitions/port" },
+            "adminPort": { "$ref": "#/definitions/port" }
+          }
+        },
+        "resources": { "type": "object" },
+        "startupProbe": { "type": "object" },
+        "livenessProbe": { "type": "object" },
+        "readinessProbe": { "type": "object" },
+        "nodeSelector": { "type": "object" },
+        "tolerations": { "type": "array" },
+        "affinity": { "type": "object" }
+      }
+    }
+  },
+  "properties": {
     "imagePullSecrets": { "type": "array" },
     "nameOverride": { "type": "string" },
     "fullnameOverride": { "type": "string" },
-    "serviceAccount": {
-      "type": "object",
+    "frontend": {
+      "allOf": [{ "$ref": "#/definitions/workload" }],
       "properties": {
-        "create": { "type": "boolean" },
-        "annotations": { "type": "object" },
-        "name": { "type": "string" }
+        "networkPolicy": {
+          "allOf": [{ "$ref": "#/definitions/networkPolicy" }],
+          "properties": {
+            "umami": {
+              "type": "object",
+              "description": "Egress to Umami. A cidr, a namespaceSelector or a podSelector is required when enabled and config.umami.url is set; enforced by a template fail guard.",
+              "properties": {
+                "cidr": { "type": "string" },
+                "namespaceSelector": { "$ref": "#/definitions/selector" },
+                "podSelector": { "$ref": "#/definitions/selector" },
+                "port": { "$ref": "#/definitions/port" }
+              }
+            }
+          }
+        }
       }
     },
-    "podAnnotations": { "type": "object" },
-    "podLabels": { "type": "object" },
-    "podSecurityContext": { "type": "object" },
-    "securityContext": { "type": "object" },
-    "service": {
-      "type": "object",
-      "required": ["type", "port", "adminPort"],
+    "api": {
+      "allOf": [{ "$ref": "#/definitions/workload" }],
       "properties": {
-        "type": { "type": "string" },
-        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
-        "adminPort": { "type": "integer", "minimum": 1, "maximum": 65535 }
+        "networkPolicy": { "$ref": "#/definitions/networkPolicy" }
       }
     },
     "ingress": {
@@ -44,7 +110,14 @@
         "enabled": { "type": "boolean" },
         "className": { "type": "string" },
         "annotations": { "type": "object" },
-        "hosts": { "type": "array" },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["host"],
+            "properties": { "host": { "type": "string", "minLength": 1 } }
+          }
+        },
         "tls": { "type": "array" }
       }
     },
@@ -78,11 +151,11 @@
       "properties": {
         "trustedProxyCidrs": {
           "type": "string",
-          "description": "Comma separated CIDRs of the proxies in front of the service (TRUSTED_PROXIES). Empty trusts no X-Forwarded-For header."
+          "description": "Comma separated CIDRs of the proxies in front of the service (TRUSTED_PROXIES), read by both images. Empty trusts no X-Forwarded-For header."
         },
         "umami": {
           "type": "object",
-          "description": "Server side page view counting. Off unless both values are set; neither is a secret.",
+          "description": "Server side page view counting, read by the frontend. Off unless both values are set; neither is a secret.",
           "properties": {
             "url": {
               "type": "string",
@@ -97,13 +170,6 @@
           }
         }
       }
-    },
-    "resources": { "type": "object" },
-    "startupProbe": { "type": "object" },
-    "livenessProbe": { "type": "object" },
-    "readinessProbe": { "type": "object" },
-    "nodeSelector": { "type": "object" },
-    "tolerations": { "type": "array" },
-    "affinity": { "type": "object" }
+    }
   }
 }
