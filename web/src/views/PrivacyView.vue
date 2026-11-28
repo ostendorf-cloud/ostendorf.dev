@@ -6,14 +6,15 @@ import { operator } from '../legal/operator'
 // The site's own privacy text, written from what the code and docs/analytics.md
 // state. Hosting, retention and legal basis are the operator's own facts,
 // stated by the owner, not properties of the code. There is no contact form
-// here: the site has none.
+// here: the site has none. The frontend image has no egress, so no page view
+// counting happens and the text names none.
 // No navigate prop: the language switch is a full page load, every language
 // is its own prerendered page with its own head.
 const { locale } = useLanguage()
 </script>
 
 <template>
-  <GovueLegalPage page="privacy" :skip-link="false" back-href="/">
+  <GovueLegalPage page="privacy" :skip-link="false" :back-href="`/${locale}/`">
     <div v-if="locale === 'de'" class="flex flex-col gap-4 text-text">
       <h2 class="text-xl font-semibold">Verantwortlicher</h2>
       <p>
@@ -78,56 +79,10 @@ const { locale } = useLanguage()
         abgewogen und halten die Daten gering.
       </p>
 
-      <h2 class="text-xl font-semibold">Zählung der Seitenaufrufe</h2>
+      <h2 class="text-xl font-semibold">Widerspruch gegen die Protokolle</h2>
       <p>
-        Die Website zählt Seitenaufrufe auf dem Server mit Umami. Wir betreiben Umami selbst, auf
-        eigener Hardware in Deutschland. In Ihrem Browser läuft dafür kein Skript, es wird kein
-        Cookie gesetzt und nichts auf Ihrem Gerät gespeichert. Der Aufruf wird gezählt, nachdem der
-        Server die Seite ausgeliefert hat.
-      </p>
-      <p>Bei einem gezählten Aufruf werden an Umami gesendet:</p>
-      <ul class="list-disc pl-6">
-        <li>
-          die Seite als Routenmuster, zum Beispiel <code>/</code>, nicht die aufgerufene Adresse,
-        </li>
-        <li>
-          der Ursprung der verweisenden Website (Protokoll, Domain und gegebenenfalls Port, ohne
-          Pfad und Parameter),
-        </li>
-        <li>die erste Sprachangabe Ihres Browsers,</li>
-        <li>der User-Agent Ihres Browsers,</li>
-        <li>
-          Ihre IP-Adresse, vor dem Senden verkürzt: bei IPv4 auf die ersten drei Bytes, bei IPv6 auf
-          die ersten sechs Bytes.
-        </li>
-      </ul>
-      <p>
-        Aus der verkürzten Adresse leitet Umami Land, Region und Stadt ab, aus dem User-Agent
-        Browser und Betriebssystem. Aus der verkürzten IP-Adresse, dem User-Agent, einem geheimen
-        Schlüssel und dem laufenden Monat bildet Umami eine pseudonyme Kennung, um die Seitenaufrufe
-        eines Besuchs zusammenzufassen. Die Kennung wechselt jeden Monat. Die vollständige
-        IP-Adresse und der vollständige User-Agent werden nicht gespeichert, sondern nur die daraus
-        abgeleiteten Angaben (Land, Region, Stadt, Browser, Betriebssystem) zusammen mit der
-        pseudonymen Kennung. Durch die Kürzung ist die Stadt oft ungenau. Eine Abfrage-Zeichenfolge,
-        ein Token oder eine Kennung der aufgerufenen Adresse verlässt den Server nicht.
-      </p>
-      <p>
-        Die Statistikdaten werden nach 14 Monaten gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f
-        DSGVO. Unser berechtigtes Interesse ist, zu verstehen, wie die Website genutzt wird. Wir
-        haben dieses Interesse gegen Ihre Rechte abgewogen und halten die Daten gering.
-      </p>
-      <p>
-        Wenn Ihr Browser Do Not Track (<code>DNT: 1</code>) oder Global Privacy Control (<code
-          >Sec-GPC: 1</code
-        >) sendet, wird Ihr Aufruf nicht gezählt.
-      </p>
-
-      <h2 class="text-xl font-semibold">Widerspruch gegen Zählung und Protokolle</h2>
-      <p>
-        Sie können der Zählung der Seitenaufrufe und den Zugriffsprotokollen jederzeit nach Art. 21
-        DSGVO widersprechen. Schreiben Sie dazu an die oben genannte E-Mail-Adresse. Der Zählung
-        widersprechen Sie außerdem automatisch, indem Sie in Ihrem Browser Do Not Track oder Global
-        Privacy Control aktivieren; diese Website beachtet beide Signale.
+        Sie können den Zugriffsprotokollen jederzeit nach Art. 21 DSGVO widersprechen. Schreiben Sie
+        dazu an die oben genannte E-Mail-Adresse.
       </p>
 
       <h2 class="text-xl font-semibold">Links zu anderen Websites</h2>
@@ -215,53 +170,10 @@ const { locale } = useLanguage()
         abuse. We weighed this interest against your rights and keep the data minimal.
       </p>
 
-      <h2 class="text-xl font-semibold">Page view counting</h2>
+      <h2 class="text-xl font-semibold">Objection to the logs</h2>
       <p>
-        The site counts page views on the server with Umami. We operate Umami ourselves, on our own
-        hardware in Germany. No script runs in your browser for it, no cookie is set and nothing is
-        stored on your device. A view is counted after the server has delivered the page.
-      </p>
-      <p>For a counted view, the following is sent to Umami:</p>
-      <ul class="list-disc pl-6">
-        <li>the page as a route pattern, for example <code>/</code>, not the requested address,</li>
-        <li>
-          the origin of the referring site (protocol, domain and, where present, port, without path
-          and parameters),
-        </li>
-        <li>the first language tag of your browser,</li>
-        <li>the user agent of your browser,</li>
-        <li>
-          your IP address, shortened before it is sent: to its first three bytes for IPv4 and its
-          first six bytes for IPv6.
-        </li>
-      </ul>
-      <p>
-        From the shortened address, Umami derives the country, region and city, and from the user
-        agent the browser and the operating system. From the shortened IP address, the user agent, a
-        secret key and the current month, Umami forms a pseudonymous identifier to group together
-        the page views of one visit. The identifier changes every month. The full IP address and the
-        full user agent are not stored, only the information derived from them (country, region,
-        city, browser, operating system) together with the pseudonymous identifier. The shortening
-        makes the city less accurate. A query string, a token or an identifier in the requested
-        address does not leave the server.
-      </p>
-      <p>
-        The statistics data is deleted after 14 months. The legal basis is Art. 6(1)(f) GDPR. Our
-        legitimate interest is to understand how the site is used. We weighed this interest against
-        your rights and keep the data minimal.
-      </p>
-      <p>
-        If your browser sends Do Not Track (<code>DNT: 1</code>) or Global Privacy Control (<code
-          >Sec-GPC: 1</code
-        >), your view is not counted.
-      </p>
-
-      <h2 class="text-xl font-semibold">Objection to counting and logs</h2>
-      <p>
-        You can object to the page view counting and to the access logs at any time under Art. 21
-        GDPR. To do so, write to the email address above. You also object to the counting
-        automatically by activating Do Not Track or Global Privacy Control in your browser; this
-        site honours both signals.
+        You can object to the access logs at any time under Art. 21 GDPR. To do so, write to the
+        email address above.
       </p>
 
       <h2 class="text-xl font-semibold">Links to other websites</h2>

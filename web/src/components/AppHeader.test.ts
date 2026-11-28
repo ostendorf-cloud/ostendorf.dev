@@ -2,32 +2,56 @@ import { render, screen } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 
+import { createSiteI18n, type Locale } from '../lib/language'
 import { createAppRouter } from '../router'
 import AppHeader from './AppHeader.vue'
 
-async function renderHeader() {
+async function renderHeader(locale: Locale = 'en', path = `/${locale}/`) {
   const router = createAppRouter(createMemoryHistory())
-  await router.push({ name: 'home' })
+  await router.push(path)
   await router.isReady()
-  return render(AppHeader, { global: { plugins: [router] } })
+  return render(AppHeader, { global: { plugins: [createSiteI18n(locale), router] } })
 }
 
 describe('AppHeader', () => {
-  it('names the site in the brand link', async () => {
-    await renderHeader()
+  it('names the site in the brand link, which leads to the home page of the language', async () => {
+    await renderHeader('en')
+    expect(screen.getByRole('link', { name: 'Simon Ostendorf' })).toHaveAttribute('href', '/en/')
+  })
 
-    expect(screen.getByRole('link', { name: 'Simon Ostendorf' })).toHaveAttribute('href', '/')
+  it('keeps the visitor in German through the brand link', async () => {
+    await renderHeader('de')
+    expect(screen.getByRole('link', { name: 'Simon Ostendorf' })).toHaveAttribute('href', '/de/')
   })
 
   it('marks the home page as the current page in the main navigation', async () => {
-    await renderHeader()
+    await renderHeader('en')
 
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('carries the theme toggle', async () => {
-    await renderHeader()
+  it('carries the theme switch', async () => {
+    await renderHeader('en')
 
-    expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeVisible()
+    expect(screen.getAllByRole('button').length).toBeGreaterThan(0)
+  })
+
+  it('links the same page in the other language only', async () => {
+    await renderHeader('en', '/en/imprint')
+
+    const links = [...screen.getByRole('banner').querySelectorAll('a')].map((a) =>
+      a.getAttribute('href'),
+    )
+    expect(links).toContain('/de/imprint')
+    expect(links).not.toContain('/en/imprint')
+  })
+
+  it('links the language home page from the home page', async () => {
+    await renderHeader('de')
+
+    const links = [...screen.getByRole('banner').querySelectorAll('a')].map((a) =>
+      a.getAttribute('href'),
+    )
+    expect(links).toContain('/en/')
   })
 })

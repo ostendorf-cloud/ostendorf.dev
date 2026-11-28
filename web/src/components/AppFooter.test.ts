@@ -6,7 +6,7 @@ import AppFooter from './AppFooter.vue'
 
 describe('AppFooter', () => {
   it('carries a copyright note for the current year', () => {
-    render(AppFooter)
+    render(AppFooter, { global: { plugins: [createSiteI18n('en')] } })
 
     expect(screen.getByText(`© ${new Date().getFullYear()} Simon Ostendorf`)).toBeVisible()
   })
@@ -15,7 +15,7 @@ describe('AppFooter', () => {
   // other two sites, so this footer deliberately carries none of its
   // own.
   it('carries no link to a sibling site, only the legal pages', () => {
-    render(AppFooter)
+    render(AppFooter, { global: { plugins: [createSiteI18n('en')] } })
 
     const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
     expect(hrefs).toEqual(['/en/imprint', '/en/privacy'])

@@ -1,48 +1,60 @@
 import { describe, expect, it } from 'vitest'
 
+import { SUPPORTED_LOCALES } from './language'
 import { routeTable } from './routeTable'
-import { canonical, descriptions, NOT_FOUND, path, titles } from './seo'
+import {
+  canonical,
+  descriptions,
+  fullTitle,
+  headLinks,
+  isIndexable,
+  NOT_FOUND,
+  ogLocale,
+  pageMeta,
+  path,
+  titles,
+} from './seo'
 
 // titles and descriptions are kept separate from routes.json
 // deliberately (see seo.ts), which only stays safe as long as this test
 // fails the moment the two lists disagree: a route with no entry, or an
-// entry for a name that is not a real route.
+// entry for a name that is not a real route, in any language.
 
-describe('titles', () => {
+describe.each(SUPPORTED_LOCALES)('titles in %s', (locale) => {
   const wantNames = new Set([...routeTable.map((entry) => entry.name), NOT_FOUND])
 
   it.each(routeTable)('has a title for routes.json entry $name', (entry) => {
-    expect(titles[entry.name]).toBeDefined()
+    expect(titles[locale][entry.name]).toBeTruthy()
   })
 
   it('has a title for the 404 page', () => {
-    expect(titles[NOT_FOUND]).toBeDefined()
+    expect(titles[locale][NOT_FOUND]).toBeTruthy()
   })
 
   it('has no title for a name that is not a real route', () => {
-    for (const name of Object.keys(titles)) {
+    for (const name of Object.keys(titles[locale])) {
       expect(wantNames.has(name), `titles names "${name}", which is not a real route`).toBe(true)
     }
   })
 
   it('carries exactly one title per real route plus the 404 page', () => {
-    expect(Object.keys(titles)).toHaveLength(wantNames.size)
+    expect(Object.keys(titles[locale])).toHaveLength(wantNames.size)
   })
 })
 
-describe('descriptions', () => {
+describe.each(SUPPORTED_LOCALES)('descriptions in %s', (locale) => {
   const wantNames = new Set([...routeTable.map((entry) => entry.name), NOT_FOUND])
 
   it.each(routeTable)('has a description for routes.json entry $name', (entry) => {
-    expect(descriptions[entry.name]).toBeDefined()
+    expect(descriptions[locale][entry.name]).toBeTruthy()
   })
 
   it('has a description for the 404 page', () => {
-    expect(descriptions[NOT_FOUND]).toBeDefined()
+    expect(descriptions[locale][NOT_FOUND]).toBeTruthy()
   })
 
   it('has no description for a name that is not a real route', () => {
-    for (const name of Object.keys(descriptions)) {
+    for (const name of Object.keys(descriptions[locale])) {
       expect(wantNames.has(name), `descriptions names "${name}", which is not a real route`).toBe(
         true,
       )
@@ -50,28 +62,54 @@ describe('descriptions', () => {
   })
 
   it('carries exactly one description per real route plus the 404 page', () => {
-    expect(Object.keys(descriptions)).toHaveLength(wantNames.size)
+    expect(Object.keys(descriptions[locale])).toHaveLength(wantNames.size)
   })
 })
 
 describe('path and canonical', () => {
-  it.each(routeTable)('resolves routes.json entry $name to its own slug', (entry) => {
-    const want = entry.slug === '' ? '/' : entry.exact ? `/${entry.slug}` : `/${entry.slug}/`
-    expect(path(entry.name)).toBe(want)
-  })
-
-  it.each(routeTable)(
-    'builds a canonical URL for routes.json entry $name without throwing',
-    (entry) => {
-      expect(() => canonical(entry.name)).not.toThrow()
+  it.each(SUPPORTED_LOCALES)(
+    'resolves the home page under /%s/ with a trailing slash',
+    (locale) => {
+      expect(path(locale, 'home')).toBe(`/${locale}/`)
     },
   )
 
-  it('resolves the 404 page to the root path', () => {
-    expect(path(NOT_FOUND)).toBe('/')
+  it.each(SUPPORTED_LOCALES)('resolves the legal pages under /%s/ without one', (locale) => {
+    expect(path(locale, 'imprint')).toBe(`/${locale}/imprint`)
+    expect(path(locale, 'privacy')).toBe(`/${locale}/privacy`)
   })
 
-  it('builds a canonical URL for the 404 page without throwing', () => {
-    expect(() => canonical(NOT_FOUND)).not.toThrow()
+  it.each(routeTable)('builds a canonical URL for routes.json entry $name', (entry) => {
+    expect(canonical('en', entry.name)).toBe(`https://ostendorf.dev${path('en', entry.name)}`)
+  })
+
+  it('resolves the 404 page to the language home', () => {
+    expect(path('de', NOT_FOUND)).toBe('/de/')
+  })
+})
+
+describe('headLinks', () => {
+  it('writes a canonical and an alternate per language for an indexable page', () => {
+    const links = headLinks('en', 'imprint')
+    expect(links).toContain('rel="canonical" href="https://ostendorf.dev/en/imprint"')
+    expect(links).toContain('hreflang="de" href="https://ostendorf.dev/de/imprint"')
+    expect(links).toContain('hreflang="en" href="https://ostendorf.dev/en/imprint"')
+  })
+
+  it('writes nothing for the 404 page', () => {
+    expect(headLinks('en', NOT_FOUND)).toBe('')
+    expect(isIndexable(NOT_FOUND)).toBe(false)
+  })
+})
+
+describe('page meta', () => {
+  it('maps the language to an Open Graph locale', () => {
+    expect(ogLocale('de')).toBe('de_DE')
+    expect(ogLocale('en')).toBe('en_US')
+  })
+
+  it('names the site in every title but the home title', () => {
+    expect(fullTitle('home', pageMeta('en', 'home'))).toBe('Simon Ostendorf')
+    expect(fullTitle('imprint', pageMeta('de', 'imprint'))).toBe('Impressum – Simon Ostendorf')
   })
 })

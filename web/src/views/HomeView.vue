@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { GovuePage } from '@ostendorf-cloud/govue'
+import { GovuePage, useLanguage } from '@ostendorf-cloud/govue'
+
+// Both languages in one file, like the legal views: every language is its
+// own prerendered page, and the profile links below are the same in both.
+const { locale } = useLanguage()
 
 interface ProfileLink {
   label: string
@@ -31,7 +35,7 @@ const links: ProfileLink[] = [
 <template>
   <GovuePage title="Simon Ostendorf">
     <p class="text-text">
-      DevOps &amp; Cloud Engineer at
+      {{ locale === 'de' ? 'DevOps & Cloud Engineer bei' : 'DevOps & Cloud Engineer at' }}
       <a
         href="https://stackmeister.com"
         rel="noopener noreferrer"
@@ -39,7 +43,11 @@ const links: ProfileLink[] = [
         >Stackmeister</a
       >.
     </p>
-    <p class="text-text-muted">
+    <p v-if="locale === 'de'" class="text-text-muted">
+      Dies ist die Entwicklerseite von Simon Ostendorf: Projekte, Fähigkeiten und ein
+      Kontaktformular sind in Arbeit. Bis dahin erreichen Sie mich über die Links unten.
+    </p>
+    <p v-else class="text-text-muted">
       This is the developer site of Simon Ostendorf: projects, skills and a contact form are on
       their way. The links below reach me in the meantime.
     </p>

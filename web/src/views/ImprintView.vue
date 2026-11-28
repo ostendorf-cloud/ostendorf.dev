@@ -12,7 +12,7 @@ const { locale } = useLanguage()
 </script>
 
 <template>
-  <GovueLegalPage page="imprint" :skip-link="false" back-href="/">
+  <GovueLegalPage page="imprint" :skip-link="false" :back-href="`/${locale}/`">
     <div v-if="locale === 'de'" class="flex flex-col gap-4 text-text">
       <p>
         {{ operator.name }}<br />

@@ -72,24 +72,19 @@ describe('legal pages', () => {
     }
   })
 
-  it('states the page view counting fields in both languages', async () => {
-    for (const [locale, needles] of [
-      [
-        'de',
-        ['Umami', 'verkürzt', 'kein Cookie', 'Land, Region und Stadt', 'Do Not Track', 'Sec-GPC'],
-      ],
-      [
-        'en',
-        ['Umami', 'shortened', 'no cookie', 'country, region and city', 'Do Not Track', 'Sec-GPC'],
-      ],
-    ] as const) {
-      const { container, unmount } = await renderAt(`/${locale}/privacy`, locale)
-      for (const needle of needles) {
-        expect(container.textContent).toContain(needle)
+  // The frontend image has no egress, so it counts nothing and the privacy
+  // text must not claim it does.
+  it.each(['de', 'en'] as const)(
+    'names no page view counting in the %s privacy text',
+    async (locale) => {
+      const { container } = await renderAt(`/${locale}/privacy`, locale)
+      const text = (container.textContent ?? '').replace(/\s+/g, ' ')
+
+      for (const banned of ['Umami', 'Do Not Track', 'Sec-GPC', '14 Monaten', '14 months']) {
+        expect(text).not.toContain(banned)
       }
-      unmount()
-    }
-  })
+    },
+  )
 
   it('states own hardware and names no hosting provider, without the old hedging', async () => {
     for (const [locale, own, gone] of [
@@ -111,8 +106,8 @@ describe('legal pages', () => {
   })
 
   it.each([
-    ['de', ['nach 30 Tagen', 'nach 14 Monaten', 'Art. 6 Abs. 1 lit. f DSGVO']],
-    ['en', ['after 30 days', 'after 14 months', 'Art. 6(1)(f) GDPR']],
+    ['de', ['nach 30 Tagen', 'Art. 6 Abs. 1 lit. f DSGVO']],
+    ['en', ['after 30 days', 'Art. 6(1)(f) GDPR']],
   ] as const)('states retention and legal basis in %s', async (locale, needles) => {
     const { container } = await renderAt(`/${locale}/privacy`, locale)
     const text = (container.textContent ?? '').replace(/\s+/g, ' ')
@@ -126,7 +121,6 @@ describe('legal pages', () => {
       'de',
       [
         'Unser berechtigtes Interesse ist der sichere Betrieb der Website, die Analyse von Fehlern und die Abwehr von Missbrauch.',
-        'Unser berechtigtes Interesse ist, zu verstehen, wie die Website genutzt wird.',
       ],
       'Wir haben dieses Interesse gegen Ihre Rechte abgewogen und halten die Daten gering.',
     ],
@@ -134,19 +128,18 @@ describe('legal pages', () => {
       'en',
       [
         'Our legitimate interest is the secure operation of the site, the analysis of errors and the defence against abuse.',
-        'Our legitimate interest is to understand how the site is used.',
       ],
       'We weighed this interest against your rights and keep the data minimal.',
     ],
   ] as const)(
-    'states one interest per purpose and the weighing in %s',
+    'states the interest of the logs and the weighing once in %s',
     async (locale, purposes, weighing) => {
       const { container } = await renderAt(`/${locale}/privacy`, locale)
       const text = (container.textContent ?? '').replace(/\s+/g, ' ')
       for (const purpose of purposes) {
         expect(text).toContain(purpose)
       }
-      expect(text.split(weighing)).toHaveLength(3)
+      expect(text.split(weighing)).toHaveLength(2)
     },
   )
 
@@ -265,27 +258,14 @@ describe('legal pages', () => {
   )
 
   it.each([
-    ['de', 'Protokoll, Domain und gegebenenfalls Port', 'pseudonyme Kennung', 'Art. 21 DSGVO'],
-    ['en', 'protocol, domain and, where present, port', 'pseudonymous identifier', 'Art. 21 GDPR'],
-  ] as const)(
-    'states the referrer port, the pseudonym and the objection in %s',
-    async (locale, ...needles) => {
-      const { container } = await renderAt(`/${locale}/privacy`, locale)
-      const text = (container.textContent ?? '').replace(/\s+/g, ' ')
-      for (const needle of needles) {
-        expect(text).toContain(needle)
-      }
-    },
-  )
-
-  it.each([
-    ['de', 'Die Kennung wechselt jeden Monat.', 'deshalb'],
-    ['en', 'The identifier changes every month.', 'therefore'],
-  ] as const)('states the monthly identifier plainly in %s', async (locale, stated, gone) => {
+    ['de', 'Art. 21 DSGVO', 'Widerspruch gegen die Protokolle'],
+    ['en', 'Art. 21 GDPR', 'Objection to the logs'],
+  ] as const)('states the objection to the logs in %s', async (locale, ...needles) => {
     const { container } = await renderAt(`/${locale}/privacy`, locale)
     const text = (container.textContent ?? '').replace(/\s+/g, ' ')
-    expect(text).toContain(stated)
-    expect(text).not.toContain(gone)
+    for (const needle of needles) {
+      expect(text).toContain(needle)
+    }
   })
 
   it.each([
