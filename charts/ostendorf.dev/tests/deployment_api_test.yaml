@@ -1,0 +1,158 @@
+suite: API workload with default values
+templates:
+  - templates/deployment-api.yaml
+  - templates/service-api.yaml
+  - templates/serviceaccount-api.yaml
+tests:
+  - it: renders exactly one Deployment named after the API
+    template: templates/deployment-api.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Deployment
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-dev-api
+
+  - it: renders one replica by default
+    template: templates/deployment-api.yaml
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+
+  - it: runs the API image, tagged with the chart's app version
+    template: templates/deployment-api.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].name
+          value: api
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/ostendorf-cloud/ostendorf-dev-api:0.1.0
+
+  - it: runs as the distroless nonroot uid/gid with a read-only root filesystem
+    template: templates/deployment-api.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 65532
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.template.spec.securityContext.seccompProfile.type
+          value: RuntimeDefault
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.capabilities.drop[0]
+          value: ALL
+
+  - it: probes healthz and readyz on the admin port, never the public one
+    template: templates/deployment-api.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /healthz
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.port
+          value: admin
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /readyz
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.port
+          value: admin
+      - isNull:
+          path: spec.template.spec.containers[0].startupProbe
+
+  - it: exposes both the public and the admin container port
+    template: templates/deployment-api.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].ports[0].containerPort
+          value: 8080
+      - equal:
+          path: spec.template.spec.containers[0].ports[1].name
+          value: admin
+      - equal:
+          path: spec.template.spec.containers[0].ports[1].containerPort
+          value: 8081
+
+  - it: always sets resource requests
+    template: templates/deployment-api.yaml
+    asserts:
+      - isNotNull:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+      - isNotNull:
+          path: spec.template.spec.containers[0].resources.requests.memory
+
+  - it: sets the standard app.kubernetes.io labels with the api component, distinct from the frontend's
+    template: templates/deployment-api.yaml
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: ostendorf-dev-api
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: api
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-dev-api
+            app.kubernetes.io/instance: RELEASE-NAME
+
+  - it: never auto-mounts the ServiceAccount token onto the pod
+    template: templates/deployment-api.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+
+  - it: renders no environment at all by default
+    template: templates/deployment-api.yaml
+    asserts:
+      - isNull:
+          path: spec.template.spec.containers[0].env
+
+  - it: renders a ClusterIP Service with both ports, selecting the API's pods
+    template: templates/service-api.yaml
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-dev-api
+      - equal:
+          path: spec.type
+          value: ClusterIP
+      - equal:
+          path: spec.ports[0].port
+          value: 8080
+      - equal:
+          path: spec.ports[1].name
+          value: admin
+      - equal:
+          path: spec.ports[1].port
+          value: 8081
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/name: ostendorf-dev-api
+            app.kubernetes.io/instance: RELEASE-NAME
+
+  - it: creates a ServiceAccount that never auto-mounts its token
+    template: templates/serviceaccount-api.yaml
+    asserts:
+      - isKind:
+          of: ServiceAccount
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-dev-api
+      - equal:
+          path: automountServiceAccountToken
+          value: false

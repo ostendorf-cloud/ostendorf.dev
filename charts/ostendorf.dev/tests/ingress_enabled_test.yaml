@@ -8,9 +8,6 @@ set:
     className: nginx
     hosts:
       - host: ostendorf.dev
-        paths:
-          - path: /
-            pathType: Prefix
 tests:
   - it: renders one Ingress for the configured host
     template: templates/ingress.yaml
@@ -20,31 +17,83 @@ tests:
       - isKind:
           of: Ingress
       - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-dev
+      - equal:
           path: spec.ingressClassName
           value: nginx
       - equal:
           path: spec.rules[0].host
           value: ostendorf.dev
+
+  - it: sends /api to the API and everything else to the frontend
+    template: templates/ingress.yaml
+    asserts:
+      - lengthEqual:
+          path: spec.rules[0].http.paths
+          count: 2
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /api
+      - equal:
+          path: spec.rules[0].http.paths[0].pathType
+          value: Prefix
       - equal:
           path: spec.rules[0].http.paths[0].backend.service.name
-          value: RELEASE-NAME-ostendorf-dev
+          value: RELEASE-NAME-ostendorf-dev-api
       - equal:
           path: spec.rules[0].http.paths[0].backend.service.port.number
           value: 8080
+      - equal:
+          path: spec.rules[0].http.paths[1].path
+          value: /
+      - equal:
+          path: spec.rules[0].http.paths[1].pathType
+          value: Prefix
+      - equal:
+          path: spec.rules[0].http.paths[1].backend.service.name
+          value: RELEASE-NAME-ostendorf-dev-frontend
+      - equal:
+          path: spec.rules[0].http.paths[1].backend.service.port.number
+          value: 8080
 
-  - it: routes only the public port, never govue's admin listener, even when the two differ from their defaults
+  - it: routes only the public ports, never an admin listener, even when the ports differ from their defaults
     template: templates/ingress.yaml
     set:
-      service:
-        port: 9000
-        adminPort: 9001
+      frontend:
+        service:
+          port: 9000
+          adminPort: 9001
+      api:
+        service:
+          port: 9100
+          adminPort: 9101
     asserts:
       - equal:
           path: spec.rules[0].http.paths[0].backend.service.port.number
+          value: 9100
+      - equal:
+          path: spec.rules[0].http.paths[1].backend.service.port.number
           value: 9000
       - notEqual:
           path: spec.rules[0].http.paths[0].backend.service.port.number
+          value: 9101
+      - notEqual:
+          path: spec.rules[0].http.paths[1].backend.service.port.number
           value: 9001
+
+  - it: carries the TLS block on the Ingress itself
+    template: templates/ingress.yaml
+    set:
+      ingress:
+        tls:
+          - secretName: ostendorf-dev-tls
+            hosts:
+              - ostendorf.dev
+    asserts:
+      - equal:
+          path: spec.tls[0].secretName
+          value: ostendorf-dev-tls
 
   - it: renders no HTTPRoute when ingress is the chosen route
     template: templates/httproute.yaml

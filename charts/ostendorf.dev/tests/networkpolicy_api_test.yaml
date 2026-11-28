@@ -1,0 +1,115 @@
+suite: API NetworkPolicy
+templates:
+  - templates/networkpolicy-api.yaml
+set:
+  api:
+    networkPolicy:
+      enabled: true
+      ingressController:
+        namespaceSelector:
+          kubernetes.io/metadata.name: ingress-nginx
+        podSelector:
+          app.kubernetes.io/name: ingress-nginx
+tests:
+  - it: renders nothing by default, since api.networkPolicy.enabled defaults to false
+    set:
+      api:
+        networkPolicy:
+          enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders once enabled, named after the API and selecting only the API's pods
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: NetworkPolicy
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-dev-api
+      - equal:
+          path: spec.podSelector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-dev-api
+            app.kubernetes.io/instance: RELEASE-NAME
+      - equal:
+          path: spec.policyTypes
+          value:
+            - Ingress
+            - Egress
+
+  - it: fails the render without the ingress controller's namespaceSelector
+    set:
+      api:
+        networkPolicy:
+          ingressController:
+            namespaceSelector: null
+    asserts:
+      - failedTemplate:
+          errorPattern: "api.networkPolicy.ingressController.namespaceSelector is required when api.networkPolicy.enabled is true"
+
+  - it: admits the http port from the ingress controller only
+    asserts:
+      - lengthEqual:
+          path: spec.ingress
+          count: 1
+      - equal:
+          path: spec.ingress[0]
+          value:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: ingress-nginx
+                podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: ingress-nginx
+            ports:
+              - protocol: TCP
+                port: 8080
+
+  - it: admits the admin port from the metrics selector when one is set
+    set:
+      api:
+        networkPolicy:
+          metrics:
+            podSelector:
+              app.kubernetes.io/name: prometheus
+    asserts:
+      - equal:
+          path: spec.ingress[1]
+          value:
+            from:
+              - podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: prometheus
+            ports:
+              - protocol: TCP
+                port: 8081
+
+  - it: allows DNS egress only, to kube-dns by default, even with Umami configured
+    set:
+      config:
+        umami:
+          url: https://umami.example.test
+          websiteId: 0f1e2d3c-4b5a-4968-8776-655443322110
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 1
+      - equal:
+          path: spec.egress[0]
+          value:
+            ports:
+              - protocol: UDP
+                port: 53
+              - protocol: TCP
+                port: 53
+            to:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: kube-system
+                podSelector:
+                  matchLabels:
+                    k8s-app: kube-dns

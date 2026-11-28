@@ -1,6 +1,7 @@
 {{/*
-The ingress/httpRoute mutual-exclusion guard lives in templates/deployment.yaml,
-which always renders: see that file for why it is not duplicated here.
+The ingress/httpRoute mutual-exclusion guard lives in
+templates/deployment-frontend.yaml, which always renders: see that file for why
+it is not duplicated here.
 */}}
 {{- if .Values.httpRoute.enabled -}}
 {{- if not .Values.httpRoute.parentRefs.name -}}
@@ -14,7 +15,7 @@ kind: HTTPRoute
 metadata:
   name: {{ include "ostendorf-dev.fullname" . }}
   labels:
-    {{- include "ostendorf-dev.labels" . | nindent 4 }}
+    {{- include "ostendorf-dev.release.labels" . | nindent 4 }}
   {{- with .Values.httpRoute.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
@@ -30,8 +31,23 @@ spec:
   hostnames:
     {{- toYaml . | nindent 4 }}
   {{- end }}
+  # The routing is fixed, not values-driven: /api is the API's, every other
+  # path is the frontend's. The Gateway API picks the longest matching prefix,
+  # so /api wins over / whatever the order. Only the http ports are ever
+  # routed, never an admin port.
   rules:
-    - backendRefs:
-        - name: {{ include "ostendorf-dev.fullname" . }}
-          port: {{ .Values.service.port }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      backendRefs:
+        - name: {{ include "ostendorf-dev.api.fullname" . }}
+          port: {{ .Values.api.service.port }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ include "ostendorf-dev.frontend.fullname" . }}
+          port: {{ .Values.frontend.service.port }}
 {{- end -}}

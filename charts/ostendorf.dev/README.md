@@ -1,7 +1,14 @@
 # ostendorf-dev
 
 Installs [ostendorf.dev](https://github.com/ostendorf-cloud/ostendorf.dev) on a Kubernetes
-cluster.
+cluster. The site is two workloads released under one tag and deployed together:
+
+- The frontend serves the prerendered pages and the single page application.
+- The API serves everything under `/api`.
+
+Each workload has its own `Deployment`, `Service`, `ServiceAccount` and optional
+`NetworkPolicy`. One `Ingress` or `HTTPRoute` routes `/api` to the API and every other path to
+the frontend, so both share one origin and the browser needs no CORS.
 
 ## Prerequisites
 
@@ -9,6 +16,8 @@ cluster.
 - Only if `httpRoute.enabled` is set: the Gateway API CRDs and a running `Gateway` with a
   listener that allows this release's namespace. See "External routing" below; this chart
   ships neither.
+- Only if a `NetworkPolicy` is enabled: a CNI that enforces `NetworkPolicy`. On any other
+  cluster the objects render and do nothing, with no error or warning.
 
 ## Installing
 
@@ -29,29 +38,38 @@ or pull it without installing:
 helm pull oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev --version <version>
 ```
 
+The two images are `ghcr.io/ostendorf-cloud/ostendorf-dev-frontend` and
+`ghcr.io/ostendorf-cloud/ostendorf-dev-api`. Both default to the chart's `appVersion` as tag.
+
 ## Health, readiness and metrics
 
-`/healthz`, `/readyz` and `/metrics` are served on a second, administrative listener
-(`service.adminPort`, default `8081`), never on the public `service.port`:
-`templates/deployment.yaml`'s `startupProbe`, `livenessProbe` and `readinessProbe` all point at
-the `admin` container port, and `templates/ingress.yaml` and `templates/httproute.yaml` only ever
-route to `service.port`. A `ServiceMonitor` or `PodMonitor` (not part of this chart) can scrape
-`service.adminPort` directly, in-cluster.
+`/healthz`, `/readyz` and `/metrics` are served on a second, administrative listener of each
+workload (`<workload>.service.adminPort`, default `8081`), never on the public
+`<workload>.service.port`. The probes in `templates/deployment-frontend.yaml` and
+`templates/deployment-api.yaml` point at the `admin` container port. `templates/ingress.yaml`
+and `templates/httproute.yaml` only ever route to the public ports. A `ServiceMonitor` or
+`PodMonitor` (not part of this chart) can scrape the admin port directly, in-cluster.
 
 ## External routing
 
-This chart reaches external traffic to its own `Service` two ways, chosen by
+This chart reaches external traffic to its own `Service` objects two ways, chosen by
 `ingress.enabled` and `httpRoute.enabled`. Both default to `false`: a default install creates
 neither, reachable only from inside the cluster, until one is deliberately turned on. They are
 mutually exclusive: turning both on fails the install or upgrade with a readable message
-naming which one to turn off, enforced once in `templates/deployment.yaml`, the one template
-that always renders regardless of which routing flag is set.
+naming which one to turn off, enforced once in `templates/deployment-frontend.yaml`, the one
+template that always renders regardless of which routing flag is set.
+
+The routing is fixed, not values-driven:
+
+- The prefix `/api` goes to the API `Service` on `api.service.port`.
+- Every other path goes to the frontend `Service` on `frontend.service.port`.
+- An admin port is never routed.
+- The longest matching prefix wins, so the order of the two rules does not matter.
 
 ### Ingress
 
-Set `ingress.enabled: true`. `ingress.hosts` names the host and path rules, and `ingress.tls`
-carries the certificate configuration directly on the `Ingress` object: this chart owns that
-configuration.
+Set `ingress.enabled: true`. `ingress.hosts` names the hosts, and `ingress.tls` carries the
+certificate configuration directly on the `Ingress` object: this chart owns that configuration.
 
 ### Gateway API HTTPRoute
 
@@ -72,24 +90,45 @@ Unlike `Ingress`, an `HTTPRoute` carries no `tls` field of its own. TLS terminat
 `httpRoute.hostnames` only has to match a hostname the listener itself already serves for
 traffic to reach this `HTTPRoute` at all.
 
-Routing itself is fixed to this chart's own `Service`, on `service.port`, never
-`service.adminPort`: no values-driven way to add a second backend or a per-path rule, the same
-single-backend assumption `ingress.hosts` already makes. An `HTTPRoute` rule with no `matches`
-defaults to a `/` prefix match per the Gateway API spec, the same default an `Ingress` with one
-`/` path rule gives, so this chart's `HTTPRoute` sets none explicitly.
+## NetworkPolicy
+
+Each workload has its own `NetworkPolicy`, `frontend.networkPolicy` and `api.networkPolicy`.
+Both default to `enabled: false`, because the policy cannot render without the namespace of
+your ingress controller or `Gateway`, and no default fits every cluster. Enabled, a policy
+denies all other ingress and egress for its pods.
+
+- Ingress to the public port comes from `<workload>.networkPolicy.ingressController` only.
+  `namespaceSelector` is required and the render fails without it.
+- Ingress to the admin port comes from `<workload>.networkPolicy.metrics`, when either of its
+  selectors is set. With both empty only the node's own kubelet probes reach it.
+- Egress for DNS goes to kube-dns in `kube-system` on port 53 over UDP and TCP.
+  `<workload>.networkPolicy.dns` replaces that destination. Null both selectors for a rule on
+  port 53 to any destination.
+- The frontend also needs egress to Umami while `config.umami.url` is set, because page views
+  are counted on the server. `frontend.networkPolicy.umami` names the destination with a
+  `cidr`, a `namespaceSelector` or a `podSelector`, and the render fails when all three are
+  empty. `port` is the port the Umami URL names, `443` by default.
+- The API reaches nothing yet, so it gets the DNS rule only.
 
 ## Values
 
-See `values.yaml` for the full, commented list. The ones most deployments touch:
+See `values.yaml` for the full, commented list. The `frontend` and `api` blocks have the same
+shape. The ones most deployments touch:
 
 | Key | Description | Default |
 | --- | --- | --- |
-| `image.repository` | Container image | `ghcr.io/ostendorf-cloud/ostendorf.dev` |
-| `image.tag` | Image tag | `.Chart.AppVersion` |
-| `replicaCount` | Pod replicas | `1` |
-| `service.port` | Public Service and container port, the only one `Ingress`/`HTTPRoute` ever route to | `8080` |
-| `service.adminPort` | govue's admin listener: health, readiness and metrics, in-cluster only | `8081` |
+| `frontend.image.repository` | Frontend image | `ghcr.io/ostendorf-cloud/ostendorf-dev-frontend` |
+| `api.image.repository` | API image | `ghcr.io/ostendorf-cloud/ostendorf-dev-api` |
+| `<workload>.image.tag` | Image tag | `.Chart.AppVersion` |
+| `<workload>.replicaCount` | Pod replicas. The page rate limit is per pod, so several frontend replicas weaken it. | `1` |
+| `<workload>.service.port` | Public `Service` and container port, the only one `Ingress`/`HTTPRoute` ever route to | `8080` |
+| `<workload>.service.adminPort` | govue's admin listener: health, readiness and metrics, in-cluster only | `8081` |
+| `<workload>.resources` | Pod resource requests and limits | see `values.yaml` |
+| `<workload>.networkPolicy.enabled` | Create the `NetworkPolicy`; see "NetworkPolicy" above | `false` |
+| `<workload>.networkPolicy.ingressController` | Namespace and pods of the ingress controller or `Gateway`. `namespaceSelector` is required when enabled. | `{}` |
+| `frontend.networkPolicy.umami` | Egress destination for Umami, required when enabled and `config.umami.url` is set | `{}` and port `443` |
 | `ingress.enabled` | Create an `Ingress`. Mutually exclusive with `httpRoute.enabled`; see "External routing" above. | `false` |
+| `ingress.hosts` | Hosts of the `Ingress`. The paths are fixed. | `[{host: ostendorf.dev}]` |
 | `ingress.annotations` | Annotations for the `Ingress` | `{}` |
 | `ingress.tls` | TLS configuration for the `Ingress` | `[]` |
 | `httpRoute.enabled` | Create a Gateway API `HTTPRoute`. Mutually exclusive with `ingress.enabled`; see "External routing" above. | `false` |
@@ -98,22 +137,28 @@ See `values.yaml` for the full, commented list. The ones most deployments touch:
 | `httpRoute.parentRefs.name` | Name of the `Gateway` to attach to. Required when `httpRoute.enabled` is true | `""` |
 | `httpRoute.parentRefs.namespace` | Namespace the `Gateway` lives in. Required when `httpRoute.enabled` is true; see "External routing" above for why this has no same-namespace fallback | `""` |
 | `httpRoute.parentRefs.sectionName` | Specific listener on the `Gateway` to attach to, when it exposes more than one | `""` |
-| `config.umami.url` | `UMAMI_URL`: base URL of the Umami instance. Not a secret. Page views are counted only when this and `config.umami.websiteId` are both set; one alone fails the start. See `docs/analytics.md` in the repository. | `""` |
-| `config.umami.websiteId` | `UMAMI_WEBSITE_ID`: UUID of the website in Umami. Not a secret. | `""` |
-| `config.trustedProxyCidrs` | `TRUSTED_PROXIES`: CIDRs of the `Ingress` controller or `Gateway` in front. Without it every request comes from the proxy and nothing is counted. | `""` |
-| `resources` | Pod resource requests/limits | see `values.yaml` |
+| `config.umami.url` | `UMAMI_URL` of the frontend: base URL of the Umami instance. Not a secret. Page views are counted only when this and `config.umami.websiteId` are both set; one alone fails the start. See `docs/analytics.md` in the repository. | `""` |
+| `config.umami.websiteId` | `UMAMI_WEBSITE_ID` of the frontend: UUID of the website in Umami. Not a secret. | `""` |
+| `config.trustedProxyCidrs` | `TRUSTED_PROXIES` of both workloads: CIDRs of the `Ingress` controller or `Gateway` in front. Without it every request comes from the proxy and nothing is counted. | `""` |
 
 ### Page view counting notes
 
+- Only the frontend counts page views. The API receives no Umami variable.
 - The chart does not expose `UMAMI_TIMEOUT` and `UMAMI_QUEUE_SIZE` (defaults 5s and 256). They
   are listed in the repository's `.env.example` only.
 - `values.schema.json` accepts `http://` or `https://` for `config.umami.url` and does not
   restrict the host. The application is stricter and refuses to start with plain `http` unless
   the host is `localhost`, a loopback address or a name inside the cluster. Use `https` otherwise.
+- The chart never sets `FRONTEND_DEV_API_PROXY`. That variable points the frontend at a
+  development API for a developer's machine and must never exist in a cluster.
 
 ## Upgrading
 
-No breaking change has shipped yet; `Chart.yaml`'s `version` tracks that going forward.
+The values layout changed from one flat workload to a `frontend` and an `api` block, and the
+single image `ghcr.io/ostendorf-cloud/ostendorf.dev` is gone. A values file written for the
+single workload must move `image`, `replicaCount`, `service`, `resources` and the probes under
+`frontend` and `api`. `ingress.hosts[].paths` is gone, since the paths are fixed. No release of
+the old layout has shipped, so no installed release breaks.
 
 ## Uninstalling
 
@@ -121,31 +166,31 @@ No breaking change has shipped yet; `Chart.yaml`'s `version` tracks that going f
 helm uninstall ostendorf-dev
 ```
 
-Removes the `Deployment`, `Service`, `ServiceAccount`, and the `Ingress` or `HTTPRoute`,
-whichever was enabled, all created by this same chart.
+Removes both `Deployment` objects, both `Service` and `ServiceAccount` objects, the
+`NetworkPolicy` objects and the `Ingress` or `HTTPRoute`, whichever was enabled, all created by
+this same chart. Nothing stays behind.
 
 ## Verification
 
 This chart is verified with:
 
-- `helm lint`, over the default values and the documented ingress-enabled and httpRoute-enabled
-  combinations. `helm lint` never propagates a template's `fail` call; it logs it at INFO and
-  still exits zero, so it covers a values mistake schema validation would catch, not this
-  chart's own render-time guard.
-- `helm template`, for the same combinations as `helm lint` above, and for the must-fail set:
-  one combination per render-time guard in `templates/deployment.yaml` and
-  `templates/httproute.yaml`, each asserted to fail with that guard's own message rather than
-  merely to render. `helm lint` cannot stand in for this: see the bullet above.
+- `helm lint`, over the default values and the documented ingress-enabled, httpRoute-enabled
+  and NetworkPolicy-enabled combinations. `helm lint` never propagates a template's `fail`
+  call; it logs it at INFO and still exits zero, so it covers a values mistake schema
+  validation would catch, not this chart's own render-time guards.
+- `helm template`, for the same combinations as `helm lint` above. The render-time guards in
+  `templates/deployment-frontend.yaml`, `templates/httproute.yaml` and both NetworkPolicy
+  templates are asserted by `helm-unittest` below, each to fail with its own message rather
+  than merely to render. `helm lint` cannot stand in for this: see the bullet above.
 - `kubeconform`, against the rendered manifests of the must-succeed combinations. The default
   schema set carries no Gateway API schemas, so an httpRoute-enabled render's `HTTPRoute` is
   validated with a second `-schema-location` added after the default one, pointing at the
   community [CRDs-catalog](https://github.com/datreeio/CRDs-catalog).
 - [`helm-unittest`](https://github.com/helm-unittest/helm-unittest), run with
   `helm unittest charts/ostendorf.dev`; see `mise.toml` for how the plugin is pinned. Its
-  `failedTemplate` suites cover the same render-time guards as the must-fail set above,
-  independently: both have to agree before a guard counts as checked.
+  `failedTemplate` suites cover every render-time guard.
 
-`task lint:helm` and `task validate:kubeconform` hold the must-succeed and must-fail `--set`
-combinations; `task test:helm` runs `helm-unittest` separately. Each has its own job in CI. A
+`task lint:helm` and `task validate:kubeconform` hold the must-succeed `--set` combinations;
+`task test:helm` runs `helm-unittest` separately. Each has its own job in CI. A
 live end-to-end install into a real cluster is a separate, tracked follow-up, not part of this
 chart's static verification.

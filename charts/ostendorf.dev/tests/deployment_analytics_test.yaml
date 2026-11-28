@@ -1,13 +1,16 @@
-suite: deployment page view counting configuration
+suite: page view counting and proxy configuration
 templates:
-  - templates/deployment.yaml
+  - templates/deployment-frontend.yaml
+  - templates/deployment-api.yaml
 tests:
-  - it: renders no environment at all by default, so counting is off
+  - it: renders no environment at all in the frontend by default, so counting is off
+    template: templates/deployment-frontend.yaml
     asserts:
       - isNull:
           path: spec.template.spec.containers[0].env
 
-  - it: renders both Umami variables as plain values when both are set
+  - it: renders both Umami variables as plain values in the frontend when both are set
+    template: templates/deployment-frontend.yaml
     set:
       config:
         umami:
@@ -25,7 +28,32 @@ tests:
             name: UMAMI_WEBSITE_ID
             value: 0a1b2c3d-0000-4000-8000-000000000001
 
-  - it: renders the trusted proxy list when set
+  - it: never renders a Umami variable in the API, which counts nothing
+    template: templates/deployment-api.yaml
+    set:
+      config:
+        umami:
+          url: https://umami.example.test
+          websiteId: 0a1b2c3d-0000-4000-8000-000000000001
+    asserts:
+      - isNull:
+          path: spec.template.spec.containers[0].env
+
+  - it: renders the trusted proxy list in the frontend when set
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        trustedProxyCidrs: 10.0.0.0/8,192.168.1.10
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[0].name
+          value: TRUSTED_PROXIES
+      - equal:
+          path: spec.template.spec.containers[0].env[0].value
+          value: 10.0.0.0/8,192.168.1.10
+
+  - it: renders the same trusted proxy list in the API when set
+    template: templates/deployment-api.yaml
     set:
       config:
         trustedProxyCidrs: 10.0.0.0/8,192.168.1.10
@@ -38,6 +66,7 @@ tests:
           value: 10.0.0.0/8,192.168.1.10
 
   - it: never takes the website id from a secret, since it is not one
+    template: templates/deployment-frontend.yaml
     set:
       config:
         umami:
@@ -48,6 +77,7 @@ tests:
           path: spec.template.spec.containers[0].env[1].valueFrom
 
   - it: rejects a Umami URL that carries credentials
+    template: templates/deployment-frontend.yaml
     set:
       config:
         umami:
@@ -56,6 +86,7 @@ tests:
       - failedTemplate: {}
 
   - it: rejects a website id that is no UUID
+    template: templates/deployment-frontend.yaml
     set:
       config:
         umami:

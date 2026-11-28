@@ -1,6 +1,6 @@
 suite: ingress and httpRoute are mutually exclusive
 templates:
-  - templates/deployment.yaml
+  - templates/deployment-frontend.yaml
 set:
   ingress:
     enabled: true
@@ -16,3 +16,19 @@ tests:
           errorMessage: >-
             ingress.enabled and httpRoute.enabled cannot both be true: pick one external
             route and turn the other off.
+
+  - it: renders with only the Ingress enabled
+    set:
+      httpRoute:
+        enabled: false
+    asserts:
+      - isKind:
+          of: Deployment
+
+  - it: renders with only the HTTPRoute enabled
+    set:
+      ingress:
+        enabled: false
+    asserts:
+      - isKind:
+          of: Deployment

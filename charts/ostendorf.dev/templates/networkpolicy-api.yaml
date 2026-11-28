@@ -1,0 +1,40 @@
+{{- if .Values.api.networkPolicy.enabled -}}
+{{- $np := .Values.api.networkPolicy -}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "ostendorf-dev.api.fullname" . }}
+  labels:
+    {{- include "ostendorf-dev.api.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "ostendorf-dev.api.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # The http port from the ingress controller (or Gateway) only, named by
+    # api.networkPolicy.ingressController, which is required: no default could
+    # fit every cluster. The Ingress routes /api here. No rule admits kubelet
+    # probe traffic: see templates/networkpolicy-frontend.yaml.
+    - from:
+        - {{- include "ostendorf-dev.networkPolicy.ingressControllerPeer" (list $np "api") | nindent 10 }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.api.service.port }}
+    {{- if or ($np.metrics).namespaceSelector ($np.metrics).podSelector }}
+    # The admin port (health, readiness, metrics) from the metrics scraper
+    # only, named by api.networkPolicy.metrics. Left empty, no rule exists and
+    # nothing but the node's own probes reaches the admin port.
+    - from:
+        - {{- include "ostendorf-dev.networkPolicy.peer" (dict "namespaceSelector" $np.metrics.namespaceSelector "podSelector" $np.metrics.podSelector) | nindent 10 }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.api.service.adminPort }}
+    {{- end }}
+  egress:
+    # DNS only: the API reaches nothing else yet. The rule for the cv service
+    # comes with the endpoint that reads it.
+    {{- include "ostendorf-dev.networkPolicy.dnsRule" $np | nindent 4 }}
+{{- end -}}
