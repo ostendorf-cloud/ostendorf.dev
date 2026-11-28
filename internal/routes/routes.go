@@ -5,7 +5,7 @@
 // web/src/lib/routeTable.ts, each build their own list from routes.json,
 // embedded here, instead of restating it: a page added to one side and not
 // the other is no longer possible, because there is only one list left to
-// edit. See AGENTS.md for how each side reads it, and cmd/website's own test
+// edit. See AGENTS.md for how each side reads it, and cmd/frontend's own test
 // for the check that the prerendered output this table describes actually
 // exists.
 package routes
@@ -19,22 +19,19 @@ import (
 //go:embed routes.json
 var tableJSON []byte
 
-// Route is one page the site serves.
+// Route is one page the site serves under every locale.
 type Route struct {
 	// Name identifies the route for a caller that needs a stable key
 	// distinct from Slug, such as the frontend router's route name or its
 	// SEO metadata lookup: Slug alone cannot serve that purpose, because
 	// the home page's slug is empty.
 	Name string `json:"name"`
-	// Slug is the path segment; the home page's slug is empty.
+	// Slug is the path segment after the locale; the home page's slug is
+	// empty.
 	Slug string `json:"slug"`
-	// File is the prerendered file that answers Slug, relative to
-	// cmd/website/prerendered.
+	// File is the prerendered file that answers Slug, relative to one
+	// locale's own directory under cmd/frontend/dist.
 	File string `json:"file"`
-	// Exact serves the page at "/<slug>" without a trailing slash, the
-	// path govue's legal pages and its build check use ("/de/imprint").
-	// Every other route is served at "/<slug>/".
-	Exact bool `json:"exact,omitempty"`
 }
 
 // Load parses the embedded route table.

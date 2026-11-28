@@ -1,7 +1,5 @@
 [
   { "name": "home", "slug": "", "file": "index.html" },
-  { "name": "imprint-de", "slug": "de/imprint", "file": "de/imprint/index.html", "exact": true },
-  { "name": "imprint-en", "slug": "en/imprint", "file": "en/imprint/index.html", "exact": true },
-  { "name": "privacy-de", "slug": "de/privacy", "file": "de/privacy/index.html", "exact": true },
-  { "name": "privacy-en", "slug": "en/privacy", "file": "en/privacy/index.html", "exact": true }
+  { "name": "imprint", "slug": "imprint", "file": "imprint/index.html" },
+  { "name": "privacy", "slug": "privacy", "file": "privacy/index.html" }
 ]
