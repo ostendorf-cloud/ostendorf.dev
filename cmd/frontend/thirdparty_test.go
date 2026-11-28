@@ -11,8 +11,8 @@ import (
 // TestBuiltOutputMakesNoThirdPartyRequest guards the property this site
 // inherited from old_ostendorf.dev, a plain HTML page with no JavaScript
 // and no third party request: see AGENTS.md. It reads the real,
-// generated dist/ and prerendered/ output "task web:build" and
-// "task prerender" wrote, the same bytes a browser is served, rather
+// generated dist/ output "task web:build" and "task prerender" wrote,
+// the same bytes a browser is served, rather
 // than the source that produced them, so a dependency that bakes a
 // third party host into the build (a web font, an icon, an analytics
 // script) fails here instead of only being noticed in production.
@@ -42,7 +42,6 @@ func TestBuiltOutputMakesNoThirdPartyRequest(t *testing.T) {
 	t.Parallel()
 
 	checkHTMLTree(t, distFS, "dist")
-	checkHTMLTree(t, prerenderedFS, "prerendered")
 	checkCSSTree(t, distFS, "dist")
 }
 
