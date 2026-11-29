@@ -49,9 +49,11 @@
   a refresh after expiry. The dependency is a pseudo version until `cv` tags a release.
 - The API serves the data as JSON under `GET /api/cv/{lang}` for `de` and `en`: projects,
   skills, skill categories, tools and certificates, the site view of the document. Contact
-  data, experience and references stay in `cvd`. It answers `503` with `Retry-After: 30` and
-  the error code `unavailable` while it holds no copy, and `503` with `not_configured` when no
-  `cvd` is set. The code lives in `cmd/api` and `cmd/api/internal/content`.
+  data, experience and references stay in `cvd`, and so does every pointer to an experience:
+  a skill's evidence is served for projects and certificates only. The API answers `503` with
+  `Retry-After: 30` and the error code `unavailable` while it holds no copy, and `503` with
+  `not_configured` when no `cvd` is set. The code lives in `cmd/api` and
+  `cmd/api/internal/content`.
 - The Vue pages that show the data fetch it from the API in the browser and show a placeholder
   while the API answers `503`. Static pages (home, uses, legal, 404) stay prerendered through
   `internal/routes` and `task prerender`. The views are for issue 5.
