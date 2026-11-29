@@ -23,18 +23,21 @@ ADR 0001 is the policy. `cmd/api/internal/content` reads the cv document from `c
 the public client of the `cv` module (`github.com/ostendorf-cloud/cv/client`, a pseudo version
 until `cv` tags a release). It is the only code that talks to `cvd`.
 
-- `CVD_URL` is required and has no default: the public name of `cvd` is the operator's
-  decision. `CVD_CACHE_TTL` (default 5m, 1s to 24h) and `CVD_TIMEOUT` (default 5s, 1s to 30s)
-  are optional. None is a secret and `cvd` takes no token.
+- `CVD_URL` is optional and has no default: `cvd` may be reachable only inside the operator's
+  network. Without it the API starts, makes no call and logs that no `cvd` is configured.
+  `CVD_CACHE_TTL` (default 5m, 1s to 24h) and `CVD_TIMEOUT` (default 5s, 1s to 30s) are
+  validated either way. None is a secret and `cvd` takes no token.
 - The store keeps one copy per language and reads on a request, never at start and never on a
   timer. An expired copy is served while one shared refresh runs. A failed read keeps the last
   good copy and waits 30 seconds before the next call, per language.
 - `cv.go` serves the route. It answers the part of the document this site shows, which is
   `projects`, `skills`, `skill_categories` and `tools` with `schema_version` and `language`.
   The contact data, the references and the rest of the document are never served from here.
-- Without any copy the route answers the 503 placeholder: the JSON error shape with code
-  `unavailable` and `Retry-After: 30`. The store logs the failed read once, so the route logs
-  no second error line. Readiness never depends on `cvd`.
+- Without `CVD_URL` the route answers 503 with code `not_configured` and no `Retry-After`,
+  since a retry cannot help. `/healthz` and `/readyz` stay 200.
+- With a `cvd` but without any copy the route answers the 503 placeholder: the JSON error
+  shape with code `unavailable` and `Retry-After: 30`. The store logs the failed read once, so
+  the route logs no second error line. Readiness never depends on `cvd`.
 - The route answers JSON only. The PDF that `cvd` also serves is not used by this site.
 - A change in `cv` reaches the site after the cache lifetime, not after a rebuild.
 
