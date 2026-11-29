@@ -35,6 +35,56 @@ export function cvDocument(language = 'en'): CvDocument {
         languages: [{ name: 'TypeScript', bytes: 10 }],
       },
     ],
+    skill_categories: [
+      { id: 'programming', name: 'Programming', order: 1 },
+      { id: 'platforms', name: 'Platforms', order: null },
+      { id: 'unused', name: 'Unused', order: null },
+    ],
+    skills: [
+      {
+        id: 'bash',
+        name: 'Bash',
+        level: 'working',
+        evidence: [],
+        category: 'programming',
+      },
+      {
+        id: 'go',
+        name: 'Go',
+        level: 'proficient',
+        evidence: [
+          { type: 'project', ref: 'cv' },
+          { type: 'project', ref: 'cv' },
+          { type: 'project', ref: 'ghost' },
+          { type: 'experience', ref: 'some-job' },
+          { type: 'certificate', ref: 'some-cert' },
+        ],
+        category: 'programming',
+      },
+      {
+        // The API encodes the empty evidence of a Go slice as null.
+        id: 'rust',
+        name: 'Rust',
+        level: 'familiar',
+        evidence: null,
+        category: 'programming',
+      },
+      {
+        id: 'k8s',
+        name: 'Kubernetes',
+        level: 'expert',
+        evidence: [{ type: 'project', ref: 'langs' }],
+        category: 'platforms',
+      },
+      { id: 'odd', name: 'Odd level', level: 'wizard', evidence: null, category: 'platforms' },
+      { id: 'lost', name: 'Lost', level: 'working', evidence: null, category: 'gone' },
+    ],
+    tools: [
+      { id: 'tmux', name: 'tmux', group: 'command-line', description: 'Terminal sessions.' },
+      { id: 'mac', name: 'MacBook', group: 'workstation', description: 'The daily machine.' },
+      { id: 'nvim', name: 'Neovim', group: 'command-line', description: '' },
+      { id: 'new', name: 'Gadget', group: 'new-group', description: 'A group of a later release.' },
+    ],
   }
 }
 

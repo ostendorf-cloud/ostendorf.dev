@@ -18,8 +18,8 @@ const router = useRouter()
 const { locale } = useLanguage()
 const copy = useCopy()
 
-// Skills and the uses page each add their own nav item once their own issue
-// lands. A project's own page keeps the Projects item current.
+// The uses page adds its own nav item once its own issue lands. A project's
+// own page keeps the Projects item current.
 const items = computed<NavItem[]>(() => [
   {
     href: router.resolve({ name: 'home', params: { locale: locale.value } }).href,
@@ -30,6 +30,11 @@ const items = computed<NavItem[]>(() => [
     href: router.resolve({ name: 'projects', params: { locale: locale.value } }).href,
     label: copy.value.navProjects,
     current: route.name === 'projects' || route.name === 'project',
+  },
+  {
+    href: router.resolve({ name: 'skills', params: { locale: locale.value } }).href,
+    label: copy.value.navSkills,
+    current: route.name === 'skills',
   },
 ])
 

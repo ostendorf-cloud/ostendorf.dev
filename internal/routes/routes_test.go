@@ -18,6 +18,7 @@ func TestLoadParsesTheCheckedInRouteTable(t *testing.T) {
 		{Name: "home", Slug: "", File: "index.html"},
 		{Name: "projects", Slug: "projects", File: "projects/index.html"},
 		{Name: "project", Slug: "project", File: "project/index.html"},
+		{Name: "skills", Slug: "skills", File: "skills/index.html"},
 		{Name: "imprint", Slug: "imprint", File: "imprint/index.html"},
 		{Name: "privacy", Slug: "privacy", File: "privacy/index.html"},
 	}
