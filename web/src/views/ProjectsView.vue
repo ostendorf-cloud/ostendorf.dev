@@ -30,15 +30,18 @@ usePageMeta('projects', () => pageMeta(locale.value as Locale, 'projects'))
         <ul v-else class="flex flex-col gap-4">
           <li v-for="project in document.projects" :key="project.id">
             <GovueCard as="article" :title="projectName(project)">
-              <ProjectFacts :project="project" />
-              <template #footer>
+              <!-- The link sits in the body, not in the footer: a bare project
+                   has no facts, and a footer under an empty body would leave a
+                   band between the title and the link. -->
+              <div class="flex flex-col gap-3">
+                <ProjectFacts :project="project" />
                 <router-link
-                  class="font-medium text-accent-text underline-offset-2 hover:underline"
+                  class="self-start font-medium text-accent-text underline-offset-2 hover:underline"
                   :to="{ name: 'project', params: { locale }, query: { id: project.id } }"
                 >
                   {{ copy.projectDetails }}<span class="sr-only">: {{ projectName(project) }}</span>
                 </router-link>
-              </template>
+              </div>
             </GovueCard>
           </li>
         </ul>

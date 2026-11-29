@@ -3,11 +3,12 @@ import { computed } from 'vue'
 import { GovueBadge, useLanguage } from '@ostendorf-cloud/govue'
 
 import { useCopy } from '../lib/copy'
-import { languageShares, releaseDate, safeUrl, type CvProject } from '../lib/cv'
+import { hasFacts, languageShares, releaseDate, safeUrl, type CvProject } from '../lib/cv'
 
 // What a project shows on the index and on its own page: the hand written
 // description and what GitHub knows. A part the project has no data for is
-// left out entirely, with no heading and no dash in its place.
+// left out entirely, with no heading and no dash in its place. A project with
+// no part at all renders no element, so the page around it keeps no empty box.
 const props = defineProps<{ project: CvProject }>()
 
 const { locale } = useLanguage()
@@ -29,7 +30,7 @@ const release = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-3">
+  <div v-if="hasFacts(project)" class="flex flex-col gap-3">
     <p v-if="description" class="text-text">{{ description }}</p>
 
     <dl v-if="shares.length > 0 || release" class="flex flex-col gap-2 text-sm">

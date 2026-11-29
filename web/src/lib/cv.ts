@@ -101,6 +101,17 @@ export function languageShares(project: CvProject): { name: string; percent: num
   return languages.map((l) => ({ name: l.name, percent: Math.round((l.bytes / total) * 100) }))
 }
 
+/** hasFacts is true when a project has anything for ProjectFacts to show: a
+ *  description, language data or a release. A page that places the facts
+ *  asks first, so a bare project leaves no empty box behind. */
+export function hasFacts(project: CvProject): boolean {
+  return (
+    project.description.trim() !== '' ||
+    languageShares(project).length > 0 ||
+    (project.latest_release?.tag ?? '') !== ''
+  )
+}
+
 /** safeUrl is the url when it is an https address, else undefined, so a
  *  link built from the document can never carry another scheme. */
 export function safeUrl(url: string | null | undefined): string | undefined {
