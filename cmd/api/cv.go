@@ -80,8 +80,7 @@ func cvHandler(docs documentSource) http.Handler {
 // references, stays behind cvd and is never served from here. That includes
 // every pointer to an experience entry: a skill's evidence names projects and
 // certificates only. The keys are those of cvd's document, and the slices
-// are never null, except a skill's evidence, which is null when it has none,
-// as in cvd's document.
+// are never null, a skill's evidence included.
 type cvResponse struct {
 	SchemaVersion   int                    `json:"schema_version"`
 	Language        string                 `json:"language"`
@@ -113,21 +112,18 @@ const (
 
 // servedSkills copies skills and drops the evidence entries of a type the API
 // does not serve. It never writes to its argument, which the store shares with
-// every request. A skill left with no evidence gets a nil list, which encodes
-// as null like a skill that had none from cvd. A skill that had an empty list
-// keeps it.
+// every request. A skill's evidence is always a list, so one left with no
+// entry encodes as [], like one that had none from cvd.
 func servedSkills(skills []client.Skill) []client.Skill {
 	out := make([]client.Skill, len(skills))
 	for i, skill := range skills {
-		if len(skill.Evidence) > 0 {
-			var kept []client.Evidence
-			for _, ev := range skill.Evidence {
-				if ev.Type == evidenceProject || ev.Type == evidenceCertificate {
-					kept = append(kept, ev)
-				}
+		kept := make([]client.Evidence, 0, len(skill.Evidence))
+		for _, ev := range skill.Evidence {
+			if ev.Type == evidenceProject || ev.Type == evidenceCertificate {
+				kept = append(kept, ev)
 			}
-			skill.Evidence = kept
 		}
+		skill.Evidence = kept
 		out[i] = skill
 	}
 	return out

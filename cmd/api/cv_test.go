@@ -165,8 +165,8 @@ func TestNewCVResponseServesProjectAndCertificateEvidenceOnly(t *testing.T) {
 			}},
 			{ID: "experience-only", Evidence: []client.Evidence{{Type: "experience", Ref: "job-1"}}},
 			{ID: "unknown-type", Evidence: []client.Evidence{{Type: "volunteering", Ref: "v"}}},
-			{ID: "none"},
-			{ID: "empty-list", Evidence: []client.Evidence{}},
+			// cvd sends a skill without evidence as an empty list.
+			{ID: "none", Evidence: []client.Evidence{}},
 		},
 	}
 
@@ -174,10 +174,9 @@ func TestNewCVResponseServesProjectAndCertificateEvidenceOnly(t *testing.T) {
 
 	want := map[string][]client.Evidence{
 		"mixed":           {{Type: "project", Ref: "cv"}, {Type: "certificate", Ref: "cka"}},
-		"experience-only": nil,
-		"unknown-type":    nil,
-		"none":            nil,
-		"empty-list":      {},
+		"experience-only": {},
+		"unknown-type":    {},
+		"none":            {},
 	}
 	if len(got.Skills) != len(want) {
 		t.Fatalf("skills = %d, want %d", len(got.Skills), len(want))
@@ -188,7 +187,7 @@ func TestNewCVResponseServesProjectAndCertificateEvidenceOnly(t *testing.T) {
 		}
 	}
 
-	// A skill left with no evidence encodes like one that had none from cvd.
+	// A skill left with no evidence encodes as [] like one that had none from cvd.
 	body, err := json.Marshal(got)
 	if err != nil {
 		t.Fatalf("json.Marshal() error = %v", err)
@@ -206,9 +205,10 @@ func TestNewCVResponseServesProjectAndCertificateEvidenceOnly(t *testing.T) {
 	for _, skill := range decoded.Skills {
 		encoded[skill.ID] = string(skill.Evidence)
 	}
-	if encoded["experience-only"] != encoded["none"] || encoded["none"] != "null" {
-		t.Errorf("evidence of experience-only = %s and none = %s, want both null",
-			encoded["experience-only"], encoded["none"])
+	for _, id := range []string{"none", "experience-only", "unknown-type"} {
+		if encoded[id] != "[]" {
+			t.Errorf("evidence of %s = %s, want []", id, encoded[id])
+		}
 	}
 }
 
