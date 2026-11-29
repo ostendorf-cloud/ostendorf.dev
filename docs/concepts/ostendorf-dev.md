@@ -19,6 +19,8 @@
 - A visitor sees a uses page: setup, tools, homelab.
 - A visitor can send a message through a contact form, delivered over SMTP.
 - A `cvd` outage after one successful read changes no page and fails no probe.
+- The site starts and runs without any `cvd`. Missing cv data shows a placeholder and
+  breaks nothing.
 - No request the site serves causes the visitor's browser to contact any third party, or
   to receive any cookie set by anyone but this site. This includes `cvd`.
 - Project and skill pages stay crawlable without running JavaScript.
@@ -27,8 +29,8 @@
 
 - Editing CV or project description text in this repository. That stays in `cv`.
 - A CMS or an admin UI for content. Content is data read in, not authored here.
-- The changes to the `cv` repository and to `cvd`. They are prerequisites, built there.
-- A page that renders the data (issues 5 and 6) and the PDF download.
+- The changes to the `cv` repository and to `cvd`. They were prerequisites, built there.
+- A page that renders the data (issues 5 and 6) and the PDF download. The API serves JSON only.
 - A background timer, a disk copy of the document, a GitHub call from this site or a token.
 - Matching simon-ostendorf.de's or ostendorf.tech's own design system or copy.
 - Session based features beyond the contact form (no login, no profile).
@@ -41,13 +43,18 @@
 - The API reads the cv document from `cvd` at runtime, server to server, into a cache
   with the last good copy as fallback. [ADR 0001](../adr/0001-read-cv-data-from-cvd-at-runtime.md)
   records the decision and the cache, retry and placeholder policy.
-- Two prerequisites in the `cv` repository come first: GitHub enrichment in `cvd`, and a public
-  Go client package that this site imports. The client ignores unknown keys, refuses only an
-  unknown `schema_version`, and sends `If-None-Match` on a refresh after expiry. The code round
-  of issue 4 waits for both.
+- Two prerequisites in the `cv` repository came first: GitHub enrichment in `cvd`, and a public
+  Go client package, `github.com/ostendorf-cloud/cv/client`, that the API imports. The client
+  ignores unknown keys, refuses only an unknown `schema_version`, and sends `If-None-Match` on
+  a refresh after expiry. The dependency is a pseudo version until `cv` tags a release.
+- The API serves the data as JSON under `GET /api/cv/{lang}` for `de` and `en`: projects,
+  skills, skill categories and tools, the site view of the document. Contact data, experience
+  and references stay in `cvd`. It answers `503` with `Retry-After: 30` and the error code
+  `unavailable` while it holds no copy, and `503` with `not_configured` when no `cvd` is set.
+  The code lives in `cmd/api` and `cmd/api/internal/content`.
 - The Vue pages that show the data fetch it from the API in the browser and show a placeholder
   while the API answers `503`. Static pages (home, uses, legal, 404) stay prerendered through
-  `internal/routes` and `task prerender`. The shape of the data endpoints is for issue 5.
+  `internal/routes` and `task prerender`. The views are for issue 5.
 - Contact form, ported from `ostendorf.tech`/`old_simon-ostendorf.de`, needs pieces this
   scaffold does not have yet:
   - `internal/pow` (challenge issue and verify) and `internal/contact` (validate, build
@@ -77,19 +84,33 @@ Decided by the owner on 2026-11-27. The names follow `internal/apiconfig/config.
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| `CVD_URL` | none | Base URL of `cvd`, no path, no credentials. |
-| `CVD_CACHE_TTL` | `5m` | Age after which a request triggers a refresh. |
+| `CVD_URL` | none, optional | Base URL of `cvd`, no path, no credentials. Empty means no `cvd`. |
+| `CVD_CACHE_TTL` | `5m` | Age after which a request triggers a refresh, 1s to 24h. |
 | `CVD_TIMEOUT` | `5s` | Bound of one call to `cvd`, 1s to 30s as `UMAMI_TIMEOUT`. |
 
-- The chart exposes the three values under `config.cvd` (`url`, `cacheTtl`, `timeout`). It
-  renders each one only when set, as it does for Umami. `values.schema.json` checks the URL.
-- Without `CVD_URL` the site starts, logs one info line and serves the placeholder on the data
-  pages. A local run needs no `cvd`.
-- The placeholder is a short page in the site's shell that says the data is not available
-  yet. Home, uses, legal pages and the probes are unaffected.
-- The site requests `de` and `en` and keeps one copy per language.
+- Only the API reads these. The frontend gets none of them and holds no secret.
+- `cvd` is optional, decided by the owner on 2026-11-29. The site starts and runs without it.
+  The service lives at `cv.ostendorf.systems` and is reachable only inside the owner's local
+  network. That name is one possible value of `CVD_URL`, never a default.
+- The chart exposes the three values under `config.cvd` (`url`, `cacheTtl`, `timeout`). The
+  URL has no default, so the chart names no host. All three render only when the URL is set.
+  `charts/ostendorf.dev/README.md` documents the values.
+- Without `CVD_URL` the API starts, logs that no `cvd` is configured, stays healthy and ready,
+  and makes no call. `GET /api/cv/{lang}` answers `503` with the error code `not_configured`
+  and no `Retry-After`, since a retry cannot help until an operator sets a `cvd`. A `cvd` that
+  is set but gives no copy answers `503` with `unavailable` and `Retry-After: 30`.
+  Once started, a `cvd` that is down never fails a probe.
+- While `config.cvd.url` is set, the API's NetworkPolicy allows egress to DNS and to `cvd`.
+  `api.networkPolicy.cvd` names the destination, see the chart README. Without the URL the
+  policy has no egress rule, since the API calls nothing.
+- The placeholder is the API's `503` answer, whatever its code. The Vue pages turn it, and a
+  network failure, into a short neutral notice in the site's shell. Home, uses, legal pages
+  and the probes are unaffected.
+- The API requests `de` and `en` and keeps one copy per language.
 - The log carries one line per failed read, per refused schema version and per recovery.
-- The privacy page gets one sentence on the server to server call to `cvd`.
+- The privacy page has one paragraph on the server to server call to `cvd`, in German and
+  English. It says the call happens only when the operator configured a `cvd`.
+  `docs/analytics.md` records what the call carries and what the API keeps.
 
 ## Alternatives considered
 
@@ -102,9 +123,6 @@ Decided by the owner on 2026-11-27. The names follow `internal/apiconfig/config.
 
 - The data pages fill in the browser from the API, so a crawler that runs no JavaScript sees
   the shell only. Is that acceptable, or do they need prerendering from the API? Owner: issue 5.
-- What is the final public URL of `cvd`? Owner: the site owner. It sets the chart value.
-- Which host is right, `cv.ostendorf.cloud` (the `cv` chart default) or
-  `cv.ostendorf.systems` (the issue text)? Owner: the site owner.
 - How does `cvd` reload its data without a restart? It reads once at start today. Owner: the
   `cv` repository's sync work, see `cv`'s concept doc.
 - Where do SMTP credentials and the recipient address live operationally (which secret

@@ -1,8 +1,9 @@
-// Command api is the API of ostendorf.dev. It has no endpoint yet: its
-// public listener answers every path with govue's JSON 404, and a second,
-// administrative listener serves /healthz, /readyz and /metrics, reached
-// only from inside the cluster. The pages are served by cmd/frontend, a
-// separate image, and the Ingress routes /api here.
+// Command api is the API of ostendorf.dev. Its public listener serves the cv
+// data under /api/cv/{lang}, read from cvd at runtime (ADR 0001), and
+// answers every other path with govue's JSON 404. A second, administrative
+// listener serves /healthz, /readyz and /metrics, reached only from inside
+// the cluster. The pages are served by cmd/frontend, a separate image, and
+// the Ingress routes /api here.
 package main
 
 import (
@@ -15,6 +16,7 @@ import (
 	"github.com/ostendorf-cloud/govue/httpserver"
 	"github.com/ostendorf-cloud/govue/logging"
 
+	"github.com/ostendorf-cloud/ostendorf.dev/cmd/api/internal/content"
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/apiconfig"
 )
 
@@ -31,7 +33,17 @@ func run() error {
 		return err
 	}
 	logger := logging.New(os.Stdout, cfg.LogLevel)
-	a := newApp(cfg, logger)
+	// The store reads cvd on a request, never at start, so a down cvd does
+	// not stop the API or fail its readiness. Without CVD_URL the store has
+	// no source and the cv route answers 503 not_configured.
+	docs, err := content.FromConfig(cfg.CVD, nil, logger)
+	if err != nil {
+		return err
+	}
+	if cfg.CVD.URL == nil {
+		logger.Info("cvd is not configured, the cv route answers 503")
+	}
+	a := newApp(cfg, logger, docs)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

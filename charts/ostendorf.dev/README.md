@@ -4,7 +4,7 @@ Installs [ostendorf.dev](https://github.com/ostendorf-cloud/ostendorf.dev) on a 
 cluster. The site is two workloads released under one tag and deployed together:
 
 - The frontend serves the prerendered pages and the single page application.
-- The API serves everything under `/api`.
+- The API serves everything under `/api`. It reads the cv data from `cvd` at runtime.
 
 Each workload has its own `Deployment`, `Service`, `ServiceAccount` and optional
 `NetworkPolicy`. One `Ingress` or `HTTPRoute` routes `/api` to the API and every other path to
@@ -24,6 +24,10 @@ the frontend, so both share one origin and the browser needs no CORS.
 ```sh
 helm install ostendorf-dev charts/ostendorf.dev
 ```
+
+`config.cvd.url` is optional. Without it the site installs and runs, and the API's cv route
+answers `503`. To read the cv data from a `cvd`, add `--set config.cvd.url=<base URL of cvd>`.
+See "The cvd address" below.
 
 This chart is also published as an OCI artifact, at
 `oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev`, versioned in lock-step with every release:
@@ -109,7 +113,13 @@ denies all other ingress and egress for its pods.
 - Egress for DNS goes to kube-dns in `kube-system` on port 53 over UDP and TCP.
   `<workload>.networkPolicy.dns` replaces that destination. Null both selectors for a rule on
   port 53 to any destination.
-- The API reaches nothing yet, so it gets the DNS rule only.
+- While `config.cvd.url` is set, the API gets two egress rules: DNS, and `cvd`.
+  `api.networkPolicy.cvd` names the `cvd` destination with a `cidr`, a `namespaceSelector` or a
+  `podSelector`, and the render fails when all three are empty. `port` is the port
+  `config.cvd.url` names, `443` by default. The chart cannot derive the destination from the
+  URL, because a `cvd` outside the cluster is an address and one inside it is a selector.
+- Without `config.cvd.url` the API calls nothing. Its policy then carries no egress rule at
+  all, DNS included, and denies all egress. `api.networkPolicy.cvd` is not needed.
 
 ## Values
 
@@ -128,6 +138,7 @@ shape. The ones most deployments touch:
 | `<workload>.networkPolicy.enabled` | Create the `NetworkPolicy`; see "NetworkPolicy" above | `false` |
 | `<workload>.networkPolicy.ingressController` | Namespace and pods of the ingress controller or `Gateway`. `namespaceSelector` is required when enabled. | `{}` |
 | `frontend.networkPolicy.umami` | Egress destination for Umami, required when enabled and `config.umami.url` is set | `{}` and port `443` |
+| `api.networkPolicy.cvd` | Egress destination for `cvd`, required when enabled and `config.cvd.url` is set | `{}` and port `443` |
 | `ingress.enabled` | Create an `Ingress`. Mutually exclusive with `httpRoute.enabled`; see "External routing" above. | `false` |
 | `ingress.hosts` | Hosts of the `Ingress`. The paths are fixed. | `[{host: ostendorf.dev}]` |
 | `ingress.annotations` | Annotations for the `Ingress` | `{}` |
@@ -140,6 +151,9 @@ shape. The ones most deployments touch:
 | `httpRoute.parentRefs.sectionName` | Specific listener on the `Gateway` to attach to, when it exposes more than one | `""` |
 | `config.umami.url` | `UMAMI_URL` of the frontend: base URL of the Umami instance. Not a secret. Page views are counted only when this and `config.umami.websiteId` are both set; one alone fails the start. See `docs/analytics.md` in the repository. | `""` |
 | `config.umami.websiteId` | `UMAMI_WEBSITE_ID` of the frontend: UUID of the website in Umami. Not a secret. | `""` |
+| `config.cvd.url` | `CVD_URL` of the API: base URL of `cvd`. Optional, no default. Empty renders no `CVD_URL` and no `cvd` egress rule. Not a secret. | `""` |
+| `config.cvd.cacheTtl` | `CVD_CACHE_TTL` of the API: Go duration after which a request triggers a refresh, 1s to 24h. Empty keeps the application default. Rendered only with `config.cvd.url`. | `""` (5m) |
+| `config.cvd.timeout` | `CVD_TIMEOUT` of the API: Go duration bounding one call to `cvd`, 1s to 30s. Empty keeps the application default. Rendered only with `config.cvd.url`. | `""` (5s) |
 | `config.trustedProxyCidrs` | `TRUSTED_PROXIES` of both workloads: CIDRs of the `Ingress` controller or `Gateway` in front. Without it every request comes from the proxy and nothing is counted. | `""` |
 
 ### Page view counting notes
@@ -152,6 +166,27 @@ shape. The ones most deployments touch:
   the host is `localhost`, a loopback address or a name inside the cluster. Use `https` otherwise.
 - The chart never sets `FRONTEND_DEV_API_PROXY`. That variable points the frontend at a
   development API for a developer's machine and must never exist in a cluster.
+
+### The cvd address
+
+- `config.cvd.url` is the base URL of `cvd`, the service of the `cv` repository. Only the API
+  reads it. The frontend gets no `cvd` variable.
+- It is optional, and the chart names no host. The address of `cvd` is the operator's
+  decision, and a `cvd` may be reachable only inside the operator's own network.
+- While it is empty, the chart renders no `CVD_URL`, no `CVD_CACHE_TTL`, no `CVD_TIMEOUT` and
+  no `cvd` egress rule. The API still starts and stays ready. Its cv route answers `503` with
+  the error code `not_configured` and no `Retry-After`, and the site shows no cv data.
+- It is not a secret. `cvd` takes no token and the API holds no secret.
+- `values.schema.json` and the application both accept `http://` or `https://` without
+  credentials, query or fragment. Use `https` for a `cvd` outside the cluster.
+- The API reads `cvd` on a request, never at start. A down `cvd` neither stops the API nor
+  fails its readiness probe. A configured `cvd` that gave no copy yet makes the route answer
+  `503` with the error code `unavailable` and `Retry-After: 30`. See
+  `docs/adr/0001-read-cv-data-from-cvd-at-runtime.md`.
+- With `api.networkPolicy.enabled` and `config.cvd.url` set, also set
+  `api.networkPolicy.cvd`: see "NetworkPolicy".
+- `task lint:helm` and `task validate:kubeconform` render both without and with a
+  placeholder address.
 
 ## Upgrading
 

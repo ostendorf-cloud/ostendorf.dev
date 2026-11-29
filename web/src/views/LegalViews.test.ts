@@ -72,8 +72,7 @@ describe('legal pages', () => {
     }
   })
 
-  // The frontend image has no egress, so it counts nothing and the privacy
-  // text must not claim it does.
+  // The privacy text states no page view counting, so it must not claim any.
   it.each(['de', 'en'] as const)(
     'names no page view counting in the %s privacy text',
     async (locale) => {
@@ -85,6 +84,70 @@ describe('legal pages', () => {
       }
     },
   )
+
+  it('states the server to server call for the cv content in both languages', async () => {
+    for (const [locale, needle] of [
+      ['de', 'von Server zu Server'],
+      ['en', 'from server to server'],
+    ] as const) {
+      const { container, unmount } = await renderAt(`/${locale}/privacy`, locale)
+      expect(container.textContent).toContain(needle)
+      unmount()
+    }
+  })
+
+  it('states that the cv call needs a configured service, in both languages', async () => {
+    for (const [locale, needle] of [
+      ['de', 'nur, wenn wir einen solchen Dienst eingerichtet haben'],
+      ['en', 'only if we have set up such a service'],
+    ] as const) {
+      const { container, unmount } = await renderAt(`/${locale}/privacy`, locale)
+      expect(container.textContent?.replace(/\s+/g, ' ')).toContain(needle)
+      unmount()
+    }
+  })
+
+  // The call also carries what an HTTP client adds on its own (Accept, Host, the
+  // Go User-Agent, Accept-Encoding), so the text must not claim "only" the
+  // language and the ETag, and must name the read trigger and the stale copy.
+  it('qualifies what the cv call carries and states its trigger and stale copy', async () => {
+    for (const [locale, needles, gone] of [
+      [
+        'de',
+        [
+          'Außer den technisch üblichen Bestandteilen einer HTTP-Anfrage enthält er nur die gewünschte Sprache',
+          'Nichts davon stammt von Ihnen',
+          'Ein Besuch kann einen Abruf auslösen',
+          'wann eine Anfrage einging, nicht, wer sie gestellt hat',
+          'meldet er einen Fehler oder sendet er ein unbrauchbares Dokument',
+          'die zuletzt abgerufene Kopie',
+        ],
+        ['Er enthält nur die gewünschte Sprache'],
+      ],
+      [
+        'en',
+        [
+          'Besides the technically usual parts of an HTTP request, it carries only the requested language',
+          'None of it comes from you',
+          'A visit can trigger a call',
+          'when a request came in, not who made it',
+          'reports an error or sends an unusable document',
+          'the last copy it loaded',
+        ],
+        ['It carries only the requested language'],
+      ],
+    ] as const) {
+      const { container, unmount } = await renderAt(`/${locale}/privacy`, locale)
+      const text = (container.textContent ?? '').replace(/\s+/g, ' ')
+      for (const needle of needles) {
+        expect(text).toContain(needle)
+      }
+      for (const phrase of gone) {
+        expect(text).not.toContain(phrase)
+      }
+      unmount()
+    }
+  })
 
   it('states own hardware and names no hosting provider, without the old hedging', async () => {
     for (const [locale, own, gone] of [

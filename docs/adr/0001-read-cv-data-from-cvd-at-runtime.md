@@ -1,6 +1,6 @@
 # 0001 Read the cv data from cvd at runtime
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-27
 - Concept: [ostendorf.dev content](../concepts/ostendorf-dev.md)
 
@@ -15,6 +15,8 @@
   data once at start.
 - This site runs as one replica. A copy held in its process is lost at a restart.
 - The visitor's browser must never contact `cvd` or any other third party.
+- The owner decided on 2026-11-29 that `cvd` is optional. It lives at `cv.ostendorf.systems`,
+  reachable only inside the owner's local network. The site must start and run without it.
 
 ## Decision
 
@@ -23,6 +25,9 @@ document from `cvd` on request into an in-memory cache, one entry per language, 
 last good copy when `cvd` fails. The Vue frontend renders the data pages from the API in the
 browser. The policy is:
 
+- `CVD_URL` is optional and has no default. Without it the API starts, makes no call and
+  answers `503` with the error code `not_configured` and no `Retry-After`. Readiness stays
+  green and the Vue pages show the same placeholder.
 - Fetch on request, no timer. The first request after the cache expired triggers one refresh,
   and concurrent requests share it. A request that finds an expired copy serves it and does
   not wait.

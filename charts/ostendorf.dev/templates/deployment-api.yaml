@@ -1,7 +1,8 @@
-# The API: serves under /api. It has no endpoint yet and answers a JSON 404.
-# It holds no secret yet, so this Deployment references no Secret. The frontend
-# lives in templates/deployment-frontend.yaml. Both images share one version tag
-# and are deployed together.
+# The API: serves the cv data under /api, read from cvd at runtime (ADR 0001).
+# cvd is optional: see config.cvd.url. It holds no secret, since cvd takes no
+# token, so this Deployment references
+# no Secret. The frontend lives in templates/deployment-frontend.yaml. Both
+# images share one version tag and are deployed together.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -50,10 +51,30 @@ spec:
             - name: admin
               containerPort: {{ .Values.api.service.adminPort }}
               protocol: TCP
-          {{- if .Values.config.trustedProxyCidrs }}
+          {{- if or .Values.config.cvd.url .Values.config.trustedProxyCidrs }}
           env:
+            # cvd is optional and has no default: its address is the operator's
+            # decision. Without config.cvd.url no cvd variable renders, the API
+            # starts anyway and its cv route answers 503 not_configured. The
+            # cache lifetime and the timeout mean nothing without a cvd, so
+            # they render only with the address. None of the three cvd values
+            # is a secret, cvd takes no token.
+            {{- with .Values.config.cvd.url }}
+            - name: CVD_URL
+              value: {{ . | quote }}
+            {{- with $.Values.config.cvd.cacheTtl }}
+            - name: CVD_CACHE_TTL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $.Values.config.cvd.timeout }}
+            - name: CVD_TIMEOUT
+              value: {{ . | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.config.trustedProxyCidrs }}
             - name: TRUSTED_PROXIES
               value: {{ .Values.config.trustedProxyCidrs | quote }}
+            {{- end }}
           {{- end }}
           {{- if .Values.api.startupProbe.enabled }}
           startupProbe:

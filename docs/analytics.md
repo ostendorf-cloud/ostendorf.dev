@@ -92,9 +92,30 @@ The start logs once whether counting is on, and warns when it is on with `TRUSTE
 Behind an Ingress or a Gateway, `TRUSTED_PROXIES` must name the proxy range. Without it every
 request comes from the proxy, which is a private address, and nothing is counted. In the Helm
 chart the values are `config.umami.url`, `config.umami.websiteId` and `config.trustedProxyCidrs`.
-The chart passes the Umami values to the frontend only. The API gets `TRUSTED_PROXIES` and
-nothing else, and the frontend's NetworkPolicy allows Umami egress while `config.umami.url` is
-set.
+The chart passes the Umami values to the frontend only. The API gets `TRUSTED_PROXIES` and its
+own `CVD_` values, never a Umami value, and the frontend's NetworkPolicy allows Umami egress
+while `config.umami.url` is set.
+
+## The cv data read
+
+The API reads the cv data from `cvd` at runtime (ADR 0001), but only when the operator set
+`CVD_URL`. This is not page view counting, and the privacy text states it in one paragraph, in
+the section on the operation of the site.
+
+- Without `CVD_URL` the API makes no call at all. The cv route answers `503` with the error
+  code `not_configured`, and the site shows no cv data. The privacy text says so.
+- The call goes from the API to `cvd`, server to server. The browser contacts no other server.
+- The call carries no data about the visitor: not the IP address, the user agent, the referrer
+  or a cookie of the visitor's request. The API sends a plain `GET` with the query `lang=de` or
+  `lang=en`, the header `Accept: application/json` and, once it holds a copy, the entity tag of
+  that copy in `If-None-Match`. The Go HTTP library adds its own default headers, for example
+  its `User-Agent`. `cvd` sees the address of the API server as the sender.
+- The API reads on a request, not per visitor. One read serves every visitor until the copy
+  expires.
+- The API sends no token, since `cvd` takes none.
+- The API keeps the decoded document of each language, its entity tag and the time of the read
+  in process memory. It writes no file, and a restart loses the copy. While a read fails it
+  serves the last good copy. The copy holds no data about visitors.
 
 ## Wiring rule
 

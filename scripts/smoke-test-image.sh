@@ -37,12 +37,17 @@ trap cleanup EXIT
 # ALLOW_PLAIN_HTTP matches docker-compose.yaml's own local run: this script
 # talks to the container directly over plain HTTP, with nothing terminating
 # TLS in front of it, unlike the chart's own default.
+#
+# The API starts without CVD_URL, since cvd is optional. The smoke test sets
+# none, so the API holds no cv source and answers the 503 not_configured
+# placeholder, which also proves the image runs with no cvd at all.
+env_args=(--env "ALLOW_PLAIN_HTTP=true")
 docker run \
   --detach \
   --name "$container" \
   --publish "127.0.0.1:8080:8080" \
   --publish "127.0.0.1:8081:8081" \
-  --env "ALLOW_PLAIN_HTTP=true" \
+  "${env_args[@]}" \
   "$image" >/dev/null
 
 # wait_for_health polls /healthz on the admin listener for up to
@@ -118,12 +123,18 @@ case "$kind" in
     assert_status "/api/v1/anything" "404"
     ;;
   api)
-    # The API has no endpoint yet and serves no page: every path, under /api
-    # or not, is govue's JSON 404.
+    # The API serves no page: every path but the cv route, under /api or not,
+    # is govue's JSON 404.
     assert_status "/api/v1/anything" "404"
     assert_contains "/api/v1/anything" "\"error\""
     assert_status "/en/" "404"
     assert_status "/sitemap.xml" "404"
+    # The cv route knows only de and en. With no cvd configured a known
+    # language answers the 503 placeholder, and readiness stays 200 above
+    # because it never depends on cvd.
+    assert_status "/api/cv/fr" "404"
+    assert_status "/api/cv/de" "503"
+    assert_contains "/api/cv/de" "\"not_configured\""
     ;;
 esac
 

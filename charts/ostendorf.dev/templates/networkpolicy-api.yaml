@@ -33,8 +33,33 @@ spec:
         - protocol: TCP
           port: {{ .Values.api.service.adminPort }}
     {{- end }}
+  {{- if not .Values.config.cvd.url }}
+  # No cvd is configured (config.cvd.url is empty), so the API calls nothing
+  # and needs neither DNS nor a cvd rule: the empty list denies all egress.
+  egress: []
+  {{- else }}
   egress:
-    # DNS only: the API reaches nothing else yet. The rule for the cv service
-    # comes with the endpoint that reads it.
+    # DNS, so the API can resolve the cvd host; see api.networkPolicy.dns in
+    # values.yaml.
     {{- include "ostendorf-dev.networkPolicy.dnsRule" $np | nindent 4 }}
+    # cvd itself, the one service the API reads. Its destination is
+    # api.networkPolicy.cvd, required while config.cvd.url is set: a cvd
+    # outside the cluster is an address, one inside it is a selector, and
+    # this chart cannot derive either from config.cvd.url.
+    {{- $cvd := $np.cvd | default dict }}
+    {{- if not (or $cvd.cidr $cvd.namespaceSelector $cvd.podSelector) }}
+    {{ fail "api.networkPolicy.cvd needs a cidr, a namespaceSelector or a podSelector when api.networkPolicy.enabled is true and config.cvd.url is set: the API would reach no cv data without an egress rule for cvd." }}
+    {{- end }}
+    - ports:
+        - protocol: TCP
+          port: {{ $cvd.port }}
+      to:
+        {{- if $cvd.cidr }}
+        - ipBlock:
+            cidr: {{ $cvd.cidr | quote }}
+        {{- end }}
+        {{- if or $cvd.namespaceSelector $cvd.podSelector }}
+        - {{- include "ostendorf-dev.networkPolicy.peer" (dict "namespaceSelector" $cvd.namespaceSelector "podSelector" $cvd.podSelector) | nindent 10 }}
+        {{- end }}
+  {{- end }}
 {{- end -}}

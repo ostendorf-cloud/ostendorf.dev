@@ -3,6 +3,7 @@ templates:
   - templates/deployment-api.yaml
   - templates/service-api.yaml
   - templates/serviceaccount-api.yaml
+  - templates/deployment-frontend.yaml
 tests:
   - it: renders exactly one Deployment named after the API
     template: templates/deployment-api.yaml
@@ -115,11 +116,77 @@ tests:
           path: spec.template.spec.automountServiceAccountToken
           value: false
 
-  - it: renders no environment at all by default
+  - it: renders cleanly without config.cvd.url and sets no cvd variable
     template: templates/deployment-api.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isNull:
+          path: spec.template.spec.containers[0].env
+
+  - it: renders no cvd variable without config.cvd.url, even with a cache lifetime and a timeout
+    template: templates/deployment-api.yaml
+    set:
+      config:
+        cvd:
+          cacheTtl: 90s
+          timeout: 2s
     asserts:
       - isNull:
           path: spec.template.spec.containers[0].env
+
+  - it: renders only CVD_URL once config.cvd.url is set
+    template: templates/deployment-api.yaml
+    set:
+      config:
+        cvd:
+          url: https://cvd.example.test
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - name: CVD_URL
+              value: https://cvd.example.test
+
+  - it: renders the cache lifetime and the timeout when they are set with the address
+    template: templates/deployment-api.yaml
+    set:
+      config:
+        cvd:
+          url: https://cvd.example.test
+          cacheTtl: 90s
+          timeout: 2s
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CVD_CACHE_TTL
+            value: 90s
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CVD_TIMEOUT
+            value: 2s
+
+  - it: never renders a cvd variable in the frontend, which reads nothing from cvd
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        cvd:
+          url: https://cvd.example.test
+    asserts:
+      - isNull:
+          path: spec.template.spec.containers[0].env
+
+  - it: never references a Secret, since cvd takes no token
+    template: templates/deployment-api.yaml
+    set:
+      config:
+        cvd:
+          url: https://cvd.example.test
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].env[0].valueFrom
 
   - it: renders a ClusterIP Service with both ports, selecting the API's pods
     template: templates/service-api.yaml

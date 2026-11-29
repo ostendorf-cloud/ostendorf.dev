@@ -145,8 +145,8 @@ frontend:
   tolerations: []
   affinity: {}
 
-# The API: it reads the cv data and serves it under /api. It has no endpoint
-# yet and answers a JSON 404 on every path. It holds no secret yet.
+# The API: it reads the cv data from cvd (config.cvd, optional) and serves it
+# under /api. It holds no secret: cvd takes no token.
 api:
   replicaCount: 1
 
@@ -191,9 +191,10 @@ api:
     adminPort: 8081
 
   # The API's NetworkPolicy; see templates/networkpolicy-api.yaml. Defaults to
-  # false for the reason given at frontend.networkPolicy. Egress is DNS only:
-  # the API reaches nothing yet. The rule for the cv service comes with the
-  # endpoint that reads it.
+  # false for the reason given at frontend.networkPolicy. Egress is DNS and
+  # cvd, the one service the API reads, and only while config.cvd.url is set:
+  # without it the policy denies all egress. Enabled with config.cvd.url set,
+  # the policy needs networkPolicy.cvd below.
   networkPolicy:
     enabled: false
     # Same shape and meaning as frontend.networkPolicy.ingressController.
@@ -204,12 +205,23 @@ api:
     metrics:
       namespaceSelector: {}
       podSelector: {}
-    # Same as frontend.networkPolicy.dns.
+    # Same as frontend.networkPolicy.dns. The rule exists so the API can
+    # resolve the cvd host.
     dns:
       namespaceSelector:
         kubernetes.io/metadata.name: kube-system
       podSelector:
         k8s-app: kube-dns
+    # Egress to cvd, required (a cidr, a namespaceSelector or a podSelector)
+    # when enabled and config.cvd.url is set. cidr is for a cvd outside the cluster, the selectors for
+    # one inside it (both given renders both destinations). port is the port
+    # config.cvd.url names: 443 for https, 80 for plain http, or the
+    # Service's own.
+    cvd:
+      cidr: ""
+      namespaceSelector: {}
+      podSelector: {}
+      port: 443
 
   resources:
     requests:
@@ -313,3 +325,20 @@ config:
     url: ""
     # UMAMI_WEBSITE_ID: the website's UUID in Umami.
     websiteId: ""
+  # The cv service the API reads at runtime (ADR 0001), read by the API only.
+  # None of these values is a secret: cvd takes no token.
+  cvd:
+    # CVD_URL: base URL of cvd. Optional, and empty by default on purpose:
+    # the address is the operator's decision, so the chart names no host.
+    # Empty renders no cvd variable and no cvd egress rule. The API then
+    # starts and its cv route answers 503 not_configured. A cvd may be
+    # reachable only inside the operator's own network.
+    url: ""
+    # CVD_CACHE_TTL: Go duration after which a request triggers a refresh.
+    # Empty keeps the application default of 5m (allowed 1s to 24h). Rendered
+    # only while url is set.
+    cacheTtl: ""
+    # CVD_TIMEOUT: Go duration bounding one call to cvd. Empty keeps the
+    # application default of 5s (allowed 1s to 30s). Rendered only while url
+    # is set.
+    timeout: ""

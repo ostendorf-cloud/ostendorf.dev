@@ -1,6 +1,6 @@
 # 0002 Split the site into two images
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-28
 - Concept: [ostendorf.dev content](../concepts/ostendorf-dev.md)
 

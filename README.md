@@ -8,7 +8,8 @@ Two Go services, released and deployed together:
 
 - The frontend serves a Vue 3 single page application built on the organisation's own `govue`
   framework, prerendered per page under `/en/` and `/de/`.
-- The API serves everything under `/api`. It has no endpoint yet.
+- The API serves everything under `/api`. Its one endpoint, `GET /api/cv/{lang}`, serves the cv
+  data read from an optional `cvd` service.
 
 This milestone ships one placeholder page carrying the real contact and profile links from the
 predecessor link page; projects, skills and a contact form are later milestones, see
@@ -41,6 +42,10 @@ through `ADDR` and `ADMIN_ADDR`, so run the two on different ports on one machin
 
 - `UMAMI_URL` and `UMAMI_WEBSITE_ID` turn on server side page view counting. Both or neither.
 - `TRUSTED_PROXIES` names the proxies in front of the service, so the client address is known.
+- `CVD_URL` is the base URL of a `cvd`, the cv service. It has no default. Without it the API
+  starts, calls nothing and answers `GET /api/cv/{lang}` with `503` and the error code
+  `not_configured`. The site runs without cv data. `CVD_CACHE_TTL` and `CVD_TIMEOUT` tune a
+  configured `cvd`.
 
 What is counted, and what is not, is in `docs/analytics.md`.
 

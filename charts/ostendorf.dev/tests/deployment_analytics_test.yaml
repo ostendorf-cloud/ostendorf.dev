@@ -2,6 +2,12 @@ suite: page view counting and proxy configuration
 templates:
   - templates/deployment-frontend.yaml
   - templates/deployment-api.yaml
+# The API cases below assert on the API's env list, which exists only while
+# config.cvd.url or a trusted proxy list is set.
+set:
+  config:
+    cvd:
+      url: https://cvd.example.test
 tests:
   - it: renders no environment at all in the frontend by default, so counting is off
     template: templates/deployment-frontend.yaml
@@ -36,8 +42,16 @@ tests:
           url: https://umami.example.test
           websiteId: 0a1b2c3d-0000-4000-8000-000000000001
     asserts:
-      - isNull:
+      - notContains:
           path: spec.template.spec.containers[0].env
+          content:
+            name: UMAMI_URL
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: UMAMI_WEBSITE_ID
+          any: true
 
   - it: renders the trusted proxy list in the frontend when set
     template: templates/deployment-frontend.yaml
@@ -58,12 +72,11 @@ tests:
       config:
         trustedProxyCidrs: 10.0.0.0/8,192.168.1.10
     asserts:
-      - equal:
-          path: spec.template.spec.containers[0].env[0].name
-          value: TRUSTED_PROXIES
-      - equal:
-          path: spec.template.spec.containers[0].env[0].value
-          value: 10.0.0.0/8,192.168.1.10
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+            value: 10.0.0.0/8,192.168.1.10
 
   - it: never takes the website id from a secret, since it is not one
     template: templates/deployment-frontend.yaml
