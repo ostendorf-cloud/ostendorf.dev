@@ -1,7 +1,7 @@
-# The API: serves under /api. It has no endpoint yet and answers a JSON 404.
-# It holds no secret yet, so this Deployment references no Secret. The frontend
-# lives in templates/deployment-frontend.yaml. Both images share one version tag
-# and are deployed together.
+# The API: serves the cv data under /api, read from cvd at runtime (ADR 0001).
+# It holds no secret, since cvd takes no token, so this Deployment references
+# no Secret. The frontend lives in templates/deployment-frontend.yaml. Both
+# images share one version tag and are deployed together.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -50,11 +50,24 @@ spec:
             - name: admin
               containerPort: {{ .Values.api.service.adminPort }}
               protocol: TCP
-          {{- if .Values.config.trustedProxyCidrs }}
           env:
+            # CVD_URL is required and has no default: the public name of cvd is
+            # the operator's decision, and the API refuses to start without it.
+            # None of the three cvd values is a secret, cvd takes no token.
+            - name: CVD_URL
+              value: {{ required "config.cvd.url is required: it is the base URL of cvd, the service the API reads the cv data from (ADR 0001). The chart has no default, since the public name is not fixed." .Values.config.cvd.url | quote }}
+            {{- with .Values.config.cvd.cacheTtl }}
+            - name: CVD_CACHE_TTL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.config.cvd.timeout }}
+            - name: CVD_TIMEOUT
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if .Values.config.trustedProxyCidrs }}
             - name: TRUSTED_PROXIES
               value: {{ .Values.config.trustedProxyCidrs | quote }}
-          {{- end }}
+            {{- end }}
           {{- if .Values.api.startupProbe.enabled }}
           startupProbe:
             httpGet:

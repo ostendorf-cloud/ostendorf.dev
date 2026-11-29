@@ -6,6 +6,11 @@ suite: the chart never sets FRONTEND_DEV_API_PROXY
 templates:
   - templates/deployment-frontend.yaml
   - templates/deployment-api.yaml
+# The API Deployment cannot render without config.cvd.url.
+set:
+  config:
+    cvd:
+      url: https://cvd.example.test
 tests:
   - it: is absent with the default values
     asserts:
@@ -45,6 +50,8 @@ tests:
           ingressController:
             namespaceSelector:
               kubernetes.io/metadata.name: ingress-nginx
+          cvd:
+            cidr: 198.51.100.0/24
     asserts:
       - notContains:
           path: spec.template.spec.containers[0].env

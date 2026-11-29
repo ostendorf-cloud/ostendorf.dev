@@ -3,6 +3,12 @@ templates:
   - templates/deployment-api.yaml
   - templates/service-api.yaml
   - templates/serviceaccount-api.yaml
+  - templates/deployment-frontend.yaml
+# The API Deployment cannot render without config.cvd.url.
+set:
+  config:
+    cvd:
+      url: https://cvd.example.test
 tests:
   - it: renders exactly one Deployment named after the API
     template: templates/deployment-api.yaml
@@ -115,11 +121,55 @@ tests:
           path: spec.template.spec.automountServiceAccountToken
           value: false
 
-  - it: renders no environment at all by default
+  - it: renders only CVD_URL once the required value is set
     template: templates/deployment-api.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - name: CVD_URL
+              value: https://cvd.example.test
+
+  - it: fails the render without config.cvd.url, which has no default
+    template: templates/deployment-api.yaml
+    set:
+      config:
+        cvd:
+          url: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "config.cvd.url is required"
+
+  - it: renders the cache lifetime and the timeout when they are set
+    template: templates/deployment-api.yaml
+    set:
+      config:
+        cvd:
+          cacheTtl: 90s
+          timeout: 2s
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CVD_CACHE_TTL
+            value: 90s
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CVD_TIMEOUT
+            value: 2s
+
+  - it: never renders a cvd variable in the frontend, which reads nothing from cvd
+    template: templates/deployment-frontend.yaml
     asserts:
       - isNull:
           path: spec.template.spec.containers[0].env
+
+  - it: never references a Secret, since cvd takes no token
+    template: templates/deployment-api.yaml
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].env[0].valueFrom
 
   - it: renders a ClusterIP Service with both ports, selecting the API's pods
     template: templates/service-api.yaml
