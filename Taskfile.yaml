@@ -76,10 +76,10 @@ tasks:
       HTTPROUTE_SET1: httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.dev
       HTTPROUTE_SET2: httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system
       NETWORKPOLICY_SET1: frontend.networkPolicy.enabled=true,frontend.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
-      NETWORKPOLICY_SET2: api.networkPolicy.enabled=true,api.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx,api.networkPolicy.cvd.cidr=203.0.113.20/32
+      NETWORKPOLICY_NOCVD: api.networkPolicy.enabled=true,api.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
+      NETWORKPOLICY_SET2: "{{.NETWORKPOLICY_NOCVD}},api.networkPolicy.cvd.cidr=203.0.113.20/32"
       NETWORKPOLICY_SET3: config.umami.url=https://umami.example.org,frontend.networkPolicy.umami.cidr=203.0.113.10/32
       NETWORKPOLICY_SET4: config.umami.websiteId=3b6f1a52-7c1e-4d8e-9a43-0f5d2c8e1b77
-      NETWORKPOLICY_NOCVD: api.networkPolicy.enabled=true,api.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
     cmds:
       - helm lint charts/ostendorf.dev
       - helm lint charts/ostendorf.dev --set {{.CVD_SET}}
@@ -112,7 +112,8 @@ tasks:
       HTTPROUTE_SET1: httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.dev
       HTTPROUTE_SET2: httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system
       NETWORKPOLICY_SET1: frontend.networkPolicy.enabled=true,frontend.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
-      NETWORKPOLICY_SET2: api.networkPolicy.enabled=true,api.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx,api.networkPolicy.cvd.cidr=203.0.113.20/32
+      NETWORKPOLICY_NOCVD: api.networkPolicy.enabled=true,api.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
+      NETWORKPOLICY_SET2: "{{.NETWORKPOLICY_NOCVD}},api.networkPolicy.cvd.cidr=203.0.113.20/32"
       NETWORKPOLICY_SET3: config.umami.url=https://umami.example.org,frontend.networkPolicy.umami.cidr=203.0.113.10/32
       NETWORKPOLICY_SET4: config.umami.websiteId=3b6f1a52-7c1e-4d8e-9a43-0f5d2c8e1b77
       GATEWAY_API_SCHEMA_1: 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{"{{"}}.Group{{"}}"}}'
