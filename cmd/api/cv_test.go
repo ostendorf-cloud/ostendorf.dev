@@ -52,10 +52,17 @@ func (f *fakeDocs) asked() []string {
 // route must not serve.
 func testDoc(lang string) *client.Document {
 	return &client.Document{
-		SchemaVersion:   1,
-		Language:        lang,
-		Projects:        []client.Project{{ID: "cv-" + lang, GithubRepo: "ostendorf-cloud/cv", Description: "d"}},
-		Skills:          []client.Skill{{ID: "go", Name: "Go"}},
+		SchemaVersion: 1,
+		Language:      lang,
+		Projects:      []client.Project{{ID: "cv-" + lang, GithubRepo: "ostendorf-cloud/cv", Description: "d"}},
+		Skills: []client.Skill{{
+			ID:   "go",
+			Name: "Go",
+			Evidence: []client.Evidence{
+				{Type: "experience", Ref: "SECRET-EXPERIENCE-REF"},
+				{Type: "project", Ref: "cv-" + lang},
+			},
+		}},
 		SkillCategories: []client.SkillCategory{{ID: "lang", Name: "Languages"}},
 		Tools:           []client.Tool{{ID: "helm", Name: "Helm", Group: "ops"}},
 		Certificates:    []client.Certificate{{ID: "cka-" + lang, Name: "CKA", Issuer: "CNCF", Issued: "2024-05"}},
@@ -133,10 +140,89 @@ func TestCVRouteServesNothingBeyondTheSiteView(t *testing.T) {
 	a, _ := newTestAppWithDocs(t, apiconfig.Config{}, docs)
 
 	rec := get(t, a.handler, http.MethodGet, "/api/cv/en")
-	for _, leaked := range []string{"SECRET-EMPLOYER", "secret@example.test", "experience", "references", "contact"} {
+	for _, leaked := range []string{
+		"SECRET-EMPLOYER", "secret@example.test", "experience", "references", "contact",
+		"SECRET-EXPERIENCE-REF",
+	} {
 		if strings.Contains(rec.Body.String(), leaked) {
 			t.Errorf("body carries %q: %s", leaked, rec.Body)
 		}
+	}
+}
+
+func TestNewCVResponseServesProjectAndCertificateEvidenceOnly(t *testing.T) {
+	t.Parallel()
+
+	doc := &client.Document{
+		SchemaVersion: 1,
+		Language:      "en",
+		Skills: []client.Skill{
+			{ID: "mixed", Evidence: []client.Evidence{
+				{Type: "experience", Ref: "job-1"},
+				{Type: "project", Ref: "cv"},
+				{Type: "experience", Ref: "job-2"},
+				{Type: "certificate", Ref: "cka"},
+			}},
+			{ID: "experience-only", Evidence: []client.Evidence{{Type: "experience", Ref: "job-1"}}},
+			{ID: "unknown-type", Evidence: []client.Evidence{{Type: "volunteering", Ref: "v"}}},
+			{ID: "none"},
+			{ID: "empty-list", Evidence: []client.Evidence{}},
+		},
+	}
+
+	got := newCVResponse(doc)
+
+	want := map[string][]client.Evidence{
+		"mixed":           {{Type: "project", Ref: "cv"}, {Type: "certificate", Ref: "cka"}},
+		"experience-only": nil,
+		"unknown-type":    nil,
+		"none":            nil,
+		"empty-list":      {},
+	}
+	if len(got.Skills) != len(want) {
+		t.Fatalf("skills = %d, want %d", len(got.Skills), len(want))
+	}
+	for _, skill := range got.Skills {
+		if !reflect.DeepEqual(skill.Evidence, want[skill.ID]) {
+			t.Errorf("skill %q evidence = %#v, want %#v", skill.ID, skill.Evidence, want[skill.ID])
+		}
+	}
+
+	// A skill left with no evidence encodes like one that had none from cvd.
+	body, err := json.Marshal(got)
+	if err != nil {
+		t.Fatalf("json.Marshal() error = %v", err)
+	}
+	var decoded struct {
+		Skills []struct {
+			ID       string          `json:"id"`
+			Evidence json.RawMessage `json:"evidence"`
+		} `json:"skills"`
+	}
+	if err := json.Unmarshal(body, &decoded); err != nil {
+		t.Fatalf("body is not JSON: %v", err)
+	}
+	encoded := map[string]string{}
+	for _, skill := range decoded.Skills {
+		encoded[skill.ID] = string(skill.Evidence)
+	}
+	if encoded["experience-only"] != encoded["none"] || encoded["none"] != "null" {
+		t.Errorf("evidence of experience-only = %s and none = %s, want both null",
+			encoded["experience-only"], encoded["none"])
+	}
+}
+
+func TestNewCVResponseLeavesTheCachedDocumentAlone(t *testing.T) {
+	t.Parallel()
+
+	doc := testDoc("en")
+	before := testDoc("en")
+
+	got := newCVResponse(doc)
+	got.Skills[0].Evidence[0].Ref = "changed"
+
+	if !reflect.DeepEqual(doc, before) {
+		t.Errorf("the document changed: %#v, want %#v", doc.Skills, before.Skills)
 	}
 }
 

@@ -77,8 +77,11 @@ func cvHandler(docs documentSource) http.Handler {
 // cvResponse is the part of the cv document this site shows: the projects,
 // the skills with their categories, the tools and the certificates. The rest
 // of the document, among it the contact data, the experience and the
-// references, stays behind cvd and is never served from here. The keys are
-// those of cvd's document, and the slices are never null.
+// references, stays behind cvd and is never served from here. That includes
+// every pointer to an experience entry: a skill's evidence names projects and
+// certificates only. The keys are those of cvd's document, and the slices
+// are never null, except a skill's evidence, which is null when it has none,
+// as in cvd's document.
 type cvResponse struct {
 	SchemaVersion   int                    `json:"schema_version"`
 	Language        string                 `json:"language"`
@@ -94,11 +97,40 @@ func newCVResponse(doc *client.Document) cvResponse {
 		SchemaVersion:   doc.SchemaVersion,
 		Language:        doc.Language,
 		Projects:        orEmpty(doc.Projects),
-		Skills:          orEmpty(doc.Skills),
+		Skills:          servedSkills(doc.Skills),
 		SkillCategories: orEmpty(doc.SkillCategories),
 		Tools:           orEmpty(doc.Tools),
 		Certificates:    orEmpty(doc.Certificates),
 	}
+}
+
+// The evidence types the API serves. Any other type, experience among it,
+// points at an entry that stays behind cvd.
+const (
+	evidenceProject     = "project"
+	evidenceCertificate = "certificate"
+)
+
+// servedSkills copies skills and drops the evidence entries of a type the API
+// does not serve. It never writes to its argument, which the store shares with
+// every request. A skill left with no evidence gets a nil list, which encodes
+// as null like a skill that had none from cvd. A skill that had an empty list
+// keeps it.
+func servedSkills(skills []client.Skill) []client.Skill {
+	out := make([]client.Skill, len(skills))
+	for i, skill := range skills {
+		if len(skill.Evidence) > 0 {
+			var kept []client.Evidence
+			for _, ev := range skill.Evidence {
+				if ev.Type == evidenceProject || ev.Type == evidenceCertificate {
+					kept = append(kept, ev)
+				}
+			}
+			skill.Evidence = kept
+		}
+		out[i] = skill
+	}
+	return out
 }
 
 // orEmpty turns a nil slice into an empty one, so it encodes as [] and not
