@@ -37,6 +37,16 @@ describe('AppHeader', () => {
     expect(screen.getByRole('link', { name: 'Startseite' })).not.toHaveAttribute('aria-current')
   })
 
+  it('links the skills in the main navigation and marks them current on their page', async () => {
+    await renderHeader('de', '/de/skills')
+    expect(screen.getByRole('link', { name: 'Fähigkeiten' })).toHaveAttribute('href', '/de/skills')
+    expect(screen.getByRole('link', { name: 'Fähigkeiten' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(screen.getByRole('link', { name: 'Projekte' })).not.toHaveAttribute('aria-current')
+  })
+
   it('keeps the project in the link to the other language', async () => {
     await renderHeader('en', '/en/project?id=cv')
 

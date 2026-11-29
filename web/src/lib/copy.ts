@@ -1,6 +1,7 @@
 import { computed, type ComputedRef } from 'vue'
 import { useLanguage } from '@ostendorf-cloud/govue'
 
+import type { SkillLevel, TOOL_GROUPS } from './cv'
 import type { Locale } from './language'
 
 /** Copy is the site's own short texts outside the legal pages and the home
@@ -25,6 +26,18 @@ export interface Copy {
   projectLanguages: string
   projectRelease: string
   projectRepository: string
+  navSkills: string
+  skillsTitle: string
+  skillsLead: string
+  skillsEmpty: string
+  /** The heading of skills whose category the document does not list, and
+   *  the label of a tool group this site has no name for. */
+  skillsOther: string
+  skillEvidence: string
+  /** The level of a skill in words, by cvd's value. */
+  skillLevels: Record<SkillLevel, string>
+  toolsTitle: string
+  toolGroups: Record<(typeof TOOL_GROUPS)[number], string>
   /** The shared texts of every page that reads the cv data. */
   dataLoading: string
   dataUnavailableTitle: string
@@ -50,6 +63,26 @@ const copies: Record<Locale, Copy> = {
     projectLanguages: 'Languages',
     projectRelease: 'Latest release',
     projectRepository: 'Repository on GitHub',
+    navSkills: 'Skills',
+    skillsTitle: 'Skills and tools',
+    skillsLead: 'What I work with, how well I know it and where it shows.',
+    skillsEmpty: 'There are no skills to show yet.',
+    skillsOther: 'Other',
+    skillEvidence: 'Evidence',
+    skillLevels: {
+      familiar: 'Familiar',
+      working: 'Working knowledge',
+      proficient: 'Proficient',
+      expert: 'Expert',
+    },
+    toolsTitle: 'Tools',
+    toolGroups: {
+      workstation: 'Workstation',
+      'editor-shell': 'Editor and shell',
+      'command-line': 'Command line tools',
+      'homelab-hardware': 'Homelab hardware',
+      'homelab-platform': 'Homelab platform',
+    },
     dataLoading: 'Loading',
     dataUnavailableTitle: 'Not available right now',
     dataUnavailableText: 'This content could not be loaded. Please try again later.',
@@ -72,6 +105,26 @@ const copies: Record<Locale, Copy> = {
     projectLanguages: 'Sprachen',
     projectRelease: 'Letztes Release',
     projectRepository: 'Repository auf GitHub',
+    navSkills: 'Fähigkeiten',
+    skillsTitle: 'Fähigkeiten und Werkzeuge',
+    skillsLead: 'Womit ich arbeite, wie gut ich es kenne und wo es sich zeigt.',
+    skillsEmpty: 'Es gibt noch keine Fähigkeiten zu zeigen.',
+    skillsOther: 'Weitere',
+    skillEvidence: 'Belege',
+    skillLevels: {
+      familiar: 'Grundkenntnisse',
+      working: 'Gute Kenntnisse',
+      proficient: 'Sehr gute Kenntnisse',
+      expert: 'Expertenwissen',
+    },
+    toolsTitle: 'Werkzeuge',
+    toolGroups: {
+      workstation: 'Arbeitsplatz',
+      'editor-shell': 'Editor und Shell',
+      'command-line': 'Kommandozeilen-Werkzeuge',
+      'homelab-hardware': 'Homelab-Hardware',
+      'homelab-platform': 'Homelab-Plattform',
+    },
     dataLoading: 'Wird geladen',
     dataUnavailableTitle: 'Gerade nicht verfügbar',
     dataUnavailableText:

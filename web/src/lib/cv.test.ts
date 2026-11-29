@@ -9,12 +9,16 @@ import {
 } from './cv.fixture'
 import {
   fetchCv,
+  groupSkills,
+  groupTools,
   hasFacts,
   languageShares,
+  projectEvidence,
   projectName,
   releaseDate,
   repositoryUrl,
   safeUrl,
+  skillLevel,
 } from './cv'
 
 afterEach(() => {
@@ -120,5 +124,62 @@ describe('project helpers', () => {
     expect(releaseDate('2026-11-12T10:00:00Z', 'de')).toBe('12.11.2026')
     expect(releaseDate('not a date', 'en')).toBeUndefined()
     expect(releaseDate(null, 'en')).toBeUndefined()
+  })
+})
+
+describe('skill helpers', () => {
+  const document = cvDocument()
+  const [bash, go, rust] = document.skills
+
+  it('knows the four levels and nothing else', () => {
+    expect(skillLevel('familiar')).toBe('familiar')
+    expect(skillLevel('expert')).toBe('expert')
+    expect(skillLevel('wizard')).toBeUndefined()
+    expect(skillLevel('')).toBeUndefined()
+  })
+
+  it('groups by category in display order, highest level first, and drops an empty category', () => {
+    expect(groupSkills(document).map((g) => [g.id, g.name, g.skills.map((s) => s.id)])).toEqual([
+      ['programming', 'Programming', ['go', 'bash', 'rust']],
+      ['platforms', 'Platforms', ['k8s', 'odd']],
+      ['', undefined, ['lost']],
+    ])
+  })
+
+  it('keeps the order of the document within one level', () => {
+    const same = { ...document, skills: [rust, { ...rust, id: 'rust2' }] }
+    expect(groupSkills(same)[0].skills.map((s) => s.id)).toEqual(['rust', 'rust2'])
+  })
+
+  it('has no group for a document with no skill', () => {
+    expect(groupSkills({ ...document, skills: [] })).toEqual([])
+  })
+
+  it('names each evidence project once, with a page when the document lists it', () => {
+    expect(projectEvidence(go, document)).toEqual([
+      { id: 'cv', name: 'cv', hasPage: true },
+      { id: 'ghost', name: 'ghost', hasPage: false },
+    ])
+  })
+
+  it('has no project evidence for an empty list, for null or for other types only', () => {
+    expect(projectEvidence(bash, document)).toEqual([])
+    expect(projectEvidence(rust, document)).toEqual([])
+    const other = { ...bash, evidence: [{ type: 'certificate', ref: 'c' }] }
+    expect(projectEvidence(other, document)).toEqual([])
+  })
+
+  it('groups tools in the order of cvd, then unknown groups, and drops an empty one', () => {
+    expect(groupTools(document.tools).map((g) => [g.id, g.tools.map((t) => t.id)])).toEqual([
+      ['workstation', ['mac']],
+      ['command-line', ['tmux', 'nvim']],
+      ['new-group', ['new']],
+    ])
+    expect(groupTools([])).toEqual([])
+  })
+
+  it('answers null for a document that lacks the skill lists', async () => {
+    stubFetch(() => jsonResponse({ schema_version: 1, projects: [] }))
+    expect(await fetchCv('en')).toBeNull()
   })
 })

@@ -22,7 +22,11 @@ dependency. Nothing govue provides is built here: use its components and composa
 - Data pages read the cv document in the browser. `src/lib/cv.ts` is the one fetch, through
   govue's `createClient`, to the same-origin `/api/cv/{lang}`. `CvBoundary.vue` renders the
   loading state, the neutral placeholder for a 503 or a network failure, or the data.
-  The skills view reuses both. The prerender never fetches.
+  `SkillsView.vue` reuses both. The prerender never fetches.
+- `SkillsView.vue` shows the skills grouped by category, the level in words, and the tools by
+  group. A skill's evidence links to the project page it names. The API serves projects only,
+  so evidence of type `experience` or `certificate` has nothing to resolve against and is not
+  shown.
 - `ImprintView.vue` and `PrivacyView.vue` are the site's own legal text, both languages in one
   file. Operator facts sit in `src/legal/operator.ts`. The imprint has no dispute resolution
   section and the privacy text names no contact form, since there is none.
