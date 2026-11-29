@@ -78,12 +78,22 @@ func cvdConfig(t *testing.T, raw string, timeout time.Duration) apiconfig.CVD {
 	return cfg
 }
 
-func TestFromConfig_withoutAnAddressIsAnError(t *testing.T) {
+func TestFromConfig_withoutAnAddressIsNotConfigured(t *testing.T) {
 	t.Parallel()
 
 	s, err := FromConfig(cvdConfig(t, "", time.Second), nil, slog.New(&recorder{}))
-	if err == nil {
-		t.Fatalf("FromConfig() = %+v, error = nil, want an error", s)
+	if err != nil {
+		t.Fatalf("FromConfig() error = %v, want nil: cvd is optional", err)
+	}
+
+	for _, lang := range []string{LangDE, LangEN} {
+		_, err := s.Get(t.Context(), lang)
+		if !errors.Is(err, ErrNotConfigured) {
+			t.Errorf("Get(%s) error = %v, want ErrNotConfigured", lang, err)
+		}
+		if !errors.Is(err, ErrUnavailable) {
+			t.Errorf("Get(%s) error = %v, want it to wrap ErrUnavailable", lang, err)
+		}
 	}
 }
 

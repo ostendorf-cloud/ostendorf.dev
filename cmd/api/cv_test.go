@@ -4,9 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"log/slog"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -287,5 +291,108 @@ func TestCVRouteServesTheStaleCopyWhenCVDFails(t *testing.T) {
 	rec := get(t, a.handler, http.MethodGet, "/api/cv/de")
 	if rec.Code != http.StatusServiceUnavailable || rec.Header().Get("Retry-After") != "30" {
 		t.Errorf("de status = %d, Retry-After = %q, want 503 and 30", rec.Code, rec.Header().Get("Retry-After"))
+	}
+}
+
+// appFromEnv builds the API the way main does: the environment through
+// apiconfig.Load, the store through content.FromConfig. httpClient is the
+// HTTP client of the store, nil for the default.
+func appFromEnv(t *testing.T, env map[string]string, httpClient *http.Client) *app {
+	t.Helper()
+
+	cfg, err := apiconfig.Load(func(key string) string { return env[key] })
+	if err != nil {
+		t.Fatalf("apiconfig.Load() error = %v, want the API to start", err)
+	}
+	store, err := content.FromConfig(cfg.CVD, httpClient, slog.New(slog.DiscardHandler))
+	if err != nil {
+		t.Fatalf("content.FromConfig() error = %v, want the API to start", err)
+	}
+	a, _ := newTestAppWithDocs(t, cfg, store)
+	return a
+}
+
+func TestCVRouteAnswersNotConfiguredWhenNoCVDIsSet(t *testing.T) {
+	t.Parallel()
+
+	a := appFromEnv(t, nil, nil)
+
+	for _, lang := range []string{"de", "en"} {
+		rec := get(t, a.handler, http.MethodGet, "/api/cv/"+lang)
+		if rec.Code != http.StatusServiceUnavailable {
+			t.Fatalf("GET /api/cv/%s status = %d, want 503: %s", lang, rec.Code, rec.Body)
+		}
+		if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+			t.Errorf("Content-Type = %q, want JSON", ct)
+		}
+		if code := errorBody(t, rec.Body.Bytes()); code != "not_configured" {
+			t.Errorf("error code = %q, want not_configured", code)
+		}
+		if got := rec.Header().Get("Retry-After"); got != "" {
+			t.Errorf("Retry-After = %q, want none: a retry does not help", got)
+		}
+	}
+
+	// An unknown language stays a 404, with or without a cvd.
+	if rec := get(t, a.handler, http.MethodGet, "/api/cv/fr"); rec.Code != http.StatusNotFound {
+		t.Errorf("GET /api/cv/fr status = %d, want 404", rec.Code)
+	}
+}
+
+func TestAPIWithoutCVDStaysHealthyAndReady(t *testing.T) {
+	t.Parallel()
+
+	a := appFromEnv(t, nil, nil)
+
+	get(t, a.handler, http.MethodGet, "/api/cv/en")
+	for _, path := range []string{"/healthz", "/readyz"} {
+		if rec := get(t, a.admin, http.MethodGet, path); rec.Code != http.StatusOK {
+			t.Errorf("GET %s = %d, want 200", path, rec.Code)
+		}
+	}
+}
+
+func TestCVRouteReadsFromCVDWhenItIsSet(t *testing.T) {
+	t.Parallel()
+
+	var hits atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("ETag", `"v1"`)
+		fmt.Fprintf(w, `{"schema_version":1,"language":%q,"projects":[{"id":"cv-%[1]s"}]}`, r.URL.Query().Get("lang"))
+	}))
+	t.Cleanup(srv.Close)
+
+	a := appFromEnv(t, map[string]string{"CVD_URL": srv.URL}, srv.Client())
+
+	rec := get(t, a.handler, http.MethodGet, "/api/cv/de")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200: %s", rec.Code, rec.Body)
+	}
+	if !strings.Contains(rec.Body.String(), "cv-de") {
+		t.Errorf("body lacks the document of cvd: %s", rec.Body)
+	}
+	if hits.Load() != 1 {
+		t.Errorf("cvd was called %d times, want 1", hits.Load())
+	}
+}
+
+func TestCVRouteWithAFailingCVDIsUnavailableNotNotConfigured(t *testing.T) {
+	t.Parallel()
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusBadGateway)
+	}))
+	t.Cleanup(srv.Close)
+
+	a := appFromEnv(t, map[string]string{"CVD_URL": srv.URL}, srv.Client())
+
+	rec := get(t, a.handler, http.MethodGet, "/api/cv/en")
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("status = %d, want 503", rec.Code)
+	}
+	if code := errorBody(t, rec.Body.Bytes()); code != "unavailable" {
+		t.Errorf("error code = %q, want unavailable", code)
 	}
 }

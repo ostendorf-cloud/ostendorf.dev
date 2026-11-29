@@ -1,7 +1,6 @@
 package content
 
 import (
-	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -15,11 +14,12 @@ import (
 // the client the calls go through: nil means the cv client's default, a test
 // passes a fake transport.
 //
-// The address is required. apiconfig.Load already rejects an unset or
-// malformed one, so a nil URL here is a caller bug and returns an error.
+// The address is optional. A nil URL builds a Store with no source: it never
+// calls out and every Get returns ErrNotConfigured. apiconfig.Load already
+// rejects a malformed address.
 func FromConfig(cfg apiconfig.CVD, httpClient *http.Client, logger *slog.Logger) (*Store, error) {
 	if cfg.URL == nil {
-		return nil, errors.New("content: no cvd address")
+		return New(Options{Logger: logger}), nil
 	}
 
 	opts := Options{

@@ -34,10 +34,14 @@ func run() error {
 	}
 	logger := logging.New(os.Stdout, cfg.LogLevel)
 	// The store reads cvd on a request, never at start, so a down cvd does
-	// not stop the API or fail its readiness.
+	// not stop the API or fail its readiness. Without CVD_URL the store has
+	// no source and the cv route answers 503 not_configured.
 	docs, err := content.FromConfig(cfg.CVD, nil, logger)
 	if err != nil {
 		return err
+	}
+	if cfg.CVD.URL == nil {
+		logger.Info("cvd is not configured, the cv route answers 503")
 	}
 	a := newApp(cfg, logger, docs)
 

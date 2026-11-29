@@ -34,7 +34,8 @@ const (
 // its fields is a secret.
 type CVD struct {
 	// URL is the base URL of cvd, without a path suffix or a trailing slash.
-	// It has no default: the public name is the operator's decision.
+	// It has no default: the address is the operator's decision. Nil means
+	// no cvd is configured: the API still runs and its cv route answers 503.
 	URL *url.URL
 	// CacheTTL is the age after which a request triggers a refresh.
 	CacheTTL time.Duration
@@ -86,12 +87,16 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	cfg.TrustedProxies = proxies
 
-	// CVD_URL has no default and is required: envconf's URL reports an
-	// unset value as a problem, without the value.
+	// CVD_URL is optional and has no default. Unset leaves the URL nil, set
+	// goes through envconf's URL, which reports a bad value as a problem
+	// without quoting it. The tuning values are checked either way, so a
+	// mistake shows on the first start and not when cvd is added later.
 	cfg.CVD = CVD{
-		URL:      l.URL("CVD_URL", ""),
 		CacheTTL: l.Duration("CVD_CACHE_TTL", DefaultCVDCacheTTL, minCVDCacheTTL, maxCVDCacheTTL),
 		Timeout:  l.Duration("CVD_TIMEOUT", DefaultCVDTimeout, minCVDTimeout, maxCVDTimeout),
+	}
+	if l.String("CVD_URL", "") != "" {
+		cfg.CVD.URL = l.URL("CVD_URL", "")
 	}
 
 	if err := errors.Join(append(problems, l.Err())...); err != nil {

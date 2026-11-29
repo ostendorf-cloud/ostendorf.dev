@@ -155,11 +155,12 @@ func TestStore_Get_withoutASource(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
-		name    string
-		sources map[string]Source
-		lang    string
+		name              string
+		sources           map[string]Source
+		lang              string
+		wantNotConfigured bool
 	}{
-		{name: "no source is set", sources: nil, lang: LangEN},
+		{name: "no source is set", sources: nil, lang: LangEN, wantNotConfigured: true},
 		{name: "the language is not served", sources: map[string]Source{LangEN: newFakeSource()}, lang: "fr"},
 	}
 	for _, tc := range cases {
@@ -170,6 +171,9 @@ func TestStore_Get_withoutASource(t *testing.T) {
 			_, err := s.Get(t.Context(), tc.lang)
 			if !errors.Is(err, ErrUnavailable) {
 				t.Fatalf("Get() error = %v, want ErrUnavailable", err)
+			}
+			if got := errors.Is(err, ErrNotConfigured); got != tc.wantNotConfigured {
+				t.Errorf("errors.Is(err, ErrNotConfigured) = %t, want %t", got, tc.wantNotConfigured)
 			}
 		})
 	}

@@ -31,6 +31,11 @@ const DefaultRetryGap = 30 * time.Second
 // language is not served, or no read has succeeded.
 var ErrUnavailable = errors.New("content: no cv document available")
 
+// ErrNotConfigured is returned when the store has no source at all, because
+// the operator configured no cvd. It wraps ErrUnavailable, so a caller that
+// only needs to know there is no copy checks that one.
+var ErrNotConfigured = fmt.Errorf("%w: no cvd is configured", ErrUnavailable)
+
 // Source reads the document of one language once. *client.Client is the
 // implementation.
 type Source interface {
@@ -40,7 +45,8 @@ type Source interface {
 // Options configures New.
 type Options struct {
 	// Sources maps a language to the Source that reads it. An empty map is
-	// valid: every Get then returns ErrUnavailable.
+	// valid and means no cvd is configured: every Get then returns
+	// ErrNotConfigured.
 	Sources map[string]Source
 	// TTL is the age after which a request triggers a refresh.
 	TTL time.Duration
@@ -121,8 +127,13 @@ func New(opts Options) *Store {
 // one refresh in the background, unless one runs or the gap after a failed
 // read has not passed. Only a call with no copy waits, for the shared read
 // and at most until ctx ends. It returns ErrUnavailable when that read fails
-// or the gap has not passed.
+// or the gap has not passed, and ErrNotConfigured when the store has no
+// source at all.
 func (s *Store) Get(ctx context.Context, lang string) (*client.Document, error) {
+	if len(s.entries) == 0 {
+		return nil, ErrNotConfigured
+	}
+
 	s.mu.Lock()
 	e, ok := s.entries[lang]
 	if !ok {
