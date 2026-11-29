@@ -30,8 +30,8 @@ export interface CvEvidence {
   ref: string
 }
 
-/** CvSkill is one skill. evidence is null when cvd's skill has none, since
- *  the API encodes the empty list of a Go slice that way. */
+/** CvSkill is one skill. evidence is a list, empty when the skill has none.
+ *  The type also allows null, so a missing list reads as no evidence. */
 export interface CvSkill {
   id: string
   name: string

@@ -34,8 +34,8 @@ until `cv` tags a release). It is the only code that talks to `cvd`.
   `projects`, `skills`, `skill_categories`, `tools` and `certificates` with `schema_version`
   and `language`. The experience, the contact data, the references and the rest of the
   document are never served from here. A skill's evidence is served for projects and
-  certificates only: every entry of another type, `experience` among it, is dropped, and a
-  skill left with none encodes `evidence` as `null`, as one that had none from `cvd`.
+  certificates only: every entry of another type, `experience` among it, is dropped. A skill's
+  `evidence` is always a list, empty when nothing is left.
 - Without `CVD_URL` the route answers 503 with code `not_configured` and no `Retry-After`,
   since a retry cannot help. `/healthz` and `/readyz` stay 200.
 - With a `cvd` but without any copy the route answers the 503 placeholder: the JSON error
