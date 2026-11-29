@@ -106,7 +106,7 @@
           "properties": {
             "cvd": {
               "type": "object",
-              "description": "Egress to cvd. A cidr, a namespaceSelector or a podSelector is required when enabled; enforced by a template fail guard.",
+              "description": "Egress to cvd. A cidr, a namespaceSelector or a podSelector is required when enabled and config.cvd.url is set; enforced by a template fail guard.",
               "properties": {
                 "cidr": { "type": "string" },
                 "namespaceSelector": { "$ref": "#/definitions/selector" },
@@ -190,7 +190,7 @@
             "url": {
               "type": "string",
               "pattern": "^(https?://[^/?#@\\s]+(/[^?#\\s]*)?)?$",
-              "description": "Base URL of cvd (CVD_URL), no credentials, query or fragment. Required: the API Deployment fails to render while it is empty, enforced by the template, not minLength, matching this chart's pattern for a value with no usable default."
+              "description": "Base URL of cvd (CVD_URL), no credentials, query or fragment. Optional: empty renders no CVD_URL variable and no cvd egress rule, and the API's cv route then answers 503 not_configured."
             },
             "cacheTtl": {
               "type": "string",

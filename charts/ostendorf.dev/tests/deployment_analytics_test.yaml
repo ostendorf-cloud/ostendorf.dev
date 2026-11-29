@@ -2,7 +2,8 @@ suite: page view counting and proxy configuration
 templates:
   - templates/deployment-frontend.yaml
   - templates/deployment-api.yaml
-# The API Deployment cannot render without config.cvd.url.
+# The API cases below assert on the API's env list, which exists only while
+# config.cvd.url or a trusted proxy list is set.
 set:
   config:
     cvd:

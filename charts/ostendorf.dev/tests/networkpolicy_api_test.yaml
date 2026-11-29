@@ -1,7 +1,12 @@
 suite: API NetworkPolicy
 templates:
   - templates/networkpolicy-api.yaml
+# The egress rules below exist only while a cvd is configured. The cases
+# without one set config.cvd.url to empty.
 set:
+  config:
+    cvd:
+      url: https://cvd.example.test
   api:
     networkPolicy:
       enabled: true
@@ -169,7 +174,7 @@ tests:
           path: spec.egress[1].to
           count: 2
 
-  - it: fails the render when enabled and no cvd target is given
+  - it: fails the render when enabled, a cvd is configured and no cvd target is given
     set:
       api:
         networkPolicy:
@@ -178,6 +183,49 @@ tests:
     asserts:
       - failedTemplate:
           errorPattern: "api.networkPolicy.cvd needs a cidr, a namespaceSelector or a podSelector"
+
+  - it: renders with no egress rule at all without a cvd, DNS included
+    set:
+      config:
+        cvd:
+          url: ""
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.policyTypes
+          value:
+            - Ingress
+            - Egress
+      - equal:
+          path: spec.egress
+          value: []
+
+  - it: needs no cvd target without a cvd
+    set:
+      config:
+        cvd:
+          url: ""
+      api:
+        networkPolicy:
+          cvd:
+            cidr: ""
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.egress
+          value: []
+
+  - it: keeps the ingress rules without a cvd
+    set:
+      config:
+        cvd:
+          url: ""
+    asserts:
+      - lengthEqual:
+          path: spec.ingress
+          count: 1
 
   - it: replaces the default DNS destination instead of merging into it
     set:

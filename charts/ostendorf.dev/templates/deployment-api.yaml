@@ -1,5 +1,6 @@
 # The API: serves the cv data under /api, read from cvd at runtime (ADR 0001).
-# It holds no secret, since cvd takes no token, so this Deployment references
+# cvd is optional: see config.cvd.url. It holds no secret, since cvd takes no
+# token, so this Deployment references
 # no Secret. The frontend lives in templates/deployment-frontend.yaml. Both
 # images share one version tag and are deployed together.
 apiVersion: apps/v1
@@ -50,24 +51,31 @@ spec:
             - name: admin
               containerPort: {{ .Values.api.service.adminPort }}
               protocol: TCP
+          {{- if or .Values.config.cvd.url .Values.config.trustedProxyCidrs }}
           env:
-            # CVD_URL is required and has no default: the public name of cvd is
-            # the operator's decision, and the API refuses to start without it.
-            # None of the three cvd values is a secret, cvd takes no token.
+            # cvd is optional and has no default: its address is the operator's
+            # decision. Without config.cvd.url no cvd variable renders, the API
+            # starts anyway and its cv route answers 503 not_configured. The
+            # cache lifetime and the timeout mean nothing without a cvd, so
+            # they render only with the address. None of the three cvd values
+            # is a secret, cvd takes no token.
+            {{- with .Values.config.cvd.url }}
             - name: CVD_URL
-              value: {{ required "config.cvd.url is required: it is the base URL of cvd, the service the API reads the cv data from (ADR 0001). The chart has no default, since the public name is not fixed." .Values.config.cvd.url | quote }}
-            {{- with .Values.config.cvd.cacheTtl }}
+              value: {{ . | quote }}
+            {{- with $.Values.config.cvd.cacheTtl }}
             - name: CVD_CACHE_TTL
               value: {{ . | quote }}
             {{- end }}
-            {{- with .Values.config.cvd.timeout }}
+            {{- with $.Values.config.cvd.timeout }}
             - name: CVD_TIMEOUT
               value: {{ . | quote }}
+            {{- end }}
             {{- end }}
             {{- if .Values.config.trustedProxyCidrs }}
             - name: TRUSTED_PROXIES
               value: {{ .Values.config.trustedProxyCidrs | quote }}
             {{- end }}
+          {{- end }}
           {{- if .Values.api.startupProbe.enabled }}
           startupProbe:
             httpGet:

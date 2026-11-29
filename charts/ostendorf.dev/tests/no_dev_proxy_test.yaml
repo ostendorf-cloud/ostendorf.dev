@@ -6,7 +6,8 @@ suite: the chart never sets FRONTEND_DEV_API_PROXY
 templates:
   - templates/deployment-frontend.yaml
   - templates/deployment-api.yaml
-# The API Deployment cannot render without config.cvd.url.
+# The API's env list exists only while config.cvd.url or a trusted proxy list
+# is set, and the assertions below need a list.
 set:
   config:
     cvd:

@@ -16,19 +16,19 @@ object name use `ostendorf-dev`: a literal dot is invalid in a `Service`'s `meta
   `deployment-frontend.yaml`, the one template that always renders.
 - The chart never sets `FRONTEND_DEV_API_PROXY`. `tests/no_dev_proxy_test.yaml` holds that.
 - Neither image holds a secret, so no template references a `Secret`.
-- `config.cvd.url` is required and has no default: the public name of `cvd` is undecided, so
-  the chart names no host. `templates/deployment-api.yaml` fails the whole render without it,
-  and every `helm lint` or `helm template` call, and every suite that renders the API
-  Deployment, sets it. A schema `minLength` would break the default render, so a template
-  guard holds it.
+- `config.cvd.url` is optional and has no default: `cvd` may be reachable only inside the
+  operator's network, so the chart names no host. Empty renders no `CVD_URL`, no
+  `CVD_CACHE_TTL`, no `CVD_TIMEOUT` and no `cvd` egress rule. The API then starts and its cv
+  route answers 503 `not_configured`. `tests/deployment_api_test.yaml` holds both renders.
 
 ## NetworkPolicy
 
 - `enabled` defaults to false per workload: the ingress controller's `namespaceSelector` has
   no default that fits every cluster, and enabling without it fails the render.
-- The API's egress is DNS to kube-dns and `cvd`. `api.networkPolicy.cvd` needs a `cidr`, a
-  `namespaceSelector` or a `podSelector` when the policy is enabled, and the render fails
-  without one.
+- While `config.cvd.url` is set, the API's egress is DNS to kube-dns and `cvd`.
+  `api.networkPolicy.cvd` needs a `cidr`, a `namespaceSelector` or a `podSelector` when the
+  policy is enabled, and the render fails without one.
+- Without `config.cvd.url` the API's policy has no egress rule and denies all egress.
 - The frontend has no egress rule without `config.umami.url`, so its policy denies all egress.
   While the URL is set it gets DNS and Umami, and then needs a `cidr`, a `namespaceSelector`
   or a `podSelector`.
