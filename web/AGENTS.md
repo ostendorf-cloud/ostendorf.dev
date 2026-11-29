@@ -24,9 +24,11 @@ dependency. Nothing govue provides is built here: use its components and composa
   loading state, the neutral placeholder for a 503 or a network failure, or the data.
   `SkillsView.vue` reuses both. The prerender never fetches.
 - `SkillsView.vue` shows the skills grouped by category, the level in words, and the tools by
-  group. A skill's evidence links to the project page it names. The API serves projects only,
-  so evidence of type `experience` or `certificate` has nothing to resolve against and is not
-  shown.
+  group. A skill's evidence links to the project page it names and names the certificate it
+  points to, with its issuer and an expired mark when `valid_until` (`YYYY-MM`) lies before
+  the current month. The API serves projects and certificates, so evidence of type
+  `experience` has nothing to resolve against and is not shown. A certificate the document
+  does not list is left out.
 - `ImprintView.vue` and `PrivacyView.vue` are the site's own legal text, both languages in one
   file. Operator facts sit in `src/legal/operator.ts`. The imprint has no dispute resolution
   section and the privacy text names no contact form, since there is none.

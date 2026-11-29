@@ -112,6 +112,72 @@ describe('SkillsView', () => {
     expect(within(item).queryByRole('link', { name: 'ghost' })).toBeNull()
   })
 
+  it('shows the certificate evidence with name and issuer, once each, without a link', async () => {
+    stubFetch(() => jsonResponse(cvDocument()))
+    await renderSkills()
+
+    const item = itemOf(await sectionOf('Programming'), 'Go')
+    const entry = within(item).getByText('Terraform Associate').closest('li')
+    expect(entry?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Terraform Associate · HashiCorp')
+    expect(within(item).getAllByText('CKA')).toHaveLength(1)
+    expect(within(item).getAllByRole('link')).toHaveLength(1)
+  })
+
+  it('marks an expired certificate and no other', async () => {
+    stubFetch(() => jsonResponse(cvDocument()))
+    await renderSkills()
+
+    const item = itemOf(await sectionOf('Programming'), 'Go')
+    const expired = within(item).getByText('CKA').closest('li')
+    expect(expired?.textContent?.replace(/\s+/g, ' ').trim()).toBe('CKA · CNCF (expired)')
+    // One with a future valid_until and one with none carry no mark.
+    expect(within(item).getAllByText('(expired)', { exact: false })).toHaveLength(1)
+    const noExpiry = within(item).getByText('Solutions Architect').closest('li')
+    expect(noExpiry?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Solutions Architect · AWS')
+  })
+
+  it('leaves out a certificate the document does not list', async () => {
+    stubFetch(() => jsonResponse(cvDocument()))
+    await renderSkills()
+
+    const item = itemOf(await sectionOf('Programming'), 'Go')
+    expect(within(item).queryByText('some-cert')).toBeNull()
+  })
+
+  it('shows the evidence line for a skill with certificate evidence only', async () => {
+    const doc = cvDocument()
+    doc.skills[0].evidence = [{ type: 'certificate', ref: 'aws' }]
+    stubFetch(() => jsonResponse(doc))
+    await renderSkills()
+
+    const item = itemOf(await sectionOf('Programming'), 'Bash')
+    expect(within(item).getByText('Evidence')).toBeVisible()
+    expect(within(item).getByText('Solutions Architect')).toBeVisible()
+  })
+
+  it('shows no evidence line for experience evidence or a certificate the document lacks', async () => {
+    const doc = cvDocument()
+    doc.skills[0].evidence = [
+      { type: 'experience', ref: 'some-job' },
+      { type: 'certificate', ref: 'some-cert' },
+    ]
+    stubFetch(() => jsonResponse(doc))
+    await renderSkills()
+
+    const item = itemOf(await sectionOf('Programming'), 'Bash')
+    expect(within(item).queryByText('Evidence')).toBeNull()
+    expect(item.querySelector('ul, a')).toBeNull()
+  })
+
+  it('marks an expired certificate in German', async () => {
+    stubFetch(() => jsonResponse(cvDocument('de')))
+    await renderSkills('de')
+
+    const item = itemOf(await sectionOf('Programming'), 'Go')
+    const expired = within(item).getByText('CKA').closest('li')
+    expect(expired?.textContent?.replace(/\s+/g, ' ').trim()).toBe('CKA · CNCF (abgelaufen)')
+  })
+
   it('links within the language of the page', async () => {
     stubFetch(() => jsonResponse(cvDocument('de')))
     await renderSkills('de')

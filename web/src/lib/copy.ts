@@ -34,6 +34,8 @@ export interface Copy {
    *  the label of a tool group this site has no name for. */
   skillsOther: string
   skillEvidence: string
+  /** The mark of a certificate whose validity has ended. */
+  certificateExpired: string
   /** The level of a skill in words, by cvd's value. */
   skillLevels: Record<SkillLevel, string>
   toolsTitle: string
@@ -69,6 +71,7 @@ const copies: Record<Locale, Copy> = {
     skillsEmpty: 'There are no skills to show yet.',
     skillsOther: 'Other',
     skillEvidence: 'Evidence',
+    certificateExpired: 'expired',
     skillLevels: {
       familiar: 'Familiar',
       working: 'Working knowledge',
@@ -111,6 +114,7 @@ const copies: Record<Locale, Copy> = {
     skillsEmpty: 'Es gibt noch keine Fähigkeiten zu zeigen.',
     skillsOther: 'Weitere',
     skillEvidence: 'Belege',
+    certificateExpired: 'abgelaufen',
     skillLevels: {
       familiar: 'Grundkenntnisse',
       working: 'Gute Kenntnisse',

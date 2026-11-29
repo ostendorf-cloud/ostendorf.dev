@@ -85,11 +85,11 @@ task check
 The page shell, the one route table, prerendering and the two images are implemented. The
 site's content is not. Each item below adds a view, a route table entry and a nav item:
 
-- Projects and skills, read at runtime from `cvd`, the `cv` repository's service. The API
-  serves the data as JSON and answers 503 while it has no copy, see ADR 0001. `cvd` is
-  optional: without `CVD_URL` the API starts and answers 503 `not_configured`. The views must
-  show a neutral placeholder on any 503 or network failure. The projects and skills views
-  exist, see `web/AGENTS.md`.
+- Projects, skills and certificates, read at runtime from `cvd`, the `cv` repository's
+  service. The API serves the data as JSON and answers 503 while it has no copy, see ADR 0001.
+  `cvd` is optional: without `CVD_URL` the API starts and answers 503 `not_configured`. The
+  views must show a neutral placeholder on any 503 or network failure. The projects and skills
+  views exist, see `web/AGENTS.md`.
 - A contact form, ported later from `ostendorf.tech`: proof of work in the browser, SMTP
   delivery, no third party. It needs its own configuration, API routes, a session manager
   and a CSRF protector, none of which exist yet.
