@@ -66,7 +66,7 @@ export function cvDocument(language = 'en'): CvDocument {
         category: 'programming',
       },
       {
-        // The API encodes the empty evidence of a Go slice as null.
+        // A skill without evidence. The API sends an empty list, and null reads the same.
         id: 'rust',
         name: 'Rust',
         level: 'familiar',

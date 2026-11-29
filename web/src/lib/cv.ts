@@ -22,16 +22,16 @@ export const SKILL_LEVELS = ['familiar', 'working', 'proficient', 'expert'] as c
 export type SkillLevel = (typeof SKILL_LEVELS)[number]
 
 /** CvEvidence points from a skill to the entry that shows it: type is
- *  project, experience or certificate, ref the id of an entry of that type.
- *  The API serves the projects and the certificates, so those two refs can
- *  be resolved here and an experience ref cannot. */
+ *  project or certificate, ref the id of an entry of that type. The API
+ *  serves project and certificate evidence only and drops any other entry,
+ *  so no experience ref reaches the browser. */
 export interface CvEvidence {
   type: string
   ref: string
 }
 
-/** CvSkill is one skill. evidence is null when cvd's skill has none, since
- *  the API encodes the empty list of a Go slice that way. */
+/** CvSkill is one skill. evidence is a list, empty when the skill has none.
+ *  The type also allows null, so a missing list reads as no evidence. */
 export interface CvSkill {
   id: string
   name: string
