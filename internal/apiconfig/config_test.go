@@ -3,14 +3,27 @@ package apiconfig
 import (
 	"errors"
 	"log/slog"
+	"strings"
 	"testing"
+	"time"
 )
 
+// testCVDURL is the CVD_URL every case gets unless it sets the key itself,
+// since the API refuses to start without one.
+const testCVDURL = "https://cvd.example.test"
+
 // env builds a getenv function over a fixed map. A key absent from the map
-// behaves like an unset environment variable.
+// behaves like an unset environment variable, except CVD_URL, which defaults
+// to testCVDURL. A case that needs it unset sets it to the empty string.
 func env(values map[string]string) func(string) string {
 	return func(key string) string {
-		return values[key]
+		if v, ok := values[key]; ok {
+			return v
+		}
+		if key == "CVD_URL" {
+			return testCVDURL
+		}
+		return ""
 	}
 }
 
@@ -35,6 +48,15 @@ func TestLoadAppliesDefaultsWhenEverythingIsUnset(t *testing.T) {
 	}
 	if len(cfg.TrustedProxies) != 0 {
 		t.Errorf("TrustedProxies = %v, want none", cfg.TrustedProxies)
+	}
+	if cfg.CVD.URL == nil || cfg.CVD.URL.String() != testCVDURL {
+		t.Errorf("CVD.URL = %v, want %s", cfg.CVD.URL, testCVDURL)
+	}
+	if cfg.CVD.CacheTTL != DefaultCVDCacheTTL {
+		t.Errorf("CVD.CacheTTL = %v, want %v", cfg.CVD.CacheTTL, DefaultCVDCacheTTL)
+	}
+	if cfg.CVD.Timeout != DefaultCVDTimeout {
+		t.Errorf("CVD.Timeout = %v, want %v", cfg.CVD.Timeout, DefaultCVDTimeout)
 	}
 }
 
@@ -96,6 +118,36 @@ func TestLoadOverridesEachVariable(t *testing.T) {
 				}
 			},
 		},
+		{
+			name: "CVD_URL drops a trailing slash",
+			env:  map[string]string{"CVD_URL": "https://cvd.example.test/"},
+			check: func(t *testing.T, cfg Config) {
+				t.Helper()
+				if got := cfg.CVD.URL.String(); got != testCVDURL {
+					t.Errorf("CVD.URL = %q, want %q", got, testCVDURL)
+				}
+			},
+		},
+		{
+			name: "CVD_CACHE_TTL",
+			env:  map[string]string{"CVD_CACHE_TTL": "90s"},
+			check: func(t *testing.T, cfg Config) {
+				t.Helper()
+				if cfg.CVD.CacheTTL != 90*time.Second {
+					t.Errorf("CVD.CacheTTL = %v, want 90s", cfg.CVD.CacheTTL)
+				}
+			},
+		},
+		{
+			name: "CVD_TIMEOUT",
+			env:  map[string]string{"CVD_TIMEOUT": "2s"},
+			check: func(t *testing.T, cfg Config) {
+				t.Helper()
+				if cfg.CVD.Timeout != 2*time.Second {
+					t.Errorf("CVD.Timeout = %v, want 2s", cfg.CVD.Timeout)
+				}
+			},
+		},
 	}
 
 	for _, tc := range cases {
@@ -121,6 +173,14 @@ func TestLoadRejectsInvalidValues(t *testing.T) {
 		{name: "log level", env: map[string]string{"LOG_LEVEL": "verbose"}},
 		{name: "proxy list", env: map[string]string{"TRUSTED_PROXIES": "not-a-cidr"}},
 		{name: "plain http flag", env: map[string]string{"ALLOW_PLAIN_HTTP": "maybe"}},
+		{name: "missing cvd address", env: map[string]string{"CVD_URL": ""}},
+		{name: "cvd address without a scheme", env: map[string]string{"CVD_URL": "cvd.example.test"}},
+		{name: "cvd address with credentials", env: map[string]string{"CVD_URL": "https://user:pass@cvd.example.test"}},
+		{name: "cvd address with a query", env: map[string]string{"CVD_URL": "https://cvd.example.test/?a=b"}},
+		{name: "cache lifetime too short", env: map[string]string{"CVD_CACHE_TTL": "100ms"}},
+		{name: "cache lifetime too long", env: map[string]string{"CVD_CACHE_TTL": "48h"}},
+		{name: "timeout too long", env: map[string]string{"CVD_TIMEOUT": "1m"}},
+		{name: "timeout no duration", env: map[string]string{"CVD_TIMEOUT": "soon"}},
 	}
 
 	for _, tc := range cases {
@@ -132,6 +192,18 @@ func TestLoadRejectsInvalidValues(t *testing.T) {
 				t.Fatalf("Load() = %+v, error = nil, want an error", cfg)
 			}
 		})
+	}
+}
+
+func TestLoadNeverQuotesTheCVDAddress(t *testing.T) {
+	t.Parallel()
+
+	_, err := Load(env(map[string]string{"CVD_URL": "https://user:hunter2@cvd.example.test"}))
+	if err == nil {
+		t.Fatal("Load() error = nil, want an error")
+	}
+	if strings.Contains(err.Error(), "hunter2") || strings.Contains(err.Error(), "cvd.example.test") {
+		t.Errorf("Load() error quotes the address: %v", err)
 	}
 }
 

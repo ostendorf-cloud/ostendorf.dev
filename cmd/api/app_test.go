@@ -13,12 +13,19 @@ import (
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/apiconfig"
 )
 
-// newTestApp builds the API with a logger writing into the returned buffer.
+// newTestApp builds the API with a logger writing into the returned buffer
+// and a document source that never has a copy.
 func newTestApp(t *testing.T, cfg apiconfig.Config) (*app, *bytes.Buffer) {
+	t.Helper()
+	return newTestAppWithDocs(t, cfg, &fakeDocs{err: errNoCopy})
+}
+
+// newTestAppWithDocs is newTestApp over a document source of the test's own.
+func newTestAppWithDocs(t *testing.T, cfg apiconfig.Config, docs documentSource) (*app, *bytes.Buffer) {
 	t.Helper()
 	var logs bytes.Buffer
 	logger := slog.New(slog.NewTextHandler(&logs, nil))
-	return newApp(cfg, logger), &logs
+	return newApp(cfg, logger, docs), &logs
 }
 
 func get(t *testing.T, h http.Handler, method, target string) *httptest.ResponseRecorder {

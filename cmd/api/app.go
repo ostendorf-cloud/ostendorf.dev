@@ -24,8 +24,9 @@ type app struct {
 // newApp builds both handlers from cfg. The chains follow govue's example:
 // the public one is Recover, RequestID, the security headers, the metrics and
 // the access log around the mux, the admin one only Recover and RequestID.
-// There is no rate limit and no session: the API has no endpoint yet.
-func newApp(cfg apiconfig.Config, logger *slog.Logger) *app {
+// There is no rate limit and no session: the one endpoint, the cv data
+// under /api/cv, is public and read only. docs supplies that data.
+func newApp(cfg apiconfig.Config, logger *slog.Logger, docs documentSource) *app {
 	resolver := clientip.NewResolver(cfg.TrustedProxies)
 
 	registry := metrics.NewRegistry()
@@ -39,10 +40,11 @@ func newApp(cfg apiconfig.Config, logger *slog.Logger) *app {
 	}
 	accessLog := middleware.AccessLog{ClientIP: resolver}
 
-	// Every path is a JSON 404: under /api an unknown route, and any other
-	// path one the Ingress never sends here.
+	// Every path but the cv route is a JSON 404: under /api an unknown
+	// route, and any other path one the Ingress never sends here.
 	mux := http.NewServeMux()
 	mux.Handle("/", api.NotFoundHandler())
+	registerCV(mux, docs)
 
 	h := health.New()
 	adminMux := http.NewServeMux()
