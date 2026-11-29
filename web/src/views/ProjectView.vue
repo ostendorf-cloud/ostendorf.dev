@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { GovueEmptyState, GovuePage, useLanguage } from '@ostendorf-cloud/govue'
 
 import CvBoundary from '../components/CvBoundary.vue'
@@ -16,6 +16,7 @@ import { pageMeta, projectMeta } from '../lib/seo'
 // and this one shell page answers every project. Its title and description
 // are the generic pair until the document is loaded.
 const route = useRoute()
+const router = useRouter()
 const { locale } = useLanguage()
 const copy = useCopy()
 const { state } = useCv()
@@ -41,6 +42,15 @@ usePageMeta(
       : shell.value,
   () => (project.value ? `?id=${encodeURIComponent(project.value.id)}` : ''),
 )
+
+// A visit without an id has nothing to show: the sitemap lists the shell, so
+// the route stays, and the visitor goes on to the index. After mount only, so
+// the prerendered shell and the hydration render the same markup.
+onMounted(() => {
+  if (id.value === '') {
+    void router.replace({ name: 'projects', params: { locale: locale.value } })
+  }
+})
 </script>
 
 <template>

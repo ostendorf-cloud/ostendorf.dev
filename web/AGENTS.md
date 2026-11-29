@@ -16,7 +16,9 @@ dependency. Nothing govue provides is built here: use its components and composa
 - `ProjectsView.vue` is the project index and `ProjectView.vue` one project. govue's frontend
   serves only prerendered pages, so the route table has one `project` shell and the project is
   named by the query, `?id=<id>`. The shell carries the generic title. `usePageMeta` swaps in
-  the project's own title and description in the browser, from `seo.ts`'s `projectMeta`.
+  the project's own title and description in the browser, from `seo.ts`'s `projectMeta`, and
+  adds `?id=` to the canonical link, the hreflang alternates and `og:url`. A visit without an
+  id is redirected to the index after mount: the sitemap lists the shell, so the route stays.
 - Data pages read the cv document in the browser. `src/lib/cv.ts` is the one fetch, through
   govue's `createClient`, to the same-origin `/api/cv/{lang}`. `CvBoundary.vue` renders the
   loading state, the neutral placeholder for a 503 or a network failure, or the data.
