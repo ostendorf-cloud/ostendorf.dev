@@ -6,8 +6,9 @@ import { operator } from '../legal/operator'
 // The site's own privacy text, written from what the code and docs/analytics.md
 // state. Hosting, retention and legal basis are the operator's own facts,
 // stated by the owner, not properties of the code. There is no contact form
-// here: the site has none. The frontend image has no egress, so no page view
-// counting happens and the text names none.
+// here: the site has none. The frontend image counts no page views here, so
+// the text names none. The API reads the cv content from cvd, server to
+// server, and the text says so once (docs/analytics.md, "The cv data read").
 // No navigate prop: the language switch is a full page load, every language
 // is its own prerendered page with its own head.
 const { locale } = useLanguage()
@@ -37,6 +38,11 @@ const { locale } = useLanguage()
       <p>
         Die Website wird auf eigener Hardware in Deutschland betrieben. Einen Hosting-Anbieter
         setzen wir dafür nicht ein.
+      </p>
+      <p>
+        Die Inhalte zu Projekten, Fähigkeiten und Werkzeugen lädt der Server dieser Website bei
+        Bedarf von einem eigenen Dienst ab, von Server zu Server. Dieser Abruf enthält keine Daten
+        über Sie, und Ihr Browser nimmt dazu keinen Kontakt zu einem anderen Server auf.
       </p>
 
       <h2 class="text-xl font-semibold">Zugriffsprotokolle</h2>
@@ -133,6 +139,11 @@ const { locale } = useLanguage()
 
       <h2 class="text-xl font-semibold">Operation of the site</h2>
       <p>The site is operated on our own hardware in Germany. We use no hosting provider for it.</p>
+      <p>
+        The server of this site loads the content on projects, skills and tools from a service of
+        our own when needed, from server to server. This call carries no data about you, and your
+        browser contacts no other server for it.
+      </p>
 
       <h2 class="text-xl font-semibold">Access logs</h2>
       <p>

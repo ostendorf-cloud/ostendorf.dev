@@ -72,8 +72,7 @@ describe('legal pages', () => {
     }
   })
 
-  // The frontend image has no egress, so it counts nothing and the privacy
-  // text must not claim it does.
+  // The privacy text states no page view counting, so it must not claim any.
   it.each(['de', 'en'] as const)(
     'names no page view counting in the %s privacy text',
     async (locale) => {
@@ -85,6 +84,17 @@ describe('legal pages', () => {
       }
     },
   )
+
+  it('states the server to server call for the cv content in both languages', async () => {
+    for (const [locale, needle] of [
+      ['de', 'von Server zu Server'],
+      ['en', 'from server to server'],
+    ] as const) {
+      const { container, unmount } = await renderAt(`/${locale}/privacy`, locale)
+      expect(container.textContent).toContain(needle)
+      unmount()
+    }
+  })
 
   it('states own hardware and names no hosting provider, without the old hedging', async () => {
     for (const [locale, own, gone] of [
