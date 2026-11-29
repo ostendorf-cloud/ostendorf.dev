@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -57,6 +58,7 @@ func testDoc(lang string) *client.Document {
 		Skills:          []client.Skill{{ID: "go", Name: "Go"}},
 		SkillCategories: []client.SkillCategory{{ID: "lang", Name: "Languages"}},
 		Tools:           []client.Tool{{ID: "helm", Name: "Helm", Group: "ops"}},
+		Certificates:    []client.Certificate{{ID: "cka-" + lang, Name: "CKA", Issuer: "CNCF", Issued: "2024-05"}},
 		Experience:      []client.Experience{{ID: "job", Employer: "SECRET-EMPLOYER"}},
 		References:      []client.Reference{{ID: "ref"}},
 		Contact:         client.Contact{Email: "secret@example.test"},
@@ -98,7 +100,7 @@ func TestCVRouteServesTheSiteViewOfEachLanguage(t *testing.T) {
 			if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 				t.Fatalf("body is not a JSON object: %v", err)
 			}
-			for _, key := range []string{"schema_version", "language", "projects", "skills", "skill_categories", "tools"} {
+			for _, key := range []string{"schema_version", "language", "projects", "skills", "skill_categories", "tools", "certificates"} {
 				if _, ok := got[key]; !ok {
 					t.Errorf("key %q is missing from %s", key, rec.Body)
 				}
@@ -108,6 +110,17 @@ func TestCVRouteServesTheSiteViewOfEachLanguage(t *testing.T) {
 			}
 			if !strings.Contains(string(got["projects"]), "cv-"+lang) {
 				t.Errorf("projects = %s, want the %s project", got["projects"], lang)
+			}
+
+			var certs []map[string]any
+			if err := json.Unmarshal(got["certificates"], &certs); err != nil {
+				t.Fatalf("certificates = %s, want a JSON array: %v", got["certificates"], err)
+			}
+			want := map[string]any{
+				"id": "cka-" + lang, "name": "CKA", "issuer": "CNCF", "issued": "2024-05", "valid_until": nil,
+			}
+			if len(certs) != 1 || !reflect.DeepEqual(certs[0], want) {
+				t.Errorf("certificates = %v, want [%v]", certs, want)
 			}
 		})
 	}

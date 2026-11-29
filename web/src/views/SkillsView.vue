@@ -4,6 +4,7 @@ import { GovueEmptyState, GovuePage, useLanguage } from '@ostendorf-cloud/govue'
 import CvBoundary from '../components/CvBoundary.vue'
 import { useCopy } from '../lib/copy'
 import {
+  certificateEvidence,
   groupSkills,
   groupTools,
   projectEvidence,
@@ -16,8 +17,9 @@ import { usePageMeta } from '../lib/pageMeta'
 import { pageMeta } from '../lib/seo'
 
 // The skills and the tools, grouped. A level is shown in words, never as a bar
-// or a number. The evidence of a skill links to the project page it names. The
-// document is read in the browser, see lib/cv.ts.
+// or a number. The evidence of a skill links to the project page it names and
+// names the certificate it points to, with an expired mark. Experience is not
+// served and not shown. The document is read in the browser, see lib/cv.ts.
 const { locale } = useLanguage()
 const copy = useCopy()
 const { state } = useCv()
@@ -69,7 +71,10 @@ function toolGroupLabel(id: string): string {
                 <!-- Only a skill with evidence this page can show gets the
                      line: a skill without any implies none. -->
                 <div
-                  v-if="projectEvidence(skill, document).length > 0"
+                  v-if="
+                    projectEvidence(skill, document).length > 0 ||
+                    certificateEvidence(skill, document).length > 0
+                  "
                   class="flex flex-wrap items-baseline gap-x-2 text-sm"
                 >
                   <span class="text-text-muted">{{ copy.skillEvidence }}</span>
@@ -82,6 +87,18 @@ function toolGroupLabel(id: string): string {
                         >{{ item.name }}</router-link
                       >
                       <span v-else class="text-text">{{ item.name }}</span>
+                    </li>
+                    <li
+                      v-for="item in certificateEvidence(skill, document)"
+                      :key="`cert-${item.id}`"
+                    >
+                      <span class="text-text">{{ item.name }}</span>
+                      <span v-if="item.issuer.trim() !== ''" class="text-text-muted">
+                        · {{ item.issuer }}</span
+                      >
+                      <span v-if="item.expired" class="text-text-muted">
+                        ({{ copy.certificateExpired }})</span
+                      >
                     </li>
                   </ul>
                 </div>

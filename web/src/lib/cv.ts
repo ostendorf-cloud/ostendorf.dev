@@ -23,8 +23,8 @@ export type SkillLevel = (typeof SKILL_LEVELS)[number]
 
 /** CvEvidence points from a skill to the entry that shows it: type is
  *  project, experience or certificate, ref the id of an entry of that type.
- *  The API serves the projects only, so a project ref can be resolved here
- *  and the other two cannot. */
+ *  The API serves the projects and the certificates, so those two refs can
+ *  be resolved here and an experience ref cannot. */
 export interface CvEvidence {
   type: string
   ref: string
@@ -55,6 +55,16 @@ export interface CvTool {
   description: string
 }
 
+/** CvCertificate is one certificate. issued and valid_until are YYYY-MM, and
+ *  valid_until is null for a certificate that does not expire. */
+export interface CvCertificate {
+  id: string
+  name: string
+  issuer: string
+  issued: string
+  valid_until: string | null
+}
+
 export interface CvDocument {
   schema_version: number
   language: string
@@ -62,6 +72,7 @@ export interface CvDocument {
   skills: CvSkill[]
   skill_categories: CvSkillCategory[]
   tools: CvTool[]
+  certificates: CvCertificate[]
 }
 
 /** CvState is what a page renders: nothing yet, the document, or the neutral
@@ -84,7 +95,8 @@ function isCvDocument(value: unknown): value is CvDocument {
     Array.isArray(doc.projects) &&
     Array.isArray(doc.skills) &&
     Array.isArray(doc.skill_categories) &&
-    Array.isArray(doc.tools)
+    Array.isArray(doc.tools) &&
+    Array.isArray(doc.certificates)
   )
 }
 
@@ -222,6 +234,53 @@ export function projectEvidence(skill: CvSkill, document: CvDocument): ProjectEv
         ? { id: project.id, name: projectName(project), hasPage: true }
         : { id: item.ref, name: item.ref, hasPage: false },
     )
+  }
+  return found
+}
+
+/** CertificateEvidence is one certificate a skill points to. expired is true
+ *  when valid_until lies before the current month. */
+export interface CertificateEvidence {
+  id: string
+  name: string
+  issuer: string
+  expired: boolean
+}
+
+/** isExpired is true when validUntil, a YYYY-MM month, is before the month
+ *  of now, in UTC like the PDF of cvd. No value, or one that is not a month,
+ *  is not expired. */
+export function isExpired(validUntil: string | null, now: Date): boolean {
+  if (validUntil === null || !/^\d{4}-(0[1-9]|1[0-2])$/.test(validUntil)) {
+    return false
+  }
+  return validUntil < now.toISOString().slice(0, 7)
+}
+
+/** certificateEvidence is the certificates a skill's evidence names, in the
+ *  order of the skill, each once. A certificate the document does not list
+ *  has no name to show and is left out. */
+export function certificateEvidence(
+  skill: CvSkill,
+  document: CvDocument,
+  now: Date = new Date(),
+): CertificateEvidence[] {
+  const seen = new Set<string>()
+  const found: CertificateEvidence[] = []
+  for (const item of skill.evidence ?? []) {
+    if (item.type !== 'certificate' || seen.has(item.ref)) {
+      continue
+    }
+    seen.add(item.ref)
+    const certificate = document.certificates.find((c) => c.id === item.ref)
+    if (certificate) {
+      found.push({
+        id: certificate.id,
+        name: certificate.name,
+        issuer: certificate.issuer,
+        expired: isExpired(certificate.valid_until, now),
+      })
+    }
   }
   return found
 }

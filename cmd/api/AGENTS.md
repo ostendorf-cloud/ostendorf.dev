@@ -31,8 +31,9 @@ until `cv` tags a release). It is the only code that talks to `cvd`.
   timer. An expired copy is served while one shared refresh runs. A failed read keeps the last
   good copy and waits 30 seconds before the next call, per language.
 - `cv.go` serves the route. It answers the part of the document this site shows, which is
-  `projects`, `skills`, `skill_categories` and `tools` with `schema_version` and `language`.
-  The contact data, the references and the rest of the document are never served from here.
+  `projects`, `skills`, `skill_categories`, `tools` and `certificates` with `schema_version`
+  and `language`. The experience, the contact data, the references and the rest of the
+  document are never served from here.
 - Without `CVD_URL` the route answers 503 with code `not_configured` and no `Retry-After`,
   since a retry cannot help. `/healthz` and `/readyz` stay 200.
 - With a `cvd` but without any copy the route answers the 503 placeholder: the JSON error

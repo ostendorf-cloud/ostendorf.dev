@@ -8,10 +8,12 @@ import {
   unavailableResponse,
 } from './cv.fixture'
 import {
+  certificateEvidence,
   fetchCv,
   groupSkills,
   groupTools,
   hasFacts,
+  isExpired,
   languageShares,
   projectEvidence,
   projectName,
@@ -19,6 +21,7 @@ import {
   repositoryUrl,
   safeUrl,
   skillLevel,
+  type CvDocument,
 } from './cv'
 
 afterEach(() => {
@@ -60,6 +63,14 @@ describe('fetchCv', () => {
     expect(await fetchCv('en')).toBeNull()
 
     stubFetch(() => jsonResponse({ schema_version: 1, projects: null }))
+    expect(await fetchCv('en')).toBeNull()
+
+    stubFetch(() => jsonResponse({ ...cvDocument(), certificates: null }))
+    expect(await fetchCv('en')).toBeNull()
+
+    const withoutCertificates: Partial<CvDocument> = cvDocument()
+    delete withoutCertificates.certificates
+    stubFetch(() => jsonResponse(withoutCertificates))
     expect(await fetchCv('en')).toBeNull()
 
     stubFetch(() => new Response('<html>gateway</html>', { status: 200 }))
@@ -167,6 +178,43 @@ describe('skill helpers', () => {
     expect(projectEvidence(rust, document)).toEqual([])
     const other = { ...bash, evidence: [{ type: 'certificate', ref: 'c' }] }
     expect(projectEvidence(other, document)).toEqual([])
+  })
+
+  it('names each evidence certificate once, with its expired flag, and leaves out an unknown one', () => {
+    const now = new Date('2026-11-29T09:00:00Z')
+    expect(certificateEvidence(go, document, now)).toEqual([
+      { id: 'cka', name: 'CKA', issuer: 'CNCF', expired: true },
+      { id: 'tf', name: 'Terraform Associate', issuer: 'HashiCorp', expired: false },
+      { id: 'aws', name: 'Solutions Architect', issuer: 'AWS', expired: false },
+    ])
+  })
+
+  it('has no certificate evidence for an empty list, for null or for other types only', () => {
+    expect(certificateEvidence(bash, document)).toEqual([])
+    expect(certificateEvidence(rust, document)).toEqual([])
+    const other = { ...bash, evidence: [{ type: 'project', ref: 'cv' }] }
+    expect(certificateEvidence(other, document)).toEqual([])
+  })
+
+  it('has no certificate evidence for a document that lists no certificate', () => {
+    expect(certificateEvidence(go, { ...document, certificates: [] })).toEqual([])
+  })
+
+  it('expires a certificate the month after valid_until, not in the month itself', () => {
+    const now = new Date('2026-11-29T09:00:00Z')
+    expect(isExpired('2026-10', now)).toBe(true)
+    expect(isExpired('2026-11', now)).toBe(false)
+    expect(isExpired('2026-12', now)).toBe(false)
+    expect(isExpired('2025-12', now)).toBe(true)
+    expect(isExpired('2027-01', now)).toBe(false)
+  })
+
+  it('does not expire a certificate with no valid_until or one that is no month', () => {
+    const now = new Date('2026-11-29T09:00:00Z')
+    expect(isExpired(null, now)).toBe(false)
+    expect(isExpired('', now)).toBe(false)
+    expect(isExpired('soon', now)).toBe(false)
+    expect(isExpired('2020-13', now)).toBe(false)
   })
 
   it('groups tools in the order of cvd, then unknown groups, and drops an empty one', () => {

@@ -75,10 +75,10 @@ func cvHandler(docs documentSource) http.Handler {
 }
 
 // cvResponse is the part of the cv document this site shows: the projects,
-// the skills with their categories and the tools. The rest of the document,
-// among it the contact data and the references, stays behind cvd and is
-// never served from here. The keys are those of cvd's document, and the
-// slices are never null.
+// the skills with their categories, the tools and the certificates. The rest
+// of the document, among it the contact data, the experience and the
+// references, stays behind cvd and is never served from here. The keys are
+// those of cvd's document, and the slices are never null.
 type cvResponse struct {
 	SchemaVersion   int                    `json:"schema_version"`
 	Language        string                 `json:"language"`
@@ -86,6 +86,7 @@ type cvResponse struct {
 	Skills          []client.Skill         `json:"skills"`
 	SkillCategories []client.SkillCategory `json:"skill_categories"`
 	Tools           []client.Tool          `json:"tools"`
+	Certificates    []client.Certificate   `json:"certificates"`
 }
 
 func newCVResponse(doc *client.Document) cvResponse {
@@ -96,6 +97,7 @@ func newCVResponse(doc *client.Document) cvResponse {
 		Skills:          orEmpty(doc.Skills),
 		SkillCategories: orEmpty(doc.SkillCategories),
 		Tools:           orEmpty(doc.Tools),
+		Certificates:    orEmpty(doc.Certificates),
 	}
 }
 

@@ -42,10 +42,10 @@ const { locale } = useLanguage()
         setzen wir dafür nicht ein.
       </p>
       <p>
-        Die Inhalte zu Projekten, Fähigkeiten und Werkzeugen kann der Server dieser Website bei
-        Bedarf von einem eigenen Dienst abrufen, von Server zu Server. Das geschieht nur, wenn wir
-        einen solchen Dienst eingerichtet haben. Ist keiner eingerichtet, findet kein Abruf statt,
-        und die Website zeigt diese Inhalte nicht.
+        Die Inhalte zu Projekten, Fähigkeiten, Werkzeugen und Zertifikaten kann der Server dieser
+        Website bei Bedarf von einem eigenen Dienst abrufen, von Server zu Server. Das geschieht
+        nur, wenn wir einen solchen Dienst eingerichtet haben. Ist keiner eingerichtet, findet kein
+        Abruf statt, und die Website zeigt diese Inhalte nicht.
       </p>
       <p>
         Der Abruf enthält keine Daten über Sie, also weder Ihre IP-Adresse noch Ihren User-Agent,
@@ -159,9 +159,10 @@ const { locale } = useLanguage()
       <h2 class="text-xl font-semibold">Operation of the site</h2>
       <p>The site is operated on our own hardware in Germany. We use no hosting provider for it.</p>
       <p>
-        The server of this site can load the content on projects, skills and tools from a service of
-        our own when needed, from server to server. This happens only if we have set up such a
-        service. If none is set up, no call is made and the site does not show this content.
+        The server of this site can load the content on projects, skills, tools and certificates
+        from a service of our own when needed, from server to server. This happens only if we have
+        set up such a service. If none is set up, no call is made and the site does not show this
+        content.
       </p>
       <p>
         The call carries no data about you, so neither your IP address nor your user agent, the

@@ -57,6 +57,10 @@ export function cvDocument(language = 'en'): CvDocument {
           { type: 'project', ref: 'cv' },
           { type: 'project', ref: 'ghost' },
           { type: 'experience', ref: 'some-job' },
+          { type: 'certificate', ref: 'cka' },
+          { type: 'certificate', ref: 'cka' },
+          { type: 'certificate', ref: 'tf' },
+          { type: 'certificate', ref: 'aws' },
           { type: 'certificate', ref: 'some-cert' },
         ],
         category: 'programming',
@@ -84,6 +88,23 @@ export function cvDocument(language = 'en'): CvDocument {
       { id: 'mac', name: 'MacBook', group: 'workstation', description: 'The daily machine.' },
       { id: 'nvim', name: 'Neovim', group: 'command-line', description: '' },
       { id: 'new', name: 'Gadget', group: 'new-group', description: 'A group of a later release.' },
+    ],
+    certificates: [
+      { id: 'cka', name: 'CKA', issuer: 'CNCF', issued: '2019-03', valid_until: '2020-03' },
+      {
+        id: 'tf',
+        name: 'Terraform Associate',
+        issuer: 'HashiCorp',
+        issued: '2024-05',
+        valid_until: '2999-12',
+      },
+      {
+        id: 'aws',
+        name: 'Solutions Architect',
+        issuer: 'AWS',
+        issued: '2021-01',
+        valid_until: null,
+      },
     ],
   }
 }
