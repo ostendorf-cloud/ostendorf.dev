@@ -33,10 +33,13 @@ const project = computed<CvProject | undefined>(() =>
 
 const shell = computed(() => pageMeta(locale.value as Locale, 'project'))
 
-usePageMeta('project', () =>
-  project.value
-    ? projectMeta(locale.value as Locale, projectName(project.value), project.value.description)
-    : shell.value,
+usePageMeta(
+  'project',
+  () =>
+    project.value
+      ? projectMeta(locale.value as Locale, projectName(project.value), project.value.description)
+      : shell.value,
+  () => (project.value ? `?id=${encodeURIComponent(project.value.id)}` : ''),
 )
 </script>
 
