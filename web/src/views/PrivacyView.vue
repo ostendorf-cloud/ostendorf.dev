@@ -43,17 +43,25 @@ const { locale } = useLanguage()
       </p>
       <p>
         Die Inhalte zu Projekten, Fähigkeiten und Werkzeugen kann der Server dieser Website bei
-        Bedarf von einem eigenen Dienst abrufen, von Server zu Server. Das geschieht nur, wenn der
-        Betreiber einen solchen Dienst eingerichtet hat. Ist keiner eingerichtet, findet kein Abruf
-        statt, und die Website zeigt diese Inhalte nicht.
+        Bedarf von einem eigenen Dienst abrufen, von Server zu Server. Das geschieht nur, wenn wir
+        einen solchen Dienst eingerichtet haben. Ist keiner eingerichtet, findet kein Abruf statt,
+        und die Website zeigt diese Inhalte nicht.
       </p>
       <p>
         Der Abruf enthält keine Daten über Sie, also weder Ihre IP-Adresse noch Ihren User-Agent,
-        die verweisende Adresse oder ein Cookie. Er enthält nur die gewünschte Sprache und, sobald
-        eine Kopie vorliegt, deren Versionskennung (ETag). Der Dienst sieht die Adresse des Servers
-        dieser Website. Der Server hält die abgerufenen Inhalte im Arbeitsspeicher und speichert sie
-        nicht auf einem Datenträger. Ein Neustart verwirft sie. Ihr Browser nimmt dazu keinen
-        Kontakt zu einem anderen Server auf.
+        die verweisende Adresse oder ein Cookie. Außer den technisch üblichen Bestandteilen einer
+        HTTP-Anfrage enthält er nur die gewünschte Sprache und, sobald eine Kopie vorliegt, deren
+        Versionskennung (ETag). Nichts davon stammt von Ihnen. Der Dienst sieht die Adresse des
+        Servers dieser Website.
+      </p>
+      <p>
+        Ein Besuch kann einen Abruf auslösen, aber nur, wenn noch keine Kopie vorliegt oder die
+        Kopie abgelaufen ist. Eine Kopie bedient alle Besucher. Der Dienst erfährt so, wann eine
+        Anfrage einging, nicht, wer sie gestellt hat. Der Server hält die abgerufenen Inhalte im
+        Arbeitsspeicher und speichert sie nicht auf einem Datenträger. Antwortet der Dienst nicht,
+        meldet er einen Fehler oder sendet er ein unbrauchbares Dokument, zeigt die Website weiter
+        die zuletzt abgerufene Kopie, solange eine vorliegt. Ein Neustart verwirft die Kopie. Ihr
+        Browser nimmt dazu keinen Kontakt zu einem anderen Server auf.
       </p>
 
       <h2 class="text-xl font-semibold">Zugriffsprotokolle</h2>
@@ -152,15 +160,22 @@ const { locale } = useLanguage()
       <p>The site is operated on our own hardware in Germany. We use no hosting provider for it.</p>
       <p>
         The server of this site can load the content on projects, skills and tools from a service of
-        our own when needed, from server to server. This happens only if the operator has set up
-        such a service. If none is set up, no call is made and the site does not show this content.
+        our own when needed, from server to server. This happens only if we have set up such a
+        service. If none is set up, no call is made and the site does not show this content.
       </p>
       <p>
         The call carries no data about you, so neither your IP address nor your user agent, the
-        referring address or a cookie. It carries only the requested language and, once a copy
-        exists, the version tag (ETag) of that copy. The service sees the address of this site's
-        server. The server keeps the loaded content in memory and does not write it to a storage
-        device. A restart discards it. Your browser contacts no other server for it.
+        referring address or a cookie. Besides the technically usual parts of an HTTP request, it
+        carries only the requested language and, once a copy exists, the version tag (ETag) of that
+        copy. None of it comes from you. The service sees the address of this site's server.
+      </p>
+      <p>
+        A visit can trigger a call, but only when no copy exists yet or the copy has expired. One
+        copy serves every visitor. The service learns when a request came in, not who made it. The
+        server keeps the loaded content in memory and does not write it to a storage device. If the
+        service does not answer, reports an error or sends an unusable document, the site keeps
+        showing the last copy it loaded, as long as one exists. A restart discards the copy. Your
+        browser contacts no other server for it.
       </p>
 
       <h2 class="text-xl font-semibold">Access logs</h2>
