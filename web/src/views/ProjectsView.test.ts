@@ -4,9 +4,11 @@ import { createMemoryHistory } from 'vue-router'
 
 import {
   cvDocument,
+  emptyElements,
   jsonResponse,
   requestedUrl,
   stubFetch,
+  stubXhr,
   unavailableResponse,
 } from '../lib/cv.fixture'
 import { createSiteI18n, type Locale } from '../lib/language'
@@ -69,6 +71,11 @@ describe('ProjectsView', () => {
     expect(card.querySelector('dl')).toBeNull()
     expect(card.querySelector('p')).toBeNull()
     expect(card.textContent).not.toMatch(/[-–—]/)
+    // The body holds the details link and nothing else: no empty box between
+    // the title and the link, and no footer under it.
+    expect(emptyElements(card)).toEqual([])
+    expect(within(card).getByRole('link', { name: 'Details: bare' })).toBeVisible()
+    expect(card.querySelector('.border-t')).toBeNull()
   })
 
   it('leaves out the release of a project that has languages only', async () => {
@@ -125,9 +132,13 @@ describe('ProjectsView', () => {
 
   it('makes one request, to the same origin /api/cv/{lang}, and no other', async () => {
     const fake = stubFetch(() => jsonResponse(cvDocument()))
-    await renderIndex()
+    stubXhr()
+    const { container } = await renderIndex()
     await screen.findAllByRole('listitem')
 
+    // No image, no srcset and no XMLHttpRequest: fetch is not the only way
+    // a page reaches another origin.
+    expect(container.querySelector('[src],[srcset]')).toBeNull()
     expect(fake).toHaveBeenCalledTimes(1)
     const url = requestedUrl(fake)
     expect(url.origin).toBe(window.location.origin)

@@ -7,7 +7,15 @@ import {
   stubFetch,
   unavailableResponse,
 } from './cv.fixture'
-import { fetchCv, languageShares, projectName, releaseDate, repositoryUrl, safeUrl } from './cv'
+import {
+  fetchCv,
+  hasFacts,
+  languageShares,
+  projectName,
+  releaseDate,
+  repositoryUrl,
+  safeUrl,
+} from './cv'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -61,6 +69,25 @@ describe('project helpers', () => {
   it('names a project by its repository, or by its id without one', () => {
     expect(projectName(full)).toBe('cv')
     expect(projectName({ ...bare, github_repo: '' })).toBe('bare')
+  })
+
+  it('has facts when any one of description, languages or release is there', () => {
+    expect(hasFacts(bare)).toBe(false)
+    expect(hasFacts({ ...bare, description: '  ' })).toBe(false)
+    expect(hasFacts({ ...bare, languages: [], latest_release: undefined })).toBe(false)
+    expect(hasFacts({ ...bare, languages: [{ name: 'Go', bytes: 0 }] })).toBe(false)
+    expect(
+      hasFacts({ ...bare, latest_release: { tag: '', name: null, url: null, published_at: null } }),
+    ).toBe(false)
+
+    expect(hasFacts({ ...bare, description: 'Text.' })).toBe(true)
+    expect(hasFacts({ ...bare, languages: [{ name: 'Go', bytes: 1 }] })).toBe(true)
+    expect(
+      hasFacts({
+        ...bare,
+        latest_release: { tag: 'v1', name: null, url: null, published_at: null },
+      }),
+    ).toBe(true)
   })
 
   it('turns language bytes into whole percentages and keeps the order', () => {

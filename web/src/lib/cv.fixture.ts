@@ -46,6 +46,28 @@ export function stubFetch(respond: () => Response | Promise<Response>) {
   return fake
 }
 
+/** stubXhr makes constructing an XMLHttpRequest throw, so a page that
+ *  reaches for one fails its test. */
+export function stubXhr(): void {
+  vi.stubGlobal(
+    'XMLHttpRequest',
+    class {
+      constructor() {
+        throw new Error('XMLHttpRequest constructed')
+      }
+    },
+  )
+}
+
+/** emptyElements is every element below root that has no child element and
+ *  no text: the empty box a layout leaves behind when a part has nothing to
+ *  show. */
+export function emptyElements(root: Element): Element[] {
+  return [...root.querySelectorAll('*')].filter(
+    (element) => element.children.length === 0 && (element.textContent ?? '').trim() === '',
+  )
+}
+
 /** requestedUrl is the URL of call n of a fake fetch, resolved against the
  *  page origin the way the browser does. */
 export function requestedUrl(fake: ReturnType<typeof stubFetch>, n = 0): URL {
