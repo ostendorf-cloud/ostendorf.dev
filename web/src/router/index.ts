@@ -10,6 +10,8 @@ import { routeTable } from '../lib/routeTable'
  *  rather than crashing the app. */
 export const views: Record<string, () => Promise<unknown>> = {
   home: () => import('../views/HomeView.vue'),
+  projects: () => import('../views/ProjectsView.vue'),
+  project: () => import('../views/ProjectView.vue'),
   imprint: () => import('../views/ImprintView.vue'),
   privacy: () => import('../views/PrivacyView.vue'),
 }
@@ -25,8 +27,8 @@ export const NOT_FOUND_ROUTE_NAME = 'not-found'
 
 /** routePath is the router path pattern for slug, the home page's own
  *  empty slug included. Only the home page ends in a slash: every other
- *  route is a legal page, whose canonical path is govue's exact
- *  /<code>/<page> (see web/src/lib/legal.ts). */
+ *  route has the exact /<code>/<page> path govue serves (see
+ *  web/src/lib/legal.ts). */
 export function routePath(slug: string): string {
   return slug === '' ? '/:locale(de|en)/' : `/:locale(de|en)/${slug}`
 }

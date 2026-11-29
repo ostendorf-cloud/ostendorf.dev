@@ -30,6 +30,23 @@ describe('AppHeader', () => {
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   })
 
+  it('links the projects in the main navigation and keeps them current on a project page', async () => {
+    await renderHeader('de', '/de/projects')
+    expect(screen.getByRole('link', { name: 'Projekte' })).toHaveAttribute('href', '/de/projects')
+    expect(screen.getByRole('link', { name: 'Projekte' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Startseite' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('keeps the project in the link to the other language', async () => {
+    await renderHeader('en', '/en/project?id=cv')
+
+    const links = [...screen.getByRole('banner').querySelectorAll('a')].map((a) =>
+      a.getAttribute('href'),
+    )
+    expect(links).toContain('/de/project?id=cv')
+    expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('carries the theme switch', async () => {
     await renderHeader('en')
 

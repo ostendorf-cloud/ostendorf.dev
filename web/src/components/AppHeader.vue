@@ -18,13 +18,18 @@ const router = useRouter()
 const { locale } = useLanguage()
 const copy = useCopy()
 
-// Only the home page exists so far; projects, skills and the uses page
-// each add their own nav item once their own issue lands.
+// Skills and the uses page each add their own nav item once their own issue
+// lands. A project's own page keeps the Projects item current.
 const items = computed<NavItem[]>(() => [
   {
     href: router.resolve({ name: 'home', params: { locale: locale.value } }).href,
     label: copy.value.navHome,
     current: route.name === 'home',
+  },
+  {
+    href: router.resolve({ name: 'projects', params: { locale: locale.value } }).href,
+    label: copy.value.navProjects,
+    current: route.name === 'projects' || route.name === 'project',
   },
 ])
 
@@ -35,11 +40,13 @@ const items = computed<NavItem[]>(() => [
  *  trailing slash the route pattern carries; it is restored for that route
  *  only, so the link is canonical. The legal pages never end in a slash:
  *  govue's /<code>/<page> is the one canonical path. The switch is a plain
- *  link, a full page load: every language is its own prerendered page. */
+ *  link, a full page load: every language is its own prerendered page. The
+ *  query stays too: a project's own page names the project in it. */
 function linkFor(code: string): string {
   const href = router.resolve({
     name: route.name ?? undefined,
     params: { ...route.params, locale: code },
+    query: route.query,
     hash: route.hash,
   }).href
   return route.name === NOT_FOUND_ROUTE_NAME && !href.endsWith('/') ? `${href}/` : href

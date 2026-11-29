@@ -12,6 +12,7 @@ import {
   ogLocale,
   pageMeta,
   path,
+  projectMeta,
   titles,
 } from './seo'
 
@@ -83,6 +84,11 @@ describe('path and canonical', () => {
     expect(canonical('en', entry.name)).toBe(`https://ostendorf.dev${path('en', entry.name)}`)
   })
 
+  it.each(SUPPORTED_LOCALES)('resolves the project pages under /%s/ without a slash', (locale) => {
+    expect(path(locale, 'projects')).toBe(`/${locale}/projects`)
+    expect(path(locale, 'project')).toBe(`/${locale}/project`)
+  })
+
   it('resolves the 404 page to the language home', () => {
     expect(path('de', NOT_FOUND)).toBe('/de/')
   })
@@ -106,6 +112,24 @@ describe('page meta', () => {
   it('maps the language to an Open Graph locale', () => {
     expect(ogLocale('de')).toBe('de_DE')
     expect(ogLocale('en')).toBe('en_US')
+  })
+
+  it('gives a project its name and its own description', () => {
+    expect(projectMeta('en', 'cv', ' The cv service. ')).toEqual({
+      title: 'cv',
+      description: 'The cv service.',
+    })
+  })
+
+  it('gives a project without a description the generic one of the language', () => {
+    expect(projectMeta('de', 'cv', '  ').description).toBe(descriptions.de.project)
+  })
+
+  it('cuts a long project description at a word boundary', () => {
+    const long = 'word '.repeat(60)
+    const { description } = projectMeta('en', 'cv', long)
+    expect(description.length).toBeLessThanOrEqual(160)
+    expect(description.endsWith('word…')).toBe(true)
   })
 
   it('names the site in every title but the home title', () => {
