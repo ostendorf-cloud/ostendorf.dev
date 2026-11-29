@@ -3,7 +3,7 @@ module github.com/ostendorf-cloud/ostendorf.dev
 go 1.27
 
 require (
-	github.com/ostendorf-cloud/cv v0.0.0-20261128075353-9293b33bef8c
+	github.com/ostendorf-cloud/cv v0.0.0-20261129090120-de63b354a786
 	github.com/ostendorf-cloud/govue v0.12.0
 )
 
