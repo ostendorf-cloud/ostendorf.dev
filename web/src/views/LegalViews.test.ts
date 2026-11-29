@@ -96,6 +96,17 @@ describe('legal pages', () => {
     }
   })
 
+  it('states that the cv call needs a configured service, in both languages', async () => {
+    for (const [locale, needle] of [
+      ['de', 'nur, wenn der Betreiber einen solchen Dienst eingerichtet hat'],
+      ['en', 'only if the operator has set up such a service'],
+    ] as const) {
+      const { container, unmount } = await renderAt(`/${locale}/privacy`, locale)
+      expect(container.textContent?.replace(/\s+/g, ' ')).toContain(needle)
+      unmount()
+    }
+  })
+
   it('states own hardware and names no hosting provider, without the old hedging', async () => {
     for (const [locale, own, gone] of [
       [

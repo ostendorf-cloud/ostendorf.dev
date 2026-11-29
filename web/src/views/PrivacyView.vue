@@ -7,8 +7,10 @@ import { operator } from '../legal/operator'
 // state. Hosting, retention and legal basis are the operator's own facts,
 // stated by the owner, not properties of the code. There is no contact form
 // here: the site has none. The frontend image counts no page views here, so
-// the text names none. The API reads the cv content from cvd, server to
-// server, and the text says so once (docs/analytics.md, "The cv data read").
+// the text names none. The API may read the cv content from cvd, server to
+// server, but only when the operator configured a cvd. The text says so, and
+// states what the call carries and what is cached (docs/analytics.md, "The cv
+// data read"). Change it only together with that section.
 // No navigate prop: the language switch is a full page load, every language
 // is its own prerendered page with its own head.
 const { locale } = useLanguage()
@@ -40,9 +42,18 @@ const { locale } = useLanguage()
         setzen wir dafür nicht ein.
       </p>
       <p>
-        Die Inhalte zu Projekten, Fähigkeiten und Werkzeugen lädt der Server dieser Website bei
-        Bedarf von einem eigenen Dienst ab, von Server zu Server. Dieser Abruf enthält keine Daten
-        über Sie, und Ihr Browser nimmt dazu keinen Kontakt zu einem anderen Server auf.
+        Die Inhalte zu Projekten, Fähigkeiten und Werkzeugen kann der Server dieser Website bei
+        Bedarf von einem eigenen Dienst abrufen, von Server zu Server. Das geschieht nur, wenn der
+        Betreiber einen solchen Dienst eingerichtet hat. Ist keiner eingerichtet, findet kein Abruf
+        statt, und die Website zeigt diese Inhalte nicht.
+      </p>
+      <p>
+        Der Abruf enthält keine Daten über Sie, also weder Ihre IP-Adresse noch Ihren User-Agent,
+        die verweisende Adresse oder ein Cookie. Er enthält nur die gewünschte Sprache und, sobald
+        eine Kopie vorliegt, deren Versionskennung (ETag). Der Dienst sieht die Adresse des Servers
+        dieser Website. Der Server hält die abgerufenen Inhalte im Arbeitsspeicher und speichert sie
+        nicht auf einem Datenträger. Ein Neustart verwirft sie. Ihr Browser nimmt dazu keinen
+        Kontakt zu einem anderen Server auf.
       </p>
 
       <h2 class="text-xl font-semibold">Zugriffsprotokolle</h2>
@@ -140,9 +151,16 @@ const { locale } = useLanguage()
       <h2 class="text-xl font-semibold">Operation of the site</h2>
       <p>The site is operated on our own hardware in Germany. We use no hosting provider for it.</p>
       <p>
-        The server of this site loads the content on projects, skills and tools from a service of
-        our own when needed, from server to server. This call carries no data about you, and your
-        browser contacts no other server for it.
+        The server of this site can load the content on projects, skills and tools from a service of
+        our own when needed, from server to server. This happens only if the operator has set up
+        such a service. If none is set up, no call is made and the site does not show this content.
+      </p>
+      <p>
+        The call carries no data about you, so neither your IP address nor your user agent, the
+        referring address or a cookie. It carries only the requested language and, once a copy
+        exists, the version tag (ETag) of that copy. The service sees the address of this site's
+        server. The server keeps the loaded content in memory and does not write it to a storage
+        device. A restart discards it. Your browser contacts no other server for it.
       </p>
 
       <h2 class="text-xl font-semibold">Access logs</h2>
