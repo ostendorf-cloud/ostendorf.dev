@@ -11,6 +11,7 @@ import {
   NOT_FOUND,
   ogLocale,
   pageMeta,
+  pageUrls,
   path,
   projectMeta,
   titles,
@@ -100,6 +101,28 @@ describe('headLinks', () => {
     expect(links).toContain('rel="canonical" href="https://ostendorf.dev/en/imprint"')
     expect(links).toContain('hreflang="de" href="https://ostendorf.dev/de/imprint"')
     expect(links).toContain('hreflang="en" href="https://ostendorf.dev/en/imprint"')
+  })
+
+  it.each(['en', 'de'] as const)('names the URLs headLinks writes, in %s', (locale) => {
+    const urls = pageUrls(locale, 'project')
+    const links = headLinks(locale, 'project')
+
+    expect(links).toContain(`rel="canonical" href="${urls.canonical}"`)
+    expect(Object.keys(urls.alternates).sort()).toEqual(['de', 'en', 'x-default'])
+    for (const [code, href] of Object.entries(urls.alternates)) {
+      expect(links).toContain(`hreflang="${code}" href="${href}"`)
+    }
+    expect(urls.ogUrl).toBe(urls.canonical)
+  })
+
+  it('adds the query to every URL', () => {
+    const urls = pageUrls('de', 'project', '?id=cv')
+
+    expect(urls.canonical).toBe('https://ostendorf.dev/de/project?id=cv')
+    expect(urls.ogUrl).toBe('https://ostendorf.dev/de/project?id=cv')
+    expect(Object.values(urls.alternates).every((href) => href.endsWith('/project?id=cv'))).toBe(
+      true,
+    )
   })
 
   it('writes nothing for the 404 page', () => {

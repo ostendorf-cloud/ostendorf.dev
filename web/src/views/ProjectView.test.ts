@@ -23,7 +23,8 @@ const SHELL_URL = 'https://ostendorf.dev/en/project'
 const SHELL_ALTERNATES = {
   de: 'https://ostendorf.dev/de/project',
   en: 'https://ostendorf.dev/en/project',
-  'x-default': 'https://ostendorf.dev/en/project',
+  // govue's own default language, as hreflangLinks writes it into the prerender.
+  'x-default': 'https://ostendorf.dev/de/project',
 }
 
 beforeEach(() => {
@@ -147,6 +148,37 @@ describe('ProjectView', () => {
       alternates: SHELL_ALTERNATES,
       ogUrl: SHELL_URL,
     })
+  })
+
+  it('builds the URLs from the route when the head holds those of the previous page', async () => {
+    // A client side navigation from /en/projects leaves its URLs in the head.
+    const projects = 'https://ostendorf.dev/en/projects'
+    document.head.innerHTML = `<meta name="description" content="${SHELL_DESCRIPTION}">
+      <link rel="canonical" href="${projects}">
+      <link rel="alternate" hreflang="de" href="https://ostendorf.dev/de/projects">
+      <link rel="alternate" hreflang="en" href="${projects}">
+      <link rel="alternate" hreflang="x-default" href="${projects}">
+      <meta property="og:url" content="${projects}">`
+    stubFetch(() => jsonResponse(cvDocument()))
+    const { unmount } = await renderProject('cv')
+
+    await waitFor(() => expect(urlTags().canonical).toBe(`${SHELL_URL}?id=cv`))
+    expect(urlTags().alternates.de).toBe(`${SHELL_ALTERNATES.de}?id=cv`)
+    expect(urlTags().alternates.en).toBe(`${SHELL_ALTERNATES.en}?id=cv`)
+    expect(urlTags().ogUrl).toBe(`${SHELL_URL}?id=cv`)
+
+    unmount()
+
+    expect(urlTags().canonical).toBe(projects)
+    expect(urlTags().ogUrl).toBe(projects)
+  })
+
+  it('names the shell URL of the route while the document is still loading', async () => {
+    document.head.querySelector('link[rel="canonical"]')?.setAttribute('href', 'https://x.test/')
+    stubFetch(() => new Promise<Response>(() => {}))
+    await renderProject('cv')
+
+    await waitFor(() => expect(urlTags().canonical).toBe(SHELL_URL))
   })
 
   it('keeps the shell URLs while the document is loading and when it is unavailable', async () => {

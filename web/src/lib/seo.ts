@@ -1,6 +1,10 @@
-import { hreflangLinks, localizedPath } from '@ostendorf-cloud/govue'
+import {
+  DEFAULT_LOCALE as GOVUE_DEFAULT_LOCALE,
+  hreflangLinks,
+  localizedPath,
+} from '@ostendorf-cloud/govue'
 
-import type { Locale } from './language'
+import { SUPPORTED_LOCALES, type Locale } from './language'
 import { routeTable } from './routeTable'
 
 /** The site's canonical origin. Overridable through VITE_SITE_URL for a
@@ -60,6 +64,25 @@ export function headLinks(locale: Locale, route: PageRoute): string {
   }
   const source = slugs[route] === '' ? '/' : `/${slugs[route]}`
   return hreflangLinks({ source, locale, path: path(locale, route) }, SITE_URL)
+}
+
+/** pageUrls is the URL route names for itself in locale: the canonical link,
+ *  the hreflang alternates by language code and og:url, the same values
+ *  headLinks and the prerender write, plus search (a query string with its
+ *  question mark, or empty) on each. The x-default alternate is govue's own
+ *  default language, as hreflangLinks writes it. */
+export function pageUrls(
+  locale: Locale,
+  route: PageRoute,
+  search = '',
+): { canonical: string; alternates: Record<string, string>; ogUrl: string } {
+  const alternates: Record<string, string> = {}
+  for (const code of SUPPORTED_LOCALES) {
+    alternates[code] = canonical(code, route) + search
+  }
+  alternates['x-default'] = canonical(GOVUE_DEFAULT_LOCALE, route) + search
+  const own = canonical(locale, route) + search
+  return { canonical: own, alternates, ogUrl: own }
 }
 
 /** ogLocale is the Open Graph og:locale value for locale. */
