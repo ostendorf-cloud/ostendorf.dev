@@ -1,6 +1,6 @@
 # 0001 Read the cv data from cvd at runtime
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-27
 - Concept: [ostendorf.dev content](../concepts/ostendorf-dev.md)
 
