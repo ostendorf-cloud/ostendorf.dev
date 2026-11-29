@@ -13,6 +13,16 @@ dependency. Nothing govue provides is built here: use its components and composa
 - `ThemeToggle.vue` cycles govue's `useTheme` mode (light, dark, system). Do not hand roll it.
 - `src/views/HomeView.vue` is the one real page: the predecessor's heading and profile links.
   `NotFoundView.vue` answers every path the route table does not know.
+- `ProjectsView.vue` is the project index and `ProjectView.vue` one project. govue's frontend
+  serves only prerendered pages, so the route table has one `project` shell and the project is
+  named by the query, `?id=<id>`. The shell carries the generic title. `usePageMeta` swaps in
+  the project's own title and description in the browser, from `seo.ts`'s `projectMeta`, and
+  adds `?id=` to the canonical link, the hreflang alternates and `og:url`. A visit without an
+  id is redirected to the index after mount: the sitemap lists the shell, so the route stays.
+- Data pages read the cv document in the browser. `src/lib/cv.ts` is the one fetch, through
+  govue's `createClient`, to the same-origin `/api/cv/{lang}`. `CvBoundary.vue` renders the
+  loading state, the neutral placeholder for a 503 or a network failure, or the data.
+  The skills view reuses both. The prerender never fetches.
 - `ImprintView.vue` and `PrivacyView.vue` are the site's own legal text, both languages in one
   file. Operator facts sit in `src/legal/operator.ts`. The imprint has no dispute resolution
   section and the privacy text names no contact form, since there is none.

@@ -1,6 +1,10 @@
-import { hreflangLinks, localizedPath } from '@ostendorf-cloud/govue'
+import {
+  DEFAULT_LOCALE as GOVUE_DEFAULT_LOCALE,
+  hreflangLinks,
+  localizedPath,
+} from '@ostendorf-cloud/govue'
 
-import type { Locale } from './language'
+import { SUPPORTED_LOCALES, type Locale } from './language'
 import { routeTable } from './routeTable'
 
 /** The site's canonical origin. Overridable through VITE_SITE_URL for a
@@ -62,6 +66,25 @@ export function headLinks(locale: Locale, route: PageRoute): string {
   return hreflangLinks({ source, locale, path: path(locale, route) }, SITE_URL)
 }
 
+/** pageUrls is the URL route names for itself in locale: the canonical link,
+ *  the hreflang alternates by language code and og:url, the same values
+ *  headLinks and the prerender write, plus search (a query string with its
+ *  question mark, or empty) on each. The x-default alternate is govue's own
+ *  default language, as hreflangLinks writes it. */
+export function pageUrls(
+  locale: Locale,
+  route: PageRoute,
+  search = '',
+): { canonical: string; alternates: Record<string, string>; ogUrl: string } {
+  const alternates: Record<string, string> = {}
+  for (const code of SUPPORTED_LOCALES) {
+    alternates[code] = canonical(code, route) + search
+  }
+  alternates['x-default'] = canonical(GOVUE_DEFAULT_LOCALE, route) + search
+  const own = canonical(locale, route) + search
+  return { canonical: own, alternates, ogUrl: own }
+}
+
 /** ogLocale is the Open Graph og:locale value for locale. */
 export function ogLocale(locale: Locale): string {
   return locale === 'de' ? 'de_DE' : 'en_US'
@@ -82,12 +105,16 @@ export interface PageMeta {
 export const titles: Record<Locale, Record<string, string>> = {
   en: {
     home: 'Simon Ostendorf',
+    projects: 'Projects',
+    project: 'Project',
     imprint: 'Imprint',
     privacy: 'Privacy policy',
     notFound: 'Page not found',
   },
   de: {
     home: 'Simon Ostendorf',
+    projects: 'Projekte',
+    project: 'Projekt',
     imprint: 'Impressum',
     privacy: 'Datenschutzerklärung',
     notFound: 'Seite nicht gefunden',
@@ -97,12 +124,16 @@ export const titles: Record<Locale, Record<string, string>> = {
 export const descriptions: Record<Locale, Record<string, string>> = {
   en: {
     home: 'Simon Ostendorf — DevOps & Cloud Engineer. Projects, skills and contact.',
+    projects: 'The projects of Simon Ostendorf, with their languages and latest releases.',
+    project: 'A project of Simon Ostendorf, with its languages and latest release.',
     imprint: 'Imprint and provider details of ostendorf.dev.',
     privacy: 'Privacy policy of ostendorf.dev.',
     notFound: 'The page you were looking for does not exist.',
   },
   de: {
     home: 'Simon Ostendorf — DevOps & Cloud Engineer. Projekte, Fähigkeiten und Kontakt.',
+    projects: 'Die Projekte von Simon Ostendorf, mit Sprachen und letzten Releases.',
+    project: 'Ein Projekt von Simon Ostendorf, mit Sprachen und letztem Release.',
     imprint: 'Impressum und Anbieterkennzeichnung von ostendorf.dev.',
     privacy: 'Datenschutzerklärung von ostendorf.dev.',
     notFound: 'Die gesuchte Seite existiert nicht.',
@@ -112,6 +143,28 @@ export const descriptions: Record<Locale, Record<string, string>> = {
 /** pageMeta resolves the title and meta description of route in locale. */
 export function pageMeta(locale: Locale, route: PageRoute): PageMeta {
   return { title: titles[locale][route], description: descriptions[locale][route] }
+}
+
+/** DESCRIPTION_MAX is the longest meta description a project page writes,
+ *  the length search engines show before they cut. */
+const DESCRIPTION_MAX = 160
+
+/** projectMeta is the title and meta description of one project's own page:
+ *  its name and its hand written description, cut at a word boundary. A
+ *  project with no description gets the route's own generic one. The
+ *  prerendered shell carries the generic pair, the browser swaps this one in
+ *  once the project is loaded. */
+export function projectMeta(locale: Locale, name: string, description: string): PageMeta {
+  const text = description.trim()
+  if (text === '') {
+    return { title: name, description: descriptions[locale].project }
+  }
+  if (text.length <= DESCRIPTION_MAX) {
+    return { title: name, description: text }
+  }
+  const cut = text.slice(0, DESCRIPTION_MAX - 1)
+  const space = cut.lastIndexOf(' ')
+  return { title: name, description: `${(space > 0 ? cut.slice(0, space) : cut).trimEnd()}…` }
 }
 
 /** fullTitle is the browser tab title: the page's own title for the home
