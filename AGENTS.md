@@ -14,8 +14,9 @@ The site ships as two images from one `Dockerfile`: `frontend` and `api`. See
 
 - `cmd/frontend` and `internal/frontendconfig`: govue's frontend serving the prerendered site.
   It embeds `dist/`. Details in `cmd/frontend/AGENTS.md`.
-- `cmd/api` and `internal/apiconfig`: the API, no embedded frontend, no endpoint yet. Details
-  in `cmd/api/AGENTS.md`.
+- `cmd/api` and `internal/apiconfig`: the API, no embedded frontend. It serves
+  `GET /api/cv/{lang}`, read from `cvd` by the store in `cmd/api/internal/content`. Details in
+  `cmd/api/AGENTS.md`.
 - `internal/routes`: the one route table, `routes.json`. Details in `internal/routes/AGENTS.md`.
 - `internal/embedfs`: fails a missing `dist` at startup.
 - `internal/depsync`: ties `go.mod`, `web/package.json`, `renovate.json`, the `Dockerfile` and
@@ -84,9 +85,9 @@ task check
 The page shell, the one route table, prerendering and the two images are implemented. The
 site's content is not. Each item below adds a view, a route table entry and a nav item:
 
-- Projects and skills, read at runtime from `cvd`, the `cv` repository's service. This waits
-  on GitHub enrichment in `cvd` and a public client package, both in `cv`. ADR 0001 records
-  the cache, retry and placeholder policy. The API serves this data once it exists.
+- Projects and skills, read at runtime from `cvd`, the `cv` repository's service. The API
+  serves the data as JSON and answers 503 while it has no copy, see ADR 0001. The Vue views
+  that show it are still to build.
 - A contact form, ported later from `ostendorf.tech`: proof of work in the browser, SMTP
   delivery, no third party. It needs its own configuration, API routes, a session manager
   and a CSRF protector, none of which exist yet.
