@@ -49,8 +49,9 @@ services:
       LOG_LEVEL: "debug"
       ALLOW_PLAIN_HTTP: "true"
       TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
-      # The cv service the API reads. Required: the API refuses to start while
-      # this is empty, so set it in .env or the shell. No default host here.
+      # The cv service the API reads. Optional: while this is empty the API
+      # starts, calls nothing and answers 503 not_configured on /api/cv. Set it
+      # in .env or the shell to read a cvd. No default host here.
       CVD_URL: "${CVD_URL:-}"
       CVD_CACHE_TTL: "${CVD_CACHE_TTL:-}"
       CVD_TIMEOUT: "${CVD_TIMEOUT:-}"

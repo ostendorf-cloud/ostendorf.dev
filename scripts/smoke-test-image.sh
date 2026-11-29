@@ -38,13 +38,10 @@ trap cleanup EXIT
 # talks to the container directly over plain HTTP, with nothing terminating
 # TLS in front of it, unlike the chart's own default.
 #
-# The API refuses to start without CVD_URL. The smoke test points it at a name
-# under .invalid, which never resolves, so the API holds no copy and answers
-# the 503 placeholder. A short CVD_TIMEOUT keeps that answer quick.
+# The API starts without CVD_URL, since cvd is optional. The smoke test sets
+# none, so the API holds no cv source and answers the 503 not_configured
+# placeholder, which also proves the image runs with no cvd at all.
 env_args=(--env "ALLOW_PLAIN_HTTP=true")
-if [[ $kind == "api" ]]; then
-  env_args+=(--env "CVD_URL=http://cvd.invalid" --env "CVD_TIMEOUT=1s")
-fi
 docker run \
   --detach \
   --name "$container" \
@@ -132,12 +129,12 @@ case "$kind" in
     assert_contains "/api/v1/anything" "\"error\""
     assert_status "/en/" "404"
     assert_status "/sitemap.xml" "404"
-    # The cv route knows only de and en. With cvd unreachable it holds no
-    # copy, so a known language answers the 503 placeholder, and readiness
-    # stays 200 above because it never depends on cvd.
+    # The cv route knows only de and en. With no cvd configured a known
+    # language answers the 503 placeholder, and readiness stays 200 above
+    # because it never depends on cvd.
     assert_status "/api/cv/fr" "404"
     assert_status "/api/cv/de" "503"
-    assert_contains "/api/cv/de" "\"unavailable\""
+    assert_contains "/api/cv/de" "\"not_configured\""
     ;;
 esac
 
