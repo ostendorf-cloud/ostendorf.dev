@@ -58,7 +58,7 @@ func testDoc(lang string) *client.Document {
 		Skills:          []client.Skill{{ID: "go", Name: "Go"}},
 		SkillCategories: []client.SkillCategory{{ID: "lang", Name: "Languages"}},
 		Tools:           []client.Tool{{ID: "helm", Name: "Helm", Group: "ops"}},
-		Certificates:    []client.Certificate{{ID: "cka-" + lang, Name: "CKA", Issuer: "CNCF", Issued: "2024-05-01"}},
+		Certificates:    []client.Certificate{{ID: "cka-" + lang, Name: "CKA", Issuer: "CNCF", Issued: "2024-05"}},
 		Experience:      []client.Experience{{ID: "job", Employer: "SECRET-EMPLOYER"}},
 		References:      []client.Reference{{ID: "ref"}},
 		Contact:         client.Contact{Email: "secret@example.test"},
@@ -117,7 +117,7 @@ func TestCVRouteServesTheSiteViewOfEachLanguage(t *testing.T) {
 				t.Fatalf("certificates = %s, want a JSON array: %v", got["certificates"], err)
 			}
 			want := map[string]any{
-				"id": "cka-" + lang, "name": "CKA", "issuer": "CNCF", "issued": "2024-05-01", "valid_until": nil,
+				"id": "cka-" + lang, "name": "CKA", "issuer": "CNCF", "issued": "2024-05", "valid_until": nil,
 			}
 			if len(certs) != 1 || !reflect.DeepEqual(certs[0], want) {
 				t.Errorf("certificates = %v, want [%v]", certs, want)
