@@ -29,12 +29,43 @@ dependency. Nothing govue provides is built here: use its components and composa
   the current month. The API serves project and certificate evidence only and drops every
   other type, so the page never meets an `experience` reference. A certificate the document
   does not list is left out.
-- `ImprintView.vue` and `PrivacyView.vue` are the site's own legal text, both languages in one
-  file. Operator facts sit in `src/legal/operator.ts`. The imprint has no dispute resolution
-  section and the privacy text names no contact form, since there is none.
+- `ImprintView.vue` and `PrivacyView.vue` are shells around govue's `GovueLegalPage`. The text
+  sits per language in `src/legal/` (`ImprintTextDe.vue`, `ImprintTextEn.vue`,
+  `PrivacyTextDe.vue`, `PrivacyTextEn.vue`). Operator facts and the theme storage key sit in
+  `src/legal/operator.ts`. See "The legal texts follow ostendorf.tech" below.
 - `scripts/prerender.ts` is the static site generation step of `task prerender`. It writes
   every page under `/en/` and `/de/`, a build time `sitemap.xml`, and ends with
   `govue-check-legal`.
+
+## The legal texts follow ostendorf.tech
+
+The imprint and privacy texts in `src/legal` follow the ostendorf.tech texts in structure and
+wording, and differ where this site does something else. Read the source in ostendorf.tech
+(`web/src/views/ImprintView.vue` and `PrivacyView.vue`) and the aligned texts of
+more.ostendorf.link before a change. Keep their sections and phrases wherever the site behaves
+the same.
+
+- Dropped, because the site has none: the contact form, the contact file, the WhatsApp,
+  Instagram and Facebook sections, the terms and the dispute resolution section.
+- Rewritten: the cookie section. This site sets no cookie, not even for the language, which
+  comes from the address. The local storage section names `govue-theme`. A test keeps
+  `storage.themeKey` equal to govue's `THEME_STORAGE_KEY`.
+- Rewritten: the log, rate limit and Umami sections follow `docs/analytics.md` and the code. The
+  frontend counts a page view also when it answers 304. The API counts nothing and limits
+  nothing. The privacy text says so.
+- Conditional: the paragraphs on the content from `cvd`. They hold only while the API is
+  configured with `CVD_URL`. The owner decides whether they become a plain fact.
+- Not stated, because unverified: the addresses and policy links of GitHub, LinkedIn and
+  Stackmeister.
+- The retention periods (30 days for logs, 14 months for Umami, up to 15 days in backups), the
+  own hardware in Germany, the TLS at the ingress, the ingress log fields and the legal basis
+  equal ostendorf.tech. The code and the chart set none of them. They are the owner's promise
+  about the cluster and the Umami instance.
+
+Change the texts in the same pull request as any feature that changes what is collected, and
+check each statement against the code, not against the source text. `LegalViews.test.ts` pins
+the sections, the dropped ones, the log fields and the retention figures. The owner reviews
+every text. They are not legal advice. `task prerender` ends with `govue-check-legal`.
 
 ## Theme
 
