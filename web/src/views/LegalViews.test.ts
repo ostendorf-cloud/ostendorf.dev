@@ -406,6 +406,83 @@ describe('the privacy policy', () => {
     },
   )
 
+  // Every sentence about what the browser stores and what the server does with a request.
+  // A sentence that is deleted or flipped must fail here, so the text cannot drift from the code.
+  it.each([
+    [
+      'de',
+      [
+        // the summary
+        'Diese Website setzt keine Cookies und zeigt deshalb kein Cookie-Banner.',
+        'Wenn Sie die Farbdarstellung umstellen, speichert Ihr Browser diese Wahl in seinem lokalen Speicher auf Ihrem Gerät.',
+        'Ihr Browser lädt keine Dienste von Drittanbietern und alle Inhalte ausschließlich von unserem eigenen Server.',
+        'Wir setzen keine Werbedienste ein.',
+        'ohne Skript in Ihrem Browser',
+        // cookies and local storage
+        'Deshalb fragen wir keine Einwilligung ab und zeigen kein Cookie-Banner an.',
+        'wie das System), speichert Ihr Browser diese Wahl im lokalen Speicher (localStorage) auf Ihrem Gerät',
+        'Beim nächsten Besuch liest Ihr Browser die Wahl dort wieder aus.',
+        'Sie können sie in den Einstellungen Ihres Browsers löschen.',
+        'greifen nicht auf dort gespeicherte Informationen zu und setzen auch kein Device-Fingerprinting im Browser ein.',
+        // the rate limit
+        'stellt eine Adresse zu viele Anfragen, werden weitere Anfragen von ihr kurzzeitig abgewiesen.',
+        'Sobald eine Adresse eine Zeit lang keine weiteren Anfragen mehr stellt, verwirft unser Server den zugehörigen Zähler automatisch; eine darüberhinausgehende Aufbewahrung findet nicht statt.',
+        'Diese Ratenbegrenzung gilt für Seitenaufrufe, für die zugehörigen Design- und Bilddateien und für die Dateien, die Suchmaschinen auslesen.',
+        // Umami
+        'nichts auf Ihrem Endgerät gespeichert oder ausgelesen.',
+        'Stattdessen meldet unser Webserver Aufrufe einer Seite an Umami',
+        'Die IP-Adresse und den vollständigen User-Agent speichert Umami nicht, sondern nur die daraus abgeleiteten Angaben (Land, Region, Stadt, Browser, Betriebssystem) zusammen mit der pseudonymen Kennung.',
+        'die Kennung wechselt jeden Monat.',
+        'Sie können der Verarbeitung jederzeit widersprechen, indem Sie in Ihrem Browser „Do Not Track“ oder „Global Privacy Control“ aktivieren, oder indem Sie uns kontaktieren.',
+        // the content service
+        'Das geschieht nur, wenn wir einen solchen Dienst eingerichtet haben. Ist keiner eingerichtet, findet kein Abruf statt, und die Website zeigt diese Inhalte nicht.',
+        'Der Abruf enthält keine Daten über Sie, also weder Ihre IP-Adresse noch Ihren User-Agent, die verweisende Adresse oder ein Cookie.',
+        'Der Dienst sieht die Adresse des Servers dieser Website.',
+        'Eine Kopie bedient alle Besucher.',
+        'Der Server hält die abgerufenen Inhalte im Arbeitsspeicher und speichert sie nicht auf einem Datenträger.',
+        'Ein Neustart verwirft die Kopie.',
+        'Ihr Browser nimmt dazu keinen Kontakt zu einem anderen Server auf: Er lädt die Inhalte von unserer eigenen Domain.',
+      ],
+    ],
+    [
+      'en',
+      [
+        'this website sets no cookies and therefore shows no cookie banner.',
+        'If you change the colour scheme, your browser stores that choice in its local storage on your device.',
+        'Your browser loads no third-party services and loads everything exclusively from our own server.',
+        'We use no advertising services.',
+        'without any script running in your browser',
+        'We therefore do not ask for consent and show no cookie banner.',
+        'or like the system), your browser stores this choice in its local storage (localStorage) on your device',
+        'On your next visit, your browser reads the choice from there.',
+        'You can delete it in your browser settings.',
+        'do not access information stored there, and do not use device fingerprinting in the browser either.',
+        'where an address makes too many requests, further requests from it are briefly refused.',
+        'Once an address has made no further requests for a while, our server automatically discards the associated counter; no further retention takes place.',
+        'This rate limiting applies to page views, to the design and image files that belong to them and to the files search engines read.',
+        'and nothing is stored on or read from your device.',
+        'Instead, our web server reports page requests to Umami',
+        'Umami does not store the IP address or the full user agent, only the information derived from them (country, region, city, browser, operating system) together with the pseudonymous identifier.',
+        'the identifier changes every month.',
+        'You can object to this processing at any time by activating "Do Not Track" or "Global Privacy Control" in your browser, or by contacting us.',
+        'This happens only if we have set up such a service. If none is set up, no call is made and the site does not show this content.',
+        'The call carries no data about you, so neither your IP address nor your user agent, the referring address or a cookie.',
+        "The service sees the address of this site's server.",
+        'One copy serves every visitor.',
+        'The server keeps the loaded content in memory and does not write it to a storage device.',
+        'A restart discards the copy.',
+        'Your browser contacts no other server for it: it loads the content from our own domain.',
+      ],
+    ],
+  ] as const)(
+    'pins every sentence about client storage and server behaviour in %s',
+    async (locale, clauses) => {
+      const text = await textOf('privacy', locale)
+
+      expect(clauses.filter((clause) => !text.includes(clause))).toEqual([])
+    },
+  )
+
   it.each([
     [
       'de',
@@ -504,17 +581,23 @@ describe('the privacy policy', () => {
     [
       'de',
       [
-        'IP-Adresse, gekürzt auf das Netz /24 (IPv4) bzw. /48 (IPv6); die vollständige IP-Adresse erhält Umami nicht',
         'aufgerufene Seite als Routenmuster der Website, nicht als angefragter Pfad und ohne angehängte Parameter (ohne Seitentitel)',
+        'Herkunft der Referrer URL (Protokoll, Domain und gegebenenfalls Port, ohne Pfad und Parameter), sofern Sie von einer anderen Website kommen und Ihr Browser sie übermittelt',
         'bevorzugte Sprache Ihres Browsers',
+        'Browsertyp und Browserversion sowie verwendetes Betriebssystem (User-Agent)',
+        'IP-Adresse, gekürzt auf das Netz /24 (IPv4) bzw. /48 (IPv6); die vollständige IP-Adresse erhält Umami nicht',
+        'der Hostname dieser Website und die Kennung der Website bei Umami',
       ],
     ],
     [
       'en',
       [
-        'IP address, shortened to the /24 network (IPv4) or the /48 network (IPv6); Umami does not receive the full IP address',
         "the page requested, as the website's route pattern rather than the requested path and without any attached parameters (without the page title)",
+        'the origin of the referrer URL (protocol, domain and, where present, port, without path and parameters), where you come from another website and your browser transmits it',
         "your browser's preferred language",
+        'browser type and version, and operating system used (user agent)',
+        'IP address, shortened to the /24 network (IPv4) or the /48 network (IPv6); Umami does not receive the full IP address',
+        'the host name of this website and the identifier of the website at Umami',
       ],
     ],
   ] as const)('lists what the server reports to Umami in %s', async (locale, items) => {
@@ -522,10 +605,7 @@ describe('the privacy policy', () => {
     const umami = container.querySelector('h3#umami')?.parentElement
     const listed = [...(umami?.querySelectorAll('li') ?? [])].map((li) => squash(li.textContent))
 
-    expect(listed).toHaveLength(6)
-    for (const item of items) {
-      expect(listed).toContain(item)
-    }
+    expect(listed).toEqual(items)
   })
 
   it.each([

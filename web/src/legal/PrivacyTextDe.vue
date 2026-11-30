@@ -462,10 +462,9 @@ import { operator, storage } from './operator'
           automatisch; eine darüberhinausgehende Aufbewahrung findet nicht statt.
         </p>
         <p>
-          Diese Ratenbegrenzung gilt für Anfragen an diese Website: für Seitenaufrufe, für die
-          zugehörigen Design- und Bilddateien, für die Dateien, die Suchmaschinen auslesen, und für
-          Anfragen an Adressen, die es auf dieser Website nicht gibt. Die Schnittstelle für die
-          Inhalte zu Projekten, Fähigkeiten und Zertifikaten begrenzt keine Anfragen.
+          Diese Ratenbegrenzung gilt für Seitenaufrufe, für die zugehörigen Design- und Bilddateien
+          und für die Dateien, die Suchmaschinen auslesen. Die Schnittstelle für die Inhalte zu
+          Projekten, Fähigkeiten und Zertifikaten begrenzt keine Anfragen.
         </p>
         <p>
           Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Wir haben ein

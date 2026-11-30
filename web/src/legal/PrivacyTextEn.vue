@@ -443,9 +443,8 @@ import { operator, storage } from './operator'
           place.
         </p>
         <p>
-          This rate limiting applies to requests to this website: to page views, to the design and
-          image files that belong to them, to the files search engines read, and to requests for
-          addresses that do not exist on this website. The interface for the content on projects,
+          This rate limiting applies to page views, to the design and image files that belong to
+          them and to the files search engines read. The interface for the content on projects,
           skills and certificates limits no requests.
         </p>
         <p>
