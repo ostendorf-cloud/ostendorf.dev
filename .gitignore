@@ -40,3 +40,6 @@ web/playwright-report/
 # Task's scratch directory. `task test:helm` builds a helm plugin directory here
 # rather than relying on helm's own, which a cached tool install never populates.
 .task/
+
+# The library chart that `helm dependency build` pulls into the chart.
+charts/*/charts/

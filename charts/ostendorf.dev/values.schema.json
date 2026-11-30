@@ -5,29 +5,101 @@
   "required": ["frontend", "api"],
   "definitions": {
     "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
-    "selector": {
-      "type": "object",
-      "description": "A map of labels, rendered as matchLabels.",
-      "additionalProperties": { "type": "string" }
-    },
-    "peer": {
-      "type": "object",
-      "properties": {
-        "namespaceSelector": { "$ref": "#/definitions/selector" },
-        "podSelector": { "$ref": "#/definitions/selector" }
+    "peers": {
+      "type": "array",
+      "description": "NetworkPolicy peers. An empty peer would match every destination, so each needs a selector or an ipBlock.",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "podSelector": { "type": "object" },
+          "namespaceSelector": { "type": "object" },
+          "ipBlock": {
+            "type": "object",
+            "required": ["cidr"],
+            "properties": {
+              "cidr": { "type": "string", "minLength": 1 },
+              "except": { "type": "array", "items": { "type": "string" } }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
       }
     },
-    "networkPolicy": {
+    "target": {
       "type": "object",
+      "description": "One target the workload opens a port to. An empty to opens the port to any destination.",
+      "properties": { "to": { "$ref": "#/definitions/peers" } },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "description": "One source that may reach a port of the workload. An empty from admits any source.",
+      "properties": { "from": { "$ref": "#/definitions/peers" } },
+      "additionalProperties": false
+    },
+    "ingressRules": {
+      "type": "array",
+      "description": "Further ingress rules in NetworkPolicy ingress rule syntax, appended as they are.",
+      "items": { "type": "object" }
+    },
+    "egressRules": {
+      "type": "array",
+      "description": "Further egress rules in NetworkPolicy egress rule syntax, appended as they are.",
+      "items": { "type": "object" }
+    },
+    "dns": {
+      "type": "object",
+      "description": "Where DNS runs, port 53 over UDP and TCP. An empty list fails the render.",
+      "properties": { "to": { "$ref": "#/definitions/peers" } },
+      "additionalProperties": false
+    },
+    "frontendNetworkPolicy": {
+      "type": "object",
+      "description": "A NetworkPolicy that denies all egress except the rules of the frontend. On by default.",
       "properties": {
         "enabled": { "type": "boolean" },
+        "dns": { "$ref": "#/definitions/dns" },
         "ingressController": {
-          "$ref": "#/definitions/peer",
-          "description": "Who may reach the http port. namespaceSelector is required when enabled; enforced by a template fail guard, not minProperties, since the empty default is valid while the policy is off."
+          "$ref": "#/definitions/source",
+          "description": "Who may reach the http port. An empty from admits any source."
         },
-        "metrics": { "$ref": "#/definitions/peer" },
-        "dns": { "$ref": "#/definitions/peer" }
-      }
+        "metrics": {
+          "$ref": "#/definitions/source",
+          "description": "Who may reach the admin port. No rule while the key is absent."
+        },
+        "umami": {
+          "$ref": "#/definitions/target",
+          "description": "Egress to Umami, rendered only while config.umami.url is set, on the port that URL names. An empty to opens that port to any destination."
+        },
+        "extraIngress": { "$ref": "#/definitions/ingressRules" },
+        "extraEgress": { "$ref": "#/definitions/egressRules" }
+      },
+      "additionalProperties": false
+    },
+    "apiNetworkPolicy": {
+      "type": "object",
+      "description": "A NetworkPolicy that denies all egress except the rules of the API. On by default.",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "dns": { "$ref": "#/definitions/dns" },
+        "ingressController": {
+          "$ref": "#/definitions/source",
+          "description": "Who may reach the http port. An empty from admits any source."
+        },
+        "metrics": {
+          "$ref": "#/definitions/source",
+          "description": "Who may reach the admin port. No rule while the key is absent."
+        },
+        "cvd": {
+          "$ref": "#/definitions/target",
+          "description": "Egress to cvd, rendered only while config.cvd.url is set, on the port that URL names. An empty to opens that port to any destination."
+        },
+        "extraIngress": { "$ref": "#/definitions/ingressRules" },
+        "extraEgress": { "$ref": "#/definitions/egressRules" }
+      },
+      "additionalProperties": false
     },
     "workload": {
       "type": "object",
@@ -81,41 +153,13 @@
     "frontend": {
       "allOf": [{ "$ref": "#/definitions/workload" }],
       "properties": {
-        "networkPolicy": {
-          "allOf": [{ "$ref": "#/definitions/networkPolicy" }],
-          "properties": {
-            "umami": {
-              "type": "object",
-              "description": "Egress to Umami. A cidr, a namespaceSelector or a podSelector is required when enabled and config.umami.url is set; enforced by a template fail guard.",
-              "properties": {
-                "cidr": { "type": "string" },
-                "namespaceSelector": { "$ref": "#/definitions/selector" },
-                "podSelector": { "$ref": "#/definitions/selector" },
-                "port": { "$ref": "#/definitions/port" }
-              }
-            }
-          }
-        }
+        "networkPolicy": { "$ref": "#/definitions/frontendNetworkPolicy" }
       }
     },
     "api": {
       "allOf": [{ "$ref": "#/definitions/workload" }],
       "properties": {
-        "networkPolicy": {
-          "allOf": [{ "$ref": "#/definitions/networkPolicy" }],
-          "properties": {
-            "cvd": {
-              "type": "object",
-              "description": "Egress to cvd. A cidr, a namespaceSelector or a podSelector is required when enabled and config.cvd.url is set; enforced by a template fail guard.",
-              "properties": {
-                "cidr": { "type": "string" },
-                "namespaceSelector": { "$ref": "#/definitions/selector" },
-                "podSelector": { "$ref": "#/definitions/selector" },
-                "port": { "$ref": "#/definitions/port" }
-              }
-            }
-          }
-        }
+        "networkPolicy": { "$ref": "#/definitions/apiNetworkPolicy" }
       }
     },
     "ingress": {
