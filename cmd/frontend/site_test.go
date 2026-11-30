@@ -431,6 +431,65 @@ func TestAccessLogNeverLogsAnUnknownPath(t *testing.T) {
 	}
 }
 
+// TestNoResponseSetsACookie proves the privacy text's claim that the site sets
+// no cookie, not even for the language: pages, the redirects at the short
+// paths, a revalidation, an unknown path and an asset carry no Set-Cookie.
+func TestNoResponseSetsACookie(t *testing.T) {
+	t.Parallel()
+	h := server(t, nil, options{}).Handler()
+
+	assets, err := fs.Glob(build(t), "assets/*.js")
+	if err != nil || len(assets) == 0 {
+		t.Fatalf("no built asset found: %v, %v", assets, err)
+	}
+
+	for name, tc := range map[string]struct {
+		target string
+		header http.Header
+	}{
+		"root":                 {"/", nil},
+		"root in german":       {"/", http.Header{"Accept-Language": {"de"}}},
+		"english home":         {"/en/", nil},
+		"german home":          {"/de/", nil},
+		"english privacy":      {"/en/privacy", nil},
+		"german privacy":       {"/de/privacy", nil},
+		"english imprint":      {"/en/imprint", nil},
+		"german imprint":       {"/de/imprint", nil},
+		"short privacy":        {"/privacy", http.Header{"Accept-Language": {"de"}}},
+		"short imprint":        {"/imprint", http.Header{"Accept-Language": {"de"}}},
+		"german legal alias":   {"/impressum", nil},
+		"unknown path":         {"/en/nope", nil},
+		"unknown, no language": {"/nope", nil},
+		"robots":               {"/robots.txt", nil},
+		"sitemap":              {"/sitemap.xml", nil},
+		"asset":                {"/" + assets[0], nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			rec := visit(t, h, tc.target, tc.header)
+			if got := rec.Result().Header.Values("Set-Cookie"); len(got) != 0 {
+				t.Errorf("GET %s (%d) sets a cookie: %q", tc.target, rec.Code, got)
+			}
+		})
+	}
+
+	t.Run("revalidation", func(t *testing.T) {
+		t.Parallel()
+		first := visit(t, h, "/en/privacy", nil)
+		etag := first.Header().Get("ETag")
+		if etag == "" {
+			t.Skip("the page carries no ETag")
+		}
+		rec := visit(t, h, "/en/privacy", http.Header{"If-None-Match": {etag}})
+		if rec.Code != http.StatusNotModified {
+			t.Fatalf("GET /en/privacy with its ETag = %d, want 304", rec.Code)
+		}
+		if got := rec.Result().Header.Values("Set-Cookie"); len(got) != 0 {
+			t.Errorf("the 304 sets a cookie: %q", got)
+		}
+	})
+}
+
 // TestAPIPathAnswers404WithoutTheDevProxy proves /api/ is the 404 of
 // production without FRONTEND_DEV_API_PROXY: nothing is forwarded.
 func TestAPIPathAnswers404WithoutTheDevProxy(t *testing.T) {
