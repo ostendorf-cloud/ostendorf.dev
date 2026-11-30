@@ -10,6 +10,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/ostendorf-cloud/cv/client"
+
+	"github.com/ostendorf-cloud/ostendorf.dev/cmd/api/internal/content"
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/apiconfig"
 )
 
@@ -185,6 +188,52 @@ func TestAccessLogResolvesTheClientBehindATrustedProxy(t *testing.T) {
 	if !strings.Contains(logs.String(), "client=198.51.100.9") {
 		t.Errorf("log does not name the forwarded client:\n%s", logs.String())
 	}
+}
+
+// TestNoResponseSetsACookie proves the API sets no cookie on any answer, the
+// cv data, the 503 placeholders, the 404 and the 405 included. The privacy
+// text says the site sets no cookie, and the browser reads the cv data from
+// this API.
+func TestNoResponseSetsACookie(t *testing.T) {
+	t.Parallel()
+
+	served := &fakeDocs{docs: map[string]*client.Document{"en": testDoc("en"), "de": testDoc("de")}}
+	for name, tc := range map[string]struct {
+		docs   documentSource
+		method string
+		target string
+	}{
+		"cv in english":    {served, http.MethodGet, "/api/cv/en"},
+		"cv in german":     {served, http.MethodGet, "/api/cv/de"},
+		"unknown language": {served, http.MethodGet, "/api/cv/fr"},
+		"wrong method":     {served, http.MethodPost, "/api/cv/en"},
+		"no copy yet":      {&fakeDocs{err: errNoCopy}, http.MethodGet, "/api/cv/en"},
+		"not configured":   {&fakeDocs{err: content.ErrNotConfigured}, http.MethodGet, "/api/cv/en"},
+		"unknown path":     {served, http.MethodGet, "/api/v1/anything"},
+		"root":             {served, http.MethodGet, "/"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			a, _ := newTestAppWithDocs(t, apiconfig.Config{}, tc.docs)
+			rec := get(t, a.handler, tc.method, tc.target)
+			if got := rec.Result().Header.Values("Set-Cookie"); len(got) != 0 {
+				t.Errorf("%s %s (%d) sets a cookie: %q", tc.method, tc.target, rec.Code, got)
+			}
+		})
+	}
+
+	t.Run("admin listener", func(t *testing.T) {
+		t.Parallel()
+
+		a, _ := newTestApp(t, apiconfig.Config{})
+		for _, target := range []string{"/healthz", "/readyz", "/metrics"} {
+			rec := get(t, a.admin, http.MethodGet, target)
+			if got := rec.Result().Header.Values("Set-Cookie"); len(got) != 0 {
+				t.Errorf("GET %s (%d) sets a cookie: %q", target, rec.Code, got)
+			}
+		}
+	})
 }
 
 func TestAccessLogSkipsTheProbes(t *testing.T) {
