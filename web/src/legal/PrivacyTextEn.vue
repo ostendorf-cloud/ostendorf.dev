@@ -443,9 +443,9 @@ import { operator, storage } from './operator'
           place.
         </p>
         <p>
-          This rate limiting applies to page views, to the design and image files that belong to
-          them and to the files search engines read. The interface for the content on projects,
-          skills and certificates limits no requests.
+          This rate limiting applies to every request to this website, except malformed addresses,
+          which our server refuses beforehand. The interface for the content on projects, skills and
+          certificates limits no requests.
         </p>
         <p>
           This processing is carried out on the basis of Art. 6(1)(f) GDPR. We have a legitimate

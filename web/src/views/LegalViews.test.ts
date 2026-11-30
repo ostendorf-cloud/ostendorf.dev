@@ -427,7 +427,7 @@ describe('the privacy policy', () => {
         // the rate limit
         'stellt eine Adresse zu viele Anfragen, werden weitere Anfragen von ihr kurzzeitig abgewiesen.',
         'Sobald eine Adresse eine Zeit lang keine weiteren Anfragen mehr stellt, verwirft unser Server den zugehörigen Zähler automatisch; eine darüberhinausgehende Aufbewahrung findet nicht statt.',
-        'Diese Ratenbegrenzung gilt für Seitenaufrufe, für die zugehörigen Design- und Bilddateien und für die Dateien, die Suchmaschinen auslesen.',
+        'Diese Ratenbegrenzung gilt für alle Anfragen an diese Website, außer für fehlerhafte Adressen, die unser Server vorher abweist.',
         // Umami
         'nichts auf Ihrem Endgerät gespeichert oder ausgelesen.',
         'Stattdessen meldet unser Webserver Aufrufe einer Seite an Umami',
@@ -459,7 +459,7 @@ describe('the privacy policy', () => {
         'do not access information stored there, and do not use device fingerprinting in the browser either.',
         'where an address makes too many requests, further requests from it are briefly refused.',
         'Once an address has made no further requests for a while, our server automatically discards the associated counter; no further retention takes place.',
-        'This rate limiting applies to page views, to the design and image files that belong to them and to the files search engines read.',
+        'This rate limiting applies to every request to this website, except malformed addresses, which our server refuses beforehand.',
         'and nothing is stored on or read from your device.',
         'Instead, our web server reports page requests to Umami',
         'Umami does not store the IP address or the full user agent, only the information derived from them (country, region, city, browser, operating system) together with the pseudonymous identifier.',
