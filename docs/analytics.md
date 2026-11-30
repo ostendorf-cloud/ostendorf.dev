@@ -6,13 +6,13 @@ keeps the no-third-party-request property the site inherited from old_ostendorf.
 
 ## What is counted
 
-The statement below is the source for the privacy text, `web/src/views/PrivacyView.vue`. A change
+The statement below is the source for the privacy text, `web/src/legal/PrivacyTextDe.vue` and `PrivacyTextEn.vue`. A change
 here is a change there. It follows govue's privacy checklist (`docs/concepts/govue.md`, section
 "Analytics").
 
 - A page view is counted on the server after the page was served. No script runs, no cookie is
   set and nothing is stored on the visitor's device.
-- Only a `GET` that answered `200` with an HTML page counts. Assets (a directory under `/assets/`
+- Only a `GET` that answered `200`, or `304` on revalidation, with an HTML page counts. Assets (a directory under `/assets/`
   answers 404, never a listing), `robots.txt`, `sitemap.xml`, the 404 page, redirects, health and
   metrics are not pages and are not counted.
 - The page is reported as its route pattern, for example `/`, never as the requested address. A
