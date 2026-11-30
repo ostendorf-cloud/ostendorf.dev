@@ -1,6 +1,6 @@
 # 0003 Render the NetworkPolicy through the shared library
 
-- Status: accepted
+- Status: proposed
 - Date: 2026-11-30
 - Supersedes: the NetworkPolicy part of
   [0002](0002-split-the-site-into-two-images.md)
@@ -30,7 +30,8 @@ chart, on by default, and takes its values from the library's contract. The deta
 - An empty `to` opens only the target port, to any destination. Umami and cvd each have a
   target, rendered only while their URL is set, on the port that URL names.
 - The old per part keys are gone: `namespaceSelector`, `podSelector`, `cidr` and `port` under
-  each target. The values schema rejects them, so an old values file fails early.
+  the targets, `ingressController`, `metrics` and `dns`. The values schema rejects them, so
+  an old values file fails early.
 
 ## Consequences
 
@@ -41,8 +42,8 @@ chart, on by default, and takes its values from the library's contract. The deta
 - Bad: the policy does not deny by default on the http port. A default install admits any
   source in the cluster until the operator sets `ingressController.from`.
 - Bad: DNS egress is open even where the pod resolves nothing, the frontend without Umami.
-- Bad: an empty `to` is wide. It opens the target port to any destination, so a typo in a
-  selector is the only thing that narrows it.
+  An empty `to` is wide too. It opens the target port to any destination until the
+  operator names one.
 - Bad: a cluster that set the old keys must rewrite its values, and an upgrade adds a policy
   to an install that had none.
 - Bad: the chart now needs the library package from ghcr at build, lint and publish time.
