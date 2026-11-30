@@ -130,60 +130,59 @@ API ServiceAccount name.
 {{- end -}}
 
 {{/*
-One NetworkPolicy peer from a dict with the optional keys namespaceSelector,
-podSelector (each a map of labels, rendered as matchLabels) and cidr. An empty
-dict renders "{}", which callers must not use: they test for a non empty
-selector first. namespaceSelector and podSelector in one peer mean "pods with
-these labels in namespaces with these labels" (both must match). A cidr
-renders an ipBlock peer instead.
+The port a URL names: the one it spells out, else 80 for http and 443 for
+anything else. Called with the URL.
 */}}
-{{- define "ostendorf-dev.networkPolicy.peer" -}}
-{{- $peer := dict -}}
-{{- with .cidr -}}
-{{- $_ := set $peer "ipBlock" (dict "cidr" .) -}}
+{{- define "ostendorf-dev.urlPort" -}}
+{{- $url := urlParse . -}}
+{{- $port := regexFind ":[0-9]+$" $url.host | trimPrefix ":" -}}
+{{- if $port -}}
+{{- $port -}}
+{{- else if eq $url.scheme "http" -}}
+80
+{{- else -}}
+443
 {{- end -}}
-{{- with .namespaceSelector -}}
-{{- $_ := set $peer "namespaceSelector" (dict "matchLabels" .) -}}
-{{- end -}}
-{{- with .podSelector -}}
-{{- $_ := set $peer "podSelector" (dict "matchLabels" .) -}}
-{{- end -}}
-{{- toYaml $peer -}}
 {{- end -}}
 
 {{/*
-The ingress controller peer of an http port rule. Called with the part's
-networkPolicy values and the part's value prefix for the error message. There
-is no default: no chart can know which namespace and labels the ingress
-controller or Gateway of a cluster runs with, and a guess would silently drop
-every visitor. The namespaceSelector is required; the podSelector narrows it
-further and may stay empty, which admits every pod of that namespace.
-*/}}
-{{- define "ostendorf-dev.networkPolicy.ingressControllerPeer" -}}
-{{- $np := index . 0 -}}
-{{- $part := index . 1 -}}
-{{- $ic := $np.ingressController | default dict -}}
-{{- if not $ic.namespaceSelector -}}
-{{- fail (printf "%s.networkPolicy.ingressController.namespaceSelector is required when %s.networkPolicy.enabled is true: it names the namespace of the ingress controller or Gateway that may reach the http port. There is no default, since none could fit every cluster." $part $part) -}}
-{{- end -}}
-{{- include "ostendorf-dev.networkPolicy.peer" (dict "namespaceSelector" $ic.namespaceSelector "podSelector" $ic.podSelector) -}}
-{{- end -}}
+The NetworkPolicy of one workload, through the ostendorf-netpol library chart.
+Called with a dict: "root" (the root context), "part" (frontend or api),
+"target" (the key of the one egress target, umami or cvd) and "url" (the URL of
+that target, empty while the workload calls nothing).
 
-{{/*
-The DNS egress rule of both workloads: UDP and TCP 53, scoped to the
-destination in the part's networkPolicy.dns (default kube-dns in kube-system).
-Null both selectors for a port only rule. Called with the part's networkPolicy
-values.
+The target's rule renders only while the URL is set, on the port the URL names.
+The ingress rule opens the public port from networkPolicy.ingressController.from.
+The admin port gets a rule only while networkPolicy.metrics exists. Every empty
+list opens its port only, and no switch of this chart blocks a port, so no
+guardPortOnly call is needed.
+
+The library reads networkPolicy from the context it gets. The values of one
+workload sit under that workload, so the context passed on holds exactly those
+as its top level networkPolicy.
 */}}
-{{- define "ostendorf-dev.networkPolicy.dnsRule" -}}
-- ports:
-    - protocol: UDP
-      port: 53
-    - protocol: TCP
-      port: 53
-  {{- $dns := .dns | default dict }}
-  {{- if or $dns.namespaceSelector $dns.podSelector }}
-  to:
-    - {{- include "ostendorf-dev.networkPolicy.peer" (dict "namespaceSelector" $dns.namespaceSelector "podSelector" $dns.podSelector) | nindent 6 }}
-  {{- end }}
+{{- define "ostendorf-dev.networkPolicy" -}}
+{{- $part := .part -}}
+{{- $values := index .root.Values $part -}}
+{{- $np := $values.networkPolicy -}}
+{{- if or (not (hasKey $np "enabled")) $np.enabled -}}
+{{- $egress := list -}}
+{{- if .url -}}
+{{- $to := (index $np .target | default dict).to -}}
+{{- $egress = append $egress (include "ostendorf-netpol.egressRule" (dict "to" $to "port" (include "ostendorf-dev.urlPort" .url)) | fromYaml) -}}
+{{- end -}}
+{{- $from := ($np.ingressController | default dict).from -}}
+{{- $ingress := list (include "ostendorf-netpol.ingressRule" (dict "from" $from "port" $values.service.port) | fromYaml) -}}
+{{- if hasKey $np "metrics" -}}
+{{- $from := ($np.metrics | default dict).from -}}
+{{- $ingress = append $ingress (include "ostendorf-netpol.ingressRule" (dict "from" $from "port" $values.service.adminPort) | fromYaml) -}}
+{{- end -}}
+{{- include "ostendorf-netpol.policy" (dict
+  "context" (dict "Values" (dict "networkPolicy" $np))
+  "name" (include (printf "ostendorf-dev.%s.fullname" $part) .root)
+  "labels" (include (printf "ostendorf-dev.%s.labels" $part) .root | fromYaml)
+  "selectorLabels" (include (printf "ostendorf-dev.%s.selectorLabels" $part) .root | fromYaml)
+  "egress" $egress
+  "ingress" $ingress) -}}
+{{- end -}}
 {{- end -}}

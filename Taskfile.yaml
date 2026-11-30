@@ -75,14 +75,21 @@ tasks:
       INGRESS_SET2: ingress.hosts[0].host=ostendorf.dev
       HTTPROUTE_SET1: httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.dev
       HTTPROUTE_SET2: httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system
-      NETWORKPOLICY_SET1: frontend.networkPolicy.enabled=true,frontend.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
-      NETWORKPOLICY_NOCVD: api.networkPolicy.enabled=true,api.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
-      NETWORKPOLICY_SET2: "{{.NETWORKPOLICY_NOCVD}},api.networkPolicy.cvd.cidr=203.0.113.20/32"
-      NETWORKPOLICY_SET3: config.umami.url=https://umami.example.org,frontend.networkPolicy.umami.cidr=203.0.113.10/32
+      # The policy is on by default, so the default render covers it. These populate every list.
+      NETWORKPOLICY_FRONTEND: frontend.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx
+      NETWORKPOLICY_METRICS: frontend.networkPolicy.metrics.from[0].podSelector.matchLabels.app=prometheus
+      NETWORKPOLICY_SET1: "{{.NETWORKPOLICY_FRONTEND}},{{.NETWORKPOLICY_METRICS}}"
+      NETWORKPOLICY_NOCVD: api.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx
+      NETWORKPOLICY_SET2: "{{.NETWORKPOLICY_NOCVD}},api.networkPolicy.cvd.to[0].ipBlock.cidr=203.0.113.20/32"
+      NETWORKPOLICY_SET3: config.umami.url=https://umami.example.org,frontend.networkPolicy.umami.to[0].ipBlock.cidr=203.0.113.10/32
       NETWORKPOLICY_SET4: config.umami.websiteId=3b6f1a52-7c1e-4d8e-9a43-0f5d2c8e1b77
+    deps: [helm:deps]
     cmds:
       - helm lint charts/ostendorf.dev
       - helm lint charts/ostendorf.dev --set {{.CVD_SET}}
+      - >-
+        helm lint charts/ostendorf.dev
+        --set frontend.networkPolicy.enabled=false,api.networkPolicy.enabled=false
       - >-
         helm lint charts/ostendorf.dev
         --set {{.NETWORKPOLICY_SET1}},{{.NETWORKPOLICY_NOCVD}}
@@ -111,13 +118,17 @@ tasks:
       INGRESS_SET2: ingress.hosts[0].host=ostendorf.dev
       HTTPROUTE_SET1: httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.dev
       HTTPROUTE_SET2: httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system
-      NETWORKPOLICY_SET1: frontend.networkPolicy.enabled=true,frontend.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
-      NETWORKPOLICY_NOCVD: api.networkPolicy.enabled=true,api.networkPolicy.ingressController.namespaceSelector.name=ingress-nginx
-      NETWORKPOLICY_SET2: "{{.NETWORKPOLICY_NOCVD}},api.networkPolicy.cvd.cidr=203.0.113.20/32"
-      NETWORKPOLICY_SET3: config.umami.url=https://umami.example.org,frontend.networkPolicy.umami.cidr=203.0.113.10/32
+      # The policy is on by default, so the default render covers it. These populate every list.
+      NETWORKPOLICY_FRONTEND: frontend.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx
+      NETWORKPOLICY_METRICS: frontend.networkPolicy.metrics.from[0].podSelector.matchLabels.app=prometheus
+      NETWORKPOLICY_SET1: "{{.NETWORKPOLICY_FRONTEND}},{{.NETWORKPOLICY_METRICS}}"
+      NETWORKPOLICY_NOCVD: api.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx
+      NETWORKPOLICY_SET2: "{{.NETWORKPOLICY_NOCVD}},api.networkPolicy.cvd.to[0].ipBlock.cidr=203.0.113.20/32"
+      NETWORKPOLICY_SET3: config.umami.url=https://umami.example.org,frontend.networkPolicy.umami.to[0].ipBlock.cidr=203.0.113.10/32
       NETWORKPOLICY_SET4: config.umami.websiteId=3b6f1a52-7c1e-4d8e-9a43-0f5d2c8e1b77
       GATEWAY_API_SCHEMA_1: 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{"{{"}}.Group{{"}}"}}'
       GATEWAY_API_SCHEMA_2: '/{{"{{"}}.ResourceKind{{"}}"}}_{{"{{"}}.ResourceAPIVersion{{"}}"}}.json'
+    deps: [helm:deps]
     cmds:
       - >-
         helm template charts/ostendorf.dev
@@ -144,6 +155,18 @@ tasks:
         | kubeconform -strict -summary -schema-location default
         -schema-location '{{.GATEWAY_API_SCHEMA_1}}{{.GATEWAY_API_SCHEMA_2}}'
 
+  # The chart depends on the ostendorf-netpol library chart, an OCI package on ghcr, which
+  # helm only reads from charts/ostendorf.dev/charts/. Every Helm target needs it. The status
+  # check skips the pull while helm already lists the dependency as ok.
+  helm:deps:
+    desc: Fetch the chart's library dependency into charts/ostendorf.dev/charts
+    internal: true
+    run: once
+    status:
+      - helm dependency list charts/ostendorf.dev | grep -qw ok
+    cmds:
+      - helm dependency build charts/ostendorf.dev
+
   # helm-unittest is a Helm plugin, and helm only finds a plugin inside HELM_PLUGINS.
   # The mise entry's postinstall copies it into helm's own plugin directory, but that
   # hook runs only on a fresh install: a cached tool skips it. This builds a plugin
@@ -160,7 +183,7 @@ tasks:
 
   test:helm:
     desc: Helm chart unit tests
-    deps: [helm:plugins]
+    deps: [helm:plugins, helm:deps]
     env:
       HELM_PLUGINS: .task/helm-plugins
     cmds:
@@ -263,6 +286,13 @@ tasks:
       # sitemap, and linked from every prerendered page. Part of the target
       # so every job that needs the prerendered output also runs it.
       - pnpm run check:legal
+
+  # CI only: not part of "check", because it needs a container engine for kind and builds both
+  # images. The cluster is deleted on every exit, see scripts/test-chart-install.sh.
+  test:chart-install:
+    desc: Install the chart into a kind cluster and check the NetworkPolicy of each workload
+    cmds:
+      - scripts/test-chart-install.sh
 
   check:
     desc: Every check, one after another

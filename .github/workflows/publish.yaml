@@ -180,7 +180,9 @@ jobs:
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
       - name: Package the chart
-        run: helm package charts/ostendorf.dev
+        # The chart depends on the ostendorf-netpol library chart, which helm package only bundles
+        # once it sits in charts/. --dependency-update fetches it from ghcr first.
+        run: helm package --dependency-update charts/ostendorf.dev
 
       - name: Verify the packaged chart version matches the release
         env:

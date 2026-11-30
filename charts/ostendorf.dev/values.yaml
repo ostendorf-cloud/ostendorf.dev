@@ -65,53 +65,58 @@ frontend:
     # Must match ADMIN_ADDR (":8081" by default).
     adminPort: 8081
 
-  # The frontend's NetworkPolicy; see templates/networkpolicy-frontend.yaml.
-  # Defaults to false: this policy cannot render without
-  # networkPolicy.ingressController, the namespace of your ingress controller
-  # or Gateway, which no default could name for every cluster, so enabling it
-  # by default would fail every default render. Set it to true together with
-  # that selector. This object does nothing at all on a cluster whose CNI does
-  # not enforce NetworkPolicy, with no error or warning either way.
+  # The frontend's NetworkPolicy, rendered through the ostendorf-netpol library
+  # chart; see templates/networkpolicy-frontend.yaml. On by default. It does
+  # nothing on a cluster whose CNI does not enforce NetworkPolicy, with no
+  # error or warning either way.
   #
-  # Egress is DNS only, plus Umami while config.umami.url is set. That Umami
-  # rule deviates from "the frontend needs no egress": page views are counted
-  # on the server, so the frontend reports every counted page to Umami.
+  # The policy denies all other egress and ingress. Egress is DNS, plus Umami
+  # while config.umami.url is set: page views are counted on the server, so
+  # the frontend reports every counted page to Umami. That is the one thing
+  # the frontend reaches. Every "to" and "from" below is a raw NetworkPolicy
+  # peer list: a podSelector, a namespaceSelector, both, or an ipBlock. An
+  # empty list opens the port only, to any destination or source.
   networkPolicy:
-    enabled: false
-    # Who may reach the http port. namespaceSelector is required when enabled
-    # (a map of labels, rendered as matchLabels); the podSelector narrows it to
-    # the controller's pods and may stay empty, which admits every pod of that
-    # namespace. For example namespaceSelector
-    # {kubernetes.io/metadata.name: ingress-nginx}.
-    ingressController:
-      namespaceSelector: {}
-      podSelector: {}
-    # Optional: who may reach the admin port (health, readiness, metrics), for
-    # example a Prometheus. Both empty renders no rule: only the node's own
-    # kubelet probes reach the admin port then.
-    metrics:
-      namespaceSelector: {}
-      podSelector: {}
-    # DNS egress destination, kube-dns by default. The frontend renders this
-    # rule only while config.umami.url is set; without it the frontend has no
-    # egress at all. Helm merges maps key by key, so a different destination
-    # sets the keys it changes and nulls the others. Null both selectors for a
-    # rule on port 53 to any destination.
+    enabled: true
+    # Where DNS lookups go, port 53 over UDP and TCP, always rendered. The
+    # default is CoreDNS as most distributions label it. A list replaces the
+    # default as a whole. Must not be empty.
     dns:
-      namespaceSelector:
-        kubernetes.io/metadata.name: kube-system
-      podSelector:
-        k8s-app: kube-dns
-    # Egress to Umami, required (a cidr, a namespaceSelector or a podSelector)
-    # when enabled and config.umami.url is set, ignored otherwise. cidr is for
-    # a Umami outside the cluster, the selectors for one inside it (both given
-    # renders both destinations). port is the port umami.url names: 443 for
-    # https, 80 for plain http, or the Service's own.
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+    # Who may reach the http port, the one the Ingress or HTTPRoute routes to.
+    # Empty admits any source. To admit the ingress controller only, name it,
+    # for example:
+    #   from:
+    #     - namespaceSelector:
+    #         matchLabels:
+    #           kubernetes.io/metadata.name: ingress-nginx
+    ingressController:
+      from: []
+    # Optional, off while the key is absent: who may reach the admin port
+    # (health, readiness, metrics), for example a Prometheus. Present, the key
+    # follows the same rule as every list here: an empty "from" admits any
+    # source. Absent, only the node's own kubelet probes reach the admin port.
+    # metrics:
+    #   from:
+    #     - namespaceSelector:
+    #         matchLabels:
+    #           kubernetes.io/metadata.name: monitoring
+    # Egress to Umami, rendered only while config.umami.url is set, on the port
+    # that URL names: 443 for https, 80 for plain http, or the one it spells
+    # out. A Service whose targetPort differs needs extraEgress instead. Empty
+    # opens that port to any destination. A Umami outside the cluster is an
+    # ipBlock, one inside it a selector.
     umami:
-      cidr: ""
-      namespaceSelector: {}
-      podSelector: {}
-      port: 443
+      to: []
+    # Further rules in NetworkPolicy rule syntax, appended as they are.
+    extraIngress: []
+    extraEgress: []
 
   resources:
     requests:
@@ -190,38 +195,38 @@ api:
     # ADMIN_ADDR (":8081" by default).
     adminPort: 8081
 
-  # The API's NetworkPolicy; see templates/networkpolicy-api.yaml. Defaults to
-  # false for the reason given at frontend.networkPolicy. Egress is DNS and
-  # cvd, the one service the API reads, and only while config.cvd.url is set:
-  # without it the policy denies all egress. Enabled with config.cvd.url set,
-  # the policy needs networkPolicy.cvd below.
+  # The API's NetworkPolicy, rendered through the ostendorf-netpol library
+  # chart; see templates/networkpolicy-api.yaml. On by default, with the same
+  # contract as frontend.networkPolicy. Egress is DNS, plus cvd while
+  # config.cvd.url is set. cvd is the one service the API reads.
   networkPolicy:
-    enabled: false
-    # Same shape and meaning as frontend.networkPolicy.ingressController.
-    ingressController:
-      namespaceSelector: {}
-      podSelector: {}
-    # Same as frontend.networkPolicy.metrics.
-    metrics:
-      namespaceSelector: {}
-      podSelector: {}
-    # Same as frontend.networkPolicy.dns. The rule exists so the API can
-    # resolve the cvd host.
+    enabled: true
+    # Same as frontend.networkPolicy.dns.
     dns:
-      namespaceSelector:
-        kubernetes.io/metadata.name: kube-system
-      podSelector:
-        k8s-app: kube-dns
-    # Egress to cvd, required (a cidr, a namespaceSelector or a podSelector)
-    # when enabled and config.cvd.url is set. cidr is for a cvd outside the cluster, the selectors for
-    # one inside it (both given renders both destinations). port is the port
-    # config.cvd.url names: 443 for https, 80 for plain http, or the
-    # Service's own.
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+    # Same as frontend.networkPolicy.ingressController: who may reach the http
+    # port, the one the Ingress or HTTPRoute routes /api to.
+    ingressController:
+      from: []
+    # Same as frontend.networkPolicy.metrics.
+    # metrics:
+    #   from: []
+    # Egress to cvd, rendered only while config.cvd.url is set, on the port
+    # that URL names: 443 for https, 80 for plain http, or the one it spells
+    # out. A Service whose targetPort differs needs extraEgress instead. Empty
+    # opens that port to any destination. A cvd outside the cluster is an
+    # ipBlock, one inside it a selector.
     cvd:
-      cidr: ""
-      namespaceSelector: {}
-      podSelector: {}
-      port: 443
+      to: []
+    # Same as frontend.networkPolicy.extraIngress and extraEgress.
+    extraIngress: []
+    extraEgress: []
 
   resources:
     requests:

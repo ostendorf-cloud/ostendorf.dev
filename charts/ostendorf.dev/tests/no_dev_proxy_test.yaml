@@ -41,18 +41,26 @@ tests:
         networkPolicy:
           enabled: true
           ingressController:
-            namespaceSelector:
-              kubernetes.io/metadata.name: ingress-nginx
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: ingress-nginx
           umami:
-            cidr: 198.51.100.0/24
+            to:
+              - ipBlock:
+                  cidr: 198.51.100.0/24
       api:
         networkPolicy:
           enabled: true
           ingressController:
-            namespaceSelector:
-              kubernetes.io/metadata.name: ingress-nginx
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: ingress-nginx
           cvd:
-            cidr: 198.51.100.0/24
+            to:
+              - ipBlock:
+                  cidr: 198.51.100.0/24
     asserts:
       - notContains:
           path: spec.template.spec.containers[0].env

@@ -103,8 +103,8 @@ Decided by the owner on 2026-11-27. The names follow `internal/apiconfig/config.
   is set but gives no copy answers `503` with `unavailable` and `Retry-After: 30`.
   Once started, a `cvd` that is down never fails a probe.
 - While `config.cvd.url` is set, the API's NetworkPolicy allows egress to DNS and to `cvd`.
-  `api.networkPolicy.cvd` names the destination, see the chart README. Without the URL the
-  policy has no egress rule, since the API calls nothing.
+  `api.networkPolicy.cvd.to` names the destination, see the chart README. Without the URL the
+  policy has the DNS rule only, since the API calls nothing.
 - The placeholder is the API's `503` answer, whatever its code. The Vue pages turn it, and a
   network failure, into a short neutral notice in the site's shell. Home, uses, legal pages
   and the probes are unaffected.

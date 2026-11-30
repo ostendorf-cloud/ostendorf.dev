@@ -1,26 +1,10 @@
 suite: frontend NetworkPolicy
 templates:
   - templates/networkpolicy-frontend.yaml
-set:
-  frontend:
-    networkPolicy:
-      enabled: true
-      ingressController:
-        namespaceSelector:
-          kubernetes.io/metadata.name: ingress-nginx
-        podSelector:
-          app.kubernetes.io/name: ingress-nginx
+# The policy comes from the ostendorf-netpol library chart. The frontend reaches Umami and nothing
+# else, and only while config.umami.url is set.
 tests:
-  - it: renders nothing by default, since frontend.networkPolicy.enabled defaults to false
-    set:
-      frontend:
-        networkPolicy:
-          enabled: false
-    asserts:
-      - hasDocuments:
-          count: 0
-
-  - it: renders once enabled, named after the frontend and selecting only the frontend's pods
+  - it: renders by default, named after the frontend and selecting only the frontend's pods
     asserts:
       - hasDocuments:
           count: 1
@@ -34,30 +18,209 @@ tests:
           value:
             app.kubernetes.io/name: ostendorf-dev-frontend
             app.kubernetes.io/instance: RELEASE-NAME
+      - notExists:
+          path: metadata.namespace
+
+  - it: renders nothing once the policy is switched off
+    set:
+      frontend:
+        networkPolicy:
+          enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
 
   - it: governs both ingress and egress
     asserts:
       - equal:
           path: spec.policyTypes
           value:
-            - Ingress
             - Egress
+            - Ingress
 
-  - it: fails the render without the ingress controller's namespaceSelector
+  - it: opens DNS first, on UDP and TCP 53, to CoreDNS
+    asserts:
+      - equal:
+          path: spec.egress[0]
+          value:
+            to:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: kube-system
+                podSelector:
+                  matchLabels:
+                    k8s-app: kube-dns
+            ports:
+              - protocol: UDP
+                port: 53
+              - protocol: TCP
+                port: 53
+
+  - it: replaces the default DNS destination instead of merging into it
+    set:
+      frontend:
+        networkPolicy:
+          dns:
+            to:
+              - ipBlock:
+                  cidr: 169.254.20.10/32
+    asserts:
+      - equal:
+          path: spec.egress[0].to
+          value:
+            - ipBlock:
+                cidr: 169.254.20.10/32
+
+  - it: fails the render on an empty DNS destination
+    set:
+      frontend:
+        networkPolicy:
+          dns:
+            to: []
+    asserts:
+      - failedTemplate:
+          errorPattern: "networkPolicy.dns.to must name where DNS runs"
+
+  # The schema rejects the keys the chart had before the library contract
+  - it: rejects the old umami.cidr key
+    set:
+      frontend:
+        networkPolicy:
+          umami:
+            cidr: 198.51.100.0/24
+    asserts:
+      - failedTemplate:
+          errorPattern: "additional properties 'cidr' not allowed"
+
+  - it: rejects the old ingressController.namespaceSelector key
     set:
       frontend:
         networkPolicy:
           ingressController:
-            namespaceSelector: null
+            namespaceSelector:
+              kubernetes.io/metadata.name: ingress-nginx
     asserts:
       - failedTemplate:
-          errorPattern: "frontend.networkPolicy.ingressController.namespaceSelector is required when frontend.networkPolicy.enabled is true"
+          errorPattern: "additional properties 'namespaceSelector' not allowed"
 
-  - it: admits the http port from the ingress controller only, namespace and pod labels together
+  # Egress to Umami
+  - it: has no egress rule beyond DNS without config.umami.url
+    set:
+      frontend:
+        networkPolicy:
+          umami:
+            to:
+              - ipBlock:
+                  cidr: 198.51.100.0/24
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 1
+
+  - it: opens the Umami port only, to any destination, while umami.to is empty
+    set:
+      config:
+        umami:
+          url: https://umami.example.test
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 2
+      - equal:
+          path: spec.egress[1]
+          value:
+            ports:
+              - protocol: TCP
+                port: 443
+
+  - it: allows egress to an external Umami by ipBlock
+    set:
+      config:
+        umami:
+          url: https://umami.example.test
+      frontend:
+        networkPolicy:
+          umami:
+            to:
+              - ipBlock:
+                  cidr: 198.51.100.0/24
+    asserts:
+      - equal:
+          path: spec.egress[1]
+          value:
+            to:
+              - ipBlock:
+                  cidr: 198.51.100.0/24
+            ports:
+              - protocol: TCP
+                port: 443
+
+  - it: allows egress to an in-cluster Umami by selector, on the port the URL names
+    set:
+      config:
+        umami:
+          url: http://umami.umami.svc.cluster.local:3000
+      frontend:
+        networkPolicy:
+          umami:
+            to:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: umami
+                podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: umami
+    asserts:
+      - equal:
+          path: spec.egress[1]
+          value:
+            to:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: umami
+                podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: umami
+            ports:
+              - protocol: TCP
+                port: 3000
+
+  - it: derives port 80 from a plain http Umami URL without a port
+    set:
+      config:
+        umami:
+          url: http://umami.umami.svc.cluster.local
+    asserts:
+      - equal:
+          path: spec.egress[1].ports[0].port
+          value: 80
+
+  # The public port
+  - it: admits the http port from any source while ingressController.from is empty
     asserts:
       - lengthEqual:
           path: spec.ingress
           count: 1
+      - equal:
+          path: spec.ingress[0]
+          value:
+            ports:
+              - protocol: TCP
+                port: 8080
+
+  - it: admits the http port from the ingress controller only, namespace and pod labels together
+    set:
+      frontend:
+        networkPolicy:
+          ingressController:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: ingress-nginx
+                podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: ingress-nginx
+    asserts:
       - equal:
           path: spec.ingress[0]
           value:
@@ -82,13 +245,22 @@ tests:
           path: spec.ingress[0].ports[0].port
           value: 9100
 
-  - it: admits the admin port from the metrics selector when one is set
+  # The admin port
+  - it: has no admin port rule while networkPolicy.metrics is absent
+    asserts:
+      - lengthEqual:
+          path: spec.ingress
+          count: 1
+
+  - it: admits the admin port from the metrics source when one is set
     set:
       frontend:
         networkPolicy:
           metrics:
-            namespaceSelector:
-              kubernetes.io/metadata.name: monitoring
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: monitoring
     asserts:
       - lengthEqual:
           path: spec.ingress
@@ -104,141 +276,72 @@ tests:
               - protocol: TCP
                 port: 8081
 
-  - it: renders no egress rule without Umami, so the Egress policy type denies all egress
-    asserts:
-      - notExists:
-          path: spec.egress
-      - contains:
-          path: spec.policyTypes
-          content: Egress
-
-  - it: allows DNS first, UDP and TCP 53 to kube-dns by default, when config.umami.url is set
+  - it: opens the admin port only while networkPolicy.metrics.from is empty
     set:
-      config:
-        umami:
-          url: http://umami.umami.svc.cluster.local:3000
-          websiteId: 0f1e2d3c-4b5a-4968-8776-655443322110
       frontend:
         networkPolicy:
-          umami:
-            podSelector:
-              app.kubernetes.io/name: umami
-            port: 3000
+          metrics:
+            from: []
     asserts:
       - equal:
-          path: spec.egress[0]
-          value:
-            ports:
-              - protocol: UDP
-                port: 53
-              - protocol: TCP
-                port: 53
-            to:
-              - namespaceSelector:
-                  matchLabels:
-                    kubernetes.io/metadata.name: kube-system
-                podSelector:
-                  matchLabels:
-                    k8s-app: kube-dns
-
-  - it: replaces the default DNS destination instead of merging into it
-    set:
-      config:
-        umami:
-          url: http://umami.umami.svc.cluster.local:3000
-          websiteId: 0f1e2d3c-4b5a-4968-8776-655443322110
-      frontend:
-        networkPolicy:
-          umami:
-            podSelector:
-              app.kubernetes.io/name: umami
-            port: 3000
-          dns:
-            namespaceSelector:
-              kubernetes.io/metadata.name: custom-dns
-            podSelector:
-              k8s-app: null
-              app: custom-coredns
-    asserts:
-      - equal:
-          path: spec.egress[0].to[0]
-          value:
-            namespaceSelector:
-              matchLabels:
-                kubernetes.io/metadata.name: custom-dns
-            podSelector:
-              matchLabels:
-                app: custom-coredns
-
-  - it: fails the render when config.umami.url is set and no Umami target is given
-    set:
-      config:
-        umami:
-          url: http://umami.umami.svc.cluster.local
-          websiteId: 0f1e2d3c-4b5a-4968-8776-655443322110
-    asserts:
-      - failedTemplate:
-          errorPattern: "frontend.networkPolicy.umami needs a cidr, a namespaceSelector or a podSelector"
-
-  - it: allows egress to an in-cluster Umami by selector on its port when config.umami.url is set
-    set:
-      config:
-        umami:
-          url: http://umami.umami.svc.cluster.local:3000
-          websiteId: 0f1e2d3c-4b5a-4968-8776-655443322110
-      frontend:
-        networkPolicy:
-          umami:
-            namespaceSelector:
-              kubernetes.io/metadata.name: umami
-            podSelector:
-              app.kubernetes.io/name: umami
-            port: 3000
-    asserts:
-      - lengthEqual:
-          path: spec.egress
-          count: 2
-      - equal:
-          path: spec.egress[1]
+          path: spec.ingress[1]
           value:
             ports:
               - protocol: TCP
-                port: 3000
-            to:
-              - namespaceSelector:
-                  matchLabels:
-                    kubernetes.io/metadata.name: umami
-                podSelector:
-                  matchLabels:
-                    app.kubernetes.io/name: umami
+                port: 8081
 
-  - it: allows egress to an external Umami by CIDR, on 443 by default
+  # Extra rules
+  - it: appends extraEgress as it is, after the chart's own rules
     set:
       config:
         umami:
           url: https://umami.example.test
-          websiteId: 0f1e2d3c-4b5a-4968-8776-655443322110
       frontend:
         networkPolicy:
-          umami:
-            cidr: 198.51.100.0/24
+          extraEgress:
+            - to:
+                - ipBlock:
+                    cidr: 192.0.2.0/24
+              ports:
+                - protocol: TCP
+                  port: 9000
     asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 3
       - equal:
-          path: spec.egress[1]
+          path: spec.egress[2]
           value:
-            ports:
-              - protocol: TCP
-                port: 443
             to:
               - ipBlock:
-                  cidr: 198.51.100.0/24
+                  cidr: 192.0.2.0/24
+            ports:
+              - protocol: TCP
+                port: 9000
 
-  - it: renders no egress at all while config.umami.url is empty, whatever frontend.networkPolicy.umami holds
+  - it: appends extraIngress as it is, after the chart's own rules
     set:
       frontend:
         networkPolicy:
-          umami:
-            cidr: 198.51.100.0/24
+          extraIngress:
+            - from:
+                - podSelector:
+                    matchLabels:
+                      app: probe
+              ports:
+                - protocol: TCP
+                  port: 9000
     asserts:
-      - notExists:
-          path: spec.egress
+      - lengthEqual:
+          path: spec.ingress
+          count: 2
+      - equal:
+          path: spec.ingress[1]
+          value:
+            from:
+              - podSelector:
+                  matchLabels:
+                    app: probe
+            ports:
+              - protocol: TCP
+                port: 9000

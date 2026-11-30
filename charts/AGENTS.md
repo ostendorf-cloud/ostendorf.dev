@@ -23,16 +23,20 @@ object name use `ostendorf-dev`: a literal dot is invalid in a `Service`'s `meta
 
 ## NetworkPolicy
 
-- `enabled` defaults to false per workload: the ingress controller's `namespaceSelector` has
-  no default that fits every cluster, and enabling without it fails the render.
-- While `config.cvd.url` is set, the API's egress is DNS to kube-dns and `cvd`.
-  `api.networkPolicy.cvd` needs a `cidr`, a `namespaceSelector` or a `podSelector` when the
-  policy is enabled, and the render fails without one.
-- Without `config.cvd.url` the API's policy has no egress rule and denies all egress.
-- The frontend has no egress rule without `config.umami.url`, so its policy denies all egress.
-  While the URL is set it gets DNS and Umami, and then needs a `cidr`, a `namespaceSelector`
-  or a `podSelector`.
-- A values override of a default map is asserted to replace it, not to merge into it.
+- Both policies render through the `ostendorf-netpol` library chart, a dependency from
+  `oci://ghcr.io/ostendorf-cloud/charts` at an exact version. `templates/networkpolicy-*.yaml`
+  call `ostendorf-dev.networkPolicy` in `_helpers.tpl`, which builds the rules and hands them
+  to the library. `helm dependency build charts/ostendorf.dev` fetches it into `charts/`,
+  which is gitignored. `task` does that for every Helm target.
+- `networkPolicy.enabled` defaults to true per workload. The values follow the library's
+  contract: `dns.to`, `ingressController.from`, `metrics.from`, one `<target>.to` per target,
+  `extraIngress` and `extraEgress`. Every `to` and `from` is a raw peer list, a list replaces
+  its default as a whole, and an empty list opens the port only.
+- The frontend's one target is `umami`, the API's is `cvd`. Each renders only while its URL is
+  set, on the port that URL names (`ostendorf-dev.urlPort`). Nothing else is allowed.
+- `metrics` is absent by default and renders no admin port rule until the key is set.
+- A values override of a default list is asserted to replace it, not to merge into it.
+- `values.schema.json` rejects a key the contract does not know, so an old key fails early.
 
 ## Checks
 
@@ -41,5 +45,8 @@ object name use `ostendorf-dev`: a literal dot is invalid in a `Service`'s `meta
   guard has a `failedTemplate` case.
 - `task validate:kubeconform` validates the rendered output. It reads the CRDs catalog over
   the network for `HTTPRoute`.
+- `task test:chart-install` builds both images, installs the chart in a kind cluster with
+  `helm install --wait` and checks each workload's policy. It runs in the `chart-install` CI
+  job, not in `task check`, because it needs a container engine.
 - A change to `values.yaml` changes `values.schema.json` and the values table in the chart
   `README.md` with it.
