@@ -81,6 +81,28 @@ tests:
       - failedTemplate:
           errorPattern: "networkPolicy.dns.to must name where DNS runs"
 
+  # The schema rejects the keys the chart had before the library contract
+  - it: rejects the old cvd.cidr key
+    set:
+      api:
+        networkPolicy:
+          cvd:
+            cidr: 198.51.100.0/24
+    asserts:
+      - failedTemplate:
+          errorPattern: "additional properties 'cidr' not allowed"
+
+  - it: rejects the old ingressController.namespaceSelector key
+    set:
+      api:
+        networkPolicy:
+          ingressController:
+            namespaceSelector:
+              kubernetes.io/metadata.name: ingress-nginx
+    asserts:
+      - failedTemplate:
+          errorPattern: "additional properties 'namespaceSelector' not allowed"
+
   # Egress to cvd
   - it: has no egress rule beyond DNS without config.cvd.url, and nothing for Umami
     set:

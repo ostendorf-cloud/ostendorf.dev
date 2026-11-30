@@ -219,8 +219,9 @@ api:
     #   from: []
     # Egress to cvd, rendered only while config.cvd.url is set, on the port
     # that URL names: 443 for https, 80 for plain http, or the one it spells
-    # out. Empty opens that port to any destination. A cvd outside the cluster
-    # is an ipBlock, one inside it a selector.
+    # out. A Service whose targetPort differs needs extraEgress instead. Empty
+    # opens that port to any destination. A cvd outside the cluster is an
+    # ipBlock, one inside it a selector.
     cvd:
       to: []
     # Same as frontend.networkPolicy.extraIngress and extraEgress.

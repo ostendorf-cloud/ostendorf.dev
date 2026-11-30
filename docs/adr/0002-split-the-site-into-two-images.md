@@ -1,6 +1,6 @@
 # 0002 Split the site into two images
 
-- Status: accepted
+- Status: partly superseded by [0003](0003-render-the-networkpolicy-through-the-shared-library.md)
 - Date: 2026-11-28
 - Concept: [ostendorf.dev content](../concepts/ostendorf-dev.md)
 

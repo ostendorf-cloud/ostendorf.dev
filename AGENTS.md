@@ -110,4 +110,4 @@ site's content is not. Each item below adds a view, a route table entry and a na
 - The chart's NetworkPolicy is on by default per workload, rendered through the
   `ostendorf-netpol` library chart. The frontend has no egress except DNS and Umami while
   `config.umami.url` is set, and the API none except DNS and cvd while `config.cvd.url` is
-  set. This replaces ADR 0002's default of off.
+  set. ADR 0003 records this and supersedes the NetworkPolicy part of ADR 0002.

@@ -138,8 +138,11 @@ The targets are what each pod reaches, read from the code:
   `ingressController.from` names it. Set it, because the default admits any source in the
   cluster.
 - The admin port serves health, readiness and metrics, and the probes of both pods use it.
-  The chart adds no rule for the kubelet, so the CNI must let node traffic through, as the
-  common ones do. A scraper needs `metrics.from`.
+  The chart adds no rule for the kubelet, so the CNI must let node traffic through. The
+  [Kubernetes documentation](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+  says traffic to and from the node of a pod is always allowed. No conformance suite checks
+  it for a default deny policy, but the common CNIs do it in practice. A scraper needs
+  `metrics.from`.
 - A render fails only where an empty `to` would reopen a port that another switch blocks: an
   empty `dns.to`.
 

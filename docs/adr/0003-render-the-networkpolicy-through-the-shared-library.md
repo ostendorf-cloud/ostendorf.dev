@@ -1,0 +1,61 @@
+# 0003 Render the NetworkPolicy through the shared library
+
+- Status: accepted
+- Date: 2026-11-30
+- Supersedes: the NetworkPolicy part of
+  [0002](0002-split-the-site-into-two-images.md)
+- Concept: [ostendorf.dev content](../concepts/ostendorf-dev.md)
+
+## Context
+
+- Owner decision of 2026-11-29: every chart of the organisation uses one NetworkPolicy contract,
+  on by default, with an install test.
+- The `ostendorf-netpol` library chart holds that contract. Its values are `dns.to`,
+  `<target>.to`, `extraIngress` and `extraEgress`, each a raw NetworkPolicy peer list.
+- ADR 0002 had the policy off by default, DNS egress only while Umami is set, and a required
+  destination for each target. Its own values did not follow the contract.
+- The library leaves a namespace default deny policy to the cluster repository. A chart
+  carries its own policy.
+- A policy does nothing on a cluster whose CNI does not enforce it, with no error either way.
+
+## Decision
+
+The chart renders the NetworkPolicy of each workload through the `ostendorf-netpol` library
+chart, on by default, and takes its values from the library's contract. The details:
+
+- DNS egress is always open, port 53 over UDP and TCP, to CoreDNS by default. An empty
+  `dns.to` fails the render, because an egress policy with no DNS rule stops every lookup.
+- The http port admits any source while `ingressController.from` is empty, which is the
+  default. The operator narrows it by naming the controller or `Gateway`.
+- An empty `to` opens only the target port, to any destination. Umami and cvd each have a
+  target, rendered only while their URL is set, on the port that URL names.
+- The old per part keys are gone: `namespaceSelector`, `podSelector`, `cidr` and `port` under
+  each target. The values schema rejects them, so an old values file fails early.
+
+## Consequences
+
+- Good: one contract for every chart, one place to fix a policy, and an install test that
+  checks the policy of each workload.
+- Good: a default install is not left open. Egress is limited to DNS and the targets that
+  are configured.
+- Bad: the policy does not deny by default on the http port. A default install admits any
+  source in the cluster until the operator sets `ingressController.from`.
+- Bad: DNS egress is open even where the pod resolves nothing, the frontend without Umami.
+- Bad: an empty `to` is wide. It opens the target port to any destination, so a typo in a
+  selector is the only thing that narrows it.
+- Bad: a cluster that set the old keys must rewrite its values, and an upgrade adds a policy
+  to an install that had none.
+- Bad: the chart now needs the library package from ghcr at build, lint and publish time.
+
+## Alternatives considered
+
+- Keep the own template and the default off. Lost: it leaves this chart outside the contract
+  and a fix to the library would not reach it.
+- Render through the library but keep `ingressController` required. Lost: no default fits
+  every cluster, so every default render would fail. The wide default is documented instead.
+- Drop the DNS rule while Umami is unset. Lost: the library always renders the DNS rule, and
+  one rule order for every chart is part of the contract.
+- Keep the per part keys and map them onto the library. Lost: two shapes for one policy, and
+  a second schema to keep in step with the library's.
+- No policy in the chart, left to a namespace default deny. Lost: the owner decision wants a
+  policy in every chart, and the chart cannot test a policy it does not own.
