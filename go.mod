@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/ostendorf-cloud/cv v0.0.0-20261130095352-083b2d9e9ff6
-	github.com/ostendorf-cloud/govue v0.12.0
+	github.com/ostendorf-cloud/govue v0.15.0
 )
 
 require (
