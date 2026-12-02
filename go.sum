@@ -10,8 +10,8 @@ github.com/kylelemons/godebug v1.1.0 h1:RPNrshWIDI6G2gRW9EHilWtl7Z6Sb1BR0xunSBf0
 github.com/kylelemons/godebug v1.1.0/go.mod h1:9/0rRGxNHcop5bhtWyNeEfOS8JIWk580+fNqagV/RAw=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
-github.com/ostendorf-cloud/cv v0.0.0-20261130095352-083b2d9e9ff6 h1:FsGj84kaZUyvGufp9qDCotafHpO+JcDfCqU9cg3iJoQ=
-github.com/ostendorf-cloud/cv v0.0.0-20261130095352-083b2d9e9ff6/go.mod h1:IPpB1t7FlUeHEjOXjTZK99Zv0KwZ9BhmVM3TRU1Lqjc=
+github.com/ostendorf-cloud/cv v0.0.0-20261202104358-a9d3b0a9b20b h1:Ul/4Q6la/WLFt6zUqwcNXmZlOk6eDCMPc/0gCOkfnQ0=
+github.com/ostendorf-cloud/cv v0.0.0-20261202104358-a9d3b0a9b20b/go.mod h1:g7PdhQMRU5nHY48Uci41nqS5f587QbTvnEAau1HKEuk=
 github.com/ostendorf-cloud/govue v0.15.0 h1:h43HeeDQF89GSyUsb6YG3ggEZAZ5h5+P/7vhxNM8L7E=
 github.com/ostendorf-cloud/govue v0.15.0/go.mod h1:/q2eOzkRJ75Kq8hVMMN+HdX6/e75cGj3S5AL8LJLIFk=
 github.com/prometheus/client_golang v1.25.0 h1:cDtW1TcFsMi1RJc8khwCKB4VhzwV04aKqbYtNOXuiK0=
