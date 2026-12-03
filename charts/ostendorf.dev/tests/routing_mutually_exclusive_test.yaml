@@ -1,7 +1,11 @@
 suite: ingress and httpRoute are mutually exclusive
 templates:
   - templates/deployment-frontend.yaml
+# A route needs the trusted proxy list and the ingress controller source of both
+# workloads, so the cases below pass those guards and reach the one under test.
 set:
+  config:
+    trustedProxyCidrs: 10.42.1.10/32
   ingress:
     enabled: true
   httpRoute:
@@ -9,6 +13,20 @@ set:
     parentRefs:
       name: shared-gateway
       namespace: gateway-system
+  frontend:
+    networkPolicy:
+      ingressController:
+        from:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: ingress-nginx
+  api:
+    networkPolicy:
+      ingressController:
+        from:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: ingress-nginx
 tests:
   - it: fails the render when both ingress and httpRoute are enabled
     asserts:

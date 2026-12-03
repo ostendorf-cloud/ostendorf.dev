@@ -71,9 +71,11 @@ tasks:
       # config.cvd.url is optional and has no default. The default render has no cvd,
       # and every other combination sets one.
       CVD_SET: config.cvd.url=https://cvd.example.org
-      INGRESS_SET1: config.trustedProxyCidrs=10.0.0.0/8,ingress.enabled=true,ingress.className=nginx
+      # A route needs a trusted proxy list and an ingress controller source for both workloads.
+      ROUTE_SET: config.trustedProxyCidrs=10.42.1.10/32,frontend.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx,api.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx
+      INGRESS_SET1: "{{.ROUTE_SET}},ingress.enabled=true,ingress.className=nginx"
       INGRESS_SET2: ingress.hosts[0].host=ostendorf.dev
-      HTTPROUTE_SET1: httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.dev
+      HTTPROUTE_SET1: "{{.ROUTE_SET}},httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.dev"
       HTTPROUTE_SET2: httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system
       # The policy is on by default, so the default render covers it. These populate every list.
       NETWORKPOLICY_FRONTEND: frontend.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx
@@ -124,9 +126,11 @@ tasks:
       # config.cvd.url is optional and has no default. The default render has no cvd,
       # and every other combination sets one.
       CVD_SET: config.cvd.url=https://cvd.example.org
-      INGRESS_SET1: config.trustedProxyCidrs=10.0.0.0/8,ingress.enabled=true,ingress.className=nginx
+      # A route needs a trusted proxy list and an ingress controller source for both workloads.
+      ROUTE_SET: config.trustedProxyCidrs=10.42.1.10/32,frontend.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx,api.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx
+      INGRESS_SET1: "{{.ROUTE_SET}},ingress.enabled=true,ingress.className=nginx"
       INGRESS_SET2: ingress.hosts[0].host=ostendorf.dev
-      HTTPROUTE_SET1: httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.dev
+      HTTPROUTE_SET1: "{{.ROUTE_SET}},httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.dev"
       HTTPROUTE_SET2: httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system
       # The policy is on by default, so the default render covers it. These populate every list.
       NETWORKPOLICY_FRONTEND: frontend.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx
