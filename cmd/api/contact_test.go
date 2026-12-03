@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -13,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ostendorf-cloud/govue/api"
 	"github.com/ostendorf-cloud/govue/contact"
 	"github.com/ostendorf-cloud/govue/mail"
 	"github.com/ostendorf-cloud/govue/pow"
@@ -303,6 +305,29 @@ func TestContactRefusals(t *testing.T) {
 			advance:    5 * time.Second,
 			mod:        func(r *http.Request) { r.Header.Set("Content-Type", "text/plain") },
 			wantStatus: http.StatusUnsupportedMediaType,
+			wantCode:   api.CodeUnsupportedMediaType,
+		},
+		{
+			// govue's api.DecodeLimit lets a missing header pass, the contact
+			// handler does not.
+			name:       "missing content type",
+			body:       func(t *testing.T, sol pow.Solution) string { return submission(t, &sol) },
+			advance:    5 * time.Second,
+			mod:        func(r *http.Request) { r.Header.Del("Content-Type") },
+			wantStatus: http.StatusUnsupportedMediaType,
+			wantCode:   api.CodeUnsupportedMediaType,
+		},
+		{
+			name: "oversized body",
+			body: func(t *testing.T, sol pow.Solution) string {
+				return submissionWith(t, &sol, map[string]any{
+					"consent": true,
+					"message": strings.Repeat("a", int(contact.DefaultMaxBodyBytes)+1),
+				})
+			},
+			advance:    5 * time.Second,
+			wantStatus: http.StatusRequestEntityTooLarge,
+			wantCode:   api.CodeRequestTooLarge,
 		},
 	}
 
@@ -328,6 +353,76 @@ func TestContactRefusals(t *testing.T) {
 				t.Errorf("sent %d mails, want none", n)
 			}
 		})
+	}
+}
+
+// TestContactFieldErrorsCarryTheFieldCodes proves a refused field reaches the
+// answer as its own code, the one GovueContactForm maps to a message, and
+// that no mail goes out.
+func TestContactFieldErrorsCarryTheFieldCodes(t *testing.T) {
+	t.Parallel()
+
+	a, sender, clock := contactApp(t, nil)
+	const addr = "198.51.100.32:1234"
+	sol, _ := fetchChallenge(t, a, addr)
+	clock.Advance(5 * time.Second)
+
+	rec := postContact(t, a, addr, submissionWith(t, &sol, map[string]any{
+		"consent": true,
+		"name":    "",
+		"email":   "not-an-address",
+		"message": nil,
+	}), nil)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusBadRequest, rec.Body)
+	}
+	var got struct {
+		Error struct {
+			Code    string            `json:"code"`
+			Details map[string]string `json:"details"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("body %q is not the JSON error shape: %v", rec.Body, err)
+	}
+	if got.Error.Code != api.CodeInvalidArgument {
+		t.Errorf("code = %q, want %q", got.Error.Code, api.CodeInvalidArgument)
+	}
+	want := map[string]string{
+		contact.FieldName:    contact.CodeRequired,
+		contact.FieldEmail:   contact.CodeInvalid,
+		contact.FieldMessage: contact.CodeRequired,
+	}
+	if !maps.Equal(got.Error.Details, want) {
+		t.Errorf("details = %v, want %v", got.Error.Details, want)
+	}
+	if n := len(sender.messages()); n != 0 {
+		t.Errorf("sent %d mails, want none", n)
+	}
+}
+
+// TestContactHoneypotAnswersOKAndSendsNoMail proves a filled honeypot looks
+// like a success to the sender and sends nothing, even with a valid solution.
+func TestContactHoneypotAnswersOKAndSendsNoMail(t *testing.T) {
+	t.Parallel()
+
+	a, sender, clock := contactApp(t, nil)
+	const addr = "198.51.100.33:1234"
+	sol, _ := fetchChallenge(t, a, addr)
+	clock.Advance(5 * time.Second)
+
+	rec := postContact(t, a, addr, submissionWith(t, &sol, map[string]any{"consent": true, "website": "https://spam.example"}), nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusOK, rec.Body)
+	}
+	var got struct {
+		OK bool `json:"ok"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || !got.OK {
+		t.Errorf("body = %s, want {\"ok\":true}", rec.Body)
+	}
+	if n := len(sender.messages()); n != 0 {
+		t.Errorf("sent %d mails, want none", n)
 	}
 }
 
