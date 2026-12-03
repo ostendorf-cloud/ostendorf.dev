@@ -17,7 +17,8 @@ import { operator, storage } from './operator'
       device. Your browser loads no third-party services and loads everything exclusively from our
       own server. We use no advertising services. Our server counts page views with our own Umami,
       which we operate on our own hardware in Germany, without any script running in your browser
-      (see "Visitor statistics with Umami").
+      (see "Visitor statistics with Umami"). If you write to us through the contact form, your
+      message reaches us as an email and our server does not store it (see "Contact form").
     </p>
 
     <section class="flex flex-col gap-4">
@@ -48,7 +49,7 @@ import { operator, storage } from './operator'
         <h4 class="font-semibold text-text">How do we collect your data?</h4>
         <p>
           Your data is collected, firstly, through information you provide to us. This may, for
-          example, be data you send us by email.
+          example, be data you send us by email or through the contact form.
         </p>
         <p>
           Other data is collected automatically by our IT systems when you visit the website. This
@@ -448,6 +449,10 @@ import { operator, storage } from './operator'
           certificates limits no requests.
         </p>
         <p>
+          The contact form has additional counters. They are also held in memory only and are
+          discarded in the same way. They are described in the section "Contact form".
+        </p>
+        <p>
           This processing is carried out on the basis of Art. 6(1)(f) GDPR. We have a legitimate
           interest in protecting our website against overload and abusive access.
         </p>
@@ -541,6 +546,64 @@ import { operator, storage } from './operator'
           the service does not answer, reports an error or sends an unusable document, the site
           keeps showing the last copy it loaded, as long as one exists. A restart discards the copy.
           Your browser contacts no other server for it: it loads the content from our own domain.
+        </p>
+      </div>
+
+      <!--
+        Draft: the owner has not reviewed this section yet. Facts to confirm: the operator of the
+        mail server mail.ostendorf.cloud, the SMTP port and the legal basis wording.
+        Every statement is checked against cmd/api/contact.go and the govue contact package.
+      -->
+      <div class="flex flex-col gap-3">
+        <h3 id="contact-form" class="text-lg font-semibold text-text">Contact form</h3>
+        <p>
+          On the "Contact" page you can send us a message through a form. You enter your name, your
+          email address and your message, and you tick a box to confirm that we may use these
+          details to answer your enquiry. Together with the message, your browser also sends your
+          confirmation and the language of the page.
+        </p>
+        <p>
+          Our server sends these details as one email to our mailbox (<a
+            class="text-accent-text hover:underline"
+            :href="`mailto:${operator.email}`"
+            >{{ operator.email }}</a
+          >), with your email address as the reply address. The email goes out through the mail
+          server mail.ostendorf.cloud over an encrypted connection. We do not store your details in
+          a database or a file on the server. After sending, they exist only in that email.
+        </p>
+        <p>
+          The section "Enquiry by email or phone" applies to the further handling of the email and
+          to the storage period. Your details have no other recipients.
+        </p>
+        <p>
+          The processing of your details is based on your consent, which you give with the box (Art.
+          6(1)(a) GDPR). You can withdraw it at any time with effect for the future. If your enquiry
+          concerns a contract or pre-contractual measures, Art. 6(1)(b) GDPR is an additional basis.
+          Protecting the form against misuse is based on our legitimate interest (Art. 6(1)(f)
+          GDPR).
+        </p>
+        <p>
+          To protect against automated messages, your browser solves a small computing task before
+          the message is sent. As soon as you select a field of the form, it fetches a signed task
+          from our server for this. The task holds no details about you, only the address of this
+          website. Your browser solves it in a background script (web worker) that it loads from our
+          own domain. For each solved task our server keeps only a check value in memory, so that
+          the task cannot be used twice. The check value is discarded on a restart. The form also
+          contains a field that is invisible to visitors and that only programs fill in. A message
+          with this field filled in is not sent.
+        </p>
+        <p>
+          For the same purpose, our server counts per IP address (per network for IPv6, by the first
+          64 bits) how often a task is fetched and how often a message is sent. A further counter
+          holds the total number of messages sent and contains no address. The counters exist only
+          in memory, are not written to disk and are not transmitted to third parties. Fetching the
+          task and sending the message appear in the access log like any other request (see "Server
+          log files"), without name, email address and message.
+        </p>
+        <p>
+          The form sets no cookie and stores nothing in your browser. Your entries stay in your
+          browser until you send them and do not reach our server before. No third-party services
+          are loaded.
         </p>
       </div>
 

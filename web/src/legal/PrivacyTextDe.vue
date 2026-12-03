@@ -12,7 +12,9 @@ import { operator, storage } from './operator'
       Ihrem Gerät. Ihr Browser lädt keine Dienste von Drittanbietern und alle Inhalte ausschließlich
       von unserem eigenen Server. Wir setzen keine Werbedienste ein. Seitenaufrufe zählt unser
       Server mit unserem eigenen Umami, das wir auf eigener Hardware in Deutschland betreiben, ohne
-      Skript in Ihrem Browser (siehe „Besucherstatistik mit Umami“).
+      Skript in Ihrem Browser (siehe „Besucherstatistik mit Umami“). Wenn Sie uns über das
+      Kontaktformular schreiben, geht Ihre Nachricht als E-Mail an uns und wird nicht auf unserem
+      Server gespeichert (siehe „Kontaktformular“).
     </p>
 
     <section class="flex flex-col gap-4">
@@ -44,7 +46,7 @@ import { operator, storage } from './operator'
         <h4 class="font-semibold text-text">Wie erfassen wir Ihre Daten?</h4>
         <p>
           Ihre Daten werden zum einen dadurch erhoben, dass Sie uns diese mitteilen. Hierbei kann es
-          sich z. B. um Daten handeln, die Sie uns per E-Mail senden.
+          sich z. B. um Daten handeln, die Sie uns per E-Mail oder über das Kontaktformular senden.
         </p>
         <p>
           Andere Daten werden automatisch beim Besuch der Website durch unsere IT-Systeme erfasst.
@@ -467,6 +469,11 @@ import { operator, storage } from './operator'
           Fähigkeiten und Zertifikaten begrenzt keine Anfragen.
         </p>
         <p>
+          Für das Kontaktformular gelten zusätzliche Zähler, die ebenso im Arbeitsspeicher liegen
+          und nach demselben Muster verworfen werden. Sie sind im Abschnitt „Kontaktformular“
+          beschrieben.
+        </p>
+        <p>
           Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Wir haben ein
           berechtigtes Interesse daran, unsere Website vor Überlastung und missbräuchlichen
           Zugriffen zu schützen.
@@ -567,6 +574,67 @@ import { operator, storage } from './operator'
           die zuletzt abgerufene Kopie, solange eine vorliegt. Ein Neustart verwirft die Kopie. Ihr
           Browser nimmt dazu keinen Kontakt zu einem anderen Server auf: Er lädt die Inhalte von
           unserer eigenen Domain.
+        </p>
+      </div>
+
+      <!--
+        Draft: the owner has not reviewed this section yet. Facts to confirm: the operator of the
+        mail server mail.ostendorf.cloud, the SMTP port and the legal basis wording.
+        Every statement is checked against cmd/api/contact.go and the govue contact package.
+      -->
+      <div class="flex flex-col gap-3">
+        <h3 id="contact-form" class="text-lg font-semibold text-text">Kontaktformular</h3>
+        <p>
+          Auf der Seite „Kontakt“ können Sie uns über ein Formular eine Nachricht senden. Dazu geben
+          Sie Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht ein und bestätigen mit einem
+          Kästchen, dass wir diese Angaben zur Beantwortung Ihrer Anfrage verwenden dürfen. Mit der
+          Nachricht übermittelt Ihr Browser außerdem Ihre Bestätigung und die Sprache der Seite.
+        </p>
+        <p>
+          Unser Server verschickt diese Angaben als eine E-Mail an unser Postfach (<a
+            class="text-accent-text hover:underline"
+            :href="`mailto:${operator.email}`"
+            >{{ operator.email }}</a
+          >), mit Ihrer E-Mail-Adresse als Antwortadresse. Der Versand läuft über den Mailserver
+          mail.ostendorf.cloud und eine verschlüsselte Verbindung. Wir speichern Ihre Angaben nicht
+          in einer Datenbank oder einer Datei auf dem Server. Nach dem Versand liegen sie nur noch
+          in dieser E-Mail.
+        </p>
+        <p>
+          Für die weitere Verarbeitung der E-Mail und die Speicherdauer gilt der Abschnitt „Anfrage
+          per E-Mail oder Telefon“. Weitere Empfänger Ihrer Angaben gibt es nicht.
+        </p>
+        <p>
+          Die Verarbeitung Ihrer Angaben beruht auf Ihrer Einwilligung, die Sie mit dem Kästchen
+          erteilen (Art. 6 Abs. 1 lit. a DSGVO). Sie ist jederzeit mit Wirkung für die Zukunft
+          widerrufbar. Betrifft Ihre Anfrage einen Vertrag oder vorvertragliche Maßnahmen, ist
+          zusätzlich Art. 6 Abs. 1 lit. b DSGVO die Grundlage. Der Schutz des Formulars vor
+          Missbrauch beruht auf unserem berechtigten Interesse (Art. 6 Abs. 1 lit. f DSGVO).
+        </p>
+        <p>
+          Zum Schutz vor automatisierten Nachrichten löst Ihr Browser eine kleine Rechenaufgabe,
+          bevor die Nachricht abgeht. Sobald Sie ein Feld des Formulars anwählen, ruft er dafür eine
+          signierte Aufgabe von unserem Server ab. Sie enthält keine Angaben über Sie, nur die
+          Adresse dieser Website. Ihr Browser rechnet sie in einem Hintergrundskript (Web Worker),
+          das er von unserer eigenen Domain lädt. Von jeder gelösten Aufgabe merkt sich unser Server
+          nur einen Prüfwert im Arbeitsspeicher, damit sie nicht zweimal gilt. Der Prüfwert wird bei
+          einem Neustart verworfen. Das Formular enthält außerdem ein für Besucher unsichtbares
+          Feld, das nur Programme ausfüllen. Eine Nachricht mit ausgefülltem Feld wird nicht
+          versendet.
+        </p>
+        <p>
+          Zum selben Zweck zählt unser Server je IP-Adresse (bei IPv6 je Netz, nach den ersten 64
+          Bit), wie oft eine Aufgabe abgerufen und wie oft eine Nachricht gesendet wird. Dazu kommt
+          ein Zähler für die Gesamtzahl der versendeten Nachrichten, der keine Adresse enthält. Die
+          Zähler existieren ausschließlich im Arbeitsspeicher, werden nicht auf Festplatte
+          geschrieben und nicht an Dritte übermittelt. Der Abruf der Aufgabe und das Senden stehen
+          wie jede andere Anfrage im Zugriffsprotokoll (siehe „Server-Log-Dateien“), ohne Name,
+          E-Mail-Adresse und Nachricht.
+        </p>
+        <p>
+          Das Formular setzt kein Cookie und speichert nichts in Ihrem Browser. Ihre Eingaben
+          bleiben bis zum Absenden in Ihrem Browser und gehen nicht an unseren Server. Es werden
+          keine Dienste von Drittanbietern geladen.
         </p>
       </div>
 

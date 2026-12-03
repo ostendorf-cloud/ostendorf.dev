@@ -53,14 +53,17 @@ wording, and differ where this site does something else. Read the source in oste
 more.ostendorf.link before a change. Keep their sections and phrases wherever the site behaves
 the same.
 
-- Dropped, because the site has none: the contact form, the contact file, the WhatsApp,
-  Instagram and Facebook sections, the terms and the dispute resolution section.
+- Dropped, because the site has none: the contact file, the WhatsApp, Instagram and Facebook
+  sections, the terms and the dispute resolution section.
+- Rewritten: the contact form section. The site has the form, so the text is its own and not
+  ostendorf.tech's. It follows `docs/analytics.md`, section "The contact form", and is a draft
+  until the owner reviews it. It never says "proof of work": the text says computing task.
 - Rewritten: the cookie section. This site sets no cookie, not even for the language, which
   comes from the address. The local storage section names `govue-theme`. A test keeps
   `storage.themeKey` equal to govue's `THEME_STORAGE_KEY`.
 - Rewritten: the log, rate limit and Umami sections follow `docs/analytics.md` and the code. The
-  frontend counts a page view also when it answers 304. The API counts nothing and limits
-  nothing. The privacy text says so.
+  frontend counts a page view also when it answers 304. The API counts nothing. It limits the
+  contact routes only, in memory, and leaves `/api/cv/*` unlimited. The privacy text says so.
 - Conditional: the paragraphs on the content from `cvd`. They hold only while the API is
   configured with `CVD_URL`. The owner decides whether they become a plain fact.
 - Not stated, because unverified: the addresses and policy links of GitHub, LinkedIn and
