@@ -104,6 +104,25 @@ Unlike `Ingress`, an `HTTPRoute` carries no `tls` field of its own. TLS terminat
 `httpRoute.hostnames` only has to match a hostname the listener itself already serves for
 traffic to reach this `HTTPRoute` at all.
 
+### Trusted proxies
+
+`config.trustedProxyCidrs` becomes `TRUSTED_PROXIES` of both workloads, the proxies whose
+`X-Forwarded-For` the site believes. Behind an `Ingress` or a `Gateway` it lists the pods of the
+controller or the Gateway, as a comma separated list of addresses or CIDRs, for example
+`10.42.1.10/32` or a small range that only those pods use. It does not name the whole pod range
+or the whole Service range of the cluster: a client IP header from any other pod would then be
+believed. `values.schema.json` refuses a range with the prefix length 0, such as `0.0.0.0/0` or
+`::/0`, because it names every address. Where the controller pods get new addresses on a
+restart, use the narrowest range that covers them.
+
+Left empty, every request comes from the proxy's own address, and page view counting sees only
+the proxy. The chart refuses to render a route without it.
+
+While a route is on and a workload's policy is on, `<workload>.networkPolicy.ingressController.from`
+must name the controller or the Gateway, so the public port of both workloads admits that source
+only. The chart refuses to render the combination without a source. A workload with
+`networkPolicy.enabled: false` needs none.
+
 ## NetworkPolicy
 
 Each workload has its own `NetworkPolicy`, `frontend.networkPolicy` and `api.networkPolicy`.
@@ -120,7 +139,7 @@ no `port` value: the port is named by the URL it belongs to.
 | --- | --- | --- | --- |
 | `<workload>.networkPolicy.enabled` | both | Renders the policy. `false` renders none. | `true` |
 | `<workload>.networkPolicy.dns.to` | both | Egress to DNS, port 53 over UDP and TCP, always rendered first. Must not be empty. | CoreDNS in `kube-system`, labelled `k8s-app: kube-dns` |
-| `<workload>.networkPolicy.ingressController.from` | both | Ingress to the public port, `<workload>.service.port`. | `[]`, any source |
+| `<workload>.networkPolicy.ingressController.from` | both | Ingress to the public port, `<workload>.service.port`. Required while a route is on, see "Trusted proxies". | `[]`, any source |
 | `<workload>.networkPolicy.metrics.from` | both | Ingress to the admin port, `<workload>.service.adminPort`. No rule while the key is absent. | absent |
 | `frontend.networkPolicy.umami.to` | frontend | Egress to Umami, on the port `config.umami.url` names. Rendered only while that URL is set. | `[]`, any destination |
 | `api.networkPolicy.cvd.to` | API | Egress to `cvd`, on the port `config.cvd.url` names. Rendered only while that URL is set. | `[]`, any destination |
@@ -140,8 +159,8 @@ The targets are what each pod reaches, read from the code:
   `https`. A `Service` whose `targetPort` differs from its port needs `extraEgress`, since the
   policy sees the pod port.
 - The public port admits the ingress controller or `Gateway` only when
-  `ingressController.from` names it. Set it, because the default admits any source in the
-  cluster.
+  `ingressController.from` names it. While a route is on, the render fails without it, because
+  the default admits any source in the cluster. Without a route it stays optional.
 - The admin port serves health, readiness and metrics, and the probes of both pods use it.
   The chart adds no rule for the kubelet, so the CNI must let node traffic through. The
   [Kubernetes documentation](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
@@ -182,7 +201,7 @@ shape. The ones most deployments touch:
 | `config.cvd.url` | `CVD_URL` of the API: base URL of `cvd`. Optional, no default. Empty renders no `CVD_URL` and no `cvd` egress rule. Not a secret. | `""` |
 | `config.cvd.cacheTtl` | `CVD_CACHE_TTL` of the API: Go duration after which a request triggers a refresh, 1s to 24h. Empty keeps the application default. Rendered only with `config.cvd.url`. | `""` (5m) |
 | `config.cvd.timeout` | `CVD_TIMEOUT` of the API: Go duration bounding one call to `cvd`, 1s to 30s. Empty keeps the application default. Rendered only with `config.cvd.url`. | `""` (5s) |
-| `config.trustedProxyCidrs` | `TRUSTED_PROXIES` of both workloads: CIDRs of the `Ingress` controller or `Gateway` in front. Without it every request comes from the proxy and nothing is counted. The API's per client limits then share one bucket for the whole site, so the contact form accepts 5 submissions per 10 minutes in total. Set it whenever a proxy sits in front. | `""` |
+| `config.trustedProxyCidrs` | `TRUSTED_PROXIES` of both workloads: addresses or CIDRs of the `Ingress` controller or `Gateway` pods, not the whole pod range. Required with a route. Without it every request comes from the proxy and nothing is counted. The API's per client limits then share one bucket for the whole site, so the contact form accepts 5 submissions per 10 minutes in total. A range with the prefix length 0 is refused. See "Trusted proxies". | `""` |
 | `config.siteUrl` | `SITE_URL` of the API: public origin of the site. Its host is the audience of a proof of work challenge. Always rendered. | `https://ostendorf.dev` |
 | `config.contactTo` | `CONTACT_TO` of the API: the recipient of every contact mail. | `simon@ostendorf.dev` |
 | `config.contactFrom` | `CONTACT_FROM` of the API: the sender of every contact mail. | `ostendorf.dev <no-reply@ostendorf.cloud>` |
@@ -263,6 +282,9 @@ The NetworkPolicy is on by default and follows the `ostendorf-netpol` contract. 
 `ingressController.namespaceSelector`, `ingressController.podSelector`, `umami.cidr`,
 `umami.port`, `cvd.cidr` and `cvd.port` keys are gone, and the schema rejects them. Name a
 source or destination as a `from` or `to` list instead. The port comes from the URL.
+
+A release with `ingress.enabled` or `httpRoute.enabled` now needs `config.trustedProxyCidrs` and
+`ingressController.from` on both workloads, or the render fails. See "Trusted proxies".
 
 ## Uninstalling
 

@@ -90,7 +90,9 @@ frontend:
             matchLabels:
               k8s-app: kube-dns
     # Who may reach the http port, the one the Ingress or HTTPRoute routes to.
-    # Empty admits any source. To admit the ingress controller only, name it,
+    # Empty admits any source, and fails the render while ingress or httpRoute
+    # is enabled and this policy is on. To admit the ingress controller only,
+    # name it,
     # for example:
     #   from:
     #     - namespaceSelector:
