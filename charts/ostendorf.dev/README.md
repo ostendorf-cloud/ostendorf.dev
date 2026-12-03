@@ -182,7 +182,7 @@ shape. The ones most deployments touch:
 | `config.cvd.url` | `CVD_URL` of the API: base URL of `cvd`. Optional, no default. Empty renders no `CVD_URL` and no `cvd` egress rule. Not a secret. | `""` |
 | `config.cvd.cacheTtl` | `CVD_CACHE_TTL` of the API: Go duration after which a request triggers a refresh, 1s to 24h. Empty keeps the application default. Rendered only with `config.cvd.url`. | `""` (5m) |
 | `config.cvd.timeout` | `CVD_TIMEOUT` of the API: Go duration bounding one call to `cvd`, 1s to 30s. Empty keeps the application default. Rendered only with `config.cvd.url`. | `""` (5s) |
-| `config.trustedProxyCidrs` | `TRUSTED_PROXIES` of both workloads: CIDRs of the `Ingress` controller or `Gateway` in front. Without it every request comes from the proxy and nothing is counted. | `""` |
+| `config.trustedProxyCidrs` | `TRUSTED_PROXIES` of both workloads: CIDRs of the `Ingress` controller or `Gateway` in front. Without it every request comes from the proxy and nothing is counted. The API's per client limits then share one bucket for the whole site, so the contact form accepts 5 submissions per 10 minutes in total. Set it whenever a proxy sits in front. | `""` |
 | `config.siteUrl` | `SITE_URL` of the API: public origin of the site. Its host is the audience of a proof of work challenge. Always rendered. | `https://ostendorf.dev` |
 | `config.contactTo` | `CONTACT_TO` of the API: the recipient of every contact mail. | `simon@ostendorf.dev` |
 | `config.contactFrom` | `CONTACT_FROM` of the API: the sender of every contact mail. | `ostendorf.dev <no-reply@ostendorf.cloud>` |
@@ -241,6 +241,10 @@ shape. The ones most deployments touch:
   still verify. Drop the previous key once they have expired.
 - Without a challenge key, or without `config.smtpHost`, the API still starts and stays ready.
   The routes answer `503` `not_configured`.
+- Set `config.trustedProxyCidrs` to the range of the `Ingress` controller or `Gateway`. The
+  API keys every limit on the client address. Without trusted proxies that address is always
+  the proxy's, so every visitor shares one bucket: the contact form accepts 5 submissions per
+  10 minutes for the whole site, and one visitor can lock out all others.
 - The API holds its rate limits, its mail ceiling and the set of solved challenges in memory.
   The render fails when `api.replicaCount` exceeds `1`, and the Deployment uses the `Recreate`
   strategy, since a rolling update runs two pods at once.
