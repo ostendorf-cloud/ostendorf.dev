@@ -15,8 +15,8 @@ The site ships as two images from one `Dockerfile`: `frontend` and `api`. See
 - `cmd/frontend` and `internal/frontendconfig`: govue's frontend serving the prerendered site.
   It embeds `dist/`. Details in `cmd/frontend/AGENTS.md`.
 - `cmd/api` and `internal/apiconfig`: the API, no embedded frontend. It serves
-  `GET /api/cv/{lang}`, read from `cvd` by the store in `cmd/api/internal/content`. Details in
-  `cmd/api/AGENTS.md`.
+  `GET /api/cv/{lang}`, read from `cvd` by the store in `cmd/api/internal/content`, and the two
+  contact form routes under `/api/v1/contact`, built on govue. Details in `cmd/api/AGENTS.md`.
 - `internal/routes`: the one route table, `routes.json`. Details in `internal/routes/AGENTS.md`.
 - `internal/embedfs`: fails a missing `dist` at startup.
 - `internal/depsync`: ties `go.mod`, `web/package.json`, `renovate.json`, the `Dockerfile` and
@@ -90,9 +90,10 @@ site's content is not. Each item below adds a view, a route table entry and a na
   `cvd` is optional: without `CVD_URL` the API starts and answers 503 `not_configured`. The
   views must show a neutral placeholder on any 503 or network failure. The projects and skills
   views exist, see `web/AGENTS.md`.
-- A contact form, ported later from `ostendorf.tech`: proof of work in the browser, SMTP
-  delivery, no third party. It needs its own configuration, API routes, a session manager
-  and a CSRF protector, none of which exist yet.
+- The contact form exists: govue's `GovueContactForm` in the browser, govue's `contact`
+  handlers in the API, SMTP delivery, no third party, no session and no cookie. The API
+  therefore runs one replica. The consent, form and privacy texts are drafts for the owner.
+  See `cmd/api/AGENTS.md`, `web/AGENTS.md` and the chart README.
 - A uses page: setup, tools, homelab.
 
 ## Deviations
