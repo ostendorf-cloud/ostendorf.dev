@@ -61,6 +61,10 @@ services:
       # names the host the challenges are bound to and the one trusted
       # origin. The browser here reaches the site at http://localhost:8080,
       # so a local run of the form needs SITE_URL=http://localhost:8080.
+      # This stack has no mail server and no sink. The API only speaks
+      # encrypted SMTP (587 STARTTLS, 465 implicit TLS), so a run here
+      # covers the challenge, the validation and the refusals. A delivered
+      # mail needs SMTP_HOST of a real mail server the container can reach.
       SITE_URL: "${SITE_URL:-}"
       CONTACT_TO: "${CONTACT_TO:-}"
       CONTACT_FROM: "${CONTACT_FROM:-}"
@@ -71,3 +75,6 @@ services:
       SMTP_USERNAME: "${SMTP_USERNAME:-}"
       SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
       CHALLENGE_KEY: "${CHALLENGE_KEY:-}"
+      # The key a rotation replaces. Needs CHALLENGE_KEY, and stays empty
+      # otherwise.
+      CHALLENGE_KEY_PREVIOUS: "${CHALLENGE_KEY_PREVIOUS:-}"

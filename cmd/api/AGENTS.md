@@ -41,8 +41,9 @@ imports are govue's `contact`, `pow`, `mail`, `ratelimit` and `middleware`, and 
 - Without a key or without `SMTP_HOST` the submission answers 503 `not_configured` and the
   challenge route does so without a key. The API still starts and stays ready. Startup logs one
   warning from govue.
-- The environment never selects an unencrypted SMTP connection. That is a code only choice
-  for a local sink and govue refuses it with credentials.
+- The environment never selects an unencrypted SMTP connection, and this site's code never
+  does either. A compose run therefore has no mail sink and delivers no mail without a real
+  mail server. The tests use a fake `mail.Sender` instead.
 - The form requires the consent box, so a submission without it is a field error.
 - Every limiter and the replay set of solved challenges live in this process. The chart
   therefore runs exactly one replica and a `Recreate` strategy, and refuses more.
