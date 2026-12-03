@@ -151,8 +151,15 @@ frontend:
   affinity: {}
 
 # The API: it reads the cv data from cvd (config.cvd, optional) and serves it
-# under /api. It holds no secret: cvd takes no token.
+# under /api, and it serves the contact form's two routes. cvd takes no token.
+# The contact secrets come from an existing Secret, see existingSecret.
 api:
+  # Exactly one, and the template fails the render above one. The contact
+  # form keeps its rate limits, its mail ceiling and the set of solved
+  # challenges in the memory of the process: a second replica would double
+  # every limit and accept a solved challenge twice. The Deployment's update
+  # strategy is Recreate for the same reason, a rolling update runs two pods
+  # at once. Zero is allowed, it switches the API off.
   replicaCount: 1
 
   image:
@@ -198,7 +205,8 @@ api:
   # The API's NetworkPolicy, rendered through the ostendorf-netpol library
   # chart; see templates/networkpolicy-api.yaml. On by default, with the same
   # contract as frontend.networkPolicy. Egress is DNS, plus cvd while
-  # config.cvd.url is set. cvd is the one service the API reads.
+  # config.cvd.url is set, plus the mail server while config.smtpHost is set.
+  # Those are the two services the API reaches.
   networkPolicy:
     enabled: true
     # Same as frontend.networkPolicy.dns.
@@ -223,6 +231,11 @@ api:
     # opens that port to any destination. A cvd outside the cluster is an
     # ipBlock, one inside it a selector.
     cvd:
+      to: []
+    # Egress to the mail server, rendered only while config.smtpHost is set,
+    # on config.smtpPort. Empty opens that port to any destination. A mail
+    # server outside the cluster is an ipBlock, one inside it a selector.
+    smtp:
       to: []
     # Same as frontend.networkPolicy.extraIngress and extraEgress.
     extraIngress: []
@@ -309,6 +322,29 @@ httpRoute:
     # listeners.
     sectionName: ""
 
+# The Secret of the contact form, read by the API only. The chart never
+# creates a Secret and never holds a value: the operator creates it, the chart
+# references it. Every key below names one key of that Secret. A named key is
+# mounted as a file into the API pod, and the API reads it through the
+# variable's _FILE twin, so no secret value reaches an environment variable,
+# a values file or a rendered manifest. An empty key name mounts nothing.
+#
+# Without the challenge key, or without config.smtpHost, the API still starts
+# and stays ready, and both contact routes answer 503 not_configured.
+existingSecret:
+  # Name of the Secret. Required once any key below is set.
+  name: ""
+  # CHALLENGE_KEY: the key that signs the proof of work challenges, hex, at
+  # least 32 bytes.
+  challengeKeyKey: ""
+  # CHALLENGE_KEY_PREVIOUS: the key a rotation replaces. Challenges signed
+  # with it still verify. Needs challengeKeyKey.
+  challengeKeyPreviousKey: ""
+  # SMTP_USERNAME and SMTP_PASSWORD: the mail server's login. Set both or
+  # neither.
+  smtpUsernameKey: ""
+  smtpPasswordKey: ""
+
 # Application settings, rendered as environment variables only when set, so an
 # install with none of them works. The chart never sets FRONTEND_DEV_API_PROXY:
 # that variable points the frontend at a development API and must never exist
@@ -347,3 +383,40 @@ config:
     # application default of 5s (allowed 1s to 30s). Rendered only while url
     # is set.
     timeout: ""
+  # The contact form, read by the API only. None of these values is a secret,
+  # the secrets are named in existingSecret.
+  #
+  # SITE_URL: the public origin of the site. Its host name is the audience of
+  # a proof of work challenge, and its origin is the one origin the contact
+  # routes trust. Always rendered.
+  siteUrl: https://ostendorf.dev
+  # CONTACT_TO: the one recipient of every contact mail.
+  contactTo: simon@ostendorf.dev
+  # CONTACT_FROM: the sender of every contact mail, a display name and an
+  # address. The visitor's address is only ever the Reply-To.
+  contactFrom: ostendorf.dev <no-reply@ostendorf.cloud>
+  # SMTP_HOST: the mail server. Empty by default: the operator names it. Empty
+  # renders no SMTP variable and no SMTP egress rule, and the contact form
+  # then answers 503 not_configured.
+  smtpHost: ""
+  # SMTP_PORT, rendered only while smtpHost is set, and the port of the SMTP
+  # egress rule. 587 connects in plain text and upgrades with STARTTLS, 465
+  # connects with TLS from the first byte.
+  smtpPort: 587
+  # Rate limits of the contact form, each a burst and a period. An empty map
+  # keeps the application's defaults. A set burst or period renders its
+  # variable. Every limit lives in the memory of the one API pod.
+  #
+  # RATE_LIMIT_*: every request of one client address to a contact route, in
+  # front of the three below. The default is 120 per minute.
+  rateLimit: {}
+  # CHALLENGE_RATE_LIMIT_*: challenge requests per client address, default a
+  # burst of 10 refilling every 20s.
+  challengeRateLimit: {}
+  # CONTACT_RATE_LIMIT_*: submissions per client address, default a burst of 5
+  # refilling every 10m.
+  contactRateLimit: {}
+  # MAIL_RATE_LIMIT_*: mails the whole site sends, the ceiling, default a
+  # burst of 50 refilling every 1h.
+  mailRateLimit: {}
+  # Example: contactRateLimit: { burst: 3, per: 30m }

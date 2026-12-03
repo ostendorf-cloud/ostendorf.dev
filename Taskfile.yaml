@@ -83,6 +83,13 @@ tasks:
       NETWORKPOLICY_SET2: "{{.NETWORKPOLICY_NOCVD}},api.networkPolicy.cvd.to[0].ipBlock.cidr=203.0.113.20/32"
       NETWORKPOLICY_SET3: config.umami.url=https://umami.example.org,frontend.networkPolicy.umami.to[0].ipBlock.cidr=203.0.113.10/32
       NETWORKPOLICY_SET4: config.umami.websiteId=3b6f1a52-7c1e-4d8e-9a43-0f5d2c8e1b77
+      # The contact form: a mail server, the Secret's name and its key names, never a value.
+      CONTACT_SMTP: config.smtpHost=mail.example.org,api.networkPolicy.smtp.to[0].ipBlock.cidr=203.0.113.30/32
+      CONTACT_KEYS1: existingSecret.name=ostendorf-dev-contact,existingSecret.challengeKeyKey=challenge-key
+      CONTACT_KEYS2: existingSecret.challengeKeyPreviousKey=challenge-key-previous
+      CONTACT_KEYS3: existingSecret.smtpUsernameKey=smtp-username,existingSecret.smtpPasswordKey=smtp-password
+      CONTACT_LIMIT: config.contactRateLimit.burst=3,config.contactRateLimit.per=30m
+      CONTACT_SET: "{{.CONTACT_SMTP}},{{.CONTACT_KEYS1}},{{.CONTACT_KEYS2}},{{.CONTACT_KEYS3}},{{.CONTACT_LIMIT}}"
     deps: [helm:deps]
     cmds:
       - helm lint charts/ostendorf.dev
@@ -102,6 +109,9 @@ tasks:
       - >-
         helm lint charts/ostendorf.dev
         --set {{.CVD_SET}},{{.NETWORKPOLICY_SET1}},{{.NETWORKPOLICY_SET2}},{{.NETWORKPOLICY_SET3}},{{.NETWORKPOLICY_SET4}}
+      - >-
+        helm lint charts/ostendorf.dev
+        --set {{.CVD_SET}},{{.CONTACT_SET}}
 
   # kubeconform's default schema location carries no Gateway API schemas. A second
   # -schema-location, after the default one, adds the community CRDs-catalog
@@ -126,6 +136,13 @@ tasks:
       NETWORKPOLICY_SET2: "{{.NETWORKPOLICY_NOCVD}},api.networkPolicy.cvd.to[0].ipBlock.cidr=203.0.113.20/32"
       NETWORKPOLICY_SET3: config.umami.url=https://umami.example.org,frontend.networkPolicy.umami.to[0].ipBlock.cidr=203.0.113.10/32
       NETWORKPOLICY_SET4: config.umami.websiteId=3b6f1a52-7c1e-4d8e-9a43-0f5d2c8e1b77
+      # The contact form: a mail server, the Secret's name and its key names, never a value.
+      CONTACT_SMTP: config.smtpHost=mail.example.org,api.networkPolicy.smtp.to[0].ipBlock.cidr=203.0.113.30/32
+      CONTACT_KEYS1: existingSecret.name=ostendorf-dev-contact,existingSecret.challengeKeyKey=challenge-key
+      CONTACT_KEYS2: existingSecret.challengeKeyPreviousKey=challenge-key-previous
+      CONTACT_KEYS3: existingSecret.smtpUsernameKey=smtp-username,existingSecret.smtpPasswordKey=smtp-password
+      CONTACT_LIMIT: config.contactRateLimit.burst=3,config.contactRateLimit.per=30m
+      CONTACT_SET: "{{.CONTACT_SMTP}},{{.CONTACT_KEYS1}},{{.CONTACT_KEYS2}},{{.CONTACT_KEYS3}},{{.CONTACT_LIMIT}}"
       GATEWAY_API_SCHEMA_1: 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{"{{"}}.Group{{"}}"}}'
       GATEWAY_API_SCHEMA_2: '/{{"{{"}}.ResourceKind{{"}}"}}_{{"{{"}}.ResourceAPIVersion{{"}}"}}.json'
     deps: [helm:deps]
@@ -152,6 +169,11 @@ tasks:
       - >-
         helm template charts/ostendorf.dev
         --set {{.CVD_SET}},{{.NETWORKPOLICY_SET1}},{{.NETWORKPOLICY_SET2}},{{.NETWORKPOLICY_SET3}},{{.NETWORKPOLICY_SET4}}
+        | kubeconform -strict -summary -schema-location default
+        -schema-location '{{.GATEWAY_API_SCHEMA_1}}{{.GATEWAY_API_SCHEMA_2}}'
+      - >-
+        helm template charts/ostendorf.dev
+        --set {{.CVD_SET}},{{.CONTACT_SET}}
         | kubeconform -strict -summary -schema-location default
         -schema-location '{{.GATEWAY_API_SCHEMA_1}}{{.GATEWAY_API_SCHEMA_2}}'
 

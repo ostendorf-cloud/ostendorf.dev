@@ -1,8 +1,8 @@
 suite: API NetworkPolicy
 templates:
   - templates/networkpolicy-api.yaml
-# The policy comes from the ostendorf-netpol library chart. The API reaches cvd and nothing else,
-# and only while config.cvd.url is set.
+# The policy comes from the ostendorf-netpol library chart. The API reaches cvd while
+# config.cvd.url is set and the mail server while config.smtpHost is set, and nothing else.
 tests:
   - it: renders by default, named after the API and selecting only the API's pods
     asserts:
@@ -338,6 +338,103 @@ tests:
             ports:
               - protocol: TCP
                 port: 9000
+
+  # Egress to the mail server
+  - it: has no SMTP rule while config.smtpHost is empty, whatever the port and the smtp list say
+    set:
+      config:
+        smtpPort: 465
+      api:
+        networkPolicy:
+          smtp:
+            to:
+              - ipBlock:
+                  cidr: 203.0.113.0/24
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 1
+
+  - it: opens the SMTP port only, to any destination, while smtp.to is empty
+    set:
+      config:
+        smtpHost: mail.example.test
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 2
+      - equal:
+          path: spec.egress[1]
+          value:
+            ports:
+              - protocol: TCP
+                port: 587
+
+  - it: follows config.smtpPort
+    set:
+      config:
+        smtpHost: mail.example.test
+        smtpPort: 465
+    asserts:
+      - equal:
+          path: spec.egress[1].ports[0].port
+          value: 465
+
+  - it: allows egress to the mail server by ipBlock
+    set:
+      config:
+        smtpHost: mail.example.test
+      api:
+        networkPolicy:
+          smtp:
+            to:
+              - ipBlock:
+                  cidr: 203.0.113.0/24
+    asserts:
+      - equal:
+          path: spec.egress[1]
+          value:
+            to:
+              - ipBlock:
+                  cidr: 203.0.113.0/24
+            ports:
+              - protocol: TCP
+                port: 587
+
+  - it: renders the cvd rule first and the SMTP rule second when both are set
+    set:
+      config:
+        smtpHost: mail.example.test
+        cvd:
+          url: https://cvd.example.test
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 3
+      - equal:
+          path: spec.egress[1].ports[0].port
+          value: 443
+      - equal:
+          path: spec.egress[2].ports[0].port
+          value: 587
+
+  - it: replaces the smtp destination list instead of merging into it
+    set:
+      config:
+        smtpHost: mail.example.test
+      api:
+        networkPolicy:
+          smtp:
+            to:
+              - ipBlock:
+                  cidr: 203.0.113.0/24
+              - podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: mail
+    asserts:
+      - lengthEqual:
+          path: spec.egress[1].to
+          count: 2
 
   - it: appends extraIngress as it is, after the chart's own rules
     set:

@@ -15,7 +15,14 @@ object name use `ostendorf-dev`: a literal dot is invalid in a `Service`'s `meta
 - Ingress and HTTPRoute are mutually exclusive. The `fail` guard sits in
   `deployment-frontend.yaml`, the one template that always renders.
 - The chart never sets `FRONTEND_DEV_API_PROXY`. `tests/no_dev_proxy_test.yaml` holds that.
-- Neither image holds a secret, so no template references a `Secret`.
+- The chart never creates a `Secret`. The API reads the contact secrets from one the operator
+  made: `existingSecret.name` plus one key name per setting. Each named key is mounted as a file
+  and read through the `_FILE` twin, so no value sits in an environment variable. A key without
+  a name, a previous key without a current one, and half an SMTP login each fail the render.
+- The contact limits live in the memory of the API process. `api.replicaCount` above 1 fails the
+  render, and the API Deployment is `Recreate`. Both have a test.
+- `config.smtpHost` is empty by default. Empty renders no `SMTP_*` variable and no SMTP egress
+  rule, and the contact routes answer 503 `not_configured`.
 - `config.cvd.url` is optional and has no default: `cvd` may be reachable only inside the
   operator's network, so the chart names no host. Empty renders no `CVD_URL`, no
   `CVD_CACHE_TTL`, no `CVD_TIMEOUT` and no `cvd` egress rule. The API then starts and its cv
@@ -32,8 +39,10 @@ object name use `ostendorf-dev`: a literal dot is invalid in a `Service`'s `meta
   contract: `dns.to`, `ingressController.from`, `metrics.from`, one `<target>.to` per target,
   `extraIngress` and `extraEgress`. Every `to` and `from` is a raw peer list, a list replaces
   its default as a whole, and an empty list opens the port only.
-- The frontend's one target is `umami`, the API's is `cvd`. Each renders only while its URL is
-  set, on the port that URL names (`ostendorf-dev.urlPort`). Nothing else is allowed.
+- The frontend's one target is `umami`, the API's are `cvd` and `smtp`. Umami and cvd render
+  only while their URL is set, on the port that URL names (`ostendorf-dev.urlPort`). The SMTP
+  rule renders only while `config.smtpHost` is set, on `config.smtpPort`. Nothing else is
+  allowed.
 - `metrics` is absent by default and renders no admin port rule until the key is set.
 - A values override of a default list is asserted to replace it, not to merge into it.
 - `values.schema.json` rejects a key the contract does not know, so an old key fails early.

@@ -4,7 +4,8 @@ Installs [ostendorf.dev](https://github.com/ostendorf-cloud/ostendorf.dev) on a 
 cluster. The site is two workloads released under one tag and deployed together:
 
 - The frontend serves the prerendered pages and the single page application.
-- The API serves everything under `/api`. It reads the cv data from `cvd` at runtime.
+- The API serves everything under `/api`. It reads the cv data from `cvd` at runtime and
+  serves the two routes of the contact form.
 
 Each workload has its own `Deployment`, `Service`, `ServiceAccount` and `NetworkPolicy`.
 One `Ingress` or `HTTPRoute` routes `/api` to the API and every other path to the frontend,
@@ -34,6 +35,9 @@ already contains it.
 `config.cvd.url` is optional. Without it the site installs and runs, and the API's cv route
 answers `503`. To read the cv data from a `cvd`, add `--set config.cvd.url=<base URL of cvd>`.
 See "The cvd address" below.
+
+The contact form needs a mail server and a Secret. Without them the site installs and runs,
+and both contact routes answer `503` `not_configured`. See "The contact form" below.
 
 This chart is also published as an OCI artifact, at
 `oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev`, versioned in lock-step with every release:
@@ -120,6 +124,7 @@ no `port` value: the port is named by the URL it belongs to.
 | `<workload>.networkPolicy.metrics.from` | both | Ingress to the admin port, `<workload>.service.adminPort`. No rule while the key is absent. | absent |
 | `frontend.networkPolicy.umami.to` | frontend | Egress to Umami, on the port `config.umami.url` names. Rendered only while that URL is set. | `[]`, any destination |
 | `api.networkPolicy.cvd.to` | API | Egress to `cvd`, on the port `config.cvd.url` names. Rendered only while that URL is set. | `[]`, any destination |
+| `api.networkPolicy.smtp.to` | API | Egress to the mail server, on `config.smtpPort`. Rendered only while `config.smtpHost` is set. | `[]`, any destination |
 | `<workload>.networkPolicy.extraIngress` | both | Further ingress rules, appended as they are. | `[]` |
 | `<workload>.networkPolicy.extraEgress` | both | Further egress rules, appended as they are. | `[]` |
 
@@ -129,8 +134,8 @@ The targets are what each pod reaches, read from the code:
   views through govue's analytics package. It never calls the API, because the chart does not
   set `FRONTEND_DEV_API_PROXY`. The browser reaches the API through the `Ingress` or
   `HTTPRoute`.
-- The API reaches DNS, and `cvd` while `config.cvd.url` is set. Without the URL it calls
-  nothing, so its policy has the DNS rule only.
+- The API reaches DNS, `cvd` while `config.cvd.url` is set, and the mail server while
+  `config.smtpHost` is set. With neither it calls nothing, so its policy has the DNS rule only.
 - The port comes from the URL: the one it spells out, else `80` for `http` and `443` for
   `https`. A `Service` whose `targetPort` differs from its port needs `extraEgress`, since the
   policy sees the pod port.
@@ -156,7 +161,8 @@ shape. The ones most deployments touch:
 | `frontend.image.repository` | Frontend image | `ghcr.io/ostendorf-cloud/ostendorf-dev-frontend` |
 | `api.image.repository` | API image | `ghcr.io/ostendorf-cloud/ostendorf-dev-api` |
 | `<workload>.image.tag` | Image tag | `.Chart.AppVersion` |
-| `<workload>.replicaCount` | Pod replicas. The page rate limit is per pod, so several frontend replicas weaken it. | `1` |
+| `frontend.replicaCount` | Pod replicas. The page rate limit is per pod, so several frontend replicas weaken it. | `1` |
+| `api.replicaCount` | Pod replicas. The render fails above `1`, see "The contact form". | `1` |
 | `<workload>.service.port` | Public `Service` and container port, the only one `Ingress`/`HTTPRoute` ever route to | `8080` |
 | `<workload>.service.adminPort` | govue's admin listener: health, readiness and metrics, in-cluster only | `8081` |
 | `<workload>.resources` | Pod resource requests and limits | see `values.yaml` |
@@ -177,6 +183,16 @@ shape. The ones most deployments touch:
 | `config.cvd.cacheTtl` | `CVD_CACHE_TTL` of the API: Go duration after which a request triggers a refresh, 1s to 24h. Empty keeps the application default. Rendered only with `config.cvd.url`. | `""` (5m) |
 | `config.cvd.timeout` | `CVD_TIMEOUT` of the API: Go duration bounding one call to `cvd`, 1s to 30s. Empty keeps the application default. Rendered only with `config.cvd.url`. | `""` (5s) |
 | `config.trustedProxyCidrs` | `TRUSTED_PROXIES` of both workloads: CIDRs of the `Ingress` controller or `Gateway` in front. Without it every request comes from the proxy and nothing is counted. | `""` |
+| `config.siteUrl` | `SITE_URL` of the API: public origin of the site. Its host is the audience of a proof of work challenge. Always rendered. | `https://ostendorf.dev` |
+| `config.contactTo` | `CONTACT_TO` of the API: the recipient of every contact mail. | `simon@ostendorf.dev` |
+| `config.contactFrom` | `CONTACT_FROM` of the API: the sender of every contact mail. | `ostendorf.dev <no-reply@ostendorf.cloud>` |
+| `config.smtpHost` | `SMTP_HOST` of the API: the mail server. Empty renders no SMTP variable and no SMTP egress rule. | `""` |
+| `config.smtpPort` | `SMTP_PORT` of the API and the port of its egress rule. `587` is STARTTLS, `465` is implicit TLS. Rendered only with `config.smtpHost`. | `587` |
+| `config.rateLimit`, `config.challengeRateLimit`, `config.contactRateLimit`, `config.mailRateLimit` | `burst` and `per` of the four contact limits: `RATE_LIMIT_*`, `CHALLENGE_RATE_LIMIT_*`, `CONTACT_RATE_LIMIT_*` and `MAIL_RATE_LIMIT_*`. A key left out keeps the application default. | `{}` |
+| `existingSecret.name` | Name of the Secret the operator created. Required once any key below is set. The chart never creates it. | `""` |
+| `existingSecret.challengeKeyKey` | Key holding `CHALLENGE_KEY`, hex, at least 32 bytes. Mounted as a file. | `""` |
+| `existingSecret.challengeKeyPreviousKey` | Key holding `CHALLENGE_KEY_PREVIOUS`, the key a rotation replaces. Needs `challengeKeyKey`. | `""` |
+| `existingSecret.smtpUsernameKey`, `existingSecret.smtpPasswordKey` | Keys holding `SMTP_USERNAME` and `SMTP_PASSWORD`. Set both or neither. | `""` |
 
 ### Page view counting notes
 
@@ -198,7 +214,7 @@ shape. The ones most deployments touch:
 - While it is empty, the chart renders no `CVD_URL`, no `CVD_CACHE_TTL`, no `CVD_TIMEOUT` and
   no `cvd` egress rule. The API still starts and stays ready. Its cv route answers `503` with
   the error code `not_configured` and no `Retry-After`, and the site shows no cv data.
-- It is not a secret. `cvd` takes no token and the API holds no secret.
+- It is not a secret. `cvd` takes no token.
 - `values.schema.json` and the application both accept `http://` or `https://` without
   credentials, query or fragment. Use `https` for a `cvd` outside the cluster.
 - The API reads `cvd` on a request, never at start. A down `cvd` neither stops the API nor
@@ -210,6 +226,26 @@ shape. The ones most deployments touch:
   "NetworkPolicy".
 - `task lint:helm` and `task validate:kubeconform` render both without and with a
   placeholder address.
+
+### The contact form
+
+- The API serves `GET /api/v1/contact/challenge` and `POST /api/v1/contact`. The routes keep no
+  session and set no cookie.
+- The chart never creates a Secret. The operator creates one and names it in
+  `existingSecret.name`, with one key per setting in `existingSecret.*Key`. Each named key is
+  mounted read only as a file below `/run/secrets/contact`, and the API reads it through the
+  `_FILE` twin of its variable. No secret value reaches an environment variable, a values file
+  or a rendered manifest.
+- `CHALLENGE_KEY` is hex of at least 32 bytes. A rotation sets the new key as
+  `challengeKeyKey` and the old one as `challengeKeyPreviousKey`, so challenges already issued
+  still verify. Drop the previous key once they have expired.
+- Without a challenge key, or without `config.smtpHost`, the API still starts and stays ready.
+  The routes answer `503` `not_configured`.
+- The API holds its rate limits, its mail ceiling and the set of solved challenges in memory.
+  The render fails when `api.replicaCount` exceeds `1`, and the Deployment uses the `Recreate`
+  strategy, since a rolling update runs two pods at once.
+- With `config.smtpHost` set, the API's policy opens `config.smtpPort`. Name where the mail
+  server runs in `api.networkPolicy.smtp.to`, or the port stays open to any destination.
 
 ## Upgrading
 

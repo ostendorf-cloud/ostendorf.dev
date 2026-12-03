@@ -149,9 +149,12 @@ anything else. Called with the URL.
 The NetworkPolicy of one workload, through the ostendorf-netpol library chart.
 Called with a dict: "root" (the root context), "part" (frontend or api),
 "target" (the key of the one egress target, umami or cvd) and "url" (the URL of
-that target, empty while the workload calls nothing).
+that target, empty while the workload calls nothing). The API also passes
+"smtpPort", the port of the mail server while config.smtpHost is set, and empty
+otherwise.
 
 The target's rule renders only while the URL is set, on the port the URL names.
+The SMTP rule renders only while smtpPort is set, to networkPolicy.smtp.to.
 The ingress rule opens the public port from networkPolicy.ingressController.from.
 The admin port gets a rule only while networkPolicy.metrics exists. Every empty
 list opens its port only, and no switch of this chart blocks a port, so no
@@ -170,6 +173,10 @@ as its top level networkPolicy.
 {{- if .url -}}
 {{- $to := (index $np .target | default dict).to -}}
 {{- $egress = append $egress (include "ostendorf-netpol.egressRule" (dict "to" $to "port" (include "ostendorf-dev.urlPort" .url)) | fromYaml) -}}
+{{- end -}}
+{{- if .smtpPort -}}
+{{- $to := ($np.smtp | default dict).to -}}
+{{- $egress = append $egress (include "ostendorf-netpol.egressRule" (dict "to" $to "port" .smtpPort) | fromYaml) -}}
 {{- end -}}
 {{- $from := ($np.ingressController | default dict).from -}}
 {{- $ingress := list (include "ostendorf-netpol.ingressRule" (dict "from" $from "port" $values.service.port) | fromYaml) -}}

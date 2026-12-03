@@ -1,0 +1,265 @@
+suite: API contact form
+templates:
+  - templates/deployment-api.yaml
+# The contact form's settings and secrets. The chart never creates a Secret: it names an existing
+# one and mounts the named keys as files, read through the _FILE variables of the API.
+tests:
+  - it: runs exactly one replica with a Recreate strategy by default
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: spec.strategy.type
+          value: Recreate
+
+  - it: keeps a Recreate strategy whatever the values say
+    set:
+      api:
+        replicaCount: 0
+    asserts:
+      - equal:
+          path: spec.strategy.type
+          value: Recreate
+
+  - it: fails the render above one replica
+    set:
+      api:
+        replicaCount: 2
+    asserts:
+      - failedTemplate:
+          errorPattern: "api.replicaCount must not exceed 1"
+
+  - it: mounts no volume and sets no SMTP variable by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.volumes
+      - notExists:
+          path: spec.template.spec.containers[0].volumeMounts
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SMTP_HOST
+            value: ""
+          any: true
+
+  - it: renders SMTP_HOST and SMTP_PORT only while config.smtpHost is set
+    set:
+      config:
+        smtpHost: mail.example.test
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SMTP_HOST
+            value: mail.example.test
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SMTP_PORT
+            value: "587"
+
+  - it: renders no SMTP_PORT without config.smtpHost
+    set:
+      config:
+        smtpPort: 465
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SMTP_PORT
+            value: "465"
+
+  - it: follows the site url and the addresses
+    set:
+      config:
+        siteUrl: https://example.test
+        contactTo: me@example.test
+        contactFrom: Site <no-reply@example.test>
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SITE_URL
+            value: https://example.test
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CONTACT_TO
+            value: me@example.test
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CONTACT_FROM
+            value: Site <no-reply@example.test>
+
+  - it: renders a limit variable only for a value that is set
+    set:
+      config:
+        contactRateLimit:
+          burst: 3
+        mailRateLimit:
+          per: 30m
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CONTACT_RATE_LIMIT_BURST
+            value: "3"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MAIL_RATE_LIMIT_PER
+            value: 30m
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CONTACT_RATE_LIMIT_PER
+            value: 30m
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: RATE_LIMIT_BURST
+            value: "3"
+          any: true
+
+  - it: mounts the named keys as files and points the _FILE variables at them
+    set:
+      existingSecret:
+        name: contact
+        challengeKeyKey: challenge-key
+        challengeKeyPreviousKey: challenge-key-old
+        smtpUsernameKey: user
+        smtpPasswordKey: pass
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CHALLENGE_KEY_FILE
+            value: /run/secrets/contact/challenge-key
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CHALLENGE_KEY_PREVIOUS_FILE
+            value: /run/secrets/contact/challenge-key-previous
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SMTP_USERNAME_FILE
+            value: /run/secrets/contact/smtp-username
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SMTP_PASSWORD_FILE
+            value: /run/secrets/contact/smtp-password
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts
+          value:
+            - name: contact-secrets
+              mountPath: /run/secrets/contact
+              readOnly: true
+      - equal:
+          path: spec.template.spec.volumes[0].secret.secretName
+          value: contact
+      - equal:
+          path: spec.template.spec.volumes[0].secret.items
+          value:
+            - key: challenge-key
+              path: challenge-key
+            - key: challenge-key-old
+              path: challenge-key-previous
+            - key: user
+              path: smtp-username
+            - key: pass
+              path: smtp-password
+
+  - it: never puts a secret value or a valueFrom into an environment variable
+    set:
+      existingSecret:
+        name: contact
+        challengeKeyKey: challenge-key
+        smtpUsernameKey: user
+        smtpPasswordKey: pass
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].env[0].valueFrom
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CHALLENGE_KEY
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SMTP_PASSWORD
+          any: true
+
+  - it: mounts only the key that is named
+    set:
+      existingSecret:
+        name: contact
+        challengeKeyKey: challenge-key
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.volumes[0].secret.items
+          count: 1
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SMTP_USERNAME_FILE
+            value: /run/secrets/contact/smtp-username
+          any: true
+
+  - it: makes the mounted files group readable only
+    set:
+      existingSecret:
+        name: contact
+        challengeKeyKey: challenge-key
+    asserts:
+      - equal:
+          path: spec.template.spec.volumes[0].secret.defaultMode
+          value: 288
+
+  - it: fails the render for a key without a Secret name
+    set:
+      existingSecret:
+        challengeKeyKey: challenge-key
+    asserts:
+      - failedTemplate:
+          errorPattern: "existingSecret.name is required"
+
+  - it: fails the render for a previous key without a current key
+    set:
+      existingSecret:
+        name: contact
+        challengeKeyPreviousKey: challenge-key-old
+    asserts:
+      - failedTemplate:
+          errorPattern: "challengeKeyPreviousKey needs existingSecret.challengeKeyKey"
+
+  - it: fails the render for an SMTP user name without a password
+    set:
+      existingSecret:
+        name: contact
+        smtpUsernameKey: user
+    asserts:
+      - failedTemplate:
+          errorPattern: "set together or not at all"
+
+  - it: fails the render for an SMTP password without a user name
+    set:
+      existingSecret:
+        name: contact
+        smtpPasswordKey: pass
+    asserts:
+      - failedTemplate:
+          errorPattern: "set together or not at all"
+
+  - it: accepts a Secret name alone and mounts nothing
+    set:
+      existingSecret:
+        name: contact
+    asserts:
+      - notExists:
+          path: spec.template.spec.volumes
