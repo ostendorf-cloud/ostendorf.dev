@@ -550,8 +550,8 @@ import { operator, storage } from './operator'
       </div>
 
       <!--
-        Draft: the owner has not reviewed this section yet. Facts to confirm: the operator of the
-        mail server mail.ostendorf.cloud, the SMTP port and the legal basis wording.
+        Draft: the owner has not reviewed this section yet. The owner confirmed the mail server
+        mail.ostendorf.cloud and port 587 on 2026-12-04. Still to confirm: the legal basis wording.
         Every statement is checked against cmd/api/contact.go and the govue contact package.
       -->
       <div class="flex flex-col gap-3">
