@@ -55,3 +55,19 @@ services:
       CVD_URL: "${CVD_URL:-}"
       CVD_CACHE_TTL: "${CVD_CACHE_TTL:-}"
       CVD_TIMEOUT: "${CVD_TIMEOUT:-}"
+      # The contact form. The routes answer 503 not_configured until both the
+      # challenge key and an SMTP host are set in .env or the shell. Empty
+      # values count as unset and keep the application defaults. SITE_URL
+      # names the host the challenges are bound to and the one trusted
+      # origin. The browser here reaches the site at http://localhost:8080,
+      # so a local run of the form needs SITE_URL=http://localhost:8080.
+      SITE_URL: "${SITE_URL:-}"
+      CONTACT_TO: "${CONTACT_TO:-}"
+      CONTACT_FROM: "${CONTACT_FROM:-}"
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-}"
+      # Local development values read from the git ignored .env. Never commit
+      # one. The chart reads the same settings from mounted files instead.
+      SMTP_USERNAME: "${SMTP_USERNAME:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      CHALLENGE_KEY: "${CHALLENGE_KEY:-}"

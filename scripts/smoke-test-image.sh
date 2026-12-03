@@ -117,6 +117,8 @@ case "$kind" in
     assert_contains "/de/" "<h1"
     assert_status "/en/imprint" "200"
     assert_status "/de/privacy" "200"
+    assert_status "/en/contact" "200"
+    assert_status "/de/contact" "200"
     assert_status "/robots.txt" "200"
     assert_status "/sitemap.xml" "200"
     # The frontend serves no API: the Ingress routes /api to the API image.
@@ -135,6 +137,10 @@ case "$kind" in
     assert_status "/api/cv/fr" "404"
     assert_status "/api/cv/de" "503"
     assert_contains "/api/cv/de" "\"not_configured\""
+    # The contact form has no challenge key and no mail server here, so its
+    # challenge route answers the same 503 placeholder and the API stays up.
+    assert_status "/api/v1/contact/challenge" "503"
+    assert_contains "/api/v1/contact/challenge" "\"not_configured\""
     ;;
 esac
 
