@@ -13,6 +13,7 @@ export const views: Record<string, () => Promise<unknown>> = {
   projects: () => import('../views/ProjectsView.vue'),
   project: () => import('../views/ProjectView.vue'),
   skills: () => import('../views/SkillsView.vue'),
+  contact: () => import('../views/ContactView.vue'),
   imprint: () => import('../views/ImprintView.vue'),
   privacy: () => import('../views/PrivacyView.vue'),
 }

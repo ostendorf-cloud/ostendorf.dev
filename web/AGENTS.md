@@ -29,6 +29,14 @@ dependency. Nothing govue provides is built here: use its components and composa
   the current month. The API serves project and certificate evidence only and drops every
   other type, so the page never meets an `experience` reference. A certificate the document
   does not list is left out.
+- `ContactView.vue` is govue's `GovueContactForm` and nothing else: no proof of work, form or
+  mail code lives here. The client is `createClient({ credentials: 'omit' })`, so the browser
+  sends no cookie to the API and none comes back. The form requires the consent box
+  (`requireConsent`) and links the privacy page. The proof of work runs in govue's own Web
+  Worker, served from the own origin. The page requests only `/api/v1/contact/challenge` and
+  `/api/v1/contact`. The consent text and the page copy in `copy.ts` are drafts until the owner
+  reviews them. `createSiteI18n` sets govue's formal register, so German says "Sie" like the
+  site's own texts.
 - `ImprintView.vue` and `PrivacyView.vue` are shells around govue's `GovueLegalPage`. The text
   sits per language in `src/legal/` (`ImprintTextDe.vue`, `ImprintTextEn.vue`,
   `PrivacyTextDe.vue`, `PrivacyTextEn.vue`). Operator facts and the theme storage key sit in

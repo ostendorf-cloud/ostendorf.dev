@@ -36,6 +36,11 @@ const items = computed<NavItem[]>(() => [
     label: copy.value.navSkills,
     current: route.name === 'skills',
   },
+  {
+    href: router.resolve({ name: 'contact', params: { locale: locale.value } }).href,
+    label: copy.value.navContact,
+    current: route.name === 'contact',
+  },
 ])
 
 /** linkFor is the current page in another language: same route name,

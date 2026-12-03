@@ -108,6 +108,7 @@ export const titles: Record<Locale, Record<string, string>> = {
     projects: 'Projects',
     project: 'Project',
     skills: 'Skills and tools',
+    contact: 'Contact',
     imprint: 'Imprint',
     privacy: 'Privacy policy',
     notFound: 'Page not found',
@@ -117,6 +118,7 @@ export const titles: Record<Locale, Record<string, string>> = {
     projects: 'Projekte',
     project: 'Projekt',
     skills: 'Fähigkeiten und Werkzeuge',
+    contact: 'Kontakt',
     imprint: 'Impressum',
     privacy: 'Datenschutzerklärung',
     notFound: 'Seite nicht gefunden',
@@ -130,6 +132,7 @@ export const descriptions: Record<Locale, Record<string, string>> = {
     project: 'A project of Simon Ostendorf, with its languages and latest release.',
     skills:
       'The skills and tools of Simon Ostendorf, with the level of each skill and the projects that show it.',
+    contact: 'Write a message to Simon Ostendorf through the contact form.',
     imprint: 'Imprint and provider details of ostendorf.dev.',
     privacy: 'Privacy policy of ostendorf.dev.',
     notFound: 'The page you were looking for does not exist.',
@@ -140,6 +143,7 @@ export const descriptions: Record<Locale, Record<string, string>> = {
     project: 'Ein Projekt von Simon Ostendorf, mit Sprachen und letztem Release.',
     skills:
       'Die Fähigkeiten und Werkzeuge von Simon Ostendorf, mit dem Niveau jeder Fähigkeit und den Projekten, die sie belegen.',
+    contact: 'Schreiben Sie Simon Ostendorf über das Kontaktformular eine Nachricht.',
     imprint: 'Impressum und Anbieterkennzeichnung von ostendorf.dev.',
     privacy: 'Datenschutzerklärung von ostendorf.dev.',
     notFound: 'Die gesuchte Seite existiert nicht.',

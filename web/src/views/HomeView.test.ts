@@ -16,7 +16,13 @@ describe('HomeView', () => {
     render(HomeView, { global: { plugins: [createSiteI18n('de')] } })
 
     expect(screen.getByText(/DevOps & Cloud Engineer bei/)).toBeVisible()
-    expect(screen.getByText(/Bis dahin erreichen Sie mich/)).toBeVisible()
+    expect(screen.getByText(/Sie erreichen mich auch über die Links unten/)).toBeVisible()
+  })
+
+  it('no longer says the contact form is on its way', () => {
+    const { container } = render(HomeView, { global: { plugins: [createSiteI18n('en')] } })
+
+    expect(container.textContent).not.toMatch(/on their way|in the meantime/)
   })
 
   it('carries the real profile and contact links from the predecessor site', () => {
