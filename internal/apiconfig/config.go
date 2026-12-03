@@ -35,15 +35,19 @@ const (
 	// the audience of a proof of work challenge, its origin the one origin
 	// the contact routes trust.
 	DefaultSiteURL = "https://ostendorf.dev"
-	// DefaultContactTo and DefaultContactFrom are the fixed addresses of
-	// every contact mail, the owner's decision of 2026-12-03.
-	DefaultContactTo   = "simon@ostendorf.dev"
+	// DefaultContactTo is the recipient of every contact mail when CONTACT_TO
+	// is unset, the owner's decision of 2026-12-03.
+	DefaultContactTo = "simon@ostendorf.dev"
+	// DefaultContactFrom is the sender of every contact mail when CONTACT_FROM
+	// is unset, the owner's decision of 2026-12-03.
 	DefaultContactFrom = "ostendorf.dev <no-reply@ostendorf.cloud>"
 
-	// DefaultRateLimitBurst and DefaultRateLimitPer bound every request of
-	// one client address, the same as the frontend's.
+	// DefaultRateLimitBurst is the burst of the general per client limit when
+	// RATE_LIMIT_BURST is unset, the same as the frontend's.
 	DefaultRateLimitBurst = 120
-	DefaultRateLimitPer   = time.Minute
+	// DefaultRateLimitPer is the refill period of the general per client
+	// limit when RATE_LIMIT_PER is unset.
+	DefaultRateLimitPer = time.Minute
 
 	minCVDCacheTTL = time.Second
 	maxCVDCacheTTL = 24 * time.Hour
