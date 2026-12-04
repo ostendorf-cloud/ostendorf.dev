@@ -143,7 +143,7 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             {{- end }}
-            {{- if .Values.config.trustedProxyCidrs }}
+            {{- if .Values.config.trustedProxyCidrs | default "" | trim }}
             - name: TRUSTED_PROXIES
               value: {{ .Values.config.trustedProxyCidrs | quote }}
             {{- end }}

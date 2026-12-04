@@ -116,12 +116,15 @@ believed. `values.schema.json` refuses a range with the prefix length 0, such as
 restart, use the narrowest range that covers them.
 
 Left empty, every request comes from the proxy's own address, and page view counting sees only
-the proxy. The chart refuses to render a route without it.
+the proxy. The chart refuses to render a route without it, and a value of only whitespace counts
+as empty. The API's contact limits are keyed on the client address too, so with the list empty
+behind an ingress every visitor shares the proxy's one bucket in each contact limiter.
 
 While a route is on and a workload's policy is on, `<workload>.networkPolicy.ingressController.from`
 must name the controller or the Gateway, so the public port of both workloads admits that source
-only. The chart refuses to render the combination without a source. A workload with
-`networkPolicy.enabled: false` needs none.
+only. The chart refuses to render the combination without a source. The source guard applies per
+workload and only while its `networkPolicy.enabled` is true: a workload with
+`networkPolicy.enabled: false` needs none. The trusted proxy list is required either way.
 
 ## NetworkPolicy
 
@@ -201,7 +204,7 @@ shape. The ones most deployments touch:
 | `config.cvd.url` | `CVD_URL` of the API: base URL of `cvd`. Optional, no default. Empty renders no `CVD_URL` and no `cvd` egress rule. Not a secret. | `""` |
 | `config.cvd.cacheTtl` | `CVD_CACHE_TTL` of the API: Go duration after which a request triggers a refresh, 1s to 24h. Empty keeps the application default. Rendered only with `config.cvd.url`. | `""` (5m) |
 | `config.cvd.timeout` | `CVD_TIMEOUT` of the API: Go duration bounding one call to `cvd`, 1s to 30s. Empty keeps the application default. Rendered only with `config.cvd.url`. | `""` (5s) |
-| `config.trustedProxyCidrs` | `TRUSTED_PROXIES` of both workloads: addresses or CIDRs of the `Ingress` controller or `Gateway` pods, not the whole pod range. Required with a route. Without it every request comes from the proxy and nothing is counted. The API's per client limits then share one bucket for the whole site, so the contact form accepts 5 submissions per 10 minutes in total. A range with the prefix length 0 is refused. See "Trusted proxies". | `""` |
+| `config.trustedProxyCidrs` | `TRUSTED_PROXIES` of both workloads: addresses or CIDRs of the `Ingress` controller or `Gateway` pods, not the whole pod range. Required with a route, and a value of only whitespace counts as empty. Without it every request comes from the proxy and nothing is counted. The API's per client limits then share one bucket for the whole site, so the contact form accepts 5 submissions per 10 minutes in total. A range with the prefix length 0 is refused. See "Trusted proxies". | `""` |
 | `config.siteUrl` | `SITE_URL` of the API: public origin of the site. Its host is the audience of a proof of work challenge. Always rendered. | `https://ostendorf.dev` |
 | `config.contactTo` | `CONTACT_TO` of the API: the recipient of every contact mail. | `simon@ostendorf.dev` |
 | `config.contactFrom` | `CONTACT_FROM` of the API: the sender of every contact mail. | `ostendorf.dev <no-reply@ostendorf.cloud>` |

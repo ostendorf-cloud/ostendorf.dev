@@ -77,6 +77,74 @@ tests:
       - failedTemplate:
           errorPattern: config.trustedProxyCidrs must be set when ingress.enabled or httpRoute.enabled is true
 
+  # A value of only whitespace counts as empty: the application trims every entry.
+  - it: fails when the Ingress is enabled and config.trustedProxyCidrs is only spaces
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        trustedProxyCidrs: "   "
+      ingress:
+        enabled: true
+      frontend: &from
+        networkPolicy:
+          ingressController:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: ingress-nginx
+      api: *from
+    asserts:
+      - failedTemplate:
+          errorPattern: config.trustedProxyCidrs must be set when ingress.enabled or httpRoute.enabled is true
+
+  - it: fails when the HTTPRoute is enabled and config.trustedProxyCidrs is a tab and a newline
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        trustedProxyCidrs: "\t\n"
+      httpRoute:
+        enabled: true
+        hostnames:
+          - ostendorf.dev
+        parentRefs:
+          name: shared-gateway
+          namespace: gateway-system
+      frontend: &from
+        networkPolicy:
+          ingressController:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: gateway-system
+      api: *from
+    asserts:
+      - failedTemplate:
+          errorPattern: config.trustedProxyCidrs must be set when ingress.enabled or httpRoute.enabled is true
+
+  - it: renders behind the Ingress with one trusted CIDR and a source on both workloads
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        trustedProxyCidrs: 10.42.1.10/32
+      ingress:
+        enabled: true
+      frontend: &from
+        networkPolicy:
+          ingressController:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: ingress-nginx
+      api: *from
+    asserts:
+      - isKind:
+          of: Deployment
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+            value: 10.42.1.10/32
+
   # networkPolicy.ingressController.from
   - it: fails when the Ingress is enabled and the frontend names no ingress controller
     template: templates/deployment-frontend.yaml
@@ -195,6 +263,20 @@ tests:
     asserts:
       - isKind:
           of: Deployment
+
+  - it: asks for a source only from the workload whose policy is still on
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        trustedProxyCidrs: 10.42.1.10/32
+      ingress:
+        enabled: true
+      frontend:
+        networkPolicy:
+          enabled: false
+    asserts:
+      - failedTemplate:
+          errorPattern: api.networkPolicy.ingressController.from needs at least one peer
 
   # What a route admits on the public port
   - it: admits the public port of the frontend from the named controller only
