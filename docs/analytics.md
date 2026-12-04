@@ -117,6 +117,33 @@ the section on the operation of the site.
   in process memory. It writes no file, and a restart loses the copy. While a read fails it
   serves the last good copy. The copy holds no data about visitors.
 
+## The contact form
+
+The statement below is the source for the section "Contact form" of the privacy text. The text
+is a draft until the owner reviews it. The API serves `GET /api/v1/contact/challenge` and
+`POST /api/v1/contact`, see `cmd/api/AGENTS.md`.
+
+- The request carries the name, the email address, the message, the consent, the page language,
+  the honeypot field and the solved proof of work. The API validates it and sends it as one
+  email to `CONTACT_TO`, through the SMTP server named by `SMTP_HOST` and `SMTP_PORT`. It
+  writes no database and no file.
+- The mail has the sender `CONTACT_FROM` and the visitor's address as reply address. The
+  subject and body are govue's defaults. The connection is encrypted (STARTTLS or implicit
+  TLS), the environment cannot select a plain one, see `cmd/api/AGENTS.md`.
+- The API sets no cookie and reads none. The page's client omits credentials, and the browser
+  keeps nothing for the form.
+- The proof of work runs in govue's Web Worker, served from the own origin. The challenge is
+  signed, valid for one use and bound to the host of `SITE_URL`. It holds no visitor data.
+- In memory only, lost on a restart: the hashes of solved challenges, which stop a second use,
+  and the limiter counters. The limiters key on the client address (IPv4 address, IPv6 /64) for
+  every contact request, the challenge and the send. One more counter limits the mails of the
+  whole site and holds no address.
+- The API logs a request with the route pattern, the status and the client address, like any
+  request. govue's contact package logs only codes, the stage and error type names, never a
+  name, an address or message text. A `Subject` or `Body` of this site must keep to that.
+- `GET /api/cv/*` stays outside the limiters. The rate limit text says so.
+- The page `/contact` is counted as a page view under its route pattern, like any other page.
+
 ## Wiring rule
 
 The analytics middleware reads the route pattern the mux sets on the request, so no middleware

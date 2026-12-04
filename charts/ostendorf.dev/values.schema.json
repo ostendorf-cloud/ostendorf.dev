@@ -96,8 +96,31 @@
           "$ref": "#/definitions/target",
           "description": "Egress to cvd, rendered only while config.cvd.url is set, on the port that URL names. An empty to opens that port to any destination."
         },
+        "smtp": {
+          "$ref": "#/definitions/target",
+          "description": "Egress to the mail server, rendered only while config.smtpHost is set, on config.smtpPort. An empty to opens that port to any destination."
+        },
         "extraIngress": { "$ref": "#/definitions/ingressRules" },
         "extraEgress": { "$ref": "#/definitions/egressRules" }
+      },
+      "additionalProperties": false
+    },
+    "secretKey": {
+      "type": "string",
+      "pattern": "^[-._a-zA-Z0-9]*$",
+      "maxLength": 253,
+      "description": "A key of the existing Secret. Empty mounts nothing."
+    },
+    "rateLimit": {
+      "type": "object",
+      "description": "A token bucket: burst requests at once, one more every per divided by burst. A key left out keeps the application default.",
+      "properties": {
+        "burst": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "per": {
+          "type": "string",
+          "pattern": "^([0-9]+(\\.[0-9]+)?(ms|s|m|h))+$",
+          "description": "Go duration, 1s to 1h for the general and the challenge limit, 1s to 24h for the other two."
+        }
       },
       "additionalProperties": false
     },
@@ -204,9 +227,78 @@
         }
       }
     },
+    "existingSecret": {
+      "type": "object",
+      "description": "The Secret of the contact form, created by the operator, never by the chart. Each key name mounts one of its keys as a file into the API pod, read through the variable's _FILE twin. None of these values is a secret.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^([a-z0-9]([-a-z0-9.]*[a-z0-9])?)?$",
+          "maxLength": 253,
+          "description": "Name of the Secret. Required, by a template fail guard, once any key is set."
+        },
+        "challengeKeyKey": {
+          "$ref": "#/definitions/secretKey",
+          "description": "Key holding CHALLENGE_KEY, hex, at least 32 bytes."
+        },
+        "challengeKeyPreviousKey": {
+          "$ref": "#/definitions/secretKey",
+          "description": "Key holding CHALLENGE_KEY_PREVIOUS, the key a rotation replaces. Needs challengeKeyKey."
+        },
+        "smtpUsernameKey": {
+          "$ref": "#/definitions/secretKey",
+          "description": "Key holding SMTP_USERNAME. Set together with smtpPasswordKey."
+        },
+        "smtpPasswordKey": {
+          "$ref": "#/definitions/secretKey",
+          "description": "Key holding SMTP_PASSWORD. Set together with smtpUsernameKey."
+        }
+      },
+      "additionalProperties": false
+    },
     "config": {
       "type": "object",
       "properties": {
+        "siteUrl": {
+          "type": "string",
+          "pattern": "^https?://[^/?#@\\s]+$",
+          "description": "Public origin of the site (SITE_URL), no path, credentials, query or fragment. Its host is the audience of a proof of work challenge."
+        },
+        "contactTo": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Recipient of every contact mail (CONTACT_TO)."
+        },
+        "contactFrom": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sender of every contact mail (CONTACT_FROM), a display name and an address."
+        },
+        "smtpHost": {
+          "type": "string",
+          "pattern": "^[^\\s/:@]*$",
+          "description": "Host name of the mail server (SMTP_HOST). Empty renders no SMTP variable and no SMTP egress rule, and the contact form answers 503 not_configured."
+        },
+        "smtpPort": {
+          "$ref": "#/definitions/port",
+          "description": "Port of the mail server (SMTP_PORT) and of its egress rule. 587 is STARTTLS, 465 is implicit TLS."
+        },
+        "rateLimit": {
+          "$ref": "#/definitions/rateLimit",
+          "description": "Every request of one client address to a contact route (RATE_LIMIT_BURST, RATE_LIMIT_PER)."
+        },
+        "challengeRateLimit": {
+          "$ref": "#/definitions/rateLimit",
+          "description": "Challenge requests per client address (CHALLENGE_RATE_LIMIT_BURST, CHALLENGE_RATE_LIMIT_PER)."
+        },
+        "contactRateLimit": {
+          "$ref": "#/definitions/rateLimit",
+          "description": "Submissions per client address (CONTACT_RATE_LIMIT_BURST, CONTACT_RATE_LIMIT_PER)."
+        },
+        "mailRateLimit": {
+          "$ref": "#/definitions/rateLimit",
+          "description": "Mails the whole site sends, the ceiling (MAIL_RATE_LIMIT_BURST, MAIL_RATE_LIMIT_PER)."
+        },
         "trustedProxyCidrs": {
           "type": "string",
           "description": "Comma separated CIDRs of the proxies in front of the service (TRUSTED_PROXIES), read by both images. Empty trusts no X-Forwarded-For header."

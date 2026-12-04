@@ -47,7 +47,7 @@ export function detectPreferredLocale(languages: readonly string[]): Locale {
  *  from the path alone and nothing is stored: the visitor's choice is the
  *  address, so no cookie and no local storage entry is written for it. */
 export function createSiteI18n(locale: Locale): GovueI18n {
-  return createGovueI18n({ locale, storage: { kind: 'none' } })
+  return createGovueI18n({ locale, storage: { kind: 'none' }, formality: 'formal' })
 }
 
 /** followRoute keeps the language equal to the address after every client

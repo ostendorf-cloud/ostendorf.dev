@@ -24,11 +24,39 @@ func newTestApp(t *testing.T, cfg apiconfig.Config) (*app, *bytes.Buffer) {
 }
 
 // newTestAppWithDocs is newTestApp over a document source of the test's own.
-func newTestAppWithDocs(t *testing.T, cfg apiconfig.Config, docs documentSource) (*app, *bytes.Buffer) {
+// A cfg that carries no contact settings gets apiconfig's defaults for them.
+func newTestAppWithDocs(t *testing.T, cfg apiconfig.Config, docs documentSource, opts ...appOption) (*app, *bytes.Buffer) {
 	t.Helper()
 	var logs bytes.Buffer
 	logger := slog.New(slog.NewTextHandler(&logs, nil))
-	return newApp(cfg, logger, docs), &logs
+	a, err := newApp(withContactDefaults(t, cfg), logger, docs, opts...)
+	if err != nil {
+		t.Fatalf("newApp() error = %v, want nil", err)
+	}
+	// govue's contact handlers log one warning at construction when the key
+	// or the mail server is missing. The tests that count log lines start
+	// from an empty buffer, TestContactLogsOnceWhenNotConfigured checks it.
+	logs.Reset()
+	return a, &logs
+}
+
+// withContactDefaults fills the site origin, the addresses and the limits of
+// cfg from apiconfig.Load over an empty environment, when cfg has none.
+func withContactDefaults(t *testing.T, cfg apiconfig.Config) apiconfig.Config {
+	t.Helper()
+	if cfg.SiteURL != nil {
+		return cfg
+	}
+	defaults, err := apiconfig.Load(func(string) string { return "" })
+	if err != nil {
+		t.Fatalf("apiconfig.Load() error = %v, want nil", err)
+	}
+	cfg.SiteURL = defaults.SiteURL
+	cfg.RateLimit = defaults.RateLimit
+	keys, smtp := cfg.Contact.ChallengeKey, cfg.Contact.SMTP
+	cfg.Contact = defaults.Contact
+	cfg.Contact.ChallengeKey, cfg.Contact.SMTP = keys, smtp
+	return cfg
 }
 
 func get(t *testing.T, h http.Handler, method, target string) *httptest.ResponseRecorder {

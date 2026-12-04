@@ -1,8 +1,30 @@
-# The API: serves the cv data under /api, read from cvd at runtime (ADR 0001).
-# cvd is optional: see config.cvd.url. It holds no secret, since cvd takes no
-# token, so this Deployment references
-# no Secret. The frontend lives in templates/deployment-frontend.yaml. Both
-# images share one version tag and are deployed together.
+# The API: serves the cv data under /api, read from cvd at runtime (ADR 0001),
+# and the two routes of the contact form. cvd is optional: see config.cvd.url,
+# and takes no token. The contact secrets come from the Secret that
+# existingSecret.name names: the chart never creates it, it mounts the named
+# keys as files and the API reads them through the _FILE variables. The
+# frontend lives in templates/deployment-frontend.yaml. Both images share one
+# version tag and are deployed together.
+{{- /*
+The contact form keeps its limits and the set of solved challenges in the memory
+of the process. A second pod would double every limit and accept a challenge a
+second time, so more than one replica is refused, and the update strategy below
+is Recreate: a rolling update runs two pods at once.
+*/ -}}
+{{- if gt (int .Values.api.replicaCount) 1 }}
+{{- fail "api.replicaCount must not exceed 1: the contact form keeps its rate limits and its solved challenges in the memory of one process" }}
+{{- end }}
+{{- $secret := .Values.existingSecret }}
+{{- $secretKeys := list $secret.challengeKeyKey $secret.challengeKeyPreviousKey $secret.smtpUsernameKey $secret.smtpPasswordKey | compact }}
+{{- if and $secretKeys (not $secret.name) }}
+{{- fail "existingSecret.name is required while an existingSecret key is set: the chart references a Secret, it never creates one" }}
+{{- end }}
+{{- if and $secret.challengeKeyPreviousKey (not $secret.challengeKeyKey) }}
+{{- fail "existingSecret.challengeKeyPreviousKey needs existingSecret.challengeKeyKey: a previous key without a current one signs nothing" }}
+{{- end }}
+{{- if and (ne (not $secret.smtpUsernameKey) (not $secret.smtpPasswordKey)) }}
+{{- fail "existingSecret.smtpUsernameKey and existingSecret.smtpPasswordKey are set together or not at all" }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -11,6 +33,8 @@ metadata:
     {{- include "ostendorf-dev.api.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.api.replicaCount }}
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       {{- include "ostendorf-dev.api.selectorLabels" . | nindent 6 }}
@@ -51,8 +75,56 @@ spec:
             - name: admin
               containerPort: {{ .Values.api.service.adminPort }}
               protocol: TCP
-          {{- if or .Values.config.cvd.url .Values.config.trustedProxyCidrs }}
           env:
+            # The contact form's site origin and addresses always render, they
+            # are settings with a default, not secrets.
+            - name: SITE_URL
+              value: {{ .Values.config.siteUrl | quote }}
+            - name: CONTACT_TO
+              value: {{ .Values.config.contactTo | quote }}
+            - name: CONTACT_FROM
+              value: {{ .Values.config.contactFrom | quote }}
+            # The mail server is the operator's decision. Without
+            # config.smtpHost no SMTP variable renders, the API starts anyway
+            # and the contact form answers 503 not_configured.
+            {{- with .Values.config.smtpHost }}
+            - name: SMTP_HOST
+              value: {{ . | quote }}
+            - name: SMTP_PORT
+              value: {{ $.Values.config.smtpPort | quote }}
+            {{- end }}
+            {{- range $limit := list
+              (dict "prefix" "RATE_LIMIT" "values" .Values.config.rateLimit)
+              (dict "prefix" "CHALLENGE_RATE_LIMIT" "values" .Values.config.challengeRateLimit)
+              (dict "prefix" "CONTACT_RATE_LIMIT" "values" .Values.config.contactRateLimit)
+              (dict "prefix" "MAIL_RATE_LIMIT" "values" .Values.config.mailRateLimit) }}
+            {{- with $limit.values.burst }}
+            - name: {{ $limit.prefix }}_BURST
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $limit.values.per }}
+            - name: {{ $limit.prefix }}_PER
+              value: {{ . | quote }}
+            {{- end }}
+            {{- end }}
+            # Each named key of the existing Secret is a file below
+            # /run/secrets/contact, read through the variable's _FILE twin.
+            {{- with $secret.challengeKeyKey }}
+            - name: CHALLENGE_KEY_FILE
+              value: /run/secrets/contact/challenge-key
+            {{- end }}
+            {{- with $secret.challengeKeyPreviousKey }}
+            - name: CHALLENGE_KEY_PREVIOUS_FILE
+              value: /run/secrets/contact/challenge-key-previous
+            {{- end }}
+            {{- with $secret.smtpUsernameKey }}
+            - name: SMTP_USERNAME_FILE
+              value: /run/secrets/contact/smtp-username
+            {{- end }}
+            {{- with $secret.smtpPasswordKey }}
+            - name: SMTP_PASSWORD_FILE
+              value: /run/secrets/contact/smtp-password
+            {{- end }}
             # cvd is optional and has no default: its address is the operator's
             # decision. Without config.cvd.url no cvd variable renders, the API
             # starts anyway and its cv route answers 503 not_configured. The
@@ -75,6 +147,11 @@ spec:
             - name: TRUSTED_PROXIES
               value: {{ .Values.config.trustedProxyCidrs | quote }}
             {{- end }}
+          {{- if $secretKeys }}
+          volumeMounts:
+            - name: contact-secrets
+              mountPath: /run/secrets/contact
+              readOnly: true
           {{- end }}
           {{- if .Values.api.startupProbe.enabled }}
           startupProbe:
@@ -101,6 +178,31 @@ spec:
             failureThreshold: {{ .Values.api.readinessProbe.failureThreshold }}
           resources:
             {{- toYaml .Values.api.resources | nindent 12 }}
+      {{- if $secretKeys }}
+      volumes:
+        - name: contact-secrets
+          secret:
+            secretName: {{ $secret.name | quote }}
+            # Group readable for the pod's fsGroup, never world readable.
+            defaultMode: 0440
+            items:
+              {{- with $secret.challengeKeyKey }}
+              - key: {{ . | quote }}
+                path: challenge-key
+              {{- end }}
+              {{- with $secret.challengeKeyPreviousKey }}
+              - key: {{ . | quote }}
+                path: challenge-key-previous
+              {{- end }}
+              {{- with $secret.smtpUsernameKey }}
+              - key: {{ . | quote }}
+                path: smtp-username
+              {{- end }}
+              {{- with $secret.smtpPasswordKey }}
+              - key: {{ . | quote }}
+                path: smtp-password
+              {{- end }}
+      {{- end }}
       {{- with .Values.api.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

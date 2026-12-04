@@ -121,8 +121,15 @@ tests:
     asserts:
       - hasDocuments:
           count: 1
-      - isNull:
+      - equal:
           path: spec.template.spec.containers[0].env
+          value:
+            - name: SITE_URL
+              value: https://ostendorf.dev
+            - name: CONTACT_TO
+              value: simon@ostendorf.dev
+            - name: CONTACT_FROM
+              value: ostendorf.dev <no-reply@ostendorf.cloud>
 
   - it: renders no cvd variable without config.cvd.url, even with a cache lifetime and a timeout
     template: templates/deployment-api.yaml
@@ -132,10 +139,17 @@ tests:
           cacheTtl: 90s
           timeout: 2s
     asserts:
-      - isNull:
+      - equal:
           path: spec.template.spec.containers[0].env
+          value:
+            - name: SITE_URL
+              value: https://ostendorf.dev
+            - name: CONTACT_TO
+              value: simon@ostendorf.dev
+            - name: CONTACT_FROM
+              value: ostendorf.dev <no-reply@ostendorf.cloud>
 
-  - it: renders only CVD_URL once config.cvd.url is set
+  - it: renders only CVD_URL beside the contact settings once config.cvd.url is set
     template: templates/deployment-api.yaml
     set:
       config:
@@ -145,6 +159,12 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].env
           value:
+            - name: SITE_URL
+              value: https://ostendorf.dev
+            - name: CONTACT_TO
+              value: simon@ostendorf.dev
+            - name: CONTACT_FROM
+              value: ostendorf.dev <no-reply@ostendorf.cloud>
             - name: CVD_URL
               value: https://cvd.example.test
 
@@ -178,7 +198,7 @@ tests:
       - isNull:
           path: spec.template.spec.containers[0].env
 
-  - it: never references a Secret, since cvd takes no token
+  - it: never reads a Secret through an environment variable, cvd takes no token
     template: templates/deployment-api.yaml
     set:
       config:
@@ -187,6 +207,10 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.containers[0].env[0].valueFrom
+      - notExists:
+          path: spec.template.spec.volumes
+      - notExists:
+          path: spec.template.spec.containers[0].volumeMounts
 
   - it: renders a ClusterIP Service with both ports, selecting the API's pods
     template: templates/service-api.yaml

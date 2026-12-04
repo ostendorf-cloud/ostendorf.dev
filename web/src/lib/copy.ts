@@ -26,6 +26,12 @@ export interface Copy {
   projectLanguages: string
   projectRelease: string
   projectRepository: string
+  navContact: string
+  contactTitle: string
+  contactLead: string
+  contactFormTitle: string
+  /** The consent text beside the box. A draft until the owner has reviewed it. */
+  contactConsent: string
   navSkills: string
   skillsTitle: string
   skillsLead: string
@@ -65,6 +71,12 @@ const copies: Record<Locale, Copy> = {
     projectLanguages: 'Languages',
     projectRelease: 'Latest release',
     projectRepository: 'Repository on GitHub',
+    navContact: 'Contact',
+    contactTitle: 'Contact',
+    contactLead: 'Write to me about a project, a role or a question. I answer by email.',
+    contactFormTitle: 'Send a message',
+    contactConsent:
+      'I agree that my name, email address and message are used to answer my enquiry. I have read the privacy policy.',
     navSkills: 'Skills',
     skillsTitle: 'Skills and tools',
     skillsLead: 'What I work with, how well I know it and where it shows.',
@@ -108,6 +120,13 @@ const copies: Record<Locale, Copy> = {
     projectLanguages: 'Sprachen',
     projectRelease: 'Letztes Release',
     projectRepository: 'Repository auf GitHub',
+    navContact: 'Kontakt',
+    contactTitle: 'Kontakt',
+    contactLead:
+      'Schreiben Sie mir zu einem Projekt, einer Stelle oder einer Frage. Ich antworte per E-Mail.',
+    contactFormTitle: 'Nachricht senden',
+    contactConsent:
+      'Ich willige ein, dass mein Name, meine E-Mail-Adresse und meine Nachricht zur Beantwortung meiner Anfrage verwendet werden. Die Datenschutzerklärung habe ich gelesen.',
     navSkills: 'Fähigkeiten',
     skillsTitle: 'Fähigkeiten und Werkzeuge',
     skillsLead: 'Womit ich arbeite, wie gut ich es kenne und wo es sich zeigt.',

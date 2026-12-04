@@ -72,7 +72,7 @@ describe('legal pages', () => {
     },
   )
 
-  it.each(pages)('has no dispute resolution or contact form text on $path', async (page) => {
+  it.each(pages)('has no dispute resolution text on $path', async (page) => {
     const { container } = await renderAt(page.path, page.locale)
     const text = (container.textContent ?? '').toLowerCase()
 
@@ -83,8 +83,6 @@ describe('legal pages', () => {
       'dispute resolution',
       'arbitration',
       'ec.europa.eu',
-      'kontaktformular',
-      'contact form',
     ]) {
       expect(text).not.toContain(banned)
     }
@@ -238,6 +236,7 @@ describe('the privacy policy', () => {
         'Ratenbegrenzung',
         'Besucherstatistik mit Umami',
         'Inhalte zu Projekten, Fähigkeiten und Zertifikaten',
+        'Kontaktformular',
         'Anfrage per E-Mail oder Telefon',
         '5. Soziale Medien',
         'Links zu anderen Anbietern',
@@ -277,6 +276,7 @@ describe('the privacy policy', () => {
         'Rate limiting',
         'Visitor statistics with Umami',
         'Content on projects, skills and certificates',
+        'Contact form',
         'Enquiry by email or phone',
         '5. Social media',
         'Links to other providers',
@@ -309,6 +309,7 @@ describe('the privacy policy', () => {
 
     expect(container.querySelector('h3#responsible')).not.toBeNull()
     expect(container.querySelector('h3#umami')).not.toBeNull()
+    expect(container.querySelector('h3#contact-form')).not.toBeNull()
   })
 
   it.each(locales)('links the phone number and the email address in %s', async (locale) => {
@@ -727,7 +728,6 @@ describe('the privacy policy', () => {
     [
       'de',
       [
-        'Kontaktformular',
         'Kontaktdatei',
         'vCard',
         'WhatsApp',
@@ -749,7 +749,6 @@ describe('the privacy policy', () => {
     [
       'en',
       [
-        'contact form',
         'contact file',
         'vCard',
         'WhatsApp',
@@ -774,6 +773,44 @@ describe('the privacy policy', () => {
       const text = await textOf('privacy', locale)
 
       expect(dropped.filter((phrase) => text.includes(phrase))).toEqual([])
+    },
+  )
+
+  // The contact form section is a draft the owner has not reviewed. These clauses keep it from
+  // drifting from cmd/api/contact.go: no storage, mail only, memory only counters, no cookie.
+  it.each([
+    [
+      'de',
+      [
+        'Wir speichern Ihre Angaben nicht in einer Datenbank oder einer Datei auf dem Server.',
+        'Der Versand läuft über den Mailserver mail.ostendorf.cloud und eine verschlüsselte Verbindung.',
+        'beruht auf Ihrer Einwilligung, die Sie mit dem Kästchen erteilen (Art. 6 Abs. 1 lit. a DSGVO)',
+        'Von jeder gelösten Aufgabe merkt sich unser Server nur einen Prüfwert im Arbeitsspeicher',
+        'Der Prüfwert wird bei einem Neustart verworfen.',
+        'Die Zähler existieren ausschließlich im Arbeitsspeicher, werden nicht auf Festplatte geschrieben und nicht an Dritte übermittelt.',
+        'Das Formular setzt kein Cookie und speichert nichts in Ihrem Browser.',
+        'Es werden keine Dienste von Drittanbietern geladen.',
+      ],
+    ],
+    [
+      'en',
+      [
+        'We do not store your details in a database or a file on the server.',
+        'The email goes out through the mail server mail.ostendorf.cloud over an encrypted connection.',
+        'is based on your consent, which you give with the box (Art. 6(1)(a) GDPR)',
+        'For each solved task our server keeps only a check value in memory',
+        'The check value is discarded on a restart.',
+        'The counters exist only in memory, are not written to disk and are not transmitted to third parties.',
+        'The form sets no cookie and stores nothing in your browser.',
+        'No third-party services are loaded.',
+      ],
+    ],
+  ] as const)(
+    'pins the claims about what the contact form does with the data in %s',
+    async (locale, clauses) => {
+      const text = await textOf('privacy', locale)
+
+      expect(clauses.filter((clause) => !text.includes(clause))).toEqual([])
     },
   )
 

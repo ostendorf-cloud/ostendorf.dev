@@ -45,11 +45,11 @@ const links: ProfileLink[] = [
     </p>
     <p v-if="locale === 'de'" class="text-text-muted">
       Dies ist die Entwicklerseite von Simon Ostendorf: Projekte, Fähigkeiten und ein
-      Kontaktformular sind in Arbeit. Bis dahin erreichen Sie mich über die Links unten.
+      Kontaktformular. Sie erreichen mich auch über die Links unten.
     </p>
     <p v-else class="text-text-muted">
-      This is the developer site of Simon Ostendorf: projects, skills and a contact form are on
-      their way. The links below reach me in the meantime.
+      This is the developer site of Simon Ostendorf: projects, skills and a contact form. The links
+      below reach me as well.
     </p>
     <ul class="flex flex-col gap-2">
       <li v-for="link in links" :key="link.href">

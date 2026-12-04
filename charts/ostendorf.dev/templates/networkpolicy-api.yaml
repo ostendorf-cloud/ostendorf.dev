@@ -1,5 +1,10 @@
 {{- /*
-The API's NetworkPolicy, through the ostendorf-netpol library chart. The one thing the API
-reaches is cvd, while config.cvd.url is set. See api.networkPolicy in values.yaml.
+The API's NetworkPolicy, through the ostendorf-netpol library chart. The API reaches two
+services: cvd while config.cvd.url is set, and the mail server while config.smtpHost is set.
+See api.networkPolicy in values.yaml.
 */ -}}
-{{ include "ostendorf-dev.networkPolicy" (dict "root" . "part" "api" "target" "cvd" "url" .Values.config.cvd.url) }}
+{{- $smtpPort := "" -}}
+{{- if .Values.config.smtpHost -}}
+{{- $smtpPort = .Values.config.smtpPort -}}
+{{- end -}}
+{{ include "ostendorf-dev.networkPolicy" (dict "root" . "part" "api" "target" "cvd" "url" .Values.config.cvd.url "smtpPort" $smtpPort) }}

@@ -29,6 +29,14 @@ dependency. Nothing govue provides is built here: use its components and composa
   the current month. The API serves project and certificate evidence only and drops every
   other type, so the page never meets an `experience` reference. A certificate the document
   does not list is left out.
+- `ContactView.vue` is govue's `GovueContactForm` and nothing else: no proof of work, form or
+  mail code lives here. The client is `createClient({ credentials: 'omit' })`, so the browser
+  sends no cookie to the API and none comes back. The form requires the consent box
+  (`requireConsent`) and links the privacy page. The proof of work runs in govue's own Web
+  Worker, served from the own origin. The page requests only `/api/v1/contact/challenge` and
+  `/api/v1/contact`. The consent text and the page copy in `copy.ts` are drafts until the owner
+  reviews them. `createSiteI18n` sets govue's formal register, so German says "Sie" like the
+  site's own texts.
 - `ImprintView.vue` and `PrivacyView.vue` are shells around govue's `GovueLegalPage`. The text
   sits per language in `src/legal/` (`ImprintTextDe.vue`, `ImprintTextEn.vue`,
   `PrivacyTextDe.vue`, `PrivacyTextEn.vue`). Operator facts and the theme storage key sit in
@@ -45,14 +53,17 @@ wording, and differ where this site does something else. Read the source in oste
 more.ostendorf.link before a change. Keep their sections and phrases wherever the site behaves
 the same.
 
-- Dropped, because the site has none: the contact form, the contact file, the WhatsApp,
-  Instagram and Facebook sections, the terms and the dispute resolution section.
+- Dropped, because the site has none: the contact file, the WhatsApp, Instagram and Facebook
+  sections, the terms and the dispute resolution section.
+- Rewritten: the contact form section. The site has the form, so the text is its own and not
+  ostendorf.tech's. It follows `docs/analytics.md`, section "The contact form", and is a draft
+  until the owner reviews it. It never says "proof of work": the text says computing task.
 - Rewritten: the cookie section. This site sets no cookie, not even for the language, which
   comes from the address. The local storage section names `govue-theme`. A test keeps
   `storage.themeKey` equal to govue's `THEME_STORAGE_KEY`.
 - Rewritten: the log, rate limit and Umami sections follow `docs/analytics.md` and the code. The
-  frontend counts a page view also when it answers 304. The API counts nothing and limits
-  nothing. The privacy text says so.
+  frontend counts a page view also when it answers 304. The API counts nothing. It limits the
+  contact routes only, in memory, and leaves `/api/cv/*` unlimited. The privacy text says so.
 - Conditional: the paragraphs on the content from `cvd`. They hold only while the API is
   configured with `CVD_URL`. The owner decides whether they become a plain fact.
 - Not stated, because unverified: the addresses and policy links of GitHub, LinkedIn and

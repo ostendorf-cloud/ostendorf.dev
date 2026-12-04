@@ -47,6 +47,19 @@ describe('AppHeader', () => {
     expect(screen.getByRole('link', { name: 'Projekte' })).not.toHaveAttribute('aria-current')
   })
 
+  it('links the contact page in the main navigation and marks it current on its page', async () => {
+    await renderHeader('de', '/de/contact')
+    expect(screen.getByRole('link', { name: 'Kontakt' })).toHaveAttribute('href', '/de/contact')
+    expect(screen.getByRole('link', { name: 'Kontakt' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Fähigkeiten' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('links the contact page in English from the home page', async () => {
+    await renderHeader('en')
+    expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/en/contact')
+    expect(screen.getByRole('link', { name: 'Contact' })).not.toHaveAttribute('aria-current')
+  })
+
   it('keeps the project in the link to the other language', async () => {
     await renderHeader('en', '/en/project?id=cv')
 

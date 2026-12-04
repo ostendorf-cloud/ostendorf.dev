@@ -3,6 +3,7 @@
   { "name": "projects", "slug": "projects", "file": "projects/index.html" },
   { "name": "project", "slug": "project", "file": "project/index.html" },
   { "name": "skills", "slug": "skills", "file": "skills/index.html" },
+  { "name": "contact", "slug": "contact", "file": "contact/index.html" },
   { "name": "imprint", "slug": "imprint", "file": "imprint/index.html" },
   { "name": "privacy", "slug": "privacy", "file": "privacy/index.html" }
 ]

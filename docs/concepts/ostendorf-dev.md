@@ -57,19 +57,26 @@
 - The Vue pages that show the data fetch it from the API in the browser and show a placeholder
   while the API answers `503`. Static pages (home, uses, legal, 404) stay prerendered through
   `internal/routes` and `task prerender`. The views are for issue 5.
-- Contact form, ported from `ostendorf.tech`/`old_simon-ostendorf.de`, needs pieces this
-  scaffold does not have yet:
-  - `internal/pow` (challenge issue and verify) and `internal/contact` (validate, build
-    mail, send over SMTP).
-  - SMTP and recipient configuration in `internal/apiconfig`, with the `_FILE` secret
-    convention the sibling sites use.
-  - A session manager and CSRF protector wired into the API's public handler, govue's
-    `session.MemoryStore` and `csrf` package, not present in `cmd/api/main.go` today.
-  - `GET /api/v1/challenge` and `POST /api/v1/contact` endpoints.
-  - `web/src/lib` challenge client and `web/src/workers/pow.worker.ts`, the Web Worker
-    that solves the challenge, cookie free and third party free, same as the sibling sites.
-  - Single replica and `Recreate` rollout in the chart, since the in-process session
-    store does not survive two pods, same constraint `ostendorf.tech` carries.
+- The contact form is built on govue and holds no contact code of its own. govue's `contact`,
+  `pow`, `mail`, `ratelimit` and `middleware` packages and its Vue `GovueContactForm` do the
+  work. This site wires them and supplies configuration and copy.
+  - The API mounts `GET /api/v1/contact/challenge` and `POST /api/v1/contact` in
+    `cmd/api/contact.go`. `internal/apiconfig` reads the recipient, the sender, the SMTP
+    server, the challenge keys and the four limits. The secrets come through `_FILE` twins.
+  - The routes are stateless: no session, no cookie and no CSRF token. The protection is an
+    origin check, strict JSON, a honeypot field, per client limits, a signed single use proof
+    of work bound to the host of `SITE_URL`, a global mail ceiling and a send timeout.
+  - `web/src/views/ContactView.vue` renders `GovueContactForm` with a client that omits
+    credentials. The proof of work runs in govue's Web Worker from the own origin. The form
+    needs the consent box and links the privacy page. The consent, form and privacy texts are
+    drafts until the owner reviews them.
+  - The solved challenges and the limiter counters live in the API process. The chart runs
+    exactly one replica with the `Recreate` strategy and refuses more. A restart drops them,
+    which only lets an old challenge be solved again within its short validity.
+  - The mail leaves through the operator's own SMTP server and nothing is stored on this
+    site. Without a key or an SMTP host the routes answer `503` `not_configured` and the
+    site still starts.
+  - Tests use a fake mail sender. No real SMTP exchange is part of the test suite.
 - Boundary against the sibling sites:
   - simon-ostendorf.de is the neutral hub and renders the CV page. It stays the single
     place for the short, identity-level summary and the outbound links to the other two.
@@ -127,8 +134,11 @@ Decided by the owner on 2026-11-27. The names follow `internal/apiconfig/config.
   the shell only. Is that acceptable, or do they need prerendering from the API? Owner: issue 5.
 - How does `cvd` reload its data without a restart? It reads once at start today. Owner: the
   `cv` repository's sync work, see `cv`'s concept doc.
-- Where do SMTP credentials and the recipient address live operationally (which secret
-  store, which chart values)? Owner: next milestone that implements the contact form.
+- Which SMTP port does the mail server of the cluster accept for submission, and does it
+  need a login? The chart has no default host and defaults the port to 587, which is
+  unconfirmed. Owner: the operator of the mail server.
+- The mail subject and body are govue's defaults. Does the owner want its own wording?
+  Owner: the review of the contact texts.
 - Should ostendorf.dev link to simon-ostendorf.de and ostendorf.tech in its own nav or
   footer, and is there a shared convention for that across all three sites? Owner: not
   yet assigned.
