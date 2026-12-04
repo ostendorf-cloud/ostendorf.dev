@@ -33,6 +33,19 @@ chart, on by default, and takes its values from the library's contract. The deta
   the targets, `ingressController`, `metrics` and `dns`. The values schema rejects them, so
   an old values file fails early.
 
+## Amendment of 2026-12-04
+
+Issue 114 moves the admin port rule to the library's `scraperRule`, from `ostendorf-netpol`
+0.2.0. The decision above stays, with this change:
+
+- `networkPolicy.metrics.from` is replaced by `networkPolicy.scraper.from`. The schema rejects
+  the old key, so an old values file fails early.
+- The rule is no longer opt in. It renders while the policy is on, and the default source is
+  every pod of the namespace `monitoring`. That namespace is an unverified default.
+- An empty `scraper.from` fails the render, because the rule would admit every source to the
+  admin port.
+- The chart also ships an optional `ServiceMonitor` per workload, off by default.
+
 ## Consequences
 
 - Good: one contract for every chart, one place to fix a policy, and an install test that

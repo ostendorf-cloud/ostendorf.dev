@@ -1,0 +1,153 @@
+suite: ServiceMonitor
+templates:
+  - templates/servicemonitor.yaml
+# One ServiceMonitor per workload, for the Service port admin and the path /metrics. Copied from
+# the reference of the ostendorf-netpol library chart. Off by default.
+tests:
+  - it: renders nothing by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders nothing while the switch is off, whatever the other values say
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: false
+          interval: 15s
+          labels:
+            release: prometheus
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders one ServiceMonitor per workload once it is on
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+    asserts:
+      - hasDocuments:
+          count: 2
+      - isKind:
+          of: ServiceMonitor
+      - isAPIVersion:
+          of: monitoring.coreos.com/v1
+      - notExists:
+          path: metadata.namespace
+
+  - it: selects the frontend Service and scrapes its port admin on /metrics
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+    documentSelector:
+      path: metadata.name
+      value: RELEASE-NAME-ostendorf-dev-frontend
+    asserts:
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-dev-frontend
+            app.kubernetes.io/instance: RELEASE-NAME
+      - equal:
+          path: spec.endpoints
+          value:
+            - port: admin
+              path: /metrics
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: frontend
+
+  - it: selects the API Service and scrapes its port admin on /metrics
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+    documentSelector:
+      path: metadata.name
+      value: RELEASE-NAME-ostendorf-dev-api
+    asserts:
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-dev-api
+            app.kubernetes.io/instance: RELEASE-NAME
+      - equal:
+          path: spec.endpoints
+          value:
+            - port: admin
+              path: /metrics
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: api
+
+  - it: leaves the interval out while it is empty
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+    asserts:
+      - notExists:
+          path: spec.endpoints[0].interval
+
+  - it: sets the interval of both endpoints
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+          interval: 30s
+    asserts:
+      - equal:
+          path: spec.endpoints
+          value:
+            - port: admin
+              path: /metrics
+              interval: 30s
+
+  - it: adds extra labels to the labels of both workloads
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+          labels:
+            release: prometheus
+    asserts:
+      - equal:
+          path: metadata.labels.release
+          value: prometheus
+      - equal:
+          path: metadata.labels["app.kubernetes.io/part-of"]
+          value: ostendorf-dev
+
+  - it: lets an extra label replace a label of the chart without rendering the key twice
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+          labels:
+            app.kubernetes.io/managed-by: custom
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/managed-by"]
+          value: custom
+
+  - it: rejects an interval that is not a Prometheus duration
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+          interval: often
+    asserts:
+      - failedTemplate:
+          errorPattern: "interval"
+
+  - it: rejects an unknown key under metrics.serviceMonitor
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+          port: metrics
+    asserts:
+      - failedTemplate:
+          errorPattern: "additional properties 'port' not allowed"

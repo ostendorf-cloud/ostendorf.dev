@@ -81,8 +81,11 @@ tasks:
       HTTPROUTE_SET2: httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system
       # The policy is on by default, so the default render covers it. These populate every list.
       NETWORKPOLICY_FRONTEND: frontend.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx
-      NETWORKPOLICY_METRICS: frontend.networkPolicy.metrics.from[0].podSelector.matchLabels.app=prometheus
-      NETWORKPOLICY_SET1: "{{.NETWORKPOLICY_FRONTEND}},{{.NETWORKPOLICY_METRICS}}"
+      NETWORKPOLICY_SCRAPER: frontend.networkPolicy.scraper.from[0].podSelector.matchLabels.app=prometheus
+      NETWORKPOLICY_SET1: "{{.NETWORKPOLICY_FRONTEND}},{{.NETWORKPOLICY_SCRAPER}}"
+      # The ServiceMonitors are off by default and need their CRD while on.
+      SERVICEMONITOR_ON: metrics.serviceMonitor.enabled=true,metrics.serviceMonitor.interval=30s
+      SERVICEMONITOR_SET: "{{.SERVICEMONITOR_ON}},metrics.serviceMonitor.labels.release=prometheus"
       NETWORKPOLICY_NOCVD: api.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx
       NETWORKPOLICY_SET2: "{{.NETWORKPOLICY_NOCVD}},api.networkPolicy.cvd.to[0].ipBlock.cidr=203.0.113.20/32"
       NETWORKPOLICY_SET3: config.umami.url=https://umami.example.org,frontend.networkPolicy.umami.to[0].ipBlock.cidr=203.0.113.10/32
@@ -116,6 +119,7 @@ tasks:
       - >-
         helm lint charts/ostendorf.dev
         --set {{.CVD_SET}},{{.CONTACT_SET}}
+      - helm lint charts/ostendorf.dev --set {{.SERVICEMONITOR_SET}}
 
   # kubeconform's default schema location carries no Gateway API schemas. A second
   # -schema-location, after the default one, adds the community CRDs-catalog
@@ -138,8 +142,11 @@ tasks:
       HTTPROUTE_SET2: httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system
       # The policy is on by default, so the default render covers it. These populate every list.
       NETWORKPOLICY_FRONTEND: frontend.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx
-      NETWORKPOLICY_METRICS: frontend.networkPolicy.metrics.from[0].podSelector.matchLabels.app=prometheus
-      NETWORKPOLICY_SET1: "{{.NETWORKPOLICY_FRONTEND}},{{.NETWORKPOLICY_METRICS}}"
+      NETWORKPOLICY_SCRAPER: frontend.networkPolicy.scraper.from[0].podSelector.matchLabels.app=prometheus
+      NETWORKPOLICY_SET1: "{{.NETWORKPOLICY_FRONTEND}},{{.NETWORKPOLICY_SCRAPER}}"
+      # The ServiceMonitors are off by default and need their CRD while on.
+      SERVICEMONITOR_ON: metrics.serviceMonitor.enabled=true,metrics.serviceMonitor.interval=30s
+      SERVICEMONITOR_SET: "{{.SERVICEMONITOR_ON}},metrics.serviceMonitor.labels.release=prometheus"
       NETWORKPOLICY_NOCVD: api.networkPolicy.ingressController.from[0].namespaceSelector.matchLabels.name=ingress-nginx
       NETWORKPOLICY_SET2: "{{.NETWORKPOLICY_NOCVD}},api.networkPolicy.cvd.to[0].ipBlock.cidr=203.0.113.20/32"
       NETWORKPOLICY_SET3: config.umami.url=https://umami.example.org,frontend.networkPolicy.umami.to[0].ipBlock.cidr=203.0.113.10/32
@@ -182,6 +189,11 @@ tasks:
       - >-
         helm template charts/ostendorf.dev
         --set {{.CVD_SET}},{{.CONTACT_SET}}
+        | kubeconform -strict -summary -schema-location default
+        -schema-location '{{.GATEWAY_API_SCHEMA_1}}{{.GATEWAY_API_SCHEMA_2}}'
+      - >-
+        helm template charts/ostendorf.dev
+        --set {{.SERVICEMONITOR_SET}}
         | kubeconform -strict -summary -schema-location default
         -schema-location '{{.GATEWAY_API_SCHEMA_1}}{{.GATEWAY_API_SCHEMA_2}}'
 
