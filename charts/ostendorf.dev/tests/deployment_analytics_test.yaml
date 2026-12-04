@@ -99,6 +99,64 @@ tests:
             name: TRUSTED_PROXIES
           any: true
 
+  # An entry is what stays between the commas. A value with no entry counts as empty.
+  - it: renders no trusted proxy variable in the frontend for a value of only commas and spaces
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        trustedProxyCidrs: " , ,"
+    asserts:
+      - isNull:
+          path: spec.template.spec.containers[0].env
+
+  - it: renders no trusted proxy variable in the API for a value of only commas and spaces
+    template: templates/deployment-api.yaml
+    set:
+      config:
+        trustedProxyCidrs: " , ,"
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+          any: true
+
+  - it: renders the trusted proxy list trimmed in the frontend
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        trustedProxyCidrs: " 10.0.0.0/8 "
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+            value: 10.0.0.0/8
+
+  - it: renders the trusted proxy list trimmed in the API
+    template: templates/deployment-api.yaml
+    set:
+      config:
+        trustedProxyCidrs: " 10.0.0.0/8 "
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+            value: 10.0.0.0/8
+
+  - it: keeps an entry that sits between commas
+    template: templates/deployment-api.yaml
+    set:
+      config:
+        trustedProxyCidrs: " , 10.0.0.0/8 ,"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+            value: ", 10.0.0.0/8 ,"
+
   - it: never takes the website id from a secret, since it is not one
     template: templates/deployment-frontend.yaml
     set:

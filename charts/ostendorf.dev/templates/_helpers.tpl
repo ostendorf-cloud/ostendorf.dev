@@ -130,6 +130,20 @@ API ServiceAccount name.
 {{- end -}}
 
 {{/*
+The trusted proxy list as both workloads and the route guard read it: the value
+of config.trustedProxyCidrs trimmed, or empty when it holds no entry. A value of
+only commas and whitespace holds no entry, since the application trims every
+entry and drops an empty one. One helper keeps the guard and TRUSTED_PROXIES in
+agreement: a value the guard refuses is never rendered.
+*/}}
+{{- define "ostendorf-dev.trustedProxies" -}}
+{{- $v := .Values.config.trustedProxyCidrs | default "" | trim -}}
+{{- if $v | replace "," "" | trim -}}
+{{- $v -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 The port a URL names: the one it spells out, else 80 for http and 443 for
 anything else. Called with the URL.
 */}}
