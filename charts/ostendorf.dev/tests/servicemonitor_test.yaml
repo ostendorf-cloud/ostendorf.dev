@@ -140,7 +140,7 @@ tests:
           interval: often
     asserts:
       - failedTemplate:
-          errorPattern: "interval"
+          errorPattern: "interval.*does not match pattern"
 
   - it: rejects an unknown key under metrics.serviceMonitor
     set:

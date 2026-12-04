@@ -196,8 +196,8 @@ The targets are what each pod reaches, read from the code:
   default as a whole. An empty list fails the render instead of opening the admin port to every
   source. A wide peer such as `namespaceSelector: {}` passes and admits every pod, which is
   the operator's choice.
-- A render fails only where an empty `to` would reopen a port that another switch blocks: an
-  empty `dns.to`. It also fails on an empty `scraper.from`.
+- A render fails on an empty `dns.to` and on an empty `scraper.from`. Each would otherwise open
+  a port to every source or destination.
 - Upgrade note: `networkPolicy.metrics.from` is gone, and the values schema rejects it. Move its
   peers to `networkPolicy.scraper.from`. The admin port rule is no longer opt in: an install
   that set no `metrics` key now admits the admin port from the namespace `monitoring` only.

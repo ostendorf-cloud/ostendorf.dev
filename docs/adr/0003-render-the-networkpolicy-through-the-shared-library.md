@@ -59,6 +59,8 @@ Issue 114 moves the admin port rule to the library's `scraperRule`, from `ostend
   operator names one.
 - Bad: a cluster that set the old keys must rewrite its values, and an upgrade adds a policy
   to an install that had none.
+- Bad: a default install admits the namespace `monitoring` on the admin port. A collector in
+  another namespace is blocked silently until the operator overrides `scraper.from`.
 - Bad: the chart now needs the library package from ghcr at build, lint and publish time.
 
 ## Alternatives considered
