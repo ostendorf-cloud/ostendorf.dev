@@ -1,0 +1,34 @@
+{{- /*
+One ServiceMonitor per workload, for the Prometheus Operator. Copied from the reference of the
+ostendorf-netpol library chart, test-charts/ostendorf-netpol/templates/servicemonitor.yaml in
+the charts repository, with its helpers renamed and a loop over the two workloads. It renders
+nothing while metrics.serviceMonitor.enabled is false.
+
+Each ServiceMonitor selects the Service of its workload by the selector labels and scrapes the
+Service port named admin, path /metrics. The chart needs the ServiceMonitor CRD only while the
+switch is on. The scraper must also pass the NetworkPolicy, see networkPolicy.scraper.
+*/ -}}
+{{- if .Values.metrics.serviceMonitor.enabled }}
+{{- $sm := .Values.metrics.serviceMonitor }}
+{{- range $part := list "frontend" "api" }}
+---
+{{- /* The extra labels win over a label of the workload with the same key, so no key renders twice. */}}
+{{- $labels := mergeOverwrite (include (printf "ostendorf-dev.%s.labels" $part) $ | fromYaml) ($sm.labels | default dict) }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include (printf "ostendorf-dev.%s.fullname" $part) $ }}
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include (printf "ostendorf-dev.%s.selectorLabels" $part) $ | nindent 6 }}
+  endpoints:
+    - port: admin
+      path: /metrics
+      {{- with $sm.interval }}
+      interval: {{ . | quote }}
+      {{- end }}
+{{- end }}
+{{- end }}

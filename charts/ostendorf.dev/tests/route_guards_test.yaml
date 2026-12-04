@@ -366,7 +366,7 @@ tests:
     asserts:
       - lengthEqual:
           path: spec.ingress
-          count: 1
+          count: 2
       - equal:
           path: spec.ingress[0]
           value:
@@ -402,7 +402,7 @@ tests:
     asserts:
       - lengthEqual:
           path: spec.ingress
-          count: 1
+          count: 2
       - equal:
           path: spec.ingress[0]
           value:

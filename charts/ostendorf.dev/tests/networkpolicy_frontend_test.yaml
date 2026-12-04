@@ -200,7 +200,7 @@ tests:
     asserts:
       - lengthEqual:
           path: spec.ingress
-          count: 1
+          count: 2
       - equal:
           path: spec.ingress[0]
           value:
@@ -246,21 +246,7 @@ tests:
           value: 9100
 
   # The admin port
-  - it: has no admin port rule while networkPolicy.metrics is absent
-    asserts:
-      - lengthEqual:
-          path: spec.ingress
-          count: 1
-
-  - it: admits the admin port from the metrics source when one is set
-    set:
-      frontend:
-        networkPolicy:
-          metrics:
-            from:
-              - namespaceSelector:
-                  matchLabels:
-                    kubernetes.io/metadata.name: monitoring
+  - it: admits the admin port from the namespace monitoring by default, through the scraper rule
     asserts:
       - lengthEqual:
           path: spec.ingress
@@ -276,19 +262,67 @@ tests:
               - protocol: TCP
                 port: 8081
 
-  - it: opens the admin port only while networkPolicy.metrics.from is empty
+  - it: replaces the default scraper source instead of merging into it
+    set:
+      frontend:
+        networkPolicy:
+          scraper:
+            from:
+              - podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: prometheus
+    asserts:
+      - equal:
+          path: spec.ingress[1]
+          value:
+            from:
+              - podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: prometheus
+            ports:
+              - protocol: TCP
+                port: 8081
+
+  - it: fails the render on an empty scraper source
+    set:
+      frontend:
+        networkPolicy:
+          scraper:
+            from: []
+    asserts:
+      - failedTemplate:
+          errorPattern: "networkPolicy.scraper.from must name the scraper"
+
+  - it: follows a non-default frontend.service.adminPort for the scraper rule
+    set:
+      frontend:
+        service:
+          adminPort: 9101
+    asserts:
+      - equal:
+          path: spec.ingress[1].ports[0].port
+          value: 9101
+
+  - it: renders no scraper rule, and no failure, while the policy is off
+    set:
+      frontend:
+        networkPolicy:
+          enabled: false
+          scraper:
+            from: []
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: rejects the old metrics key
     set:
       frontend:
         networkPolicy:
           metrics:
             from: []
     asserts:
-      - equal:
-          path: spec.ingress[1]
-          value:
-            ports:
-              - protocol: TCP
-                port: 8081
+      - failedTemplate:
+          errorPattern: "additional properties 'metrics' not allowed"
 
   # Extra rules
   - it: appends extraEgress as it is, after the chart's own rules
@@ -334,9 +368,9 @@ tests:
     asserts:
       - lengthEqual:
           path: spec.ingress
-          count: 2
+          count: 3
       - equal:
-          path: spec.ingress[1]
+          path: spec.ingress[2]
           value:
             from:
               - podSelector:

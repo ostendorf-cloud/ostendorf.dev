@@ -170,7 +170,9 @@ otherwise.
 The target's rule renders only while the URL is set, on the port the URL names.
 The SMTP rule renders only while smtpPort is set, to networkPolicy.smtp.to.
 The ingress rule opens the public port from networkPolicy.ingressController.from.
-The admin port gets a rule only while networkPolicy.metrics exists. Every empty
+The admin port is admitted from networkPolicy.scraper.from through the
+library's scraperRule, always while the policy is on. An empty scraper list
+fails the render, because the rule would admit every source. Every other empty
 list opens its port only, and no switch of this chart blocks a port, so no
 guardPortOnly call is needed.
 
@@ -194,10 +196,8 @@ as its top level networkPolicy.
 {{- end -}}
 {{- $from := ($np.ingressController | default dict).from -}}
 {{- $ingress := list (include "ostendorf-netpol.ingressRule" (dict "from" $from "port" $values.service.port) | fromYaml) -}}
-{{- if hasKey $np "metrics" -}}
-{{- $from := ($np.metrics | default dict).from -}}
-{{- $ingress = append $ingress (include "ostendorf-netpol.ingressRule" (dict "from" $from "port" $values.service.adminPort) | fromYaml) -}}
-{{- end -}}
+{{- $scraper := ($np.scraper | default dict).from -}}
+{{- $ingress = append $ingress (include "ostendorf-netpol.scraperRule" (dict "from" $scraper "port" $values.service.adminPort) | fromYaml) -}}
 {{- include "ostendorf-netpol.policy" (dict
   "context" (dict "Values" (dict "networkPolicy" $np))
   "name" (include (printf "ostendorf-dev.%s.fullname" $part) .root)

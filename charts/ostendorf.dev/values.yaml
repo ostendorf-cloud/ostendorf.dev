@@ -100,15 +100,18 @@ frontend:
     #           kubernetes.io/metadata.name: ingress-nginx
     ingressController:
       from: []
-    # Optional, off while the key is absent: who may reach the admin port
-    # (health, readiness, metrics), for example a Prometheus. Present, the key
-    # follows the same rule as every list here: an empty "from" admits any
-    # source. Absent, only the node's own kubelet probes reach the admin port.
-    # metrics:
-    #   from:
-    #     - namespaceSelector:
-    #         matchLabels:
-    #           kubernetes.io/metadata.name: monitoring
+    # Who may scrape the admin port (health, readiness, metrics), for example
+    # a Prometheus. Always rendered while the policy is on, through the
+    # library's scraperRule. The default is every pod of the namespace
+    # monitoring. That namespace is an unverified default: check it against the
+    # collector of the cluster. A list replaces the default as a whole. Must
+    # not be empty: an empty list fails the render, because the admin port
+    # would open to every source. The node's own kubelet probes need no rule.
+    scraper:
+      from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
     # Egress to Umami, rendered only while config.umami.url is set, on the port
     # that URL names: 443 for https, 80 for plain http, or the one it spells
     # out. A Service whose targetPort differs needs extraEgress instead. Empty
@@ -224,9 +227,12 @@ api:
     # port, the one the Ingress or HTTPRoute routes /api to.
     ingressController:
       from: []
-    # Same as frontend.networkPolicy.metrics.
-    # metrics:
-    #   from: []
+    # Same as frontend.networkPolicy.scraper.
+    scraper:
+      from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
     # Egress to cvd, rendered only while config.cvd.url is set, on the port
     # that URL names: 443 for https, 80 for plain http, or the one it spells
     # out. A Service whose targetPort differs needs extraEgress instead. Empty
@@ -272,6 +278,23 @@ api:
   nodeSelector: {}
   tolerations: []
   affinity: {}
+
+# Scraping of the admin port of both workloads. The admin port serves
+# /metrics and is never routed. The NetworkPolicy of each workload admits the
+# scraper through networkPolicy.scraper.from, see above.
+metrics:
+  # One ServiceMonitor per workload for the Prometheus Operator, each on the
+  # Service port named admin and the path /metrics. Off by default, because
+  # the ServiceMonitor CRD must exist while it is on.
+  serviceMonitor:
+    enabled: false
+    # How often Prometheus scrapes, for example 30s. Empty leaves the field
+    # out, so the scrape interval of the Prometheus applies.
+    interval: ""
+    # Extra labels on both ServiceMonitors, for example the label the
+    # Prometheus selects monitors by. They come on top of the labels of the
+    # workload.
+    labels: {}
 
 # Ingress and httpRoute below are two ways to reach this chart's own Services
 # externally, chosen by their own enabled flag. Mutually exclusive (see

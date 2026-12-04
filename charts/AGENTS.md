@@ -48,14 +48,21 @@ object name use `ostendorf-dev`: a literal dot is invalid in a `Service`'s `meta
   to the library. `helm dependency build charts/ostendorf.dev` fetches it into `charts/`,
   which is gitignored. `task` does that for every Helm target.
 - `networkPolicy.enabled` defaults to true per workload. The values follow the library's
-  contract: `dns.to`, `ingressController.from`, `metrics.from`, one `<target>.to` per target,
+  contract: `dns.to`, `ingressController.from`, `scraper.from`, one `<target>.to` per target,
   `extraIngress` and `extraEgress`. Every `to` and `from` is a raw peer list, a list replaces
-  its default as a whole, and an empty list opens the port only.
+  its default as a whole, and an empty list opens the port only. `dns.to` and `scraper.from`
+  are the exceptions: an empty list fails the render.
 - The frontend's one target is `umami`, the API's are `cvd` and `smtp`. Umami and cvd render
   only while their URL is set, on the port that URL names (`ostendorf-dev.urlPort`). The SMTP
   rule renders only while `config.smtpHost` is set, on `config.smtpPort`. Nothing else is
   allowed.
-- `metrics` is absent by default and renders no admin port rule until the key is set.
+- The admin port rule always renders while the policy is on, through the library's
+  `scraperRule`. `scraper.from` defaults to the namespace `monitoring`, an unverified default.
+  The old `metrics.from` key is gone and the schema rejects it.
+- `templates/servicemonitor.yaml` is copied from the library's reference, with a loop over the
+  two workloads: one `ServiceMonitor` each, on the Service port `admin` and the path
+  `/metrics`. It renders nothing while `metrics.serviceMonitor.enabled` is false, the default.
+  Both Services must keep naming the admin port `admin`, `tests/service_test.yaml` holds it.
 - A values override of a default list is asserted to replace it, not to merge into it.
 - `values.schema.json` rejects a key the contract does not know, so an old key fails early.
 
