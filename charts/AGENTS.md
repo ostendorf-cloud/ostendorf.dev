@@ -14,6 +14,17 @@ object name use `ostendorf-dev`: a literal dot is invalid in a `Service`'s `meta
   The paths are fixed, not values driven. An admin port is never routed.
 - Ingress and HTTPRoute are mutually exclusive. The `fail` guard sits in
   `deployment-frontend.yaml`, the one template that always renders.
+- `config.trustedProxyCidrs` is required while a route is on, and lists the controller or
+  Gateway pods, not the whole pod range. A value of only whitespace counts as empty: the
+  templates test it through `| trim`. `values.schema.json` refuses a prefix length 0
+  (`not.pattern` `/0+([^0-9]|$)`). Any non digit ends the prefix, since the site trims
+  whitespace of every kind around an entry. The cases are in
+  `tests/trusted_proxies_schema_test.yaml` and use `10.42.1.10/32` as the single pod example.
+  No case accepts a prefix length 0.
+- A route with a policy on needs `ingressController.from` on both workloads, or the render
+  fails. The source guard applies per workload and only while its `networkPolicy.enabled` is
+  true. Both guards sit in `deployment-frontend.yaml` and have their cases in
+  `tests/route_guards_test.yaml`.
 - The chart never sets `FRONTEND_DEV_API_PROXY`. `tests/no_dev_proxy_test.yaml` holds that.
 - The chart never creates a `Secret`. The API reads the contact secrets from one the operator
   made: `existingSecret.name` plus one key name per setting. Each named key is mounted as a file

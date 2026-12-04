@@ -90,7 +90,9 @@ frontend:
             matchLabels:
               k8s-app: kube-dns
     # Who may reach the http port, the one the Ingress or HTTPRoute routes to.
-    # Empty admits any source. To admit the ingress controller only, name it,
+    # Empty admits any source, and fails the render while ingress or httpRoute
+    # is enabled and this policy is on. To admit the ingress controller only,
+    # name it,
     # for example:
     #   from:
     #     - namespaceSelector:
@@ -351,10 +353,13 @@ existingSecret:
 # in a cluster.
 config:
   # TRUSTED_PROXIES, read by both images: comma separated CIDRs of the proxies
-  # in front of the service, whose X-Forwarded-For header is believed. Behind
-  # an Ingress or a Gateway set this to the proxy's address range, or page view
-  # counting sees only the proxy and counts nothing, and both access logs name
-  # the proxy. Empty trusts no header.
+  # in front of the service, whose X-Forwarded-For header is believed. Required
+  # while ingress or httpRoute is enabled: without it page view counting sees
+  # only the proxy and counts nothing, and both access logs name the proxy.
+  # List the pods of the ingress controller or Gateway, not the whole pod
+  # range. values.schema.json refuses a range with the prefix length 0, such as
+  # 0.0.0.0/0 or ::/0. Empty trusts no header, and so does a value of only
+  # whitespace.
   trustedProxyCidrs: ""
   # Server side page view counting through Umami, read by the frontend only.
   # Neither value is a secret: the URL carries no credentials and the website

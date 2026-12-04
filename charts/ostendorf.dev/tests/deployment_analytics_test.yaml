@@ -78,6 +78,27 @@ tests:
             name: TRUSTED_PROXIES
             value: 10.0.0.0/8,192.168.1.10
 
+  - it: renders no trusted proxy variable in the frontend for a value of only whitespace
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        trustedProxyCidrs: "  "
+    asserts:
+      - isNull:
+          path: spec.template.spec.containers[0].env
+
+  - it: renders no trusted proxy variable in the API for a value of only whitespace
+    template: templates/deployment-api.yaml
+    set:
+      config:
+        trustedProxyCidrs: "  "
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+          any: true
+
   - it: never takes the website id from a secret, since it is not one
     template: templates/deployment-frontend.yaml
     set:

@@ -301,7 +301,8 @@
         },
         "trustedProxyCidrs": {
           "type": "string",
-          "description": "Comma separated CIDRs of the proxies in front of the service (TRUSTED_PROXIES), read by both images. Empty trusts no X-Forwarded-For header."
+          "description": "Comma separated CIDRs or addresses of the proxies whose X-Forwarded-For header is believed (TRUSTED_PROXIES), read by both images. List the controller or Gateway pods, not the whole pod range. A range with the prefix length 0 (0.0.0.0/0 or ::/0) is refused. Required while ingress or httpRoute is enabled; enforced by a template fail guard.",
+          "not": { "pattern": "/0+([^0-9]|$)" }
         },
         "umami": {
           "type": "object",

@@ -29,6 +29,24 @@ spec:
   {{- if and .Values.ingress.enabled .Values.httpRoute.enabled }}
   {{ fail "ingress.enabled and httpRoute.enabled cannot both be true: pick one external route and turn the other off." }}
   {{- end }}
+  {{/*
+  A route needs a trusted proxy list and a named ingress controller. Both guards
+  live here for the same reason as the one above: this template always renders.
+  A missing networkPolicy.enabled counts as on, like the helper that renders the
+  policy and the library. A trusted proxy list of only whitespace counts as empty,
+  since the application trims every entry.
+  */}}
+  {{- $route := or .Values.ingress.enabled .Values.httpRoute.enabled }}
+  {{- if and $route (not (.Values.config.trustedProxyCidrs | default "" | trim)) }}
+  {{ fail "config.trustedProxyCidrs must be set when ingress.enabled or httpRoute.enabled is true: with no trusted proxy every request is attributed to its TCP peer, which behind the Ingress or Gateway is the proxy's own address. Page view counting then sees only the proxy and both access logs name it. Set it to the addresses of the ingress controller or Gateway pods, comma separated; see README.md." }}
+  {{- end }}
+  {{- range $part := list "frontend" "api" }}
+  {{- $np := (index $.Values $part).networkPolicy }}
+  {{- $ic := $np.ingressController | default dict }}
+  {{- if and $route (or (not (hasKey $np "enabled")) $np.enabled) (not $ic.from) }}
+  {{ fail (printf "%s.networkPolicy.ingressController.from needs at least one peer when %s.networkPolicy.enabled and a route are set: an empty list admits the public port from any source in the cluster. Name the ingress controller or Gateway, or turn %s.networkPolicy.enabled off." $part $part $part) }}
+  {{- end }}
+  {{- end }}
   # No replica guard: the frontend keeps no per process state that a second pod
   # could double, it serves the same pages from every pod.
   replicas: {{ .Values.frontend.replicaCount }}
@@ -77,9 +95,10 @@ spec:
               containerPort: {{ .Values.frontend.service.adminPort }}
               protocol: TCP
           {{- with .Values.config }}
-          {{- if or .trustedProxyCidrs .umami.url .umami.websiteId }}
+          {{- $proxies := .trustedProxyCidrs | default "" | trim }}
+          {{- if or $proxies .umami.url .umami.websiteId }}
           env:
-            {{- if .trustedProxyCidrs }}
+            {{- if $proxies }}
             - name: TRUSTED_PROXIES
               value: {{ .trustedProxyCidrs | quote }}
             {{- end }}
