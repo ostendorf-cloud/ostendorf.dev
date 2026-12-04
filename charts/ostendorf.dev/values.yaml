@@ -359,7 +359,7 @@ config:
   # List the pods of the ingress controller or Gateway, not the whole pod
   # range. values.schema.json refuses a range with the prefix length 0, such as
   # 0.0.0.0/0 or ::/0. Empty trusts no header, and so does a value of only
-  # whitespace.
+  # commas and whitespace.
   trustedProxyCidrs: ""
   # Server side page view counting through Umami, read by the frontend only.
   # Neither value is a secret: the URL carries no credentials and the website
