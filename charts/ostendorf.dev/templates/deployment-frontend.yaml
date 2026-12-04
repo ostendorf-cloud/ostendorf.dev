@@ -33,12 +33,13 @@ spec:
   A route needs a trusted proxy list and a named ingress controller. Both guards
   live here for the same reason as the one above: this template always renders.
   A missing networkPolicy.enabled counts as on, like the helper that renders the
-  policy and the library. A trusted proxy list of only whitespace counts as empty,
-  since the application trims every entry.
+  policy and the library. A trusted proxy list of only commas and whitespace counts
+  as empty, since the application trims every entry and drops an empty one. The
+  helper is the one test of that, shared with the TRUSTED_PROXIES variables.
   */}}
   {{- $route := or .Values.ingress.enabled .Values.httpRoute.enabled }}
-  {{- if and $route (not (.Values.config.trustedProxyCidrs | default "" | trim)) }}
-  {{ fail "config.trustedProxyCidrs must be set when ingress.enabled or httpRoute.enabled is true: with no trusted proxy every request is attributed to its TCP peer, which behind the Ingress or Gateway is the proxy's own address. Page view counting then sees only the proxy and both access logs name it. Set it to the addresses of the ingress controller or Gateway pods, comma separated; see README.md." }}
+  {{- if and $route (not (include "ostendorf-dev.trustedProxies" .)) }}
+  {{ fail "config.trustedProxyCidrs must be set when ingress.enabled or httpRoute.enabled is true: with no trusted proxy every request is attributed to its TCP peer, which behind the Ingress or Gateway is the proxy's own address. Page view counting then sees only the proxy, both access logs name it and every visitor shares one bucket in each limiter. Set it to the addresses of the ingress controller or Gateway pods, comma separated; see README.md." }}
   {{- end }}
   {{- range $part := list "frontend" "api" }}
   {{- $np := (index $.Values $part).networkPolicy }}
@@ -95,12 +96,12 @@ spec:
               containerPort: {{ .Values.frontend.service.adminPort }}
               protocol: TCP
           {{- with .Values.config }}
-          {{- $proxies := .trustedProxyCidrs | default "" | trim }}
+          {{- $proxies := include "ostendorf-dev.trustedProxies" $ }}
           {{- if or $proxies .umami.url .umami.websiteId }}
           env:
             {{- if $proxies }}
             - name: TRUSTED_PROXIES
-              value: {{ .trustedProxyCidrs | quote }}
+              value: {{ $proxies | quote }}
             {{- end }}
             {{- if .umami.url }}
             - name: UMAMI_URL

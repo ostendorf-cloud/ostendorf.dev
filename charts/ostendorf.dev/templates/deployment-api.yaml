@@ -143,9 +143,9 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             {{- end }}
-            {{- if .Values.config.trustedProxyCidrs | default "" | trim }}
+            {{- with (include "ostendorf-dev.trustedProxies" .) }}
             - name: TRUSTED_PROXIES
-              value: {{ .Values.config.trustedProxyCidrs | quote }}
+              value: {{ . | quote }}
             {{- end }}
           {{- if $secretKeys }}
           volumeMounts:

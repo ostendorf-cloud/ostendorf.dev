@@ -121,6 +121,72 @@ tests:
       - failedTemplate:
           errorPattern: config.trustedProxyCidrs must be set when ingress.enabled or httpRoute.enabled is true
 
+  # An entry is what stays between the commas. A value with no entry counts as empty, and
+  # the message names what an empty list costs: one shared bucket in each limiter.
+  - it: fails when the Ingress is enabled and config.trustedProxyCidrs is a single comma
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        trustedProxyCidrs: ","
+      ingress:
+        enabled: true
+      frontend: &from
+        networkPolicy:
+          ingressController:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: ingress-nginx
+      api: *from
+    asserts:
+      - failedTemplate:
+          errorPattern: config.trustedProxyCidrs must be set when ingress.enabled or httpRoute.enabled is true
+      - failedTemplate:
+          errorPattern: every visitor shares one bucket in each limiter
+
+  - it: fails when the Ingress is enabled and config.trustedProxyCidrs is a comma between spaces
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        trustedProxyCidrs: " , "
+      ingress:
+        enabled: true
+      frontend: &from
+        networkPolicy:
+          ingressController:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: ingress-nginx
+      api: *from
+    asserts:
+      - failedTemplate:
+          errorPattern: config.trustedProxyCidrs must be set when ingress.enabled or httpRoute.enabled is true
+
+  - it: fails when the HTTPRoute is enabled and config.trustedProxyCidrs is two commas
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        trustedProxyCidrs: ",,"
+      httpRoute:
+        enabled: true
+        hostnames:
+          - ostendorf.dev
+        parentRefs:
+          name: shared-gateway
+          namespace: gateway-system
+      frontend: &from
+        networkPolicy:
+          ingressController:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: gateway-system
+      api: *from
+    asserts:
+      - failedTemplate:
+          errorPattern: config.trustedProxyCidrs must be set when ingress.enabled or httpRoute.enabled is true
+
   - it: renders behind the Ingress with one trusted CIDR and a source on both workloads
     template: templates/deployment-frontend.yaml
     set:
