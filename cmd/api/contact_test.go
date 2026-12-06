@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -17,6 +18,7 @@ import (
 	"github.com/ostendorf-cloud/govue/api"
 	"github.com/ostendorf-cloud/govue/contact"
 	"github.com/ostendorf-cloud/govue/mail"
+	"github.com/ostendorf-cloud/govue/metrics"
 	"github.com/ostendorf-cloud/govue/pow"
 
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/apiconfig"
@@ -563,6 +565,12 @@ func TestContactSMTPHostAndKeyConfigureTheForm(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("challenge status = %d, want %d, body = %s", rec.Code, http.StatusOK, rec.Body)
 	}
+	// The SMTP sender is wrapped too: its three series exist at zero.
+	for _, result := range []string{metrics.MailOK, metrics.MailError, metrics.MailRefused} {
+		if got := mailCount(t, a, result); got != "0" {
+			t.Errorf("mail_messages_total{result=%q} = %q, want 0", result, got)
+		}
+	}
 }
 
 func TestContactRejectsAConfigWithoutContactSettings(t *testing.T) {
@@ -694,6 +702,90 @@ func TestContactFailedDeliveryAnswersSendFailed(t *testing.T) {
 	}
 	if strings.Contains(rec.Body.String(), "connection refused") {
 		t.Errorf("body = %s, want the send error kept out of the answer", rec.Body)
+	}
+}
+
+// mailCount scrapes the admin listener and returns the value of one
+// mail_messages_total series, or "" when the series is absent.
+func mailCount(t *testing.T, a *app, result string) string {
+	t.Helper()
+	rec := get(t, a.admin, http.MethodGet, "/metrics")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET /metrics = %d, want 200", rec.Code)
+	}
+	prefix := `mail_messages_total{result="` + result + `"} `
+	for line := range strings.Lines(rec.Body.String()) {
+		if value, ok := strings.CutPrefix(line, prefix); ok {
+			return strings.TrimSpace(value)
+		}
+	}
+	return ""
+}
+
+// TestContactCountsEveryMailByResult proves the metric through the real
+// chain: each send moves exactly its own series, and nothing else.
+func TestContactCountsEveryMailByResult(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name       string
+		sendErr    error
+		wantResult string
+		wantStatus int
+	}{
+		{name: "accepted", wantResult: metrics.MailOK, wantStatus: http.StatusOK},
+		{name: "server failure", sendErr: errors.New("connection refused"), wantResult: metrics.MailError, wantStatus: http.StatusServiceUnavailable},
+		{name: "refused by the builder", sendErr: fmt.Errorf("subject: %w", mail.ErrInvalid), wantResult: metrics.MailRefused, wantStatus: http.StatusServiceUnavailable},
+	}
+	for i, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			a, sender, clock := contactApp(t, nil)
+			sender.err = tc.sendErr
+			addr := fmt.Sprintf("198.51.100.%d:1234", 100+i)
+
+			// A fresh app has a fresh registry: all three series start at 0.
+			for _, result := range []string{metrics.MailOK, metrics.MailError, metrics.MailRefused} {
+				if got := mailCount(t, a, result); got != "0" {
+					t.Fatalf("before the send: mail_messages_total{result=%q} = %q, want 0", result, got)
+				}
+			}
+
+			sol, _ := fetchChallenge(t, a, addr)
+			clock.Advance(5 * time.Second)
+			rec := postContact(t, a, addr, submission(t, &sol), nil)
+			if rec.Code != tc.wantStatus {
+				t.Fatalf("submit status = %d, want %d, body = %s", rec.Code, tc.wantStatus, rec.Body)
+			}
+
+			for _, result := range []string{metrics.MailOK, metrics.MailError, metrics.MailRefused} {
+				want := "0"
+				if result == tc.wantResult {
+					want = "1"
+				}
+				if got := mailCount(t, a, result); got != want {
+					t.Errorf("mail_messages_total{result=%q} = %q, want %q", result, got, want)
+				}
+			}
+		})
+	}
+}
+
+// TestContactWithoutASenderRegistersNoMailMetric proves a missing mail server
+// stays visible to govue: the sender is not wrapped, so the routes answer 503
+// not_configured and no mail series exists.
+func TestContactWithoutASenderRegistersNoMailMetric(t *testing.T) {
+	t.Parallel()
+
+	a, _ := newTestApp(t, contactConfig(t, map[string]string{"CHALLENGE_KEY": testChallengeKey}))
+
+	post := postContact(t, a, "198.51.100.30:1234", submission(t, nil), nil)
+	if code := errorCode(t, post.Body.Bytes()); code != contact.CodeNotConfigured {
+		t.Errorf("submit code = %q, want %q", code, contact.CodeNotConfigured)
+	}
+	if got := mailCount(t, a, metrics.MailOK); got != "" {
+		t.Errorf("mail_messages_total{result=%q} = %q, want no series", metrics.MailOK, got)
 	}
 }
 

@@ -7,9 +7,12 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/prometheus/client_golang/prometheus"
+
 	"github.com/ostendorf-cloud/govue/clientip"
 	"github.com/ostendorf-cloud/govue/contact"
 	"github.com/ostendorf-cloud/govue/mail"
+	"github.com/ostendorf-cloud/govue/metrics"
 	"github.com/ostendorf-cloud/govue/middleware"
 	"github.com/ostendorf-cloud/govue/pow"
 	"github.com/ostendorf-cloud/govue/ratelimit"
@@ -46,8 +49,9 @@ type contactOptions struct {
 
 // contactHandlers builds govue's contact handlers from cfg. A missing key or a
 // missing SMTP host is no error: both routes then answer 503 not_configured
-// and the API still starts. A sender in opts replaces the SMTP sender.
-func contactHandlers(cfg apiconfig.Config, logger *slog.Logger, resolver *clientip.Resolver, opts contactOptions) (*contact.Handler, error) {
+// and the API still starts. A sender in opts replaces the SMTP sender. The
+// sender, whichever it is, counts its mail in mail_messages_total in registry.
+func contactHandlers(cfg apiconfig.Config, logger *slog.Logger, resolver *clientip.Resolver, registry prometheus.Registerer, opts contactOptions) (*contact.Handler, error) {
 	if cfg.SiteURL == nil || cfg.Contact.To == nil || cfg.Contact.From == nil {
 		return nil, errContactSettings
 	}
@@ -79,6 +83,11 @@ func contactHandlers(cfg apiconfig.Config, logger *slog.Logger, resolver *client
 			return nil, fmt.Errorf("contact smtp: %w", err)
 		}
 		sender = smtp
+	}
+	// Wrapped once, and only a real sender: wrapping nil would hide the
+	// missing mail server from govue behind a non nil interface.
+	if sender != nil {
+		sender = metrics.WrapSender(registry, sender)
 	}
 
 	handlers, err := contact.New(contact.Config{

@@ -66,7 +66,7 @@ func newApp(cfg apiconfig.Config, logger *slog.Logger, docs documentSource, opts
 	mux := http.NewServeMux()
 	mux.Handle("/", api.NotFoundHandler())
 	registerCV(mux, docs)
-	handlers, err := contactHandlers(cfg, logger, resolver, contactOpts)
+	handlers, err := contactHandlers(cfg, logger, resolver, registry, contactOpts)
 	if err != nil {
 		return nil, err
 	}
