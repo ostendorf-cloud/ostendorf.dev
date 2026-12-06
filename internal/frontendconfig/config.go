@@ -1,7 +1,9 @@
 // Package frontendconfig loads and validates the frontend image's
 // configuration from the environment, once, in cmd/frontend's main. Every
 // problem is collected and returned together. The frontend holds no secret:
-// no variable here has a _FILE twin, and none is a key or a password.
+// no variable here has a _FILE twin, and none is a key or a password. The
+// OPERATOR_ variables are public imprint data, required and checked by
+// govue's operator package.
 package frontendconfig
 
 import (
@@ -17,6 +19,7 @@ import (
 	"github.com/ostendorf-cloud/govue/clientip"
 	"github.com/ostendorf-cloud/govue/envconf"
 	"github.com/ostendorf-cloud/govue/logging"
+	"github.com/ostendorf-cloud/govue/operator"
 )
 
 // Defaults applied to a field left unset in the environment, the same as
@@ -71,6 +74,12 @@ type Config struct {
 	// DevAPIProxy is FRONTEND_DEV_API_PROXY, empty in production. Only a
 	// development stack sets it; see EnvDevAPIProxy.
 	DevAPIProxy string
+
+	// Operator is the person the imprint and the privacy text name, read from
+	// the OPERATOR_ variables. No operator fact lives in the repository, so
+	// a missing or placeholder value refuses the start. The type prints as a
+	// fixed text, so a stray log of the Config shows no value.
+	Operator operator.Operator
 }
 
 // Development reports whether the development switch is set. It is true
@@ -114,6 +123,11 @@ func Load(getenv func(string) string) (Config, error) {
 
 	// LoadConfig reports every problem with the UMAMI_ variables at once.
 	cfg.Umami, err = analytics.LoadConfig(getenv)
+	fail(err)
+
+	// Load reports every refused OPERATOR_ variable at once, by name and
+	// never by value.
+	cfg.Operator, err = operator.Load(getenv)
 	fail(err)
 
 	if err := errors.Join(append(problems, loader.Err())...); err != nil {

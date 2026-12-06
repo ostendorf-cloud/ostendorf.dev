@@ -1,15 +1,35 @@
 package frontendconfig
 
 import (
+	"errors"
 	"log/slog"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/ostendorf-cloud/govue/operator"
 )
 
-// env builds a getenv function over a fixed map. A key absent from the map
-// behaves like an unset variable.
+// fixtureOperator is a valid operator of invented values on the reserved
+// example.test domain. It never names a real person.
+var fixtureOperator = map[string]string{
+	"OPERATOR_NAME":        "Erika Example",
+	"OPERATOR_STREET":      "1 Example Street",
+	"OPERATOR_POSTAL_CODE": "00000",
+	"OPERATOR_CITY":        "Exampletown",
+	"OPERATOR_EMAIL":       "operator@example.test",
+}
+
+// env builds a getenv function over a fixed map, on top of the fixture
+// operator, which Load requires. A key absent from both behaves like an unset
+// variable. A value in the map wins over the fixture.
 func env(values map[string]string) func(string) string {
-	return func(key string) string { return values[key] }
+	return func(key string) string {
+		if v, ok := values[key]; ok {
+			return v
+		}
+		return fixtureOperator[key]
+	}
 }
 
 func TestLoadAppliesDefaults(t *testing.T) {
@@ -148,6 +168,88 @@ func TestLoadRejectsInvalidValues(t *testing.T) {
 	}
 }
 
+// TestLoadReadsTheOperatorFromTheEnvironment proves the five required
+// variables and the optional ones reach Config.Operator.
+func TestLoadReadsTheOperatorFromTheEnvironment(t *testing.T) {
+	t.Parallel()
+
+	cfg, err := Load(env(map[string]string{
+		"OPERATOR_COUNTRY": "Exampleland",
+		"OPERATOR_PHONE":   "+00 000 0000000",
+		"OPERATOR_VAT_ID":  "XX000000000",
+	}))
+	if err != nil {
+		t.Fatalf("Load() error = %v, want nil", err)
+	}
+	want := operator.Operator{
+		Name: "Erika Example", Street: "1 Example Street", PostalCode: "00000", City: "Exampletown",
+		Email: "operator@example.test", Country: "Exampleland", Phone: "+00 000 0000000", VATID: "XX000000000",
+	}
+	if cfg.Operator != want {
+		t.Error("Operator is not the operator of the environment")
+	}
+}
+
+// TestLoadRefusesAMissingOrPlaceholderOperator proves the start fails, and
+// that the error names the variable and never the value.
+func TestLoadRefusesAMissingOrPlaceholderOperator(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		env      map[string]string
+		variable string
+		want     error
+	}{
+		{"name missing", map[string]string{"OPERATOR_NAME": ""}, operator.EnvName, operator.ErrRequired},
+		{"street missing", map[string]string{"OPERATOR_STREET": ""}, operator.EnvStreet, operator.ErrRequired},
+		{"postal code missing", map[string]string{"OPERATOR_POSTAL_CODE": ""}, operator.EnvPostalCode, operator.ErrRequired},
+		{"city missing", map[string]string{"OPERATOR_CITY": ""}, operator.EnvCity, operator.ErrRequired},
+		{"email missing", map[string]string{"OPERATOR_EMAIL": ""}, operator.EnvEmail, operator.ErrRequired},
+		{"name is a bracket placeholder", map[string]string{"OPERATOR_NAME": "[Your name]"}, operator.EnvName, operator.ErrPlaceholder},
+		{"street is TODO", map[string]string{"OPERATOR_STREET": "TODO"}, operator.EnvStreet, operator.ErrPlaceholder},
+		{"email is not an address", map[string]string{"OPERATOR_EMAIL": "no-address"}, operator.EnvEmail, operator.ErrInvalidEmail},
+		{"optional phone is a placeholder", map[string]string{"OPERATOR_PHONE": "changeme"}, operator.EnvPhone, operator.ErrPlaceholder},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			_, err := Load(env(tc.env))
+			if !errors.Is(err, tc.want) {
+				t.Fatalf("Load() error = %v, want %v", err, tc.want)
+			}
+			var fe *operator.FieldError
+			if !errors.As(err, &fe) || fe.Variable != tc.variable {
+				t.Errorf("Load() error names %+v, want the variable %s", fe, tc.variable)
+			}
+			for _, value := range tc.env {
+				if value != "" && strings.Contains(err.Error(), value) {
+					t.Errorf("Load() error quotes the value %q", value)
+				}
+			}
+		})
+	}
+}
+
+// TestLoadRefusesAnEmptyEnvironmentOperator proves a deployment that sets no
+// OPERATOR_ variable at all does not start, and learns every missing one.
+func TestLoadRefusesAnEmptyEnvironmentOperator(t *testing.T) {
+	t.Parallel()
+
+	_, err := Load(func(string) string { return "" })
+	if !errors.Is(err, operator.ErrRequired) {
+		t.Fatalf("Load() error = %v, want operator.ErrRequired", err)
+	}
+	for _, variable := range []string{
+		operator.EnvName, operator.EnvStreet, operator.EnvPostalCode, operator.EnvCity, operator.EnvEmail,
+	} {
+		if !strings.Contains(err.Error(), variable) {
+			t.Errorf("Load() error = %v, want it to name %s", err, variable)
+		}
+	}
+}
+
 // TestLoadAggregatesEveryProblem proves one start reports all mistakes.
 func TestLoadAggregatesEveryProblem(t *testing.T) {
 	t.Parallel()
@@ -159,5 +261,20 @@ func TestLoadAggregatesEveryProblem(t *testing.T) {
 	joined, ok := err.(interface{ Unwrap() []error })
 	if !ok || len(joined.Unwrap()) != 2 {
 		t.Errorf("Load() error = %v, want two joined problems", err)
+	}
+}
+
+// TestLoadReportsTheOperatorWithTheOtherProblems proves a refused operator
+// is one more problem of the same start, not a reason to hide the rest.
+func TestLoadReportsTheOperatorWithTheOtherProblems(t *testing.T) {
+	t.Parallel()
+
+	_, err := Load(env(map[string]string{"LOG_LEVEL": "verbose", "OPERATOR_NAME": ""}))
+	joined, ok := err.(interface{ Unwrap() []error })
+	if !ok || len(joined.Unwrap()) != 2 {
+		t.Fatalf("Load() error = %v, want two joined problems", err)
+	}
+	if !errors.Is(err, operator.ErrRequired) {
+		t.Errorf("Load() error = %v, want operator.ErrRequired among them", err)
 	}
 }

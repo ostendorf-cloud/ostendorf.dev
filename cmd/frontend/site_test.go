@@ -35,8 +35,32 @@ func build(t *testing.T) fs.FS {
 	return b
 }
 
+// fixtureOperator is the operator every test server runs as: invented
+// values on the reserved example.test domain, never a real person. A test
+// that needs another operator passes the variables in env.
+var fixtureOperator = map[string]string{
+	"OPERATOR_NAME":        "Erika Example",
+	"OPERATOR_STREET":      "1 Example Street",
+	"OPERATOR_POSTAL_CODE": "00000",
+	"OPERATOR_CITY":        "Exampletown",
+	"OPERATOR_EMAIL":       "operator@example.test",
+}
+
+// withOperator is env with the fixture operator under it.
+func withOperator(env map[string]string) map[string]string {
+	merged := map[string]string{}
+	for k, v := range fixtureOperator {
+		merged[k] = v
+	}
+	for k, v := range env {
+		merged[k] = v
+	}
+	return merged
+}
+
 func loadConfig(t *testing.T, env map[string]string) frontendconfig.Config {
 	t.Helper()
+	env = withOperator(env)
 	cfg, err := frontendconfig.Load(func(k string) string { return env[k] })
 	if err != nil {
 		t.Fatalf("frontendconfig.Load() error = %v", err)
@@ -312,7 +336,7 @@ func TestRateLimitAnswersAPageInTheVisitorsLanguage(t *testing.T) {
 			if want := `lang="` + tc.wantLang + `"`; !strings.Contains(rec.Body.String(), want) {
 				t.Errorf("body = %q, want %s", rec.Body.String(), want)
 			}
-			if !strings.Contains(rec.Body.String(), tooMany[tc.wantLang]) {
+			if !strings.Contains(rec.Body.String(), tooManyText(tc.wantLang, fixtureOperator["OPERATOR_EMAIL"])) {
 				t.Errorf("body = %q, want the %s text", rec.Body.String(), tc.wantLang)
 			}
 		})

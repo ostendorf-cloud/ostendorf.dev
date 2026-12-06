@@ -1,4 +1,6 @@
 suite: a route needs a trusted proxy list and an ingress controller source
+values:
+  - fixtures/operator.yaml
 # Every guard lives in templates/deployment-frontend.yaml, which always renders. helm lint
 # cannot see a fail, so each guard has a case here that asserts its message. The two
 # NetworkPolicy templates are listed to assert what a route admits on the public port.

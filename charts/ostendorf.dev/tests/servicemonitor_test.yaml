@@ -1,4 +1,6 @@
 suite: ServiceMonitor
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/servicemonitor.yaml
 # One ServiceMonitor per workload, for the Service port admin and the path /metrics. Copied from

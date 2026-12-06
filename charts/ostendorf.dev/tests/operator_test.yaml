@@ -1,0 +1,290 @@
+suite: operator facts
+# The imprint and the privacy page name the operator. The values come from the deployment, the
+# chart ships none, and a template guard fails the render while a required one is empty or blank.
+# helm lint cannot see that fail, so every required key has a failedTemplate case for each form.
+templates:
+  - templates/deployment-frontend.yaml
+values:
+  - fixtures/operator.yaml
+tests:
+  - it: wires the five required values and leaves the optional ones out
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.containers[0].env
+          count: 5
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_NAME
+            value: Fixture Operator GmbH
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_STREET
+            value: Fixture Street 1
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_POSTAL_CODE
+            value: "12345"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_CITY
+            value: Fixtureville
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_EMAIL
+            value: operator@fixture.test
+
+  - it: wires each optional value that is set
+    set:
+      operator:
+        country: Fixtureland
+        phone: "+00 123 456789"
+        representative: Fixture Representative
+        register: Fixture Register 1
+        vatId: XX123456789
+        contentResponsible: Fixture Editor
+        dataProtection: privacy@fixture.test
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.containers[0].env
+          count: 12
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_COUNTRY
+            value: Fixtureland
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_PHONE
+            value: "+00 123 456789"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_REPRESENTATIVE
+            value: Fixture Representative
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_REGISTER
+            value: Fixture Register 1
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_VAT_ID
+            value: XX123456789
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_CONTENT_RESPONSIBLE
+            value: Fixture Editor
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_DATA_PROTECTION
+            value: privacy@fixture.test
+
+  - it: renders no variable for a blank optional value
+    set:
+      operator:
+        phone: "   "
+        vatId: "   "
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.containers[0].env
+          count: 5
+
+  - it: renders a value without the spaces around it, which the frontend would refuse
+    set:
+      operator:
+        name: "  Fixture Operator GmbH  "
+        phone: " +00 123 456789 "
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_NAME
+            value: Fixture Operator GmbH
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPERATOR_PHONE
+            value: "+00 123 456789"
+
+  - it: fails the render and names every empty required value
+    set:
+      operator:
+        name: ""
+        email: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.name, operator.email must be set: the imprint and the privacy page name the
+            operator, and the frontend refuses to start without these values. They are the
+            operator's own facts, so the chart ships no default.
+
+  - it: fails the render for a blank required value and names every key
+    set:
+      operator:
+        name: "  "
+        street: "  "
+        postalCode: "  "
+        city: "  "
+        email: "  "
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.name, operator.street, operator.postalCode, operator.city, operator.email
+            must be set: the imprint and the privacy page name the operator, and the frontend
+            refuses to start without these values. They are the operator's own facts, so the
+            chart ships no default.
+
+  - it: fails the render for an empty name alone
+    set:
+      operator:
+        name: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.name must be set: the imprint and the privacy page name the operator, and
+            the frontend refuses to start without these values. They are the operator's own
+            facts, so the chart ships no default.
+
+  - it: fails the render for a blank name alone
+    set:
+      operator:
+        name: "  "
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.name must be set: the imprint and the privacy page name the operator, and
+            the frontend refuses to start without these values. They are the operator's own
+            facts, so the chart ships no default.
+
+  - it: fails the render for an empty street alone
+    set:
+      operator:
+        street: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.street must be set: the imprint and the privacy page name the operator, and
+            the frontend refuses to start without these values. They are the operator's own
+            facts, so the chart ships no default.
+
+  - it: fails the render for a blank street alone
+    set:
+      operator:
+        street: "  "
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.street must be set: the imprint and the privacy page name the operator, and
+            the frontend refuses to start without these values. They are the operator's own
+            facts, so the chart ships no default.
+
+  - it: fails the render for an empty postal code alone
+    set:
+      operator:
+        postalCode: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.postalCode must be set: the imprint and the privacy page name the operator,
+            and the frontend refuses to start without these values. They are the operator's own
+            facts, so the chart ships no default.
+
+  - it: fails the render for a blank postal code alone
+    set:
+      operator:
+        postalCode: "  "
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.postalCode must be set: the imprint and the privacy page name the operator,
+            and the frontend refuses to start without these values. They are the operator's own
+            facts, so the chart ships no default.
+
+  - it: fails the render for an empty city alone
+    set:
+      operator:
+        city: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.city must be set: the imprint and the privacy page name the operator, and
+            the frontend refuses to start without these values. They are the operator's own
+            facts, so the chart ships no default.
+
+  - it: fails the render for a blank city alone
+    set:
+      operator:
+        city: "  "
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.city must be set: the imprint and the privacy page name the operator, and
+            the frontend refuses to start without these values. They are the operator's own
+            facts, so the chart ships no default.
+
+  - it: fails the render for an empty email alone
+    set:
+      operator:
+        email: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.email must be set: the imprint and the privacy page name the operator, and
+            the frontend refuses to start without these values. They are the operator's own
+            facts, so the chart ships no default.
+
+  - it: fails the render for a blank email alone
+    set:
+      operator:
+        email: "  "
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.email must be set: the imprint and the privacy page name the operator, and
+            the frontend refuses to start without these values. They are the operator's own
+            facts, so the chart ships no default.
+
+  - it: fails the render when a required key is removed, since the chart ships no default
+    set:
+      operator:
+        city: null
+    asserts:
+      - failedTemplate: {}
+
+  - it: fails schema validation for a value above 300 characters
+    set:
+      operator:
+        # 310 characters, written as continued lines to stay within the line limit.
+        name: "0123456789012345678901234567890123456789012345678901234567890123456789\
+          0123456789012345678901234567890123456789012345678901234567890123456789\
+          0123456789012345678901234567890123456789012345678901234567890123456789\
+          0123456789012345678901234567890123456789012345678901234567890123456789\
+          0123456789012345678901234567890123456789"
+    asserts:
+      - failedTemplate:
+          errorPattern: "at '/operator/name'"
+
+  - it: fails schema validation for a value with a control character
+    set:
+      operator:
+        phone: "+00 123\t456789"
+    asserts:
+      - failedTemplate:
+          errorPattern: "at '/operator/phone'"
+
+  - it: fails schema validation for a key the chart does not know
+    set:
+      operator:
+        website: https://example.test
+    asserts:
+      - failedTemplate:
+          errorPattern: "at '/operator'"

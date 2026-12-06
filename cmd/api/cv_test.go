@@ -399,7 +399,7 @@ func TestCVRouteServesTheStaleCopyWhenCVDFails(t *testing.T) {
 func appFromEnv(t *testing.T, env map[string]string, httpClient *http.Client) *app {
 	t.Helper()
 
-	cfg, err := apiconfig.Load(func(key string) string { return env[key] })
+	cfg, err := loadEnv(env)
 	if err != nil {
 		t.Fatalf("apiconfig.Load() error = %v, want the API to start", err)
 	}

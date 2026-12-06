@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import { createSiteI18n } from '../lib/language'
+import { operatorKey } from '../legal/operator'
+import { fixtureOperator } from '../legal/operator.fixture'
 import HomeView from './HomeView.vue'
 
 describe('HomeView', () => {
@@ -25,8 +27,13 @@ describe('HomeView', () => {
     expect(container.textContent).not.toMatch(/on their way|in the meantime/)
   })
 
-  it('carries the real profile and contact links from the predecessor site', () => {
-    render(HomeView, { global: { plugins: [createSiteI18n('en')] } })
+  it('carries the profile links and the email of the operator from the deployment', () => {
+    render(HomeView, {
+      global: {
+        plugins: [createSiteI18n('en')],
+        provide: { [operatorKey as symbol]: fixtureOperator },
+      },
+    })
 
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',
@@ -38,7 +45,15 @@ describe('HomeView', () => {
     )
     expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute(
       'href',
-      'mailto:simon@ostendorf.dev',
+      `mailto:${fixtureOperator.email}`,
     )
+    expect(screen.getByText(`— ${fixtureOperator.email}`)).toBeVisible()
+  })
+
+  it('leaves the email out without an operator, the prerender included', () => {
+    render(HomeView, { global: { plugins: [createSiteI18n('en')] } })
+
+    expect(screen.getByRole('link', { name: 'GitHub' })).toBeVisible()
+    expect(screen.queryByRole('link', { name: 'Email' })).toBeNull()
   })
 })

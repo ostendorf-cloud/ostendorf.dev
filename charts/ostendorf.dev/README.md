@@ -26,11 +26,15 @@ so both share one origin and the browser needs no CORS.
 
 ```sh
 helm dependency build charts/ostendorf.dev
-helm install ostendorf-dev charts/ostendorf.dev
+helm install ostendorf-dev charts/ostendorf.dev --values my-values.yaml
 ```
 
 The first command fetches the `ostendorf-netpol` library chart. The published chart below
 already contains it.
+
+The chart installs only with values of your own. `my-values.yaml` must set the five required
+`operator.*` values and `config.contactTo`, and the chart ships no default for any of them. See
+"The operator and the contact recipient" below.
 
 `config.cvd.url` is optional. Without it the site installs and runs, and the API's cv route
 answers `503`. To read the cv data from a `cvd`, add `--set config.cvd.url=<base URL of cvd>`.
@@ -236,7 +240,9 @@ shape. The ones most deployments touch:
 | `config.cvd.timeout` | `CVD_TIMEOUT` of the API: Go duration bounding one call to `cvd`, 1s to 30s. Empty keeps the application default. Rendered only with `config.cvd.url`. | `""` (5s) |
 | `config.trustedProxyCidrs` | `TRUSTED_PROXIES` of both workloads: addresses or CIDRs of the `Ingress` controller or `Gateway` pods, not the whole pod range. Required with a route, and a value of only commas and whitespace counts as empty. Without it every request comes from the proxy and nothing is counted. The API's per client limits then share one bucket for the whole site, so the contact form accepts 5 submissions per 10 minutes in total. A range with the prefix length 0 is refused. See "Trusted proxies". | `""` |
 | `config.siteUrl` | `SITE_URL` of the API: public origin of the site. Its host is the audience of a proof of work challenge. Always rendered. | `https://ostendorf.dev` |
-| `config.contactTo` | `CONTACT_TO` of the API: the recipient of every contact mail. | `simon@ostendorf.dev` |
+| `config.contactTo` | `CONTACT_TO` of the API: the recipient of every contact mail. Required, no default. A value that is empty or only whitespace fails the render naming `config.contactTo`. | `""` |
+| `operator.name`, `operator.street`, `operator.postalCode`, `operator.city`, `operator.email` | `OPERATOR_NAME`, `OPERATOR_STREET`, `OPERATOR_POSTAL_CODE`, `OPERATOR_CITY` and `OPERATOR_EMAIL` of the frontend: the operator named in the imprint and the privacy page. Required, no default. A value that is empty or only whitespace fails the render naming its key. Quote the postal code, so YAML keeps it a string. | `""` |
+| `operator.country`, `operator.phone`, `operator.representative`, `operator.register`, `operator.vatId`, `operator.contentResponsible`, `operator.dataProtection` | `OPERATOR_COUNTRY`, `OPERATOR_PHONE`, `OPERATOR_REPRESENTATIVE`, `OPERATOR_REGISTER`, `OPERATOR_VAT_ID`, `OPERATOR_CONTENT_RESPONSIBLE` and `OPERATOR_DATA_PROTECTION` of the frontend. Optional. An empty or blank value renders no variable and leaves its line out of the pages. | `""` |
 | `config.contactFrom` | `CONTACT_FROM` of the API: the sender of every contact mail. | `ostendorf.dev <no-reply@ostendorf.cloud>` |
 | `config.smtpHost` | `SMTP_HOST` of the API: the mail server. Empty renders no SMTP variable and no SMTP egress rule. | `""` |
 | `config.smtpPort` | `SMTP_PORT` of the API and the port of its egress rule. `587` is STARTTLS, `465` is implicit TLS. Rendered only with `config.smtpHost`. | `587` |
@@ -245,6 +251,41 @@ shape. The ones most deployments touch:
 | `existingSecret.challengeKeyKey` | Key holding `CHALLENGE_KEY`, hex, at least 32 bytes. Mounted as a file. | `""` |
 | `existingSecret.challengeKeyPreviousKey` | Key holding `CHALLENGE_KEY_PREVIOUS`, the key a rotation replaces. Needs `challengeKeyKey`. | `""` |
 | `existingSecret.smtpUsernameKey`, `existingSecret.smtpPasswordKey` | Keys holding `SMTP_USERNAME` and `SMTP_PASSWORD`. Set both or neither. | `""` |
+
+### The operator and the contact recipient
+
+The imprint and the privacy page name the operator, and the contact form mails the operator.
+These are facts of the deployment, so neither the images nor the chart hold one.
+
+```yaml
+operator:
+  name: Example Operator GmbH
+  street: Example Street 1
+  postalCode: "12345"
+  city: Example City
+  email: operator@example.test
+config:
+  contactTo: inbox@example.test
+```
+
+- The frontend reads the `operator.*` values as `OPERATOR_*` variables through govue's
+  `operator` package and writes them into every page at start. The prerendered files hold a
+  placeholder, never a fact. The API does not read them.
+- The render fails while a required value is empty or only whitespace. The message names every
+  missing key, for example `operator.name, operator.email must be set`.
+- The same holds for `config.contactTo`. The message names `config.contactTo`.
+- The schema marks the five operator values and `config.contactTo` as required. It sets no
+  `minLength`, because the default is the empty string and a minimum would reject the chart's
+  own defaults. The template guard catches the empty and the blank value instead.
+- A value above 300 characters or with a control character fails schema validation. The
+  frontend also refuses to start on a placeholder such as `[Name]` or `TODO`, a value with
+  spaces around it, or an email that is not an address. The pod then fails to start and logs
+  the variable at fault, never its value.
+- `helm lint` cannot see the guard, since it logs a `fail` and exits zero. Lint and render with
+  a values file: `charts/ostendorf.dev/tests/fixtures/operator.yaml` holds made up values on the
+  reserved domain `example.test` for this. Use a file, not `--set`, because `--set` turns a
+  postal code such as `12345` into a number.
+- None of these values is a secret. The site publishes them.
 
 ### Page view counting notes
 
@@ -305,6 +346,10 @@ shape. The ones most deployments touch:
 
 ## Upgrading
 
+The five required `operator.*` values and `config.contactTo` have no default. An install or an
+upgrade without them fails the render. `config.contactTo` used to default to the owner's own
+address, and that default is gone.
+
 The values layout changed from one flat workload to a `frontend` and an `api` block, and the
 single image `ghcr.io/ostendorf-cloud/ostendorf.dev` is gone. A values file written for the
 single workload must move `image`, `replicaCount`, `service`, `resources` and the probes under
@@ -350,10 +395,13 @@ This chart is verified with:
   `failedTemplate` suites cover every render-time guard.
 
 `task lint:helm` and `task validate:kubeconform` hold the must-succeed `--set` combinations;
-`task test:helm` runs `helm-unittest` separately. Each has its own job in CI.
+`task test:helm` runs `helm-unittest` separately. Each has its own job in CI. Every call also
+reads `tests/fixtures/operator.yaml`, since the chart renders only with an operator and a
+contact recipient.
 
 `task test:chart-install` builds both images, loads them into a kind cluster and runs
-`helm install --wait` with the default values and with `cvd` and Umami configured. It checks
+`helm install --wait` with the fixture values, once with the other defaults and once with `cvd`
+and Umami configured. It checks
 per workload that the pod runs under its policy, that the policy selects it, that it governs
 egress and ingress and that DNS is its first egress rule. It runs as the `chart-install` job in
 CI and needs a container engine, so `task check` leaves it out. A CNI that does not enforce

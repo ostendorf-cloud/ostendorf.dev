@@ -2,9 +2,15 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "ostendorf-dev",
   "type": "object",
-  "required": ["frontend", "api"],
+  "required": ["frontend", "api", "operator"],
   "definitions": {
     "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "operatorValue": {
+      "type": "string",
+      "description": "One fact of the operator. Empty is unset. A value has at most 300 characters and no control character, the same rules the frontend applies.",
+      "maxLength": 300,
+      "pattern": "^[^\\p{Cc}]*$"
+    },
     "peers": {
       "type": "array",
       "description": "NetworkPolicy peers. An empty peer would match every destination, so each needs a selector or an ipBlock.",
@@ -281,8 +287,29 @@
       },
       "additionalProperties": false
     },
+    "operator": {
+      "type": "object",
+      "description": "The operator the imprint and the privacy text name, read by the frontend as OPERATOR_* variables. name, street, postalCode, city and email are required: a template fail guard rejects an empty or blank one, not minLength, so a values file that only overrides parts stays valid. The frontend validates every value again and refuses a placeholder. None is a secret.",
+      "required": ["name", "street", "postalCode", "city", "email"],
+      "properties": {
+        "name": { "$ref": "#/definitions/operatorValue" },
+        "street": { "$ref": "#/definitions/operatorValue" },
+        "postalCode": { "$ref": "#/definitions/operatorValue" },
+        "city": { "$ref": "#/definitions/operatorValue" },
+        "email": { "$ref": "#/definitions/operatorValue" },
+        "country": { "$ref": "#/definitions/operatorValue" },
+        "phone": { "$ref": "#/definitions/operatorValue" },
+        "representative": { "$ref": "#/definitions/operatorValue" },
+        "register": { "$ref": "#/definitions/operatorValue" },
+        "vatId": { "$ref": "#/definitions/operatorValue" },
+        "contentResponsible": { "$ref": "#/definitions/operatorValue" },
+        "dataProtection": { "$ref": "#/definitions/operatorValue" }
+      },
+      "additionalProperties": false
+    },
     "config": {
       "type": "object",
+      "required": ["contactTo"],
       "properties": {
         "siteUrl": {
           "type": "string",
@@ -291,8 +318,7 @@
         },
         "contactTo": {
           "type": "string",
-          "minLength": 1,
-          "description": "Recipient of every contact mail (CONTACT_TO)."
+          "description": "Required. Recipient address of every contact mail (CONTACT_TO). The chart ships no default: a template fail guard rejects an empty or blank value, not minLength, so a values file that only overrides parts stays valid."
         },
         "contactFrom": {
           "type": "string",

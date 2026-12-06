@@ -1,4 +1,6 @@
 suite: ingress and httpRoute are mutually exclusive
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/deployment-frontend.yaml
 # A route needs the trusted proxy list and the ingress controller source of both

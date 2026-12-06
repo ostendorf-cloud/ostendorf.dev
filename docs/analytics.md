@@ -34,8 +34,10 @@ The statement below is the source for the privacy text, `web/src/legal/PrivacyTe
 
 ## Operator facts
 
-These are not properties of the code. The owner stated them on 2026-11-19, and the privacy text
-says them as the operator's facts:
+The operator's name, address and email are not in the repository. The frontend reads them from
+`OPERATOR_*` variables at start and injects them into every page, see `README.md`. The facts
+below are not properties of the code either. The owner stated them on 2026-11-19, and the
+privacy text says them as the operator's facts:
 
 - The site and the Umami instance run on the owner's own hardware in Germany. There is no
   hosting provider and no processor for hosting.

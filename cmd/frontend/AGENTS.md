@@ -17,6 +17,19 @@
 - `internal/embedfs` fails a missing `dist` at startup, not at the first request.
 - The frontend holds no secret: no session, no OIDC, no CSRF and no form exist yet.
 
+## Operator facts
+
+- `internal/frontendconfig` loads the operator with govue's `operator.Load`. A missing or
+  placeholder value stops the start, and the error names the variable, never its value.
+- `web/scripts/prerender.ts` writes `<meta name="operator" content="__OSTENDORF_DEV_OPERATOR__">`
+  into every page. `newServer` replaces that placeholder with the escaped JSON of the operator
+  in every HTML file under `en/` and `de/` (`Operator.Inject`). The build holds no fact.
+- The browser reads the meta tag in `web/src/main.ts`. Without JavaScript the facts are absent,
+  which is a known gap.
+- The 429 page of the rate limit names the operator's email, escaped for HTML.
+- Tests use the fixture operator in `site_test.go`. `operator_test.go` covers injection on
+  every page, escaping and the refusal to start.
+
 ## Routing
 
 - Every page is served under `/en/` and `/de/`, from the route table in `internal/routes`.

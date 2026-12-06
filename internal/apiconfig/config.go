@@ -35,9 +35,6 @@ const (
 	// the audience of a proof of work challenge, its origin the one origin
 	// the contact routes trust.
 	DefaultSiteURL = "https://ostendorf.dev"
-	// DefaultContactTo is the recipient of every contact mail when CONTACT_TO
-	// is unset, the owner's decision of 2026-12-03.
-	DefaultContactTo = "simon@ostendorf.dev"
 	// DefaultContactFrom is the sender of every contact mail when CONTACT_FROM
 	// is unset, the owner's decision of 2026-12-03.
 	DefaultContactFrom = "ostendorf.dev <no-reply@ostendorf.cloud>"
@@ -196,8 +193,14 @@ func Load(getenv func(string) string) (Config, error) {
 // cfg and appends every problem to problems.
 func loadContact(cfg *Config, l *envconf.Loader, getenv func(string) string, problems []error) []error {
 	var err error
-	cfg.Contact.To, err = mail.ParseAddress(l.String("CONTACT_TO", DefaultContactTo))
-	problems = appendNamed(problems, "CONTACT_TO", err)
+	// CONTACT_TO is the operator's own address, so it has no default. A value
+	// of only whitespace counts as unset, and no error quotes the value.
+	if to := strings.TrimSpace(l.String("CONTACT_TO", "")); to == "" {
+		problems = appendNamed(problems, "CONTACT_TO", errContactToRequired)
+	} else {
+		cfg.Contact.To, err = mail.ParseAddress(to)
+		problems = appendNamed(problems, "CONTACT_TO", err)
+	}
 	cfg.Contact.From, err = mail.ParseAddress(l.String("CONTACT_FROM", DefaultContactFrom))
 	problems = appendNamed(problems, "CONTACT_FROM", err)
 
@@ -232,6 +235,8 @@ func loadContact(cfg *Config, l *envconf.Loader, getenv func(string) string, pro
 	}
 	return problems
 }
+
+var errContactToRequired = errors.New("is required: it is the recipient of every contact mail and has no default")
 
 var errPreviousWithoutKey = errors.New("must not be set without CHALLENGE_KEY, which would then be the one issuing")
 

@@ -14,6 +14,13 @@ is Recreate: a rolling update runs two pods at once.
 {{- if gt (int .Values.api.replicaCount) 1 }}
 {{- fail "api.replicaCount must not exceed 1: the contact form keeps its rate limits and its solved challenges in the memory of one process" }}
 {{- end }}
+{{- /*
+The recipient of every contact mail is the operator's own address, and the API refuses to start
+without CONTACT_TO, so an empty or blank value fails here first.
+*/ -}}
+{{- if not (.Values.config.contactTo | default "" | toString | trim) }}
+{{- fail "config.contactTo must be set: it is the recipient of every contact mail, and the API refuses to start without CONTACT_TO. It is the operator's own address, so the chart ships no default." }}
+{{- end }}
 {{- $secret := .Values.existingSecret }}
 {{- $secretKeys := list $secret.challengeKeyKey $secret.challengeKeyPreviousKey $secret.smtpUsernameKey $secret.smtpPasswordKey | compact }}
 {{- if and $secretKeys (not $secret.name) }}
@@ -81,7 +88,7 @@ spec:
             - name: SITE_URL
               value: {{ .Values.config.siteUrl | quote }}
             - name: CONTACT_TO
-              value: {{ .Values.config.contactTo | quote }}
+              value: {{ .Values.config.contactTo | trim | quote }}
             - name: CONTACT_FROM
               value: {{ .Values.config.contactFrom | quote }}
             # The mail server is the operator's decision. Without

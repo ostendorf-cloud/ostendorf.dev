@@ -39,8 +39,8 @@ dependency. Nothing govue provides is built here: use its components and composa
   site's own texts.
 - `ImprintView.vue` and `PrivacyView.vue` are shells around govue's `GovueLegalPage`. The text
   sits per language in `src/legal/` (`ImprintTextDe.vue`, `ImprintTextEn.vue`,
-  `PrivacyTextDe.vue`, `PrivacyTextEn.vue`). Operator facts and the theme storage key sit in
-  `src/legal/operator.ts`. See "The legal texts follow ostendorf.tech" below.
+  `PrivacyTextDe.vue`, `PrivacyTextEn.vue`). The operator comes from the server through a meta
+  tag, read in `src/legal/operator.ts` and provided in `main.ts`. Prerender has none. See below.
 - `scripts/prerender.ts` is the static site generation step of `task prerender`. It writes
   every page under `/en/` and `/de/`, a build time `sitemap.xml`, and ends with
   `govue-check-legal`.

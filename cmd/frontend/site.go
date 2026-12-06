@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"html"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -16,6 +17,7 @@ import (
 	"github.com/ostendorf-cloud/govue/frontend"
 	"github.com/ostendorf-cloud/govue/language"
 	"github.com/ostendorf-cloud/govue/middleware"
+	"github.com/ostendorf-cloud/govue/operator"
 	"github.com/ostendorf-cloud/govue/ratelimit"
 
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/frontendconfig"
@@ -29,6 +31,34 @@ const (
 	themeColorLight = "#c8d2dd"
 	themeColorDark  = "#02060d"
 )
+
+// operatorPlaceholder is the content of the operator meta tag in every
+// prerendered page, web/scripts/prerender.ts writes it. newServer replaces it
+// with the operator as escaped JSON, and web/src/legal/operator.ts reads it
+// back. The two files must agree on this token.
+const operatorPlaceholder = "__OSTENDORF_DEV_OPERATOR__"
+
+// operatorFiles lists every prerendered page of the build: each HTML file
+// under a language directory. Every one carries the placeholder, so the
+// client side navigation finds the operator on whichever page it started.
+func operatorFiles(build fs.FS) ([]string, error) {
+	var files []string
+	for _, code := range languages {
+		err := fs.WalkDir(build, code, func(p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if !d.IsDir() && strings.HasSuffix(p, ".html") {
+				files = append(files, p)
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, fmt.Errorf("list the %s pages: %w", code, err)
+		}
+	}
+	return files, nil
+}
 
 // maxRateLimitKeys bounds the client addresses the page rate limiter
 // tracks, the bound govue's own example applies.
@@ -52,6 +82,19 @@ type options struct {
 // pages, the sitemap and robots.txt carry the origin the build was made
 // with. cfg.SiteURL only names the host page views are reported under.
 func newServer(cfg frontendconfig.Config, build fs.FS, logger *slog.Logger, o options) (*frontend.Server, error) {
+	// The operator reaches every page as escaped JSON in a meta tag, so the
+	// image holds no operator and serves any. Inject refuses an invalid
+	// operator and a page without the placeholder, so a build that lost the
+	// tag fails the start instead of serving an imprint without a name.
+	files, err := operatorFiles(build)
+	if err != nil {
+		return nil, fmt.Errorf("frontend: operator: %w", err)
+	}
+	build, err = cfg.Operator.Inject(build, operatorPlaceholder, files...)
+	if err != nil {
+		return nil, fmt.Errorf("frontend: %w", err)
+	}
+
 	resolver := clientip.NewResolver(cfg.TrustedProxies)
 
 	security := middleware.DefaultSecurity()
@@ -64,7 +107,7 @@ func newServer(cfg frontendconfig.Config, build fs.FS, logger *slog.Logger, o op
 	rateLimit, err := middleware.NewRateLimit(middleware.RateLimitConfig{
 		Limiter:  ratelimit.New(cfg.RateLimitBurst, cfg.RateLimitPer, maxRateLimitKeys),
 		ClientIP: resolver,
-		Respond:  pageRateLimitRespond,
+		Respond:  pageRateLimitRespond(cfg.Operator),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("frontend: rate limit: %w", err)
@@ -109,38 +152,46 @@ func newServer(cfg frontendconfig.Config, build fs.FS, logger *slog.Logger, o op
 	return s, nil
 }
 
-// The text of the page a rate limited visitor sees, in the page's language.
-var tooMany = map[string]string{
-	"de": "Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es später noch einmal " +
-		"oder schreiben Sie mir an simon@ostendorf.dev.",
-	"en": "Too many requests in a short time. Please try again later or write to me at simon@ostendorf.dev.",
+// tooManyText is the text of the page a rate limited visitor sees, in the
+// page's language, with the address of the operator. The address is escaped
+// for HTML, so a value with markup in it cannot break the page.
+func tooManyText(locale, email string) string {
+	email = html.EscapeString(email)
+	if locale == "de" {
+		return "Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es später noch einmal " +
+			"oder schreiben Sie mir an " + email + "."
+	}
+	return "Too many requests in a short time. Please try again later or write to me at " + email + "."
 }
 
 // pageRateLimitRespond answers a rate limited page request with a small
 // HTML page in the language of its path, or of Accept-Language at /. Any
-// other path, an asset for instance, keeps govue's JSON answer.
-func pageRateLimitRespond(w http.ResponseWriter, r *http.Request, wait time.Duration) {
-	locale, ok := pathLocale(r.URL.Path)
-	if !ok && r.URL.Path == "/" {
-		// No match, or no header at all, is the site default.
-		locale, ok = language.Negotiate(r.Header.Get("Accept-Language"), languages)
-		if !ok {
-			locale = languages[0]
+// other path, an asset for instance, keeps govue's JSON answer. The page
+// names the operator's address, so the contact is never written here.
+func pageRateLimitRespond(op operator.Operator) func(http.ResponseWriter, *http.Request, time.Duration) {
+	return func(w http.ResponseWriter, r *http.Request, wait time.Duration) {
+		locale, ok := pathLocale(r.URL.Path)
+		if !ok && r.URL.Path == "/" {
+			// No match, or no header at all, is the site default.
+			locale, ok = language.Negotiate(r.Header.Get("Accept-Language"), languages)
+			if !ok {
+				locale = languages[0]
+			}
+			ok = true
 		}
-		ok = true
+		if !ok {
+			api.WriteError(w, r, api.TooManyRequests(wait))
+			return
+		}
+		text := tooManyText(locale, op.Email)
+		seconds := max(int(wait.Seconds()), 1)
+		h := w.Header()
+		h.Set("Content-Type", "text/html; charset=utf-8")
+		h.Set("Retry-After", strconv.Itoa(seconds))
+		w.WriteHeader(http.StatusTooManyRequests)
+		_, _ = fmt.Fprintf(w, "<!doctype html><html lang=%q><meta charset=\"utf-8\"><title>%s</title><p>%s</p>",
+			locale, text, text)
 	}
-	if !ok {
-		api.WriteError(w, r, api.TooManyRequests(wait))
-		return
-	}
-	text := tooMany[locale]
-	seconds := max(int(wait.Seconds()), 1)
-	h := w.Header()
-	h.Set("Content-Type", "text/html; charset=utf-8")
-	h.Set("Retry-After", strconv.Itoa(seconds))
-	w.WriteHeader(http.StatusTooManyRequests)
-	_, _ = fmt.Fprintf(w, "<!doctype html><html lang=%q><meta charset=\"utf-8\"><title>%s</title><p>%s</p>",
-		locale, text, text)
 }
 
 // pathLocale is the language of a path that starts with one, /de or /de/...

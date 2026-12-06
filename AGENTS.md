@@ -43,6 +43,21 @@ matches no file. `cmd/frontend/dist/` is gitignored and written by `task web:bui
 - A bare `go build ./...` or `go test ./...` fails on a fresh checkout. Run the Task target, or
   `task web:build && task prerender` once first.
 
+## Operator facts come from the deployment
+
+The imprint and the privacy page name the operator. No operator fact sits in source, tests,
+docs or the chart, and `CONTACT_TO` has no default either.
+
+- The frontend reads `OPERATOR_NAME`, `OPERATOR_STREET`, `OPERATOR_POSTAL_CODE`,
+  `OPERATOR_CITY` and `OPERATOR_EMAIL` (required) and seven optional `OPERATOR_*` values
+  through govue's `operator` package. It refuses to start when a required one is missing or a
+  placeholder. The API refuses to start without `CONTACT_TO`.
+- The chart takes them as `operator.*` and `config.contactTo`. The render fails naming each
+  empty or blank key. Details in `charts/AGENTS.md`.
+- Tests, scripts and examples use invented values on `example.test`. Never write a real fact
+  or address into the tree. `git grep` for the owner's name and domain mail before a commit.
+- Facts that must show without JavaScript are not covered yet. A follow-up issue tracks them.
+
 ## govue's two halves move together
 
 govue releases a Go module and a Vue package under one tag. `go.mod` and

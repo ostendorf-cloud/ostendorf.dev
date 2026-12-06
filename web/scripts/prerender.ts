@@ -25,6 +25,7 @@ import { sitemapXml, useTheme } from '@ostendorf-cloud/govue'
 
 import App from '../src/App.vue'
 import { createSiteI18n, SUPPORTED_LOCALES, type Locale } from '../src/lib/language'
+import { OPERATOR_META_NAME, OPERATOR_PLACEHOLDER } from '../src/legal/operator'
 import { siteRouteDefs } from '../src/lib/legal'
 import { routeTable } from '../src/lib/routeTable'
 import {
@@ -168,6 +169,7 @@ function renderHead(locale: Locale, route: PageRoute, assets: Assets): string {
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(meta.description)}">
     <meta name="robots" content="${indexable ? 'index, follow' : 'noindex'}">
+    <meta name="${OPERATOR_META_NAME}" content="${OPERATOR_PLACEHOLDER}">
     ${links}${indexable ? '\n    ' : ''}<meta property="og:type" content="website">
     <meta property="og:locale" content="${ogLocale(locale)}">
     <meta property="og:site_name" content="Simon Ostendorf">

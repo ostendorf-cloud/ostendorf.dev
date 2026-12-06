@@ -370,6 +370,43 @@ existingSecret:
   smtpUsernameKey: ""
   smtpPasswordKey: ""
 
+# The operator of the site: the person the imprint and the privacy text name. The
+# frontend reads these as OPERATOR_* variables, injects them into every page at
+# start and refuses to start without the five required values. They are facts of
+# the deployment, so the chart ships none: the five required values are empty on
+# purpose and the render fails while one is empty or blank. A value of
+# a placeholder kind, such as [Name] or TODO, makes the frontend refuse to start.
+# None of these values is a secret, they are published on the site. The API does
+# not read them.
+operator:
+  # OPERATOR_NAME, required: the full name, or the company name.
+  name: ""
+  # OPERATOR_STREET, required: street and house number.
+  street: ""
+  # OPERATOR_POSTAL_CODE, required.
+  postalCode: ""
+  # OPERATOR_CITY, required.
+  city: ""
+  # OPERATOR_EMAIL, required: the address the imprint publishes.
+  email: ""
+  # OPERATOR_COUNTRY: shown in the English imprint. Empty leaves the line out.
+  country: ""
+  # OPERATOR_PHONE. Empty leaves the line out.
+  phone: ""
+  # OPERATOR_REPRESENTATIVE: the authorised representative of a legal entity.
+  # Empty leaves the line out.
+  representative: ""
+  # OPERATOR_REGISTER: the commercial register entry. Empty leaves the line out.
+  register: ""
+  # OPERATOR_VAT_ID: the VAT identification number. Empty leaves the section out.
+  vatId: ""
+  # OPERATOR_CONTENT_RESPONSIBLE: the person responsible for the content. Empty
+  # names the operator.
+  contentResponsible: ""
+  # OPERATOR_DATA_PROTECTION: the data protection contact of the privacy text.
+  # Empty leaves the line out.
+  dataProtection: ""
+
 # Application settings, rendered as environment variables only when set, so an
 # install with none of them works. The chart never sets FRONTEND_DEV_API_PROXY:
 # that variable points the frontend at a development API and must never exist
@@ -418,8 +455,10 @@ config:
   # a proof of work challenge, and its origin is the one origin the contact
   # routes trust. Always rendered.
   siteUrl: https://ostendorf.dev
-  # CONTACT_TO: the one recipient of every contact mail.
-  contactTo: simon@ostendorf.dev
+  # CONTACT_TO, required: the one recipient of every contact mail. The operator's
+  # own address, so the chart ships no default: an empty or blank value fails the
+  # render, and the API refuses to start without it.
+  contactTo: ""
   # CONTACT_FROM: the sender of every contact mail, a display name and an
   # address. The visitor's address is only ever the Reply-To.
   contactFrom: ostendorf.dev <no-reply@ostendorf.cloud>

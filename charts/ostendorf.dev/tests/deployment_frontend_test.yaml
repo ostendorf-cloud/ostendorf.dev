@@ -1,4 +1,6 @@
 suite: frontend workload with default values
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/deployment-frontend.yaml
   - templates/service-frontend.yaml

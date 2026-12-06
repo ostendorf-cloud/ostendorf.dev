@@ -14,6 +14,16 @@ metadata:
   labels:
     {{- include "ostendorf-dev.frontend.labels" . | nindent 4 }}
 spec:
+  {{- /* The imprint and the privacy page name the operator, and the frontend refuses to start without one, so an empty or blank required value fails here first. */}}
+  {{- $missing := list }}
+  {{- range $key := list "name" "street" "postalCode" "city" "email" }}
+  {{- if not (get $.Values.operator $key | default "" | toString | trim) }}
+  {{- $missing = append $missing (printf "operator.%s" $key) }}
+  {{- end }}
+  {{- end }}
+  {{- if $missing }}
+  {{ fail (printf "%s must be set: the imprint and the privacy page name the operator, and the frontend refuses to start without these values. They are the operator's own facts, so the chart ships no default." (join ", " $missing)) }}
+  {{- end }}
   {{/*
   Ingress and httpRoute are mutually exclusive: both pick an external route
   for the same hostname, and only one may be the site's actual front door.
@@ -95,10 +105,35 @@ spec:
             - name: admin
               containerPort: {{ .Values.frontend.service.adminPort }}
               protocol: TCP
-          {{- with .Values.config }}
-          {{- $proxies := include "ostendorf-dev.trustedProxies" $ }}
-          {{- if or $proxies .umami.url .umami.websiteId }}
+          {{- /*
+          The operator variables always render: the five required ones have no
+          default, and the guard at the top fails the render while one is empty
+          or blank. An empty optional value renders no variable. A value renders
+          trimmed, because the frontend refuses a value with spaces around it.
+          */}}
           env:
+            {{- $operator := .Values.operator }}
+            {{- range $pair := list
+              (list "OPERATOR_NAME" $operator.name)
+              (list "OPERATOR_STREET" $operator.street)
+              (list "OPERATOR_POSTAL_CODE" $operator.postalCode)
+              (list "OPERATOR_CITY" $operator.city)
+              (list "OPERATOR_EMAIL" $operator.email)
+              (list "OPERATOR_COUNTRY" $operator.country)
+              (list "OPERATOR_PHONE" $operator.phone)
+              (list "OPERATOR_REPRESENTATIVE" $operator.representative)
+              (list "OPERATOR_REGISTER" $operator.register)
+              (list "OPERATOR_VAT_ID" $operator.vatId)
+              (list "OPERATOR_CONTENT_RESPONSIBLE" $operator.contentResponsible)
+              (list "OPERATOR_DATA_PROTECTION" $operator.dataProtection) }}
+            {{- $value := index $pair 1 | default "" | toString | trim }}
+            {{- if $value }}
+            - name: {{ index $pair 0 }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- end }}
+            {{- with .Values.config }}
+            {{- $proxies := include "ostendorf-dev.trustedProxies" $ }}
             {{- if $proxies }}
             - name: TRUSTED_PROXIES
               value: {{ $proxies | quote }}
@@ -111,8 +146,7 @@ spec:
             - name: UMAMI_WEBSITE_ID
               value: {{ .umami.websiteId | quote }}
             {{- end }}
-          {{- end }}
-          {{- end }}
+            {{- end }}
           {{- if .Values.frontend.startupProbe.enabled }}
           startupProbe:
             httpGet:

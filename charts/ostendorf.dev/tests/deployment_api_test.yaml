@@ -1,4 +1,6 @@
 suite: API workload with default values
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/deployment-api.yaml
   - templates/service-api.yaml
@@ -127,7 +129,7 @@ tests:
             - name: SITE_URL
               value: https://ostendorf.dev
             - name: CONTACT_TO
-              value: simon@ostendorf.dev
+              value: inbox@example.test
             - name: CONTACT_FROM
               value: ostendorf.dev <no-reply@ostendorf.cloud>
 
@@ -145,7 +147,7 @@ tests:
             - name: SITE_URL
               value: https://ostendorf.dev
             - name: CONTACT_TO
-              value: simon@ostendorf.dev
+              value: inbox@example.test
             - name: CONTACT_FROM
               value: ostendorf.dev <no-reply@ostendorf.cloud>
 
@@ -162,7 +164,7 @@ tests:
             - name: SITE_URL
               value: https://ostendorf.dev
             - name: CONTACT_TO
-              value: simon@ostendorf.dev
+              value: inbox@example.test
             - name: CONTACT_FROM
               value: ostendorf.dev <no-reply@ostendorf.cloud>
             - name: CVD_URL
@@ -195,8 +197,11 @@ tests:
         cvd:
           url: https://cvd.example.test
     asserts:
-      - isNull:
+      - notContains:
           path: spec.template.spec.containers[0].env
+          content:
+            name: CVD_URL
+          any: true
 
   - it: never reads a Secret through an environment variable, cvd takes no token
     template: templates/deployment-api.yaml

@@ -40,6 +40,19 @@ object name use `ostendorf-dev`: a literal dot is invalid in a `Service`'s `meta
   `CVD_CACHE_TTL`, no `CVD_TIMEOUT` and no `cvd` egress rule. The API then starts and its cv
   route answers 503 `not_configured`. `tests/deployment_api_test.yaml` holds both renders.
 
+## Operator and contact recipient
+
+- `operator.*` (five required, seven optional) and `config.contactTo` have no default. The
+  frontend takes the operator as `OPERATOR_*` variables, the API takes `CONTACT_TO`.
+- A guard in `deployment-frontend.yaml` and one in `deployment-api.yaml` fail the render while a
+  required value is empty or only whitespace, and name every missing key.
+- The schema lists them under `required` and sets no `minLength`: the default is `""`, which a
+  minimum would reject. An optional blank value renders no variable.
+- `tests/fixtures/operator.yaml` holds invented values. Every suite loads it, except
+  `operator_defaults_test.yaml`, which proves the defaults fail. `task lint:helm` and the
+  other chart targets read it as a values file, since `--set` turns the postal code into a
+  number. Cases are in `operator_test.yaml` and `contact_to_test.yaml`.
+
 ## NetworkPolicy
 
 - Both policies render through the `ostendorf-netpol` library chart, a dependency from
