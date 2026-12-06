@@ -31,7 +31,10 @@ imports are govue's `contact`, `pow`, `mail`, `ratelimit` and `middleware`, and 
   origin check, strict JSON content type, honeypot, per client limit, validation, a signed
   single use proof of work bound to the host of `SITE_URL`, a global mail ceiling and a send
   timeout of 10 seconds.
-- Variables: `SITE_URL` (default `https://ostendorf.dev`), `CONTACT_TO`, `CONTACT_FROM`,
+- `CONTACT_TO` is required and has no default: it is the operator's own address. A missing or
+  blank value stops the start, and the error names the variable. Tests use an address on
+  `example.test`.
+- Variables: `SITE_URL` (default `https://ostendorf.dev`), `CONTACT_FROM`,
   `SMTP_HOST`, `SMTP_PORT` (587 is STARTTLS, 465 implicit TLS), `SMTP_USERNAME`,
   `SMTP_PASSWORD`, `CHALLENGE_KEY` (hex, at least 32 bytes) and `CHALLENGE_KEY_PREVIOUS` for a
   rotation. The three secrets and the previous key have a `_FILE` twin.

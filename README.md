@@ -31,15 +31,23 @@ bin/frontend
 bin/api
 ```
 
-Each binary listens on `:8080` and answers `/healthz`, `/readyz` and `/metrics` on a second,
+Each binary needs its required variables, see "Configuration" below, and refuses to start
+without them. Each listens on `:8080` and answers `/healthz`, `/readyz` and `/metrics` on a second,
 administrative listener at `:8081`, never on the public one. Both addresses are configurable
 through `ADDR` and `ADMIN_ADDR`, so run the two on different ports on one machine. See
 "Configuration" below.
 
 ## Configuration
 
-`.env.example` lists every variable. All are optional, and none is a secret.
+`.env.example` lists every variable. Six have no default and are required. None is a secret.
 
+- `OPERATOR_NAME`, `OPERATOR_STREET`, `OPERATOR_POSTAL_CODE`, `OPERATOR_CITY` and
+  `OPERATOR_EMAIL` name the operator in the imprint and the privacy page. The frontend reads
+  them through govue's `operator` package and refuses to start when one is missing or a
+  placeholder. `OPERATOR_COUNTRY`, `OPERATOR_PHONE`, `OPERATOR_REPRESENTATIVE`,
+  `OPERATOR_REGISTER`, `OPERATOR_VAT_ID`, `OPERATOR_CONTENT_RESPONSIBLE` and
+  `OPERATOR_DATA_PROTECTION` are optional, and an unset one leaves its line out.
+- `CONTACT_TO` is the recipient of every contact mail. The API refuses to start without it.
 - `UMAMI_URL` and `UMAMI_WEBSITE_ID` turn on server side page view counting. Both or neither.
 - `TRUSTED_PROXIES` names the proxies in front of the service, so the client address is known.
 - `CVD_URL` is the base URL of a `cvd`, the cv service. It has no default. Without it the API
@@ -52,8 +60,12 @@ What is counted, and what is not, is in `docs/analytics.md`.
 ## Container
 
 ```sh
+cp .env.example .env
 docker compose up --build
 ```
+
+`.env.example` sets the required variables to invented values on a reserved domain. Replace
+them with your own. Compose refuses to start while one is empty, and names it.
 
 Builds the multi-stage `Dockerfile` once and starts two images from it, a `frontend` and an
 `api` target, each a static Go binary on a minimal non-root runtime stage with no shell. The
