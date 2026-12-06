@@ -73,7 +73,7 @@ tests:
           path: spec.template.spec.containers[0].securityContext.capabilities.drop[0]
           value: ALL
 
-  - it: probes healthz for liveness and readyz for readiness, both on the admin port, never the public one
+  - it: probes healthz for liveness and readyz for readiness, both on the metrics port, never the public one
     template: templates/deployment-frontend.yaml
     asserts:
       - equal:
@@ -81,17 +81,17 @@ tests:
           value: /healthz
       - equal:
           path: spec.template.spec.containers[0].livenessProbe.httpGet.port
-          value: admin
+          value: metrics
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.httpGet.path
           value: /readyz
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.httpGet.port
-          value: admin
+          value: metrics
       - isNull:
           path: spec.template.spec.containers[0].startupProbe
 
-  - it: probes healthz for startup on the admin port when enabled
+  - it: probes healthz for startup on the metrics port when enabled
     template: templates/deployment-frontend.yaml
     set:
       frontend:
@@ -103,9 +103,9 @@ tests:
           value: /healthz
       - equal:
           path: spec.template.spec.containers[0].startupProbe.httpGet.port
-          value: admin
+          value: metrics
 
-  - it: exposes both the public and the admin container port
+  - it: exposes both the public and the metrics container port
     template: templates/deployment-frontend.yaml
     asserts:
       - equal:
@@ -116,10 +116,10 @@ tests:
           value: 8080
       - equal:
           path: spec.template.spec.containers[0].ports[1].name
-          value: admin
+          value: metrics
       - equal:
           path: spec.template.spec.containers[0].ports[1].containerPort
-          value: 8081
+          value: 9090
 
   - it: always sets resource requests
     template: templates/deployment-frontend.yaml
@@ -170,7 +170,7 @@ tests:
           path: spec.template.spec.automountServiceAccountToken
           value: false
 
-  - it: renders a ClusterIP Service with both ports, selecting the frontend's pods
+  - it: renders a ClusterIP Service with the http port only, selecting the frontend's pods
     template: templates/service-frontend.yaml
     asserts:
       - equal:
@@ -186,13 +186,9 @@ tests:
             port: 8080
             targetPort: http
             protocol: TCP
-      - equal:
-          path: spec.ports[1]
-          value:
-            name: admin
-            port: 8081
-            targetPort: admin
-            protocol: TCP
+      - lengthEqual:
+          path: spec.ports
+          count: 1
       - equal:
           path: spec.selector
           value:

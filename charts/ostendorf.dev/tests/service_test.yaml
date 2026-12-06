@@ -4,40 +4,53 @@ values:
 templates:
   - templates/service-frontend.yaml
   - templates/service-api.yaml
-# The ServiceMonitor scrapes the Service port named admin, so both Services must name it.
+# The main Services carry the port http only. The metrics port has its own Service,
+# see service_metrics_test.yaml.
 tests:
-  - it: names the admin port admin on the frontend and the API
+  - it: carries the port http only on the frontend and the API
     asserts:
-      - contains:
+      - lengthEqual:
           path: spec.ports
-          content:
-            port: 8081
-            targetPort: admin
+          count: 1
+      - equal:
+          path: spec.ports[0]
+          value:
+            name: http
+            port: 8080
+            targetPort: http
             protocol: TCP
-            name: admin
 
-  - it: follows a non-default adminPort without renaming the port
+  - it: carries no port named metrics or admin, whatever the metrics port is
     set:
       frontend:
         service:
-          adminPort: 9101
+          metricsPort: 9101
       api:
         service:
-          adminPort: 9102
+          metricsPort: 9102
     asserts:
-      - contains:
+      - notContains:
           path: spec.ports
           content:
+            name: metrics
             port: 9101
-            targetPort: admin
+            targetPort: metrics
             protocol: TCP
-            name: admin
         template: templates/service-frontend.yaml
-      - contains:
+      - notContains:
           path: spec.ports
           content:
+            name: metrics
             port: 9102
-            targetPort: admin
+            targetPort: metrics
             protocol: TCP
-            name: admin
         template: templates/service-api.yaml
+      - lengthEqual:
+          path: spec.ports
+          count: 1
+
+  - it: does not carry the component label metrics
+    asserts:
+      - notEqual:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: metrics

@@ -270,8 +270,21 @@ tests:
           path: spec.ingress[0].ports[0].port
           value: 9100
 
-  # The admin port
-  - it: admits the admin port from the namespace monitoring by default, through the scraper rule
+  # The metrics port
+  - it: admits the scraper on the metrics port only, never on the http port
+    asserts:
+      - equal:
+          path: spec.ingress[1].ports
+          value:
+            - protocol: TCP
+              port: 9090
+      - notContains:
+          path: spec.ingress[1].ports
+          content:
+            protocol: TCP
+            port: 8080
+
+  - it: admits the metrics port from the namespace monitoring by default, through the scraper rule
     asserts:
       - lengthEqual:
           path: spec.ingress
@@ -285,7 +298,7 @@ tests:
                     kubernetes.io/metadata.name: monitoring
             ports:
               - protocol: TCP
-                port: 8081
+                port: 9090
 
   - it: replaces the default scraper source instead of merging into it
     set:
@@ -306,7 +319,7 @@ tests:
                     app.kubernetes.io/name: prometheus
             ports:
               - protocol: TCP
-                port: 8081
+                port: 9090
 
   - it: fails the render on an empty scraper source
     set:
@@ -318,11 +331,11 @@ tests:
       - failedTemplate:
           errorPattern: "networkPolicy.scraper.from must name the scraper"
 
-  - it: follows a non-default api.service.adminPort for the scraper rule
+  - it: follows a non-default api.service.metricsPort for the scraper rule
     set:
       api:
         service:
-          adminPort: 9101
+          metricsPort: 9101
     asserts:
       - equal:
           path: spec.ingress[1].ports[0].port
