@@ -50,6 +50,10 @@ imports are govue's `contact`, `pow`, `mail`, `ratelimit` and `middleware`, and 
 - The form requires the consent box, so a submission without it is a field error.
 - Every limiter and the replay set of solved challenges live in this process. The chart
   therefore runs exactly one replica and a `Recreate` strategy, and refuses more.
+- The sender is wrapped once with govue's `metrics.WrapSender` on the registry that `/metrics`
+  serves. `mail_messages_total{result}` counts `ok`, `error` and `refused`, and the three series
+  exist at zero. A missing mail server leaves the sender nil and unwrapped, so govue still
+  answers 503 `not_configured` and no mail series exists.
 - Tests run the real chain with a fake `mail.Sender` and a fake clock, through the
   `withMailSender` and `withClock` options of `newApp`.
 

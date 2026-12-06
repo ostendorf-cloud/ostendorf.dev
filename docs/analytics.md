@@ -132,6 +132,9 @@ is a draft until the owner reviews it. The API serves `GET /api/v1/contact/chall
 - The mail has the sender `CONTACT_FROM` and the visitor's address as reply address. The
   subject and body are govue's defaults. The connection is encrypted (STARTTLS or implicit
   TLS), the environment cannot select a plain one, see `cmd/api/AGENTS.md`.
+- The API counts each send in `mail_messages_total{result}` with the values `ok`, `error` and
+  `refused`. The counter is served on the admin listener, holds three numbers in memory and no
+  address, name or text.
 - The API sets no cookie and reads none. The page's client omits credentials, and the browser
   keeps nothing for the form.
 - The proof of work runs in govue's Web Worker, served from the own origin. The challenge is
