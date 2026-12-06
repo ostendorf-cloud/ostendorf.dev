@@ -445,7 +445,7 @@ func TestAPIWithoutCVDStaysHealthyAndReady(t *testing.T) {
 
 	get(t, a.handler, http.MethodGet, "/api/cv/en")
 	for _, path := range []string{"/healthz", "/readyz"} {
-		if rec := get(t, a.admin, http.MethodGet, path); rec.Code != http.StatusOK {
+		if rec := get(t, a.metrics, http.MethodGet, path); rec.Code != http.StatusOK {
 			t.Errorf("GET %s = %d, want 200", path, rec.Code)
 		}
 	}

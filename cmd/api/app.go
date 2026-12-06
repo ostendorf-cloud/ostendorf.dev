@@ -15,11 +15,11 @@ import (
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/apiconfig"
 )
 
-// app is the API: the public handler, the admin handler and the readiness
+// app is the API: the public handler, the metrics handler and the readiness
 // registry main drains before shutdown.
 type app struct {
 	handler http.Handler
-	admin   http.Handler
+	metrics http.Handler
 	health  *health.Registry
 }
 
@@ -38,7 +38,7 @@ func withClock(now func() time.Time) appOption {
 
 // newApp builds both handlers from cfg. The chains follow govue's example:
 // the public one is Recover, RequestID, the security headers, the metrics and
-// the access log around the mux, the admin one only Recover and RequestID.
+// the access log around the mux, the metrics one only Recover and RequestID.
 // The cv data under /api/cv is public and read only, docs supplies it. The
 // two contact routes sit behind the general rate limit. There is no session,
 // no cookie and no CSRF token: the contact form is stateless.
@@ -75,9 +75,9 @@ func newApp(cfg apiconfig.Config, logger *slog.Logger, docs documentSource, opts
 	}
 
 	h := health.New()
-	adminMux := http.NewServeMux()
-	h.Handle(adminMux)
-	adminMux.Handle("GET /metrics", metrics.Handler(registry))
+	metricsMux := http.NewServeMux()
+	h.Handle(metricsMux)
+	metricsMux.Handle("GET /metrics", metrics.Handler(registry))
 
 	return &app{
 		health: h,
@@ -88,7 +88,7 @@ func newApp(cfg apiconfig.Config, logger *slog.Logger, docs documentSource, opts
 			httpMetrics.Middleware,
 			accessLog.Middleware,
 		),
-		admin: middleware.Chain(adminMux,
+		metrics: middleware.Chain(metricsMux,
 			middleware.Recover(logger),
 			middleware.RequestID(logger),
 		),

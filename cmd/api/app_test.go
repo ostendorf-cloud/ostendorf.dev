@@ -149,20 +149,20 @@ func TestPlainHTTPDropsOnlyHSTS(t *testing.T) {
 	}
 }
 
-func TestAdminListenerServesHealthAndMetricsOnly(t *testing.T) {
+func TestMetricsListenerServesHealthAndMetricsOnly(t *testing.T) {
 	t.Parallel()
 
 	a, _ := newTestApp(t, apiconfig.Config{})
 
 	for _, path := range []string{"/healthz", "/readyz"} {
-		if rec := get(t, a.admin, http.MethodGet, path); rec.Code != http.StatusOK {
+		if rec := get(t, a.metrics, http.MethodGet, path); rec.Code != http.StatusOK {
 			t.Errorf("GET %s = %d, want 200", path, rec.Code)
 		}
 	}
 
 	// The public chain has counted one request by now.
 	get(t, a.handler, http.MethodGet, "/nope")
-	rec := get(t, a.admin, http.MethodGet, "/metrics")
+	rec := get(t, a.metrics, http.MethodGet, "/metrics")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("GET /metrics = %d, want 200", rec.Code)
 	}
@@ -170,8 +170,8 @@ func TestAdminListenerServesHealthAndMetricsOnly(t *testing.T) {
 		t.Errorf("metrics lack the request counter:\n%s", rec.Body.String())
 	}
 
-	if rec := get(t, a.admin, http.MethodGet, "/nope"); rec.Code != http.StatusNotFound {
-		t.Errorf("GET /nope on admin = %d, want 404", rec.Code)
+	if rec := get(t, a.metrics, http.MethodGet, "/nope"); rec.Code != http.StatusNotFound {
+		t.Errorf("GET /nope on metrics = %d, want 404", rec.Code)
 	}
 }
 
@@ -192,10 +192,10 @@ func TestDrainFailsReadinessButNotLiveness(t *testing.T) {
 	a, _ := newTestApp(t, apiconfig.Config{})
 	a.health.Drain()
 
-	if rec := get(t, a.admin, http.MethodGet, "/readyz"); rec.Code != http.StatusServiceUnavailable {
+	if rec := get(t, a.metrics, http.MethodGet, "/readyz"); rec.Code != http.StatusServiceUnavailable {
 		t.Errorf("GET /readyz while draining = %d, want 503", rec.Code)
 	}
-	if rec := get(t, a.admin, http.MethodGet, "/healthz"); rec.Code != http.StatusOK {
+	if rec := get(t, a.metrics, http.MethodGet, "/healthz"); rec.Code != http.StatusOK {
 		t.Errorf("GET /healthz while draining = %d, want 200", rec.Code)
 	}
 }
@@ -269,12 +269,12 @@ func TestNoResponseSetsACookie(t *testing.T) {
 		})
 	}
 
-	t.Run("admin listener", func(t *testing.T) {
+	t.Run("metrics listener", func(t *testing.T) {
 		t.Parallel()
 
 		a, _ := newTestApp(t, apiconfig.Config{})
 		for _, target := range []string{"/healthz", "/readyz", "/metrics"} {
-			rec := get(t, a.admin, http.MethodGet, target)
+			rec := get(t, a.metrics, http.MethodGet, target)
 			if got := rec.Result().Header.Values("Set-Cookie"); len(got) != 0 {
 				t.Errorf("GET %s (%d) sets a cookie: %q", target, rec.Code, got)
 			}
@@ -286,8 +286,8 @@ func TestAccessLogSkipsTheProbes(t *testing.T) {
 	t.Parallel()
 
 	a, logs := newTestApp(t, apiconfig.Config{})
-	get(t, a.admin, http.MethodGet, "/healthz")
-	get(t, a.admin, http.MethodGet, "/readyz")
+	get(t, a.metrics, http.MethodGet, "/healthz")
+	get(t, a.metrics, http.MethodGet, "/readyz")
 
 	if logs.Len() != 0 {
 		t.Errorf("probes were logged:\n%s", logs.String())

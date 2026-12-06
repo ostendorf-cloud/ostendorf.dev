@@ -39,8 +39,8 @@ func TestLoadAppliesDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load() error = %v, want nil", err)
 	}
-	if cfg.ListenAddr != DefaultListenAddr || cfg.AdminListenAddr != DefaultAdminListenAddr {
-		t.Errorf("addresses = %q and %q, want the defaults", cfg.ListenAddr, cfg.AdminListenAddr)
+	if cfg.ListenAddr != DefaultListenAddr || cfg.MetricsListenAddr != DefaultMetricsListenAddr {
+		t.Errorf("addresses = %q and %q, want the defaults", cfg.ListenAddr, cfg.MetricsListenAddr)
 	}
 	if cfg.SiteURL.String() != DefaultSiteURL {
 		t.Errorf("SiteURL = %q, want %q", cfg.SiteURL, DefaultSiteURL)
@@ -70,10 +70,10 @@ func TestLoadOverridesEachVariable(t *testing.T) {
 				t.Errorf("ListenAddr = %q", cfg.ListenAddr)
 			}
 		}},
-		{"ADMIN_ADDR", map[string]string{"ADMIN_ADDR": ":9091"}, func(t *testing.T, cfg Config) {
+		{"METRICS_ADDR", map[string]string{"METRICS_ADDR": ":9091"}, func(t *testing.T, cfg Config) {
 			t.Helper()
-			if cfg.AdminListenAddr != ":9091" {
-				t.Errorf("AdminListenAddr = %q", cfg.AdminListenAddr)
+			if cfg.MetricsListenAddr != ":9091" {
+				t.Errorf("MetricsListenAddr = %q", cfg.MetricsListenAddr)
 			}
 		}},
 		{"SITE_URL", map[string]string{"SITE_URL": "https://staging.ostendorf.dev"}, func(t *testing.T, cfg Config) {
