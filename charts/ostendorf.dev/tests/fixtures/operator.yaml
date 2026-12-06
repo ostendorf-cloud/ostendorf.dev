@@ -4,7 +4,7 @@
 # config.contactTo, the API's required recipient, on the reserved domain example.test. The same
 # values serve the helm lint and helm template targets of the Taskfile.
 operator:
-  name: Fixture Operator GmbH
+  name: Example Operator
   street: Fixture Street 1
   postalCode: "12345"
   city: Fixtureville

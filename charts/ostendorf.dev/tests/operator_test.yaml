@@ -16,7 +16,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_NAME
-            value: Fixture Operator GmbH
+            value: Example Operator
       - contains:
           path: spec.template.spec.containers[0].env
           content:
@@ -101,14 +101,14 @@ tests:
   - it: renders a value without the spaces around it, which the frontend would refuse
     set:
       operator:
-        name: "  Fixture Operator GmbH  "
+        name: "  Example Operator  "
         phone: " +00 123 456789 "
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_NAME
-            value: Fixture Operator GmbH
+            value: Example Operator
       - contains:
           path: spec.template.spec.containers[0].env
           content:

@@ -5,7 +5,7 @@ import type { Operator } from './operator'
 
 /** fixtureOperator has every optional field set, so every line of the texts shows. */
 export const fixtureOperator: Operator = {
-  name: 'Erika Example',
+  name: 'Example Operator',
   street: '1 Example Street',
   postalCode: '00000',
   city: 'Exampletown',
@@ -21,7 +21,7 @@ export const fixtureOperator: Operator = {
 
 /** minimalOperator has the five required fields only. */
 export const minimalOperator: Operator = {
-  name: 'Erika Example',
+  name: 'Example Operator',
   street: '1 Example Street',
   postalCode: '00000',
   city: 'Exampletown',
