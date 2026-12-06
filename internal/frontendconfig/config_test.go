@@ -11,13 +11,13 @@ import (
 )
 
 // fixtureOperator is a valid operator of invented values on the reserved
-// example.test domain. It never names a real person.
+// example.org domain. It never names a real person.
 var fixtureOperator = map[string]string{
-	"OPERATOR_NAME":        "Erika Example",
+	"OPERATOR_NAME":        "Example Operator",
 	"OPERATOR_STREET":      "1 Example Street",
 	"OPERATOR_POSTAL_CODE": "00000",
 	"OPERATOR_CITY":        "Exampletown",
-	"OPERATOR_EMAIL":       "operator@example.test",
+	"OPERATOR_EMAIL":       "contact@example.org",
 }
 
 // env builds a getenv function over a fixed map, on top of the fixture
@@ -182,8 +182,8 @@ func TestLoadReadsTheOperatorFromTheEnvironment(t *testing.T) {
 		t.Fatalf("Load() error = %v, want nil", err)
 	}
 	want := operator.Operator{
-		Name: "Erika Example", Street: "1 Example Street", PostalCode: "00000", City: "Exampletown",
-		Email: "operator@example.test", Country: "Exampleland", Phone: "+00 000 0000000", VATID: "XX000000000",
+		Name: "Example Operator", Street: "1 Example Street", PostalCode: "00000", City: "Exampletown",
+		Email: "contact@example.org", Country: "Exampleland", Phone: "+00 000 0000000", VATID: "XX000000000",
 	}
 	if cfg.Operator != want {
 		t.Error("Operator is not the operator of the environment")

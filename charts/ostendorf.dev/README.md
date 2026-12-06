@@ -259,13 +259,13 @@ These are facts of the deployment, so neither the images nor the chart hold one.
 
 ```yaml
 operator:
-  name: Example Operator GmbH
+  name: Example Operator
   street: Example Street 1
   postalCode: "12345"
   city: Example City
-  email: operator@example.test
+  email: contact@example.org
 config:
-  contactTo: inbox@example.test
+  contactTo: inbox@example.org
 ```
 
 - The frontend reads the `operator.*` values as `OPERATOR_*` variables through govue's
@@ -283,7 +283,7 @@ config:
   the variable at fault, never its value.
 - `helm lint` cannot see the guard, since it logs a `fail` and exits zero. Lint and render with
   a values file: `charts/ostendorf.dev/tests/fixtures/operator.yaml` holds made up values on the
-  reserved domain `example.test` for this. Use a file, not `--set`, because `--set` turns a
+  reserved domain `example.org` for this. Use a file, not `--set`, because `--set` turns a
   postal code such as `12345` into a number.
 - None of these values is a secret. The site publishes them.
 

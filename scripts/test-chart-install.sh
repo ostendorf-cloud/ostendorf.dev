@@ -89,7 +89,7 @@ install_release() {
   namespace="$release"
 
   # The chart ships no operator and no contact recipient, and its pods refuse to start
-  # without them. The fixture holds invented values on the reserved domain example.test.
+  # without them. The fixture holds invented values on the reserved domain example.org.
   # It is a values file, not --set, because --set turns the numeric postal code into a number.
   local args=(
     --values "${chart}/tests/fixtures/operator.yaml"

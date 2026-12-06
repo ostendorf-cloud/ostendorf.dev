@@ -36,14 +36,14 @@ func build(t *testing.T) fs.FS {
 }
 
 // fixtureOperator is the operator every test server runs as: invented
-// values on the reserved example.test domain, never a real person. A test
+// values on the reserved example.org domain, never a real person. A test
 // that needs another operator passes the variables in env.
 var fixtureOperator = map[string]string{
-	"OPERATOR_NAME":        "Erika Example",
+	"OPERATOR_NAME":        "Example Operator",
 	"OPERATOR_STREET":      "1 Example Street",
 	"OPERATOR_POSTAL_CODE": "00000",
 	"OPERATOR_CITY":        "Exampletown",
-	"OPERATOR_EMAIL":       "operator@example.test",
+	"OPERATOR_EMAIL":       "contact@example.org",
 }
 
 // withOperator is env with the fixture operator under it.

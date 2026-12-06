@@ -1,13 +1,13 @@
 # The fixture operator every suite renders with. The values are made up and name nobody. The five
 # required operator ones are set, because the chart fails the render without them, and the optional
 # ones stay empty so a suite sees only the required variables unless it sets more. The same goes for
-# config.contactTo, the API's required recipient, on the reserved domain example.test. The same
+# config.contactTo, the API's required recipient, on the reserved domain example.org. The same
 # values serve the helm lint and helm template targets of the Taskfile.
 operator:
   name: Example Operator
   street: Fixture Street 1
   postalCode: "12345"
   city: Fixtureville
-  email: operator@fixture.test
+  email: contact@example.org
 config:
-  contactTo: inbox@example.test
+  contactTo: inbox@example.org
