@@ -10,11 +10,11 @@ HTTP handlers from govue's packages, no embedded frontend.
 - The public chain is Recover, RequestID, the security headers, the HTTP metrics and the
   access log around the mux. The contact routes add a per client rate limit. There is no
   session, no cookie and no CSRF protector.
-- The admin handler serves health, readiness and metrics on the admin listener. It is reached
-  only from inside the cluster, never through the chart's Ingress.
-- `main.go` runs both listeners through `httpserver.RunAdmin`. `BeforeShutdown` calls
+- The metrics handler serves health, readiness and metrics on the metrics listener (`:9090`). It
+  is reached only from inside the cluster, never through the chart's Ingress.
+- `main.go` runs both listeners through `httpserver.RunMetrics`. `BeforeShutdown` calls
   `health.Drain`, so readiness fails before the server stops accepting connections.
-- `internal/apiconfig` reads `ADDR`, `ADMIN_ADDR`, `LOG_LEVEL`, `TRUSTED_PROXIES`,
+- `internal/apiconfig` reads `ADDR`, `METRICS_ADDR`, `LOG_LEVEL`, `TRUSTED_PROXIES`,
   `ALLOW_PLAIN_HTTP`, `SITE_URL`, the three `CVD_` variables and the contact variables below
   once and reports every problem together. The contact secrets are read through their `_FILE`
   twins in the chart.

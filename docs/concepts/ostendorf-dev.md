@@ -2,7 +2,7 @@
 
 ## Problem
 
-- The repository is a govue scaffold: embedded SPA, admin listener, chart, CI. No content.
+- The repository is a govue scaffold: embedded SPA, metrics listener, chart, CI. No content.
 - `old_ostendorf.dev` is a static link page: GitHub, LinkedIn, email, nothing else.
 - Projects, skills and tools exist as hand written data in the `cv` repository and as
   repositories on GitHub. A visitor to this site sees none of it.

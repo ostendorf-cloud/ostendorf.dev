@@ -33,8 +33,8 @@ bin/api
 
 Each binary needs its required variables, see "Configuration" below, and refuses to start
 without them. Each listens on `:8080` and answers `/healthz`, `/readyz` and `/metrics` on a second,
-administrative listener at `:8081`, never on the public one. Both addresses are configurable
-through `ADDR` and `ADMIN_ADDR`, so run the two on different ports on one machine. See
+metrics listener at `:9090`, never on the public one. Both addresses are configurable
+through `ADDR` and `METRICS_ADDR`, so run the two on different ports on one machine. See
 "Configuration" below.
 
 ## Configuration
@@ -79,7 +79,7 @@ The published images are `ghcr.io/ostendorf-cloud/ostendorf-dev-frontend` and
 and `linux/arm64`.
 
 `scripts/smoke-test-image.sh <image-ref> frontend|api` starts an already built image the same
-way and asserts its admin listener (`:8081`) answers `/healthz`, `/readyz` and `/metrics`, its
+way and asserts its metrics listener (`:9090`) answers `/healthz`, `/readyz` and `/metrics`, its
 public listener answers what that image should, and the public listener itself does not answer
 `/metrics`. The `docker-build` job in `.github/workflows/checks.yaml` runs it against each image
 it just built, so every container has started and served a real request at least once before

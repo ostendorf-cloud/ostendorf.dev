@@ -133,7 +133,7 @@ is a draft until the owner reviews it. The API serves `GET /api/v1/contact/chall
   subject and body are govue's defaults. The connection is encrypted (STARTTLS or implicit
   TLS), the environment cannot select a plain one, see `cmd/api/AGENTS.md`.
 - The API counts each send in `mail_messages_total{result}` with the values `ok`, `error` and
-  `refused`. The counter is served on the admin listener, holds three numbers in memory and no
+  `refused`. The counter is served on the metrics listener, holds three numbers in memory and no
   address, name or text.
 - The API sets no cookie and reads none. The page's client omits credentials, and the browser
   keeps nothing for the form.
