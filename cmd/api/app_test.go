@@ -40,6 +40,24 @@ func newTestAppWithDocs(t *testing.T, cfg apiconfig.Config, docs documentSource,
 	return a, &logs
 }
 
+// testContactTo is the CONTACT_TO of every test. The API has no default for
+// it and refuses to start without one.
+const testContactTo = "inbox@example.test"
+
+// loadEnv is apiconfig.Load over env, with CONTACT_TO set to testContactTo
+// unless env names it.
+func loadEnv(env map[string]string) (apiconfig.Config, error) {
+	return apiconfig.Load(func(key string) string {
+		if v, ok := env[key]; ok {
+			return v
+		}
+		if key == "CONTACT_TO" {
+			return testContactTo
+		}
+		return ""
+	})
+}
+
 // withContactDefaults fills the site origin, the addresses and the limits of
 // cfg from apiconfig.Load over an empty environment, when cfg has none.
 func withContactDefaults(t *testing.T, cfg apiconfig.Config) apiconfig.Config {
@@ -47,7 +65,7 @@ func withContactDefaults(t *testing.T, cfg apiconfig.Config) apiconfig.Config {
 	if cfg.SiteURL != nil {
 		return cfg
 	}
-	defaults, err := apiconfig.Load(func(string) string { return "" })
+	defaults, err := loadEnv(nil)
 	if err != nil {
 		t.Fatalf("apiconfig.Load() error = %v, want nil", err)
 	}

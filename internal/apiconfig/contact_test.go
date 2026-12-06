@@ -30,8 +30,8 @@ func TestLoadContactDefaults(t *testing.T) {
 	if got := cfg.SiteURL.String(); got != DefaultSiteURL {
 		t.Errorf("SiteURL = %q, want %q", got, DefaultSiteURL)
 	}
-	if got := cfg.Contact.To.Address; got != "simon@ostendorf.dev" {
-		t.Errorf("Contact.To = %q, want simon@ostendorf.dev", got)
+	if got := cfg.Contact.To.Address; got != testContactTo {
+		t.Errorf("Contact.To = %q, want %q", got, testContactTo)
 	}
 	if got := cfg.Contact.From.Name + "|" + cfg.Contact.From.Address; got != "ostendorf.dev|no-reply@ostendorf.cloud" {
 		t.Errorf("Contact.From = %q, want the site name and no-reply@ostendorf.cloud", got)

@@ -74,7 +74,7 @@ func (c *testClock) Advance(d time.Duration) {
 // contactConfig loads the API's configuration from env, the way main does.
 func contactConfig(t *testing.T, env map[string]string) apiconfig.Config {
 	t.Helper()
-	cfg, err := apiconfig.Load(func(k string) string { return env[k] })
+	cfg, err := loadEnv(env)
 	if err != nil {
 		t.Fatalf("apiconfig.Load() error = %v, want nil", err)
 	}
@@ -204,8 +204,8 @@ func TestContactSendsOneMailThroughTheRealChain(t *testing.T) {
 	if m.From != `"ostendorf.dev" <no-reply@ostendorf.cloud>` {
 		t.Errorf("From = %q, want the site's CONTACT_FROM default", m.From)
 	}
-	if len(m.To) != 1 || m.To[0] != "<simon@ostendorf.dev>" {
-		t.Errorf("To = %q, want the site's CONTACT_TO default", m.To)
+	if len(m.To) != 1 || m.To[0] != "<"+testContactTo+">" {
+		t.Errorf("To = %q, want the configured CONTACT_TO", m.To)
 	}
 	if m.ReplyTo != "erika@example.test" {
 		t.Errorf("ReplyTo = %q, want the visitor's address", m.ReplyTo)

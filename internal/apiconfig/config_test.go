@@ -11,9 +11,28 @@ import (
 // testCVDURL is the CVD_URL the cases that need a cvd set.
 const testCVDURL = "https://cvd.example.test"
 
+// testContactTo is the CONTACT_TO of every case that is not about it. The API
+// refuses to start without one and has no default.
+const testContactTo = "inbox@example.test"
+
 // env builds a getenv function over a fixed map. A key absent from the map
-// behaves like an unset environment variable.
+// behaves like an unset environment variable, except CONTACT_TO: it is
+// required, so it reads testContactTo unless the map names it. Cases about
+// a missing CONTACT_TO use rawEnv.
 func env(values map[string]string) func(string) string {
+	return func(key string) string {
+		if v, ok := values[key]; ok {
+			return v
+		}
+		if key == "CONTACT_TO" {
+			return testContactTo
+		}
+		return ""
+	}
+}
+
+// rawEnv builds a getenv function over a fixed map and adds nothing.
+func rawEnv(values map[string]string) func(string) string {
 	return func(key string) string {
 		return values[key]
 	}
