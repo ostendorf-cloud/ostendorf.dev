@@ -93,6 +93,31 @@ describe('legal pages', () => {
     }
   })
 
+  it.each([
+    ['/de/imprint', 'de', 'Die Angaben zum Betreiber dieser Website'],
+    ['/en/imprint', 'en', 'The details of the operator of this website'],
+    ['/de/privacy', 'de', 'Die Angaben zur verantwortlichen Stelle'],
+    ['/en/privacy', 'en', 'The details of the controller'],
+  ] as const)(
+    'shows a status line and names nobody without an operator on %s',
+    async (path, locale, lead) => {
+      const { container } = await renderAt(path, locale, null)
+      const status = container.querySelector('main [role="status"]')
+
+      expect(status).not.toBeNull()
+      expect(squash(status?.textContent)).toContain(lead)
+      expect(squash(status?.textContent)).toContain('JavaScript')
+      expect(container.querySelectorAll('main [role="status"]')).toHaveLength(1)
+      expect(squash(container.querySelector('main')?.textContent)).not.toContain(operator.name)
+    },
+  )
+
+  it.each(pages)('shows no status line with an operator on $path', async (page) => {
+    const { container } = await renderAt(page.path, page.locale)
+
+    expect(container.querySelector('main [role="status"]')).toBeNull()
+  })
+
   it('links the German version from the English pages', async () => {
     await renderAt('/en/privacy', 'en')
 

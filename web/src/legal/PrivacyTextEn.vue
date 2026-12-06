@@ -141,7 +141,11 @@ const operator = useOperator()
           Information about the controller
         </h3>
         <p>The controller responsible for data processing on this website is:</p>
-        <template v-if="operator">
+        <p v-if="!operator" role="status">
+          The details of the controller are inserted when the page loads and are not available right
+          now. Please reload the page with JavaScript enabled.
+        </p>
+        <template v-else>
           <p>
             {{ operator.name }}<br />
             {{ operator.street }}<br />

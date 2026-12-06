@@ -14,7 +14,12 @@ const operator = useOperator()
       >
     </p>
 
-    <template v-if="operator">
+    <p v-if="!operator" role="status">
+      The details of the operator of this website are inserted when the page loads and are not
+      available right now. Please reload the page with JavaScript enabled.
+    </p>
+
+    <template v-else>
       <section class="flex flex-col gap-3">
         <p>
           {{ operator.name }}<br />

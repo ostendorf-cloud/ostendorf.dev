@@ -143,7 +143,11 @@ const operator = useOperator()
           Hinweis zur verantwortlichen Stelle
         </h3>
         <p>Die verantwortliche Stelle für die Datenverarbeitung auf dieser Website ist:</p>
-        <template v-if="operator">
+        <p v-if="!operator" role="status">
+          Die Angaben zur verantwortlichen Stelle werden beim Laden der Seite eingefügt und sind
+          gerade nicht verfügbar. Bitte laden Sie die Seite mit aktiviertem JavaScript neu.
+        </p>
+        <template v-else>
           <p>
             {{ operator.name }}<br />
             {{ operator.street }}<br />
