@@ -1,4 +1,6 @@
 suite: API contact form
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/deployment-api.yaml
 # The contact form's settings and secrets. The chart never creates a Secret: it names an existing

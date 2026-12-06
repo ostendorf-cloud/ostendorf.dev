@@ -1,0 +1,35 @@
+suite: no default operator and no default recipient
+# This suite loads no fixture on purpose. The chart's own defaults hold no operator fact and no
+# contact address, so a render with them fails and names every required value.
+templates:
+  - templates/deployment-frontend.yaml
+  - templates/deployment-api.yaml
+tests:
+  - it: fails the frontend render and names the five operator values
+    template: templates/deployment-frontend.yaml
+    set:
+      config:
+        contactTo: inbox@example.test
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            operator.name, operator.street, operator.postalCode, operator.city, operator.email
+            must be set: the imprint and the privacy page name the operator, and the frontend
+            refuses to start without these values. They are the operator's own facts, so the
+            chart ships no default.
+
+  - it: fails the API render and names config.contactTo
+    template: templates/deployment-api.yaml
+    set:
+      operator:
+        name: Fixture Operator GmbH
+        street: Fixture Street 1
+        postalCode: "12345"
+        city: Fixtureville
+        email: operator@fixture.test
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            config.contactTo must be set: it is the recipient of every contact mail, and the API
+            refuses to start without CONTACT_TO. It is the operator's own address, so the chart
+            ships no default.

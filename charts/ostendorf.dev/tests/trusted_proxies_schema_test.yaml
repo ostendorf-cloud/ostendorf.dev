@@ -1,4 +1,6 @@
 suite: config.trustedProxyCidrs refuses a range with the prefix length 0
+values:
+  - fixtures/operator.yaml
 # The refusal comes from values.schema.json, not from a template guard, so every case
 # renders templates/deployment-frontend.yaml and asserts the schema path in the error.
 templates:

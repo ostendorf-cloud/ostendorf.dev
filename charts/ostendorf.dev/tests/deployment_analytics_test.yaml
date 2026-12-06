@@ -1,4 +1,6 @@
 suite: page view counting and proxy configuration
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/deployment-frontend.yaml
   - templates/deployment-api.yaml
@@ -9,11 +11,22 @@ set:
     cvd:
       url: https://cvd.example.test
 tests:
-  - it: renders no environment at all in the frontend by default, so counting is off
+  - it: renders only the operator variables in the frontend by default, so counting is off
     template: templates/deployment-frontend.yaml
     asserts:
-      - isNull:
+      - lengthEqual:
           path: spec.template.spec.containers[0].env
+          count: 5
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: UMAMI_URL
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+          any: true
 
   - it: renders both Umami variables as plain values in the frontend when both are set
     template: templates/deployment-frontend.yaml
@@ -59,12 +72,11 @@ tests:
       config:
         trustedProxyCidrs: 10.0.0.0/8,192.168.1.10
     asserts:
-      - equal:
-          path: spec.template.spec.containers[0].env[0].name
-          value: TRUSTED_PROXIES
-      - equal:
-          path: spec.template.spec.containers[0].env[0].value
-          value: 10.0.0.0/8,192.168.1.10
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+            value: 10.0.0.0/8,192.168.1.10
 
   - it: renders the same trusted proxy list in the API when set
     template: templates/deployment-api.yaml
@@ -84,8 +96,11 @@ tests:
       config:
         trustedProxyCidrs: "  "
     asserts:
-      - isNull:
+      - notContains:
           path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+          any: true
 
   - it: renders no trusted proxy variable in the API for a value of only whitespace
     template: templates/deployment-api.yaml
@@ -106,8 +121,11 @@ tests:
       config:
         trustedProxyCidrs: " , ,"
     asserts:
-      - isNull:
+      - notContains:
           path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+          any: true
 
   - it: renders no trusted proxy variable in the API for a value of only commas and spaces
     template: templates/deployment-api.yaml
