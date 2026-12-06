@@ -4,8 +4,8 @@ ostendorf-netpol library chart, test-charts/ostendorf-netpol/templates/servicemo
 the charts repository, with its helpers renamed and a loop over the two workloads. It renders
 nothing while metrics.serviceMonitor.enabled is false.
 
-Each ServiceMonitor selects the Service of its workload by the selector labels and scrapes the
-Service port named admin, path /metrics. The chart needs the ServiceMonitor CRD only while the
+Each ServiceMonitor selects the metrics Service of its workload by the selector labels plus the
+component label metrics, and scrapes the Service port named metrics, path /metrics. The chart needs the ServiceMonitor CRD only while the
 switch is on. The scraper must also pass the NetworkPolicy, see networkPolicy.scraper.
 */ -}}
 {{- if .Values.metrics.serviceMonitor.enabled }}
@@ -24,8 +24,9 @@ spec:
   selector:
     matchLabels:
       {{- include (printf "ostendorf-dev.%s.selectorLabels" $part) $ | nindent 6 }}
+      app.kubernetes.io/component: metrics
   endpoints:
-    - port: admin
+    - port: metrics
       path: /metrics
       {{- with $sm.interval }}
       interval: {{ . | quote }}

@@ -1,0 +1,5 @@
+{{- /*
+The metrics Service of the API, see ostendorf-dev.metricsService in _helpers.tpl. The main
+Service carries the http port only.
+*/ -}}
+{{ include "ostendorf-dev.metricsService" (dict "root" . "part" "api") }}

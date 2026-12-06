@@ -79,8 +79,8 @@ spec:
             - name: http
               containerPort: {{ .Values.api.service.port }}
               protocol: TCP
-            - name: admin
-              containerPort: {{ .Values.api.service.adminPort }}
+            - name: metrics
+              containerPort: {{ .Values.api.service.metricsPort }}
               protocol: TCP
           env:
             # The contact form's site origin and addresses always render, they
@@ -164,7 +164,7 @@ spec:
           startupProbe:
             httpGet:
               path: /healthz
-              port: admin
+              port: metrics
             initialDelaySeconds: {{ .Values.api.startupProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.api.startupProbe.periodSeconds }}
             failureThreshold: {{ .Values.api.startupProbe.failureThreshold }}
@@ -172,14 +172,14 @@ spec:
           livenessProbe:
             httpGet:
               path: /healthz
-              port: admin
+              port: metrics
             initialDelaySeconds: {{ .Values.api.livenessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.api.livenessProbe.periodSeconds }}
             failureThreshold: {{ .Values.api.livenessProbe.failureThreshold }}
           readinessProbe:
             httpGet:
               path: /readyz
-              port: admin
+              port: metrics
             initialDelaySeconds: {{ .Values.api.readinessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.api.readinessProbe.periodSeconds }}
             failureThreshold: {{ .Values.api.readinessProbe.failureThreshold }}
