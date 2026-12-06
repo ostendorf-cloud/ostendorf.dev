@@ -129,7 +129,7 @@ tests:
             - name: SITE_URL
               value: https://ostendorf.dev
             - name: CONTACT_TO
-              value: inbox@example.test
+              value: inbox@example.org
             - name: CONTACT_FROM
               value: ostendorf.dev <no-reply@ostendorf.cloud>
 
@@ -147,7 +147,7 @@ tests:
             - name: SITE_URL
               value: https://ostendorf.dev
             - name: CONTACT_TO
-              value: inbox@example.test
+              value: inbox@example.org
             - name: CONTACT_FROM
               value: ostendorf.dev <no-reply@ostendorf.cloud>
 
@@ -164,7 +164,7 @@ tests:
             - name: SITE_URL
               value: https://ostendorf.dev
             - name: CONTACT_TO
-              value: inbox@example.test
+              value: inbox@example.org
             - name: CONTACT_FROM
               value: ostendorf.dev <no-reply@ostendorf.cloud>
             - name: CVD_URL

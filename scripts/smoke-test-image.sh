@@ -45,8 +45,8 @@ trap cleanup EXIT
 # Both images refuse to start without their required values, and neither holds
 # a default for them: the frontend names the operator in the imprint and the
 # privacy page, and the API needs the contact recipient. The values below are
-# invented, on the reserved domain example.test, and name nobody.
-operator_name="Smoke Operator GmbH"
+# invented, on the reserved domain example.org, and name nobody.
+operator_name="Example Operator"
 env_args=(--env "ALLOW_PLAIN_HTTP=true")
 case "$kind" in
   frontend)
@@ -55,11 +55,11 @@ case "$kind" in
       --env "OPERATOR_STREET=Smoke Street 1"
       --env "OPERATOR_POSTAL_CODE=12345"
       --env "OPERATOR_CITY=Smokeville"
-      --env "OPERATOR_EMAIL=operator@example.test"
+      --env "OPERATOR_EMAIL=contact@example.org"
     )
     ;;
   api)
-    env_args+=(--env "CONTACT_TO=inbox@example.test")
+    env_args+=(--env "CONTACT_TO=inbox@example.org")
     ;;
 esac
 docker run \

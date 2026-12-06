@@ -9,24 +9,24 @@ tests:
   - it: wires config.contactTo into CONTACT_TO
     set:
       config:
-        contactTo: recipient@example.test
+        contactTo: recipient@example.org
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
             name: CONTACT_TO
-            value: recipient@example.test
+            value: recipient@example.org
 
   - it: renders the recipient without the spaces around it
     set:
       config:
-        contactTo: "  recipient@example.test "
+        contactTo: "  recipient@example.org "
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
             name: CONTACT_TO
-            value: recipient@example.test
+            value: recipient@example.org
 
   - it: fails the render and names config.contactTo when it is empty
     set:

@@ -13,7 +13,7 @@ const testCVDURL = "https://cvd.example.test"
 
 // testContactTo is the CONTACT_TO of every case that is not about it. The API
 // refuses to start without one and has no default.
-const testContactTo = "inbox@example.test"
+const testContactTo = "inbox@example.org"
 
 // env builds a getenv function over a fixed map. A key absent from the map
 // behaves like an unset environment variable, except CONTACT_TO: it is

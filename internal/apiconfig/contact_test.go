@@ -69,7 +69,7 @@ func TestLoadContactOverrides(t *testing.T) {
 
 	cfg, err := Load(env(map[string]string{
 		"SITE_URL":                   "https://example.test",
-		"CONTACT_TO":                 "owner@example.test",
+		"CONTACT_TO":                 "owner@example.org",
 		"CONTACT_FROM":               "Example <no-reply@example.test>",
 		"SMTP_HOST":                  "mail.example.test",
 		"SMTP_PORT":                  "465",
@@ -92,7 +92,7 @@ func TestLoadContactOverrides(t *testing.T) {
 	if cfg.SiteURL.Host != "example.test" {
 		t.Errorf("SiteURL.Host = %q, want example.test", cfg.SiteURL.Host)
 	}
-	if cfg.Contact.To.Address != "owner@example.test" || cfg.Contact.From.Address != "no-reply@example.test" {
+	if cfg.Contact.To.Address != "owner@example.org" || cfg.Contact.From.Address != "no-reply@example.test" {
 		t.Errorf("addresses = %v, %v", cfg.Contact.To, cfg.Contact.From)
 	}
 	smtp := cfg.Contact.SMTP

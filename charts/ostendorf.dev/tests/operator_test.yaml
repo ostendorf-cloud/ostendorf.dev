@@ -16,7 +16,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_NAME
-            value: Fixture Operator GmbH
+            value: Example Operator
       - contains:
           path: spec.template.spec.containers[0].env
           content:
@@ -36,7 +36,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_EMAIL
-            value: operator@fixture.test
+            value: contact@example.org
 
   - it: wires each optional value that is set
     set:
@@ -47,7 +47,7 @@ tests:
         register: Fixture Register 1
         vatId: XX123456789
         contentResponsible: Fixture Editor
-        dataProtection: privacy@fixture.test
+        dataProtection: privacy@example.org
     asserts:
       - lengthEqual:
           path: spec.template.spec.containers[0].env
@@ -86,7 +86,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_DATA_PROTECTION
-            value: privacy@fixture.test
+            value: privacy@example.org
 
   - it: renders no variable for a blank optional value
     set:
@@ -101,14 +101,14 @@ tests:
   - it: renders a value without the spaces around it, which the frontend would refuse
     set:
       operator:
-        name: "  Fixture Operator GmbH  "
+        name: "  Example Operator  "
         phone: " +00 123 456789 "
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_NAME
-            value: Fixture Operator GmbH
+            value: Example Operator
       - contains:
           path: spec.template.spec.containers[0].env
           content:

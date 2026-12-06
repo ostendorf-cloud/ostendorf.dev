@@ -57,11 +57,11 @@ func TestLoadNamesAMissingContactToBesideOtherProblems(t *testing.T) {
 func TestLoadAcceptsAContactToOnTheReservedDomain(t *testing.T) {
 	t.Parallel()
 
-	cfg, err := Load(rawEnv(map[string]string{"CONTACT_TO": "inbox@example.test"}))
+	cfg, err := Load(rawEnv(map[string]string{"CONTACT_TO": "inbox@example.org"}))
 	if err != nil {
 		t.Fatalf("Load() error = %v, want nil", err)
 	}
-	if got := cfg.Contact.To.Address; got != "inbox@example.test" {
-		t.Errorf("Contact.To = %q, want inbox@example.test", got)
+	if got := cfg.Contact.To.Address; got != "inbox@example.org" {
+		t.Errorf("Contact.To = %q, want inbox@example.org", got)
 	}
 }

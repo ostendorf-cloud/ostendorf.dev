@@ -53,8 +53,8 @@ func TestEveryPageCarriesTheOperatorFromTheEnvironment(t *testing.T) {
 		"OPERATOR_VAT_ID":  "XX000000000",
 	}
 	want := operator.Operator{
-		Name: "Erika Example", Street: "1 Example Street", PostalCode: "00000", City: "Exampletown",
-		Email: "operator@example.test", Country: "Exampleland", Phone: "+00 000 0000000", VATID: "XX000000000",
+		Name: "Example Operator", Street: "1 Example Street", PostalCode: "00000", City: "Exampletown",
+		Email: "contact@example.org", Country: "Exampleland", Phone: "+00 000 0000000", VATID: "XX000000000",
 	}
 	h := server(t, env, options{}).Handler()
 	for _, target := range append(pagePaths(t), "/de/imprint", "/en/privacy", "/en/nope") {
@@ -96,14 +96,14 @@ func TestRateLimitPageNamesTheOperatorEmailEscaped(t *testing.T) {
 	t.Parallel()
 
 	env := map[string]string{
-		"OPERATOR_EMAIL":   `a&b<i>@example.test`,
+		"OPERATOR_EMAIL":   `a&b<i>@example.org`,
 		"RATE_LIMIT_BURST": "1",
 		"RATE_LIMIT_PER":   "1h",
 	}
 	h := server(t, env, options{}).Handler()
 	visit(t, h, "/en/", nil)
 	body := visit(t, h, "/en/", nil).Body.String()
-	if !strings.Contains(body, "a&amp;b&lt;i&gt;@example.test") {
+	if !strings.Contains(body, "a&amp;b&lt;i&gt;@example.org") {
 		t.Errorf("429 page = %q, want the escaped address", body)
 	}
 	if strings.Contains(body, "<i>") {

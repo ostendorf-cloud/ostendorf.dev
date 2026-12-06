@@ -9,7 +9,12 @@ const operator = useOperator()
   <div class="flex flex-col gap-6 text-text">
     <p class="text-text-muted">Rechtlich verbindlich ist die deutsche Fassung.</p>
 
-    <template v-if="operator">
+    <p v-if="!operator" role="status">
+      Die Angaben zum Betreiber dieser Website werden beim Laden der Seite eingefügt und sind gerade
+      nicht verfügbar. Bitte laden Sie die Seite mit aktiviertem JavaScript neu.
+    </p>
+
+    <template v-else>
       <section class="flex flex-col gap-3">
         <p>
           {{ operator.name }}<br />

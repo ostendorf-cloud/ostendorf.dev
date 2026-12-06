@@ -42,7 +42,7 @@ func newTestAppWithDocs(t *testing.T, cfg apiconfig.Config, docs documentSource,
 
 // testContactTo is the CONTACT_TO of every test. The API has no default for
 // it and refuses to start without one.
-const testContactTo = "inbox@example.test"
+const testContactTo = "inbox@example.org"
 
 // loadEnv is apiconfig.Load over env, with CONTACT_TO set to testContactTo
 // unless env names it.

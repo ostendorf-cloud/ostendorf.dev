@@ -54,7 +54,8 @@ docs or the chart, and `CONTACT_TO` has no default either.
   placeholder. The API refuses to start without `CONTACT_TO`.
 - The chart takes them as `operator.*` and `config.contactTo`. The render fails naming each
   empty or blank key. Details in `charts/AGENTS.md`.
-- Tests, scripts and examples use invented values on `example.test`. Never write a real fact
+- Tests, scripts and examples name the operator `Example Operator` and use addresses on
+  `example.org`, such as `contact@example.org`. Never write a real fact
   or address into the tree. `git grep` for the owner's name and domain mail before a commit.
 - Facts that must show without JavaScript are not covered yet. A follow-up issue tracks them.
 

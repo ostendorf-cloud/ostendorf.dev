@@ -9,7 +9,7 @@ tests:
     template: templates/deployment-frontend.yaml
     set:
       config:
-        contactTo: inbox@example.test
+        contactTo: inbox@example.org
     asserts:
       - failedTemplate:
           errorMessage: >-
@@ -22,11 +22,11 @@ tests:
     template: templates/deployment-api.yaml
     set:
       operator:
-        name: Fixture Operator GmbH
+        name: Example Operator
         street: Fixture Street 1
         postalCode: "12345"
         city: Fixtureville
-        email: operator@fixture.test
+        email: contact@example.org
     asserts:
       - failedTemplate:
           errorMessage: >-

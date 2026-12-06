@@ -3,7 +3,7 @@ version: "3"
 vars:
   # The chart renders only with an operator and a contact recipient, and ships no default
   # for either. Every helm lint and helm template call reads the made up values the chart's
-  # unit tests share, on the reserved domain example.test. It is a values file, not --set,
+  # unit tests share, on the reserved domain example.org. It is a values file, not --set,
   # because --set turns the numeric looking postalCode into a number.
   OPERATOR_VALUES: --values charts/ostendorf.dev/tests/fixtures/operator.yaml
 
