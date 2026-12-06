@@ -4,7 +4,8 @@
 #
 # Builds both images, loads them into a throwaway kind cluster and installs charts/ostendorf.dev
 # there with "helm install --wait", once with its default values and once with cvd and Umami
-# configured. The NetworkPolicy is on in both, so --wait only returns once both pods are ready
+# configured. Both installs read the made up operator and contact recipient of the chart's test
+# fixture, since the chart has no default for either. The NetworkPolicy is on in both, so --wait only returns once both pods are ready
 # under it. The script then checks per workload that the policy exists, that its selector matches
 # the one running pod, that it governs egress and ingress, and that the first egress rule is DNS
 # on port 53. A cluster whose CNI does not enforce policy still accepts the object, so the script
@@ -87,7 +88,11 @@ install_release() {
   release="site${count}"
   namespace="$release"
 
+  # The chart ships no operator and no contact recipient, and its pods refuse to start
+  # without them. The fixture holds invented values on the reserved domain example.test.
+  # It is a values file, not --set, because --set turns the numeric postal code into a number.
   local args=(
+    --values "${chart}/tests/fixtures/operator.yaml"
     --set "frontend.image.repository=ostendorf-dev-frontend"
     --set "frontend.image.tag=${tag}"
     --set "frontend.image.pullPolicy=Never"

@@ -29,6 +29,23 @@ services:
       UMAMI_URL: "${UMAMI_URL:-}"
       UMAMI_WEBSITE_ID: "${UMAMI_WEBSITE_ID:-}"
       TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
+      # The operator named in the imprint and the privacy page. The image
+      # holds no operator fact, and the frontend refuses to start without the
+      # first five. Compose refuses first, naming the variable. Set them in
+      # .env or the shell, see .env.example. The rest are optional, and an
+      # empty one leaves its line out.
+      OPERATOR_NAME: "${OPERATOR_NAME:?set OPERATOR_NAME in .env, see .env.example}"
+      OPERATOR_STREET: "${OPERATOR_STREET:?set OPERATOR_STREET in .env, see .env.example}"
+      OPERATOR_POSTAL_CODE: "${OPERATOR_POSTAL_CODE:?set OPERATOR_POSTAL_CODE in .env, see .env.example}"
+      OPERATOR_CITY: "${OPERATOR_CITY:?set OPERATOR_CITY in .env, see .env.example}"
+      OPERATOR_EMAIL: "${OPERATOR_EMAIL:?set OPERATOR_EMAIL in .env, see .env.example}"
+      OPERATOR_COUNTRY: "${OPERATOR_COUNTRY:-}"
+      OPERATOR_PHONE: "${OPERATOR_PHONE:-}"
+      OPERATOR_REPRESENTATIVE: "${OPERATOR_REPRESENTATIVE:-}"
+      OPERATOR_REGISTER: "${OPERATOR_REGISTER:-}"
+      OPERATOR_VAT_ID: "${OPERATOR_VAT_ID:-}"
+      OPERATOR_CONTENT_RESPONSIBLE: "${OPERATOR_CONTENT_RESPONSIBLE:-}"
+      OPERATOR_DATA_PROTECTION: "${OPERATOR_DATA_PROTECTION:-}"
     ports:
       # Loopback only. The admin listener (8081) is not published.
       - "127.0.0.1:8080:8080"
@@ -66,8 +83,10 @@ services:
       # a run here covers the challenge, the validation and the refusals.
       # Without it a submission answers 503 before any validation. A
       # delivered mail needs a real mail server the container can reach.
+      # CONTACT_TO is required and has no default: the API refuses to start
+      # without it. Compose refuses first, naming the variable.
       SITE_URL: "${SITE_URL:-}"
-      CONTACT_TO: "${CONTACT_TO:-}"
+      CONTACT_TO: "${CONTACT_TO:?set CONTACT_TO in .env, see .env.example}"
       CONTACT_FROM: "${CONTACT_FROM:-}"
       SMTP_HOST: "${SMTP_HOST:-}"
       SMTP_PORT: "${SMTP_PORT:-}"

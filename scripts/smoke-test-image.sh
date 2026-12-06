@@ -41,7 +41,27 @@ trap cleanup EXIT
 # The API starts without CVD_URL, since cvd is optional. The smoke test sets
 # none, so the API holds no cv source and answers the 503 not_configured
 # placeholder, which also proves the image runs with no cvd at all.
+#
+# Both images refuse to start without their required values, and neither holds
+# a default for them: the frontend names the operator in the imprint and the
+# privacy page, and the API needs the contact recipient. The values below are
+# invented, on the reserved domain example.test, and name nobody.
+operator_name="Smoke Operator GmbH"
 env_args=(--env "ALLOW_PLAIN_HTTP=true")
+case "$kind" in
+  frontend)
+    env_args+=(
+      --env "OPERATOR_NAME=${operator_name}"
+      --env "OPERATOR_STREET=Smoke Street 1"
+      --env "OPERATOR_POSTAL_CODE=12345"
+      --env "OPERATOR_CITY=Smokeville"
+      --env "OPERATOR_EMAIL=operator@example.test"
+    )
+    ;;
+  api)
+    env_args+=(--env "CONTACT_TO=inbox@example.test")
+    ;;
+esac
 docker run \
   --detach \
   --name "$container" \
@@ -99,6 +119,15 @@ assert_contains() {
   fi
 }
 
+assert_lacks() {
+  local path="$1" needle="$2" url="${3:-$base_url}" body
+  body="$(curl --silent "${url}${path}")" || body=""
+  if [[ $body == *"$needle"* ]]; then
+    echo "GET ${url}${path}: still contains \"${needle}\"" >&2
+    fail=1
+  fi
+}
+
 assert_status "/healthz" "200" "$admin_url"
 assert_status "/readyz" "200" "$admin_url"
 assert_status "/metrics" "200" "$admin_url"
@@ -117,6 +146,11 @@ case "$kind" in
     assert_contains "/de/" "<h1"
     assert_status "/en/imprint" "200"
     assert_status "/de/privacy" "200"
+    # The operator facts come from the environment. The imprint and the
+    # privacy page carry the injected name, and no placeholder is left.
+    assert_contains "/en/imprint" "$operator_name"
+    assert_contains "/de/privacy" "$operator_name"
+    assert_lacks "/en/imprint" "__OSTENDORF_DEV_OPERATOR__"
     assert_status "/en/contact" "200"
     assert_status "/de/contact" "200"
     assert_status "/robots.txt" "200"
