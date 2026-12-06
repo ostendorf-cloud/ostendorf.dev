@@ -9,7 +9,7 @@
   under `cmd/` because `go:embed` resolves relative to the file holding the directive.
 - `site.go` builds govue's `frontend.Server`: languages `en` and `de` with `en` as the default,
   the security headers, the page rate limit, the access log and page view counting.
-- `main.go` runs the public and the admin listener through `httpserver.RunAdmin` and closes the
+- `main.go` runs the public and the metrics listener through govue's `Server.Run` and closes the
   analytics client on shutdown.
 - `internal/frontendconfig` reads the frontend's environment once and reports every problem
   together. `SITE_URL` only names the host page views are reported under. The pages, the

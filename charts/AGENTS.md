@@ -11,7 +11,7 @@ object name use `ostendorf-dev`: a literal dot is invalid in a `Service`'s `meta
 - The values nest per workload (`frontend.*`, `api.*`), with `ingress`, `httpRoute` and
   `config` shared at the top level. Both images default to the chart's `appVersion` as tag.
 - One `Ingress` or `HTTPRoute` sends `/api` to the API and every other path to the frontend.
-  The paths are fixed, not values driven. An admin port is never routed.
+  The paths are fixed, not values driven. The metrics port is never routed.
 - Ingress and HTTPRoute are mutually exclusive. The `fail` guard sits in
   `deployment-frontend.yaml`, the one template that always renders.
 - `config.trustedProxyCidrs` is required while a route is on, and lists the controller or
@@ -69,13 +69,17 @@ object name use `ostendorf-dev`: a literal dot is invalid in a `Service`'s `meta
   only while their URL is set, on the port that URL names (`ostendorf-dev.urlPort`). The SMTP
   rule renders only while `config.smtpHost` is set, on `config.smtpPort`. Nothing else is
   allowed.
-- The admin port rule always renders while the policy is on, through the library's
-  `scraperRule`. `scraper.from` defaults to the namespace `monitoring`, an unverified default.
-  The old `metrics.from` key is gone and the schema rejects it.
+- The metrics port rule always renders while the policy is on, through the library's
+  `scraperRule`, with `service.metricsPort` as its `port`. It admits the scraper on that port
+  only, never on the http port. `scraper.from` defaults to the namespace `monitoring`, an
+  unverified default. The old `metrics.from` key is gone and the schema rejects it.
 - `templates/servicemonitor.yaml` is copied from the library's reference, with a loop over the
-  two workloads: one `ServiceMonitor` each, on the Service port `admin` and the path
-  `/metrics`. It renders nothing while `metrics.serviceMonitor.enabled` is false, the default.
-  Both Services must keep naming the admin port `admin`, `tests/service_test.yaml` holds it.
+  two workloads: one `ServiceMonitor` each, on the port `metrics` and the path `/metrics`. It
+  selects the metrics Service by the selector labels plus `app.kubernetes.io/component: metrics`.
+  It renders nothing while `metrics.serviceMonitor.enabled` is false, the default.
+- Each workload has a `<fullname>-metrics` Service (`templates/service-metrics-*.yaml`): ClusterIP,
+  the port `metrics` only, the component label `metrics`. The main Service carries `http` only
+  and never that label. `tests/service_test.yaml` and `tests/service_metrics_test.yaml` hold it.
 - A values override of a default list is asserted to replace it, not to merge into it.
 - `values.schema.json` rejects a key the contract does not know, so an old key fails early.
 

@@ -1,7 +1,7 @@
 // Command api is the API of ostendorf.dev. Its public listener serves the cv
 // data under /api/cv/{lang}, read from cvd at runtime (ADR 0001), the two
 // stateless contact form routes under /api/v1/contact, and answers every
-// other path with govue's JSON 404. A second, administrative
+// other path with govue's JSON 404. A second, metrics
 // listener serves /healthz, /readyz and /metrics, reached only from inside
 // the cluster. The pages are served by cmd/frontend, a separate image, and
 // the Ingress routes /api here.
@@ -54,7 +54,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	return httpserver.RunAdmin(ctx, httpserver.Config{
+	return httpserver.RunMetrics(ctx, httpserver.Config{
 		Addr:    cfg.Addr,
 		Handler: a.handler,
 		Logger:  logger,
@@ -63,8 +63,8 @@ func run() error {
 		// stops accepting connections at all. It runs once, for both
 		// listeners.
 		BeforeShutdown: a.health.Drain,
-	}, httpserver.AdminConfig{
-		Addr:    cfg.AdminAddr,
-		Handler: a.admin,
+	}, httpserver.MetricsConfig{
+		Addr:    cfg.MetricsAddr,
+		Handler: a.metrics,
 	})
 }

@@ -57,7 +57,7 @@ tests:
           path: spec.template.spec.containers[0].securityContext.capabilities.drop[0]
           value: ALL
 
-  - it: probes healthz and readyz on the admin port, never the public one
+  - it: probes healthz and readyz on the metrics port, never the public one
     template: templates/deployment-api.yaml
     asserts:
       - equal:
@@ -65,17 +65,17 @@ tests:
           value: /healthz
       - equal:
           path: spec.template.spec.containers[0].livenessProbe.httpGet.port
-          value: admin
+          value: metrics
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.httpGet.path
           value: /readyz
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.httpGet.port
-          value: admin
+          value: metrics
       - isNull:
           path: spec.template.spec.containers[0].startupProbe
 
-  - it: exposes both the public and the admin container port
+  - it: exposes both the public and the metrics container port
     template: templates/deployment-api.yaml
     asserts:
       - equal:
@@ -83,10 +83,10 @@ tests:
           value: 8080
       - equal:
           path: spec.template.spec.containers[0].ports[1].name
-          value: admin
+          value: metrics
       - equal:
           path: spec.template.spec.containers[0].ports[1].containerPort
-          value: 8081
+          value: 9090
 
   - it: always sets resource requests
     template: templates/deployment-api.yaml
@@ -217,7 +217,7 @@ tests:
       - notExists:
           path: spec.template.spec.containers[0].volumeMounts
 
-  - it: renders a ClusterIP Service with both ports, selecting the API's pods
+  - it: renders a ClusterIP Service with the http port only, selecting the API's pods
     template: templates/service-api.yaml
     asserts:
       - equal:
@@ -229,12 +229,9 @@ tests:
       - equal:
           path: spec.ports[0].port
           value: 8080
-      - equal:
-          path: spec.ports[1].name
-          value: admin
-      - equal:
-          path: spec.ports[1].port
-          value: 8081
+      - lengthEqual:
+          path: spec.ports
+          count: 1
       - equal:
           path: spec.selector
           value:

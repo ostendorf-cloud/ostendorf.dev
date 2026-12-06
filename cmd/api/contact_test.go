@@ -516,7 +516,7 @@ func TestContactNotConfigured(t *testing.T) {
 
 			a, _ := newTestApp(t, contactConfig(t, tc.env))
 
-			if rec := get(t, a.admin, http.MethodGet, "/readyz"); rec.Code != http.StatusOK {
+			if rec := get(t, a.metrics, http.MethodGet, "/readyz"); rec.Code != http.StatusOK {
 				t.Errorf("GET /readyz = %d, want 200", rec.Code)
 			}
 			challenge := get(t, a.handler, http.MethodGet, contactChallengePath)
@@ -705,11 +705,11 @@ func TestContactFailedDeliveryAnswersSendFailed(t *testing.T) {
 	}
 }
 
-// mailCount scrapes the admin listener and returns the value of one
+// mailCount scrapes the metrics listener and returns the value of one
 // mail_messages_total series, or "" when the series is absent.
 func mailCount(t *testing.T, a *app, result string) string {
 	t.Helper()
-	rec := get(t, a.admin, http.MethodGet, "/metrics")
+	rec := get(t, a.metrics, http.MethodGet, "/metrics")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("GET /metrics = %d, want 200", rec.Code)
 	}

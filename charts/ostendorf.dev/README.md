@@ -61,12 +61,14 @@ The two images are `ghcr.io/ostendorf-cloud/ostendorf-dev-frontend` and
 
 ## Health, readiness and metrics
 
-`/healthz`, `/readyz` and `/metrics` are served on a second, administrative listener of each
-workload (`<workload>.service.adminPort`, default `8081`), never on the public
+`/healthz`, `/readyz` and `/metrics` are served on a second, metrics listener of each
+workload (`<workload>.service.metricsPort`, default `9090`), never on the public
 `<workload>.service.port`. The probes in `templates/deployment-frontend.yaml` and
-`templates/deployment-api.yaml` point at the `admin` container port. `templates/ingress.yaml`
-and `templates/httproute.yaml` only ever route to the public ports. Both `Service` objects name
-the admin port `admin`. The chart ships an optional `ServiceMonitor` for each workload, see
+`templates/deployment-api.yaml` point at the `metrics` container port. `templates/ingress.yaml`
+and `templates/httproute.yaml` only ever route to the public ports. The main `Service` objects
+carry the port `http` only. Each workload has its own `<fullname>-metrics` `Service`: type
+`ClusterIP`, the port `metrics` only, and the label `app.kubernetes.io/component: metrics`.
+The chart ships an optional `ServiceMonitor` for each workload, see
 "Metrics" below. The `NetworkPolicy` of each workload admits the scraper, see
 "NetworkPolicy".
 
@@ -75,8 +77,8 @@ the admin port `admin`. The chart ships an optional `ServiceMonitor` for each wo
 `templates/servicemonitor.yaml` renders one `ServiceMonitor` per workload for the Prometheus
 Operator. It is copied from the reference of the `ostendorf-netpol` library chart and renders
 nothing while `metrics.serviceMonitor.enabled` is `false`, the default. Each object selects the
-`Service` of its workload by the selector labels and scrapes the `Service` port `admin` on the
-path `/metrics`. The endpoint is fixed, not a value.
+metrics `Service` of its workload by the selector labels plus the component label `metrics`
+and scrapes the port `metrics` on the path `/metrics`. The endpoint is fixed, not a value.
 
 | Value | Description | Default |
 | --- | --- | --- |
@@ -99,7 +101,7 @@ The routing is fixed, not values-driven:
 
 - The prefix `/api` goes to the API `Service` on `api.service.port`.
 - Every other path goes to the frontend `Service` on `frontend.service.port`.
-- An admin port is never routed.
+- The metrics port is never routed.
 - The longest matching prefix wins, so the order of the two rules does not matter.
 
 ### Ingress
@@ -167,7 +169,7 @@ no `port` value: the port is named by the URL it belongs to.
 | `<workload>.networkPolicy.enabled` | both | Renders the policy. `false` renders none. | `true` |
 | `<workload>.networkPolicy.dns.to` | both | Egress to DNS, port 53 over UDP and TCP, always rendered first. Must not be empty. | CoreDNS in `kube-system`, labelled `k8s-app: kube-dns` |
 | `<workload>.networkPolicy.ingressController.from` | both | Ingress to the public port, `<workload>.service.port`. Required while a route is on, see "Trusted proxies". | `[]`, any source |
-| `<workload>.networkPolicy.scraper.from` | both | Ingress to the admin port, `<workload>.service.adminPort`, from the metrics scraper. Always rendered while the policy is on. Must not be empty: an empty list fails the render. | every pod of the namespace `monitoring` |
+| `<workload>.networkPolicy.scraper.from` | both | Ingress to the metrics port, `<workload>.service.metricsPort`, and to no other port, from the metrics scraper. Always rendered while the policy is on. Must not be empty: an empty list fails the render. | every pod of the namespace `monitoring` |
 | `frontend.networkPolicy.umami.to` | frontend | Egress to Umami, on the port `config.umami.url` names. Rendered only while that URL is set. | `[]`, any destination |
 | `api.networkPolicy.cvd.to` | API | Egress to `cvd`, on the port `config.cvd.url` names. Rendered only while that URL is set. | `[]`, any destination |
 | `api.networkPolicy.smtp.to` | API | Egress to the mail server, on `config.smtpPort`. Rendered only while `config.smtpHost` is set. | `[]`, any destination |
@@ -188,23 +190,28 @@ The targets are what each pod reaches, read from the code:
 - The public port admits the ingress controller or `Gateway` only when
   `ingressController.from` names it. While a route is on, the render fails without it, because
   the default admits any source in the cluster. Without a route it stays optional.
-- The admin port serves health, readiness and metrics, and the probes of both pods use it.
+- The metrics port serves health, readiness and metrics, and the probes of both pods use it.
   The chart adds no rule for the kubelet, so the CNI must let node traffic through. The
   [Kubernetes documentation](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
   says traffic to and from the node of a pod is always allowed. No conformance suite checks
   it for a default deny policy, but the common CNIs do it in practice.
-- A scraper reaches the admin port through `scraper.from`, rendered by the library's
+- A scraper reaches the metrics port through `scraper.from`, rendered by the library's
   `scraperRule`. The default is the namespace `monitoring`, selected by the label
   `kubernetes.io/metadata.name`. That namespace is an unverified default: check it against the
   collector of the cluster and override `scraper.from` where it differs. A list replaces the
-  default as a whole. An empty list fails the render instead of opening the admin port to every
+  default as a whole. An empty list fails the render instead of opening the metrics port to every
   source. A wide peer such as `namespaceSelector: {}` passes and admits every pod, which is
   the operator's choice.
 - A render fails on an empty `dns.to` and on an empty `scraper.from`. Each would otherwise open
   a port to every source or destination.
 - Upgrade note: `networkPolicy.metrics.from` is gone, and the values schema rejects it. Move its
-  peers to `networkPolicy.scraper.from`. The admin port rule is no longer opt in: an install
-  that set no `metrics` key now admits the admin port from the namespace `monitoring` only.
+  peers to `networkPolicy.scraper.from`. The metrics port rule is no longer opt in: an install
+  that set no `metrics` key now admits the metrics port from the namespace `monitoring` only.
+- Upgrade note: `<workload>.service.adminPort` is now `<workload>.service.metricsPort`, and the
+  default moves from `8081` to `9090`. The port is named `metrics`, not `admin`, and it moved off
+  the main `Service` onto a `<fullname>-metrics` `Service`. A `ServiceMonitor` or dashboard
+  that selected the main `Service` or the port `admin` must select the metrics `Service` and
+  the port `metrics`. The images read `METRICS_ADDR` instead of `ADMIN_ADDR`, with no alias.
 
 ## Values
 
@@ -219,7 +226,7 @@ shape. The ones most deployments touch:
 | `frontend.replicaCount` | Pod replicas. The page rate limit is per pod, so several frontend replicas weaken it. | `1` |
 | `api.replicaCount` | Pod replicas. The render fails above `1`, see "The contact form". | `1` |
 | `<workload>.service.port` | Public `Service` and container port, the only one `Ingress`/`HTTPRoute` ever route to | `8080` |
-| `<workload>.service.adminPort` | govue's admin listener: health, readiness and metrics, in-cluster only | `8081` |
+| `<workload>.service.metricsPort` | govue's metrics listener: health, readiness and metrics, on its own `ClusterIP` `Service`, in-cluster only | `9090` |
 | `<workload>.resources` | Pod resource requests and limits | see `values.yaml` |
 | `<workload>.networkPolicy.*` | The NetworkPolicy, on by default. Every key is in the "NetworkPolicy" table above. | see "NetworkPolicy" |
 | `metrics.serviceMonitor.*` | The optional `ServiceMonitor`. Every key is in the "Metrics" table above. | see "Metrics" |

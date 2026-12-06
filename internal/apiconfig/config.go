@@ -103,11 +103,11 @@ func (c Contact) Configured() bool {
 type Config struct {
 	// Addr is the public HTTP listener's address.
 	Addr string
-	// AdminAddr is the admin listener's address: /healthz, /readyz and
+	// MetricsAddr is the metrics listener's address: /healthz, /readyz and
 	// /metrics, reached only from inside the cluster, never through the
 	// chart's own Ingress.
-	AdminAddr string
-	LogLevel  slog.Level
+	MetricsAddr string
+	LogLevel    slog.Level
 	// TrustedProxies are the reverse proxies whose X-Forwarded-For header is
 	// believed when resolving a client's address for the access log. Empty
 	// trusts nothing, so a client behind a proxy then logs as the proxy.
@@ -133,7 +133,7 @@ func Load(getenv func(string) string) (Config, error) {
 
 	cfg := Config{
 		Addr:           l.String("ADDR", ":8080"),
-		AdminAddr:      l.String("ADMIN_ADDR", ":8081"),
+		MetricsAddr:    l.String("METRICS_ADDR", ":9090"),
 		AllowPlainHTTP: l.Bool("ALLOW_PLAIN_HTTP", false),
 		SiteURL:        l.URL("SITE_URL", DefaultSiteURL),
 		RateLimit: Limit{

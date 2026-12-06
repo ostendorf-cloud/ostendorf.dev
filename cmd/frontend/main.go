@@ -1,7 +1,7 @@
 // Command frontend serves the pages of ostendorf.dev: the embedded Vite
 // build with the prerendered pages written into it, through govue's
 // frontend package, on its public listener, and /healthz, /readyz and
-// /metrics on a second, administrative listener. It holds no secret, reads
+// /metrics on a second, metrics listener. It holds no secret, reads
 // no data source and serves no API: the Ingress routes /api to cmd/api, and
 // only a development stack forwards /api/ through this server
 // (FRONTEND_DEV_API_PROXY).
@@ -46,5 +46,5 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	// Run drains readiness before shutdown.
-	return s.Run(ctx, cfg.ListenAddr, cfg.AdminListenAddr)
+	return s.Run(ctx, cfg.ListenAddr, cfg.MetricsListenAddr)
 }

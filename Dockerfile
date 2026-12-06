@@ -108,10 +108,10 @@ FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c
 
 COPY --from=build-api /out/api /usr/local/bin/api
 
-# Matches the public listener and govue's admin listener (health,
+# Matches the public listener and govue's metrics listener (health,
 # readiness, metrics); see cmd/api/main.go.
 EXPOSE 8080
-EXPOSE 8081
+EXPOSE 9090
 
 # Numeric, not "nonroot:nonroot": the uid/gid the base image's own nonroot
 # user resolves to, in the form every container runtime can resolve without
@@ -127,10 +127,10 @@ FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c
 
 COPY --from=build-frontend /out/frontend /usr/local/bin/frontend
 
-# Matches the public listener and govue's admin listener (health,
+# Matches the public listener and govue's metrics listener (health,
 # readiness, metrics); see cmd/frontend/main.go.
 EXPOSE 8080
-EXPOSE 8081
+EXPOSE 9090
 
 USER 65532:65532
 

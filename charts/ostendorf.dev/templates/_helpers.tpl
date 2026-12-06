@@ -130,6 +130,47 @@ API ServiceAccount name.
 {{- end -}}
 
 {{/*
+The metrics Service of one workload. Called with a dict: "root" (the root
+context) and "part" (frontend or api). The name is <fullname>-metrics, the
+contract of the ostendorf-netpol library chart.
+*/}}
+{{- define "ostendorf-dev.metricsServiceName" -}}
+{{- printf "%s-metrics" (include (printf "ostendorf-dev.%s.fullname" .part) .root) | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+
+{{/*
+Labels of the metrics Service: the labels of the workload with the component
+replaced by metrics, which the ServiceMonitor selects. The main Service never
+carries that component. Called with the same dict as the name.
+*/}}
+{{- define "ostendorf-dev.metricsServiceLabels" -}}
+{{- mergeOverwrite (include (printf "ostendorf-dev.%s.labels" .part) .root | fromYaml) (dict "app.kubernetes.io/component" "metrics") | toYaml -}}
+{{- end -}}
+
+{{/*
+The metrics Service of one workload: ClusterIP, fixed, and only the port
+metrics. The pod selector stays the selector labels of the workload.
+*/}}
+{{- define "ostendorf-dev.metricsService" -}}
+{{- $values := index .root.Values .part -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "ostendorf-dev.metricsServiceName" . }}
+  labels:
+    {{- include "ostendorf-dev.metricsServiceLabels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: metrics
+      port: {{ $values.service.metricsPort }}
+      targetPort: metrics
+      protocol: TCP
+  selector:
+    {{- include (printf "ostendorf-dev.%s.selectorLabels" .part) .root | nindent 4 }}
+{{- end -}}
+
+{{/*
 The trusted proxy list as both workloads and the route guard read it: the value
 of config.trustedProxyCidrs trimmed, or empty when it holds no entry. A value of
 only commas and whitespace holds no entry, since the application trims every
@@ -170,7 +211,7 @@ otherwise.
 The target's rule renders only while the URL is set, on the port the URL names.
 The SMTP rule renders only while smtpPort is set, to networkPolicy.smtp.to.
 The ingress rule opens the public port from networkPolicy.ingressController.from.
-The admin port is admitted from networkPolicy.scraper.from through the
+The metrics port is admitted from networkPolicy.scraper.from through the
 library's scraperRule, always while the policy is on. An empty scraper list
 fails the render, because the rule would admit every source. Every other empty
 list opens its port only, and no switch of this chart blocks a port, so no
@@ -197,7 +238,7 @@ as its top level networkPolicy.
 {{- $from := ($np.ingressController | default dict).from -}}
 {{- $ingress := list (include "ostendorf-netpol.ingressRule" (dict "from" $from "port" $values.service.port) | fromYaml) -}}
 {{- $scraper := ($np.scraper | default dict).from -}}
-{{- $ingress = append $ingress (include "ostendorf-netpol.scraperRule" (dict "from" $scraper "port" $values.service.adminPort) | fromYaml) -}}
+{{- $ingress = append $ingress (include "ostendorf-netpol.scraperRule" (dict "from" $scraper "port" $values.service.metricsPort) | fromYaml) -}}
 {{- include "ostendorf-netpol.policy" (dict
   "context" (dict "Values" (dict "networkPolicy" $np))
   "name" (include (printf "ostendorf-dev.%s.fullname" $part) .root)

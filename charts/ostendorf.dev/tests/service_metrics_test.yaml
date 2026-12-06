@@ -1,0 +1,95 @@
+suite: Metrics Services
+values:
+  - fixtures/operator.yaml
+templates:
+  - templates/service-metrics-frontend.yaml
+  - templates/service-metrics-api.yaml
+# One ClusterIP Service per workload, for the metrics port only. The ServiceMonitor selects it
+# by the component label metrics, and the main Service never carries that label.
+tests:
+  - it: names the frontend metrics Service after the workload
+    template: templates/service-metrics-frontend.yaml
+    asserts:
+      - isKind:
+          of: Service
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-dev-frontend-metrics
+      - equal:
+          path: spec.type
+          value: ClusterIP
+      - equal:
+          path: spec.ports
+          value:
+            - name: metrics
+              port: 9090
+              targetPort: metrics
+              protocol: TCP
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: metrics
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: ostendorf-dev-frontend
+      - equal:
+          path: metadata.labels["app.kubernetes.io/part-of"]
+          value: ostendorf-dev
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/name: ostendorf-dev-frontend
+            app.kubernetes.io/instance: RELEASE-NAME
+
+  - it: names the API metrics Service after the workload
+    template: templates/service-metrics-api.yaml
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-dev-api-metrics
+      - equal:
+          path: spec.type
+          value: ClusterIP
+      - lengthEqual:
+          path: spec.ports
+          count: 1
+      - equal:
+          path: spec.ports[0]
+          value:
+            name: metrics
+            port: 9090
+            targetPort: metrics
+            protocol: TCP
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: metrics
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/name: ostendorf-dev-api
+            app.kubernetes.io/instance: RELEASE-NAME
+
+  - it: follows a non-default metricsPort without renaming the port
+    set:
+      frontend:
+        service:
+          metricsPort: 9101
+      api:
+        service:
+          metricsPort: 9102
+    asserts:
+      - equal:
+          path: spec.ports[0]
+          value:
+            name: metrics
+            port: 9101
+            targetPort: metrics
+            protocol: TCP
+        template: templates/service-metrics-frontend.yaml
+      - equal:
+          path: spec.ports[0]
+          value:
+            name: metrics
+            port: 9102
+            targetPort: metrics
+            protocol: TCP
+        template: templates/service-metrics-api.yaml

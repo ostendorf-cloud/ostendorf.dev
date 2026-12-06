@@ -102,8 +102,8 @@ spec:
             - name: http
               containerPort: {{ .Values.frontend.service.port }}
               protocol: TCP
-            - name: admin
-              containerPort: {{ .Values.frontend.service.adminPort }}
+            - name: metrics
+              containerPort: {{ .Values.frontend.service.metricsPort }}
               protocol: TCP
           {{- /*
           The operator variables always render: the five required ones have no
@@ -151,7 +151,7 @@ spec:
           startupProbe:
             httpGet:
               path: /healthz
-              port: admin
+              port: metrics
             initialDelaySeconds: {{ .Values.frontend.startupProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.frontend.startupProbe.periodSeconds }}
             failureThreshold: {{ .Values.frontend.startupProbe.failureThreshold }}
@@ -159,14 +159,14 @@ spec:
           livenessProbe:
             httpGet:
               path: /healthz
-              port: admin
+              port: metrics
             initialDelaySeconds: {{ .Values.frontend.livenessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.frontend.livenessProbe.periodSeconds }}
             failureThreshold: {{ .Values.frontend.livenessProbe.failureThreshold }}
           readinessProbe:
             httpGet:
               path: /readyz
-              port: admin
+              port: metrics
             initialDelaySeconds: {{ .Values.frontend.readinessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.frontend.readinessProbe.periodSeconds }}
             failureThreshold: {{ .Values.frontend.readinessProbe.failureThreshold }}

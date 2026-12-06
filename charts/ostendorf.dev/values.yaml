@@ -59,11 +59,12 @@ frontend:
     # chart never overrides). This is the only frontend port the Ingress or
     # HTTPRoute ever routes to.
     port: 8080
-    # govue's admin listener: health, readiness and metrics, never routed by
-    # this chart's own Ingress or HTTPRoute. Reached only from inside the
-    # cluster, by a kubelet's probe or a scraper (not part of this chart).
-    # Must match ADMIN_ADDR (":8081" by default).
-    adminPort: 8081
+    # govue's metrics listener: health, readiness and metrics, never routed by
+    # this chart's own Ingress or HTTPRoute. Named metrics on the container.
+    # Served by its own ClusterIP Service, <fullname>-metrics, and reached by a
+    # kubelet's probe or a scraper (not part of this chart).
+    # Must match METRICS_ADDR (":9090" by default).
+    metricsPort: 9090
 
   # The frontend's NetworkPolicy, rendered through the ostendorf-netpol library
   # chart; see templates/networkpolicy-frontend.yaml. On by default. It does
@@ -100,12 +101,12 @@ frontend:
     #           kubernetes.io/metadata.name: ingress-nginx
     ingressController:
       from: []
-    # Who may scrape the admin port (health, readiness, metrics), for example
+    # Who may scrape the metrics port (health, readiness, metrics), for example
     # a Prometheus. Always rendered while the policy is on, through the
     # library's scraperRule. The default is every pod of the namespace
     # monitoring. That namespace is an unverified default: check it against the
     # collector of the cluster. A list replaces the default as a whole. Must
-    # not be empty: an empty list fails the render, because the admin port
+    # not be empty: an empty list fails the render, because the metrics port
     # would open to every source. The node's own kubelet probes need no rule.
     scraper:
       from:
@@ -203,9 +204,10 @@ api:
     # Container and Service port of the API, the one port the Ingress or
     # HTTPRoute routes /api to. Must match ADDR (":8080" by default).
     port: 8080
-    # Admin listener: health, readiness and metrics, never routed. Must match
-    # ADMIN_ADDR (":8081" by default).
-    adminPort: 8081
+    # Metrics listener: health, readiness and metrics, never routed. Served by
+    # its own ClusterIP Service, <fullname>-metrics. Must match METRICS_ADDR
+    # (":9090" by default).
+    metricsPort: 9090
 
   # The API's NetworkPolicy, rendered through the ostendorf-netpol library
   # chart; see templates/networkpolicy-api.yaml. On by default, with the same
@@ -279,12 +281,12 @@ api:
   tolerations: []
   affinity: {}
 
-# Scraping of the admin port of both workloads. The admin port serves
+# Scraping of the metrics port of both workloads. The metrics port serves
 # /metrics and is never routed. The NetworkPolicy of each workload admits the
 # scraper through networkPolicy.scraper.from, see above.
 metrics:
   # One ServiceMonitor per workload for the Prometheus Operator, each on the
-  # Service port named admin and the path /metrics. Off by default, because
+  # metrics Service, port metrics, and the path /metrics. Off by default, because
   # the ServiceMonitor CRD must exist while it is on.
   serviceMonitor:
     enabled: false
@@ -303,8 +305,8 @@ metrics:
 # install renders no external route at all until one of the two is chosen.
 #
 # The routing is fixed, not values-driven: /api goes to the API's Service and
-# every other path to the frontend's, on their http ports, never an admin
-# port. Both objects are shared by the two workloads, so they carry the
+# every other path to the frontend's, on their http ports, never the
+# metrics port. Both objects are shared by the two workloads, so they carry the
 # release's labels and no component.
 ingress:
   enabled: false

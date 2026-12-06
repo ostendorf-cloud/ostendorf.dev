@@ -27,7 +27,9 @@ every other path to the frontend. The details:
 - One chart, two workloads. Each has its own Deployment, Service, ServiceAccount and
   NetworkPolicy, and the values nest per workload as `frontend.*` and `api.*`.
 - The routing paths are fixed in the templates: `/api` to the API, `/` to the frontend. The
-  admin ports are never routed.
+  metrics ports are never routed. The decision called them admin ports and kept them on the
+  main Service. The amendment of 2026-12-06 in [0003](0003-render-the-networkpolicy-through-the-shared-library.md)
+  renames them and moves each to its own Service.
 - `FRONTEND_DEV_API_PROXY` lets the frontend forward `/api` in `docker-compose.yaml`. The chart
   never sets it.
 - CI builds both images on native runners for both platforms, pushes by digest, merges a

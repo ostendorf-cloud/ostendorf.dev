@@ -25,12 +25,12 @@ import (
 // Defaults applied to a field left unset in the environment, the same as
 // the API's for the variables both images read.
 const (
-	DefaultListenAddr      = ":8080"
-	DefaultAdminListenAddr = ":8081"
-	DefaultSiteURL         = "https://ostendorf.dev"
-	DefaultLogLevel        = "info"
-	DefaultRateLimitBurst  = 120
-	DefaultRateLimitPer    = time.Minute
+	DefaultListenAddr        = ":8080"
+	DefaultMetricsListenAddr = ":9090"
+	DefaultSiteURL           = "https://ostendorf.dev"
+	DefaultLogLevel          = "info"
+	DefaultRateLimitBurst    = 120
+	DefaultRateLimitPer      = time.Minute
 )
 
 // EnvDevAPIProxy is the development switch: the URL of the API container
@@ -43,9 +43,9 @@ const EnvDevAPIProxy = "FRONTEND_DEV_API_PROXY"
 // Config is the frontend image's whole configuration.
 type Config struct {
 	ListenAddr string
-	// AdminListenAddr serves health, readiness and metrics, never the
+	// MetricsListenAddr serves health, readiness and metrics, never the
 	// pages; govue's frontend refuses an empty one.
-	AdminListenAddr string
+	MetricsListenAddr string
 	// SiteURL is the site's public origin. The pages, the sitemap and
 	// robots.txt carry the origin the build was made with (VITE_SITE_URL),
 	// so this value only names the host page views are reported under.
@@ -97,13 +97,13 @@ func Load(getenv func(string) string) (Config, error) {
 	loader := envconf.New(getenv)
 
 	cfg := Config{
-		ListenAddr:      loader.String("ADDR", DefaultListenAddr),
-		AdminListenAddr: loader.String("ADMIN_ADDR", DefaultAdminListenAddr),
-		SiteURL:         loader.URL("SITE_URL", DefaultSiteURL),
-		RateLimitBurst:  loader.Int("RATE_LIMIT_BURST", DefaultRateLimitBurst, 1, 100_000),
-		RateLimitPer:    loader.Duration("RATE_LIMIT_PER", DefaultRateLimitPer, time.Second, time.Hour),
-		AllowPlainHTTP:  loader.Bool("ALLOW_PLAIN_HTTP", false),
-		DevAPIProxy:     loader.String(EnvDevAPIProxy, ""),
+		ListenAddr:        loader.String("ADDR", DefaultListenAddr),
+		MetricsListenAddr: loader.String("METRICS_ADDR", DefaultMetricsListenAddr),
+		SiteURL:           loader.URL("SITE_URL", DefaultSiteURL),
+		RateLimitBurst:    loader.Int("RATE_LIMIT_BURST", DefaultRateLimitBurst, 1, 100_000),
+		RateLimitPer:      loader.Duration("RATE_LIMIT_PER", DefaultRateLimitPer, time.Second, time.Hour),
+		AllowPlainHTTP:    loader.Bool("ALLOW_PLAIN_HTTP", false),
+		DevAPIProxy:       loader.String(EnvDevAPIProxy, ""),
 	}
 
 	var problems []error

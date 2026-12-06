@@ -35,8 +35,8 @@ chart, on by default, and takes its values from the library's contract. The deta
 
 ## Amendment of 2026-12-04
 
-Issue 114 moves the admin port rule to the library's `scraperRule`, from `ostendorf-netpol`
-0.2.0. The decision above stays, with this change:
+Issue 114 moves the port rule for the then so called admin port to the library's
+`scraperRule`, from `ostendorf-netpol` 0.2.0. The decision above stays, with this change:
 
 - `networkPolicy.metrics.from` is replaced by `networkPolicy.scraper.from`. The schema rejects
   the old key, so an old values file fails early.
@@ -45,6 +45,23 @@ Issue 114 moves the admin port rule to the library's `scraperRule`, from `ostend
 - An empty `scraper.from` fails the render, because the rule would admit every source to the
   admin port.
 - The chart also ships an optional `ServiceMonitor` per workload, off by default.
+
+## Amendment of 2026-12-06
+
+Issue 129 moves the metrics port onto its own Service. This also covers the Service part of
+[0002](0002-split-the-site-into-two-images.md). The history above stays as written. It says
+admin port where the port is now called the metrics port.
+
+- govue v0.17.0 renames the second listener from admin to metrics and `ADMIN_ADDR` to
+  `METRICS_ADDR`, with no alias. The port is 9090 in every image, in compose and in the chart.
+- The container port and the Service port are named `metrics`. The main Services carry `http`
+  only.
+- Each workload has a `<fullname>-metrics` Service of type `ClusterIP` with the port `metrics`
+  only and the label `app.kubernetes.io/component: metrics`. The main Service never carries it.
+- The `ServiceMonitor` selects the metrics Service by the selector labels plus that label.
+- `ostendorf-netpol` moves to 0.4.0. The scraper rule takes `service.metricsPort` as its port
+  and admits the scraper on that port only, never on the http port.
+- `service.adminPort` is now `service.metricsPort`, default 9090.
 
 ## Consequences
 
