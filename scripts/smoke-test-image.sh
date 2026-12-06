@@ -2,7 +2,7 @@
 #
 # Starts the container image given as $1, of the kind $2 ("frontend" or
 # "api"), and asserts it serves its part of the site the way the Helm chart
-# runs it: health, readiness and metrics on the admin listener, and on the
+# runs it: health, readiness and metrics on the metrics listener, and on the
 # public one the prerendered home page in each language, robots.txt and the
 # sitemap for the frontend, or a JSON 404 and no page for the API. Run by
 # the docker-build job in .github/workflows/checks.yaml right after it
@@ -18,7 +18,7 @@ image="$1"
 kind="$2"
 container="ostendorf-dev-smoke-$$"
 base_url="http://127.0.0.1:8080"
-admin_url="http://127.0.0.1:8081"
+metrics_url="http://127.0.0.1:9090"
 ready_timeout=30
 fail=0
 
@@ -66,11 +66,11 @@ docker run \
   --detach \
   --name "$container" \
   --publish "127.0.0.1:8080:8080" \
-  --publish "127.0.0.1:8081:8081" \
+  --publish "127.0.0.1:9090:9090" \
   "${env_args[@]}" \
   "$image" >/dev/null
 
-# wait_for_health polls /healthz on the admin listener for up to
+# wait_for_health polls /healthz on the metrics listener for up to
 # ready_timeout seconds, failing immediately once the container itself
 # has exited rather than waiting out the full timeout for a process that
 # is already gone.
@@ -83,7 +83,7 @@ wait_for_health() {
       echo "${container} exited early with code ${exit_code}" >&2
       return 1
     fi
-    if curl --fail --silent --show-error --max-time 2 "${admin_url}/healthz" >/dev/null 2>&1; then
+    if curl --fail --silent --show-error --max-time 2 "${metrics_url}/healthz" >/dev/null 2>&1; then
       return 0
     fi
     sleep 1
@@ -100,7 +100,7 @@ fi
 # assert_status and assert_contains each record a failure and keep going,
 # checking every route rather than stopping at the first failure. Both
 # default to base_url, the public listener; a third argument points at a
-# different one, the admin listener's admin_url.
+# different one, the metrics listener's metrics_url.
 assert_status() {
   local path="$1" want="$2" url="${3:-$base_url}" got
   got="$(curl --silent --output /dev/null --write-out '%{http_code}' "${url}${path}")" || got=""
@@ -128,11 +128,11 @@ assert_lacks() {
   fi
 }
 
-assert_status "/healthz" "200" "$admin_url"
-assert_status "/readyz" "200" "$admin_url"
-assert_status "/metrics" "200" "$admin_url"
+assert_status "/healthz" "200" "$metrics_url"
+assert_status "/readyz" "200" "$metrics_url"
+assert_status "/metrics" "200" "$metrics_url"
 
-# The public listener answers none of the admin routes.
+# The public listener answers none of the metrics routes.
 assert_status "/metrics" "404"
 
 case "$kind" in

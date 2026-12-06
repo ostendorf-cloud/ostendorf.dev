@@ -12,7 +12,7 @@ services:
     restart: unless-stopped
     environment:
       ADDR: ":8080"
-      ADMIN_ADDR: ":8081"
+      METRICS_ADDR: ":9090"
       LOG_LEVEL: "debug"
       # This compose file serves the site over plain HTTP on localhost, with
       # nothing terminating TLS in front of it. Without this the
@@ -47,7 +47,7 @@ services:
       OPERATOR_CONTENT_RESPONSIBLE: "${OPERATOR_CONTENT_RESPONSIBLE:-}"
       OPERATOR_DATA_PROTECTION: "${OPERATOR_DATA_PROTECTION:-}"
     ports:
-      # Loopback only. The admin listener (8081) is not published.
+      # Loopback only. The metrics listener (9090) is not published.
       - "127.0.0.1:8080:8080"
     depends_on:
       - api
@@ -62,7 +62,7 @@ services:
     restart: unless-stopped
     environment:
       ADDR: ":8080"
-      ADMIN_ADDR: ":8081"
+      METRICS_ADDR: ":9090"
       LOG_LEVEL: "debug"
       ALLOW_PLAIN_HTTP: "true"
       TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
