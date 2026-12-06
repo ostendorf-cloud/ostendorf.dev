@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { operator, storage } from './operator'
+import { phoneHref, storage, useOperator } from './operator'
+
+// Null without the server's meta tag, the prerender included. The facts then stay out.
+const operator = useOperator()
 </script>
 
 <template>
@@ -138,21 +141,27 @@ import { operator, storage } from './operator'
           Information about the controller
         </h3>
         <p>The controller responsible for data processing on this website is:</p>
-        <p>
-          {{ operator.name }}<br />
-          {{ operator.street }}<br />
-          {{ operator.postalCode }} {{ operator.city }}, {{ operator.country }}
-        </p>
-        <p>
-          Phone:
-          <a class="text-accent-text hover:underline" :href="operator.phoneHref">{{
-            operator.phone
-          }}</a><br />
-          Email:
-          <a class="text-accent-text hover:underline" :href="`mailto:${operator.email}`">{{
-            operator.email
-          }}</a>
-        </p>
+        <template v-if="operator">
+          <p>
+            {{ operator.name }}<br />
+            {{ operator.street }}<br />
+            {{ operator.postalCode }} {{ operator.city
+            }}<template v-if="operator.country">, {{ operator.country }}</template>
+          </p>
+          <p>
+            <template v-if="operator.phone"
+              >Phone:
+              <a class="text-accent-text hover:underline" :href="phoneHref(operator.phone)">{{
+                operator.phone
+              }}</a><br
+            /></template>
+            Email:
+            <a class="text-accent-text hover:underline" :href="`mailto:${operator.email}`">{{
+              operator.email
+            }}</a>
+          </p>
+          <p v-if="operator.dataProtection">Data protection: {{ operator.dataProtection }}</p>
+        </template>
         <p>
           The controller is the natural or legal person who alone, or jointly with others,
           determines the purposes and means of the processing of personal data (such as names, email
@@ -563,11 +572,12 @@ import { operator, storage } from './operator'
           confirmation and the language of the page.
         </p>
         <p>
-          Our server sends these details as one email to our mailbox (<a
-            class="text-accent-text hover:underline"
-            :href="`mailto:${operator.email}`"
-            >{{ operator.email }}</a
-          >), with your email address as the reply address. The email goes out through the mail
+          Our server sends these details as one email to our mailbox<template v-if="operator">
+            (<a class="text-accent-text hover:underline" :href="`mailto:${operator.email}`">{{
+              operator.email
+            }}</a
+            >)</template
+          >, with your email address as the reply address. The email goes out through the mail
           server mail.ostendorf.cloud over an encrypted connection. We do not store your details in
           a database or a file on the server. After sending, they exist only in that email.
         </p>

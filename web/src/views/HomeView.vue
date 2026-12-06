@@ -1,9 +1,16 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { GovuePage, useLanguage } from '@ostendorf-cloud/govue'
+
+import { useOperator } from '../legal/operator'
 
 // Both languages in one file, like the legal views: every language is its
 // own prerendered page, and the profile links below are the same in both.
 const { locale } = useLanguage()
+
+// The address is an operator fact: the deployment sets it, the repository holds none. Null in
+// the prerender and in a build served without the server, and the email link stays out then.
+const operator = useOperator()
 
 interface ProfileLink {
   label: string
@@ -11,9 +18,9 @@ interface ProfileLink {
   href: string
 }
 
-// The actual contact and profile links old_ostendorf.dev carried, kept
-// verbatim; see AGENTS.md. No other request leaves the browser on load.
-const links: ProfileLink[] = [
+// The profile links old_ostendorf.dev carried, kept verbatim; see AGENTS.md. No other
+// request leaves the browser on load. The email link is the operator's own address.
+const profiles: ProfileLink[] = [
   {
     label: 'GitHub',
     handle: 'github.com/simonostendorf',
@@ -24,12 +31,13 @@ const links: ProfileLink[] = [
     handle: 'in/simonostendorf',
     href: 'https://www.linkedin.com/in/simonostendorf',
   },
-  {
-    label: 'Email',
-    handle: 'simon@ostendorf.dev',
-    href: 'mailto:simon@ostendorf.dev',
-  },
 ]
+
+const links = computed<ProfileLink[]>(() =>
+  operator
+    ? [...profiles, { label: 'Email', handle: operator.email, href: `mailto:${operator.email}` }]
+    : profiles,
+)
 </script>
 
 <template>

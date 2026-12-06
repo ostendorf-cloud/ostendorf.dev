@@ -4,6 +4,7 @@ import { useTheme } from '@ostendorf-cloud/govue'
 
 import App from './App.vue'
 import { createSiteI18n, followRoute, localeOfPath } from './lib/language'
+import { operatorKey, readOperator } from './legal/operator'
 import { THEME_NAME } from './lib/theme'
 import { createAppRouter } from './router'
 import './styles.css'
@@ -18,6 +19,9 @@ const app = createApp(App)
 const i18n = createSiteI18n(localeOfPath(window.location.pathname))
 const router = createAppRouter(createWebHistory())
 followRoute(router, i18n)
+// The server wrote the operator into a meta tag of the page it served. A page without one
+// leaves the facts of the legal texts out.
+app.provide(operatorKey, readOperator(document))
 app.use(i18n)
 app.use(router)
 app.mount('#app')

@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { operator, storage } from './operator'
+import { phoneHref, storage, useOperator } from './operator'
+
+// Null without the server's meta tag, the prerender included. The facts then stay out.
+const operator = useOperator()
 </script>
 
 <template>
@@ -140,21 +143,26 @@ import { operator, storage } from './operator'
           Hinweis zur verantwortlichen Stelle
         </h3>
         <p>Die verantwortliche Stelle für die Datenverarbeitung auf dieser Website ist:</p>
-        <p>
-          {{ operator.name }}<br />
-          {{ operator.street }}<br />
-          {{ operator.postalCode }} {{ operator.city }}
-        </p>
-        <p>
-          Telefon:
-          <a class="text-accent-text hover:underline" :href="operator.phoneHref">{{
-            operator.phone
-          }}</a><br />
-          E-Mail:
-          <a class="text-accent-text hover:underline" :href="`mailto:${operator.email}`">{{
-            operator.email
-          }}</a>
-        </p>
+        <template v-if="operator">
+          <p>
+            {{ operator.name }}<br />
+            {{ operator.street }}<br />
+            {{ operator.postalCode }} {{ operator.city }}
+          </p>
+          <p>
+            <template v-if="operator.phone"
+              >Telefon:
+              <a class="text-accent-text hover:underline" :href="phoneHref(operator.phone)">{{
+                operator.phone
+              }}</a><br
+            /></template>
+            E-Mail:
+            <a class="text-accent-text hover:underline" :href="`mailto:${operator.email}`">{{
+              operator.email
+            }}</a>
+          </p>
+          <p v-if="operator.dataProtection">Datenschutz: {{ operator.dataProtection }}</p>
+        </template>
         <p>
           Verantwortliche Stelle ist die natürliche oder juristische Person, die allein oder
           gemeinsam mit anderen über die Zwecke und Mittel der Verarbeitung von personenbezogenen
@@ -591,11 +599,14 @@ import { operator, storage } from './operator'
           Nachricht übermittelt Ihr Browser außerdem Ihre Bestätigung und die Sprache der Seite.
         </p>
         <p>
-          Unser Server verschickt diese Angaben als eine E-Mail an unser Postfach (<a
-            class="text-accent-text hover:underline"
-            :href="`mailto:${operator.email}`"
-            >{{ operator.email }}</a
-          >), mit Ihrer E-Mail-Adresse als Antwortadresse. Der Versand läuft über den Mailserver
+          Unser Server verschickt diese Angaben als eine E-Mail an unser Postfach<template
+            v-if="operator"
+          >
+            (<a class="text-accent-text hover:underline" :href="`mailto:${operator.email}`">{{
+              operator.email
+            }}</a
+            >)</template
+          >, mit Ihrer E-Mail-Adresse als Antwortadresse. Der Versand läuft über den Mailserver
           mail.ostendorf.cloud und eine verschlüsselte Verbindung. Wir speichern Ihre Angaben nicht
           in einer Datenbank oder einer Datei auf dem Server. Nach dem Versand liegen sie nur noch
           in dieser E-Mail.

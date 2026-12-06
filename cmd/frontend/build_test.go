@@ -140,9 +140,10 @@ func TestServedPagesCarryTheFavicon(t *testing.T) {
 	}
 }
 
-// TestImprintsStateTheOperatorAndNoDisputeResolution reads the shipped
-// bytes of the imprint in both languages.
-func TestImprintsStateTheOperatorAndNoDisputeResolution(t *testing.T) {
+// TestImprintsCarryTheOperatorTagAndNoDisputeResolution reads the shipped
+// bytes of the imprint in both languages. The build holds no operator fact,
+// only the tag the server fills at start, see operator_test.go.
+func TestImprintsCarryTheOperatorTagAndNoDisputeResolution(t *testing.T) {
 	b := build(t)
 	for _, code := range languages {
 		data, err := fs.ReadFile(b, code+"/imprint/index.html")
@@ -150,13 +151,8 @@ func TestImprintsStateTheOperatorAndNoDisputeResolution(t *testing.T) {
 			t.Fatalf("no %s imprint: %v", code, err)
 		}
 		page := string(data)
-		for _, fact := range []string{
-			"Simon Ostendorf", "Frankenstr. 8", "52070 Aachen", "+49 1573 0971784",
-			"simon@ostendorf.dev", "DE362164357",
-		} {
-			if !strings.Contains(page, fact) {
-				t.Errorf("%s imprint lacks %q", code, fact)
-			}
+		if want := `<meta name="operator" content="` + operatorPlaceholder + `">`; !strings.Contains(page, want) {
+			t.Errorf("%s imprint lacks %q", code, want)
 		}
 		for _, banned := range []string{"Verbraucherstreit", "Streitbeilegung", "dispute resolution", "arbitration"} {
 			if strings.Contains(page, banned) {

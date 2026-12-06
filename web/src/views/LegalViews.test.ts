@@ -5,7 +5,8 @@ import { createMemoryHistory } from 'vue-router'
 
 import App from '../App.vue'
 import { createSiteI18n } from '../lib/language'
-import { operator, storage } from '../legal/operator'
+import { operatorKey, phoneHref, storage, type Operator } from '../legal/operator'
+import { fixtureOperator as operator, minimalOperator } from '../legal/operator.fixture'
 import { createAppRouter } from '../router'
 
 // The texts follow the ostendorf.tech texts, adapted to what this site does. These tests pin
@@ -16,18 +17,22 @@ import { createAppRouter } from '../router'
 type Locale = 'de' | 'en'
 type Page = 'imprint' | 'privacy'
 
-async function renderAt(path: string, locale: Locale) {
+/** renderAt renders the app at path as the server's page would start it: with the operator
+ *  the tag carried, the full fixture unless a test passes another or null for none. */
+async function renderAt(path: string, locale: Locale, op: Operator | null = operator) {
   const router = createAppRouter(createMemoryHistory())
   await router.push(path)
   await router.isReady()
-  return render(App, { global: { plugins: [createSiteI18n(locale), router] } })
+  return render(App, {
+    global: { plugins: [createSiteI18n(locale), router], provide: { [operatorKey as symbol]: op } },
+  })
 }
 
 const squash = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim()
 
 /** The text of one legal page, whitespace collapsed. */
-async function textOf(page: Page, locale: Locale): Promise<string> {
-  const { container, unmount } = await renderAt(`/${locale}/${page}`, locale)
+async function textOf(page: Page, locale: Locale, op: Operator | null = operator): Promise<string> {
+  const { container, unmount } = await renderAt(`/${locale}/${page}`, locale, op)
   const text = squash(container.textContent)
   unmount()
   return text
@@ -162,11 +167,72 @@ describe('the imprint', () => {
       operator.phone,
       operator.email,
       operator.vatId,
+      operator.representative,
+      operator.register,
+      operator.contentResponsible,
     ]) {
       expect(text).toContain(fact)
     }
-    expect(operator.postalCode).toBe('52070')
-    expect(operator.city).toBe('Aachen')
+  })
+
+  it.each(locales)('prints the postal code before the city in %s', async (locale) => {
+    expect(await textOf('imprint', locale)).toContain('00000 Exampletown')
+  })
+
+  it.each(locales)(
+    'names the content responsible person in the editorial block in %s',
+    async (locale) => {
+      const text = await textOf('imprint', locale)
+
+      expect(text.split(operator.contentResponsible as string)).toHaveLength(2)
+    },
+  )
+
+  it.each([
+    ['de', ['Kontakt', 'Redaktionell verantwortlich nach § 18 Abs. 2 MStV']],
+    [
+      'en',
+      [
+        'Contact',
+        'Editorially responsible under Section 18(2) of the German Interstate Media Treaty (MStV)',
+      ],
+    ],
+  ] as const)(
+    'leaves the lines of a missing optional value out in %s',
+    async (locale, headings) => {
+      const { container, unmount } = await renderAt(`/${locale}/imprint`, locale, minimalOperator)
+      const text = squash(container.textContent)
+      const found = [
+        ...(container.querySelector('main')?.querySelectorAll('h2, h3, h4') ?? []),
+      ].map((h) => squash(h.textContent))
+      unmount()
+
+      expect(found).toEqual(headings)
+      expect(text).toContain(minimalOperator.name)
+      expect(text).toContain(minimalOperator.email)
+      for (const label of ['Telefon', 'Phone', 'Vertreten', 'Represented', 'Register']) {
+        expect(text).not.toContain(label)
+      }
+      expect(text).not.toContain('undefined')
+      expect(text).not.toContain('null')
+    },
+  )
+
+  it.each(locales)('names no operator without one in %s', async (locale) => {
+    const text = await textOf('imprint', locale, null)
+
+    expect(text).not.toContain(operator.name)
+    expect(text).not.toContain(operator.street)
+  })
+
+  it.each(locales)('shows an operator value as text, never as markup in %s', async (locale) => {
+    const hostile: Operator = { ...minimalOperator, name: '<img src=x onerror=alert(1)> & Co' }
+    const { container, unmount } = await renderAt(`/${locale}/imprint`, locale, hostile)
+    const main = container.querySelector('main')
+
+    expect(main?.querySelector('img')).toBeNull()
+    expect(squash(main?.textContent)).toContain('<img src=x onerror=alert(1)> & Co')
+    unmount()
   })
 
   it.each(locales)('names the address in the editorial block as well in %s', async (locale) => {
@@ -179,13 +245,13 @@ describe('the imprint', () => {
     const { container } = await renderAt(`/${locale}/imprint`, locale)
     const hrefs = [...container.querySelectorAll('main a')].map((a) => a.getAttribute('href'))
 
-    expect(hrefs).toContain(operator.phoneHref)
+    expect(hrefs).toContain(phoneHref(operator.phone as string))
     expect(hrefs).toContain(`mailto:${operator.email}`)
   })
 
   it.each([
-    ['de', 'Umsatzsteuer-Identifikationsnummer gemäß §27a Umsatzsteuergesetz: DE362164357'],
-    ['en', 'VAT identification number per Section 27a of the German VAT Act: DE362164357'],
+    ['de', 'Umsatzsteuer-Identifikationsnummer gemäß §27a Umsatzsteuergesetz: XX000000000'],
+    ['en', 'VAT identification number per Section 27a of the German VAT Act: XX000000000'],
   ] as const)('states the VAT ID as one clause in %s', async (locale, clause) => {
     expect(await textOf('imprint', locale)).toContain(clause)
   })
@@ -316,8 +382,30 @@ describe('the privacy policy', () => {
     const { container } = await renderAt(`/${locale}/privacy`, locale)
     const hrefs = [...container.querySelectorAll('main a')].map((a) => a.getAttribute('href'))
 
-    expect(hrefs).toContain(operator.phoneHref)
+    expect(hrefs).toContain(phoneHref(operator.phone as string))
     expect(hrefs).toContain(`mailto:${operator.email}`)
+  })
+
+  it.each(locales)('names the data protection contact in %s', async (locale) => {
+    expect(await textOf('privacy', locale)).toContain(operator.dataProtection)
+  })
+
+  it.each(locales)('leaves the facts out without an operator in %s', async (locale) => {
+    const text = await textOf('privacy', locale, null)
+
+    expect(text).not.toContain(operator.name)
+    expect(text).not.toContain(operator.email)
+    expect(text).not.toContain('()')
+  })
+
+  it.each(locales)('leaves the lines of a missing optional value out in %s', async (locale) => {
+    const text = await textOf('privacy', locale, minimalOperator)
+
+    expect(text).toContain(minimalOperator.email)
+    expect(text).not.toContain('Telefon:')
+    expect(text).not.toContain('Phone:')
+    expect(text).not.toContain('Datenschutz:')
+    expect(text).not.toContain('Data protection:')
   })
 
   it('keeps the theme key equal to the key govue writes', () => {
