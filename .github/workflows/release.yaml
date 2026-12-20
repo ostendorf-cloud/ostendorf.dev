@@ -2,7 +2,8 @@
 #
 # release-me opens and updates the release pull request. The merge of that pull request is the
 # approval: this workflow then tags the commit and creates the release as a draft. It builds,
-# signs and publishes the site image with its SBOM and provenance, and the chart. Only when all of them are there does it make the release public. Nobody runs a
+# signs and publishes the images with their SBOM and provenance, and the chart. Only when all of
+# them are there does it make the release public. Nobody runs a
 # release by hand.
 #
 # The image is built per platform, at the same time, on a runner of that platform: amd64 on
@@ -19,7 +20,7 @@
 # GitHub App that is installed on this repository with write access to contents, pull requests
 # and issues. Set them on the organization, or on this repository to override the organization.
 #
-# After the first release the packages ostendorf-dev-site and charts/ostendorf-dev must be made
+# After the first release the packages ostendorf-dev-site, ostendorf-dev-api and charts/ostendorf-dev must be made
 # public in the settings of GitHub, so that the image and the chart can be pulled without a pull
 # secret.
 name: release
@@ -135,7 +136,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [site]
+        name: [site, api]
         include:
           - { platform: linux/amd64, arch: amd64, runner: ubuntu-latest }
           - { platform: linux/arm64, arch: arm64, runner: ubuntu-24.04-arm }
@@ -167,7 +168,7 @@ jobs:
       - name: Take the build recipe from the commit of the run
         run: |
           git fetch --depth=1 origin "$GITHUB_SHA"
-          git checkout "$GITHUB_SHA" -- build/site/Containerfile
+          git checkout "$GITHUB_SHA" -- build/${{ matrix.name }}/Containerfile
       - run: task release:image-platform NAME=${{ matrix.name }} PLATFORM=${{ matrix.platform }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -191,7 +192,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [site]
+        name: [site, api]
     permissions:
       contents: read
       packages: write

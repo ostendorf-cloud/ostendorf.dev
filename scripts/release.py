@@ -16,16 +16,17 @@ The tag comes from RELEASE_TAG, for example `v1.2.3`. The registry owner comes
 from REPO_OWNER and is written in lower case. The revision is the full commit
 hash of the checkout. The image gets one tag: the version. No tag moves.
 
-The images start from the static-server base image that their Containerfiles pin by digest.
+The site image starts from the static-server base image that its Containerfile pins by digest.
+The API image is built from scratch.
 
 A step completes what is missing and never overwrites: an image or a chart that is already
 in the registry is only signed if it has no signature.
 
 Usage:
     python scripts/release.py verify
-    python scripts/release.py image site
-    python scripts/release.py image-platform site linux/amd64|linux/arm64
-    python scripts/release.py image-manifest site
+    python scripts/release.py image site|api
+    python scripts/release.py image-platform site|api linux/amd64|linux/arm64
+    python scripts/release.py image-manifest site|api
     python scripts/release.py [--publish] chart
     python scripts/release.py publish
 """
@@ -51,6 +52,7 @@ CHART_FILE = Path(__file__).resolve().parent.parent / "charts" / CHART_NAME / "C
 # The images: the Containerfile and the name in the registry.
 IMAGES = {
     "site": ("build/site/Containerfile", "ostendorf-dev-site"),
+    "api": ("build/api/Containerfile", "ostendorf-dev-api"),
 }
 IMAGE_PLATFORMS = ("linux/amd64", "linux/arm64")
 DIGEST_DIR = Path(__file__).resolve().parent.parent / "dist" / "digests"

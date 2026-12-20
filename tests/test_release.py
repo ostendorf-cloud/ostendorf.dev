@@ -129,6 +129,11 @@ class Build(unittest.TestCase):
         self.assertIn("ghcr.io/owner/ostendorf-dev-site:1.2.3", command)
         self.assertIn("build/site/Containerfile", command)
 
+    def test_the_api_image_has_its_own_name_and_containerfile(self) -> None:
+        command = release.build_command("api", "1.2.3", REVISION, "Owner", "now")
+        self.assertIn("ghcr.io/owner/ostendorf-dev-api:1.2.3", command)
+        self.assertIn("build/api/Containerfile", command)
+
     def test_the_base_of_the_containerfile_is_not_overridden(self) -> None:
         command = release.build_command("site", "1.2.3", REVISION, "Owner", "now")
         self.assertFalse(any(part.startswith("BASE=") for part in command))
