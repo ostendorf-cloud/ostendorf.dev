@@ -116,7 +116,7 @@ func New(cfg Config) (*Service, error) {
 	if s.cfg.Now == nil {
 		s.cfg.Now = time.Now
 	}
-	if cfg.Sender != nil {
+	if cfg.Sender != nil && cfg.From != "" && cfg.To != "" {
 		// A dry run with the fixed envelope, so a bad setting fails at start.
 		if _, err := mailer.Build(mailer.Message{From: cfg.From, To: []string{cfg.To}, Subject: Subject, Body: "x"}); err != nil {
 			return nil, fmt.Errorf("contact: envelope: %w", err)
