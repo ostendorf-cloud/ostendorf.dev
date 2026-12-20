@@ -16,17 +16,10 @@
 // unlucky key's limit early, never cause a request that should be allowed to
 // be denied.
 //
-// # Limiting failed attempts
+// # Peek and Take
 //
-// Take always spends a token, and a spent token cannot be given back. A
-// service that limits failed API key attempts per client address therefore
-// cannot call Take before it looks the key up: a valid key would spend from
-// the budget of its own address. Peek is the read only half for that case.
-// The service asks Peek for the client address first and refuses an address
-// that is over its budget before it looks the key up. Only a failed lookup
-// calls Take on that address, so a valid key from an address with budget left
-// spends nothing and creates no bucket.
-//
+// Take always spends a token, and a spent token cannot be given back. Peek is
+// the read only half: it reports whether Take would be allowed right now.
 // Peek and Take do not share a lock across the two calls. A caller that
 // passed Peek can still be beaten to the last token by a concurrent caller,
 // and Take then reports that with its own false result. Take stays the one

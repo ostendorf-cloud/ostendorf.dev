@@ -91,8 +91,7 @@ func Normalize(r Request) Request {
 
 // Validate returns a code per field that fails, or nil when the request is
 // valid. Call [Normalize] first. A value never appears in the result. It
-// checks the three text fields only: whether consent is required is the
-// handler's option, [Config.RequireConsent].
+// checks the three text fields only. The handler checks consent.
 func Validate(r Request) map[string]string {
 	errs := map[string]string{}
 	if code := checkName(r.Name); code != "" {

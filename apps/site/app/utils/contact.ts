@@ -6,7 +6,7 @@ import type { components } from '../../shared/api.gen'
 // the mapping from each problem code of the API to a message key. No generated runtime.
 
 type Schemas = components['schemas']
-export type Challenge = Schemas['ContactChallenge']
+type Challenge = Schemas['ContactChallenge']
 export type Message = Schemas['ContactMessage']
 export type ProblemCode = Schemas['ProblemCode']
 export type FieldCode = Schemas['FieldCode']
