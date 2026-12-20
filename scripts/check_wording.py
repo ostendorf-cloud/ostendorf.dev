@@ -46,7 +46,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 # Paths that are not checked: a file, a directory prefix or a glob. One reason each.
-EXEMPT_PATHS: tuple[str, ...] = ()
+EXEMPT_PATHS: tuple[str, ...] = (
+    # The German contact form texts are the approved formal texts of the old site (task 178), as the
+    # owner decided. The check asks for "du", and a JSON line cannot carry the marker.
+    "apps/site/i18n/locales/de-DE.json",
+)
 
 PROSE_SUFFIXES = frozenset({".md", ".mdx"})
 LOCALE_SUFFIXES = frozenset({".json", ".yaml", ".yml"})

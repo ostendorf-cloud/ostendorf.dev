@@ -33,7 +33,9 @@ useHead(() =>
         <noscript>
           <p>{{ t('contact.noscript') }}</p>
         </noscript>
-        <ContactForm />
+        <!-- The form is drawn in the browser only. A form of the prerendered page would send its
+             fields in the address if it were submitted before the script has loaded. -->
+        <ClientOnly><ContactForm /></ClientOnly>
       </div>
     </div>
   </section>

@@ -53,7 +53,7 @@
     "title": "Contact",
     "lead": "Write to me about a project, a role or a question. I answer by email.",
     "formTitle": "Send a message",
-    "consent": "I agree that my name, email address and message are used to answer my enquiry. I have read the privacy policy.",
+    "consent": "I agree that my name, email address and message are used to answer my inquiry. I have read the privacy policy.",
     "field": {
       "name": "Name",
       "email": "Email address",
