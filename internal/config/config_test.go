@@ -20,7 +20,7 @@ import (
 const (
 	keyValue      = "0123456789abcdef0123456789abcdef-current"
 	previousValue = "fedcba9876543210fedcba9876543210-previous"
-	passwordValue = "s3cret-smtp-password"
+	passwordValue = "s3cret-smtp-password" //nolint:gosec // A test value, not a credential.
 )
 
 func env(vars map[string]string) func(string) string {
@@ -178,8 +178,7 @@ func TestLoadRefuses(t *testing.T) {
 			vars := full(t)
 			dir := t.TempDir()
 			for k, v := range tc.set {
-				switch {
-				case k == p+"CHALLENGE_KEY_FILE" && v == "SHORT":
+				if k == p+"CHALLENGE_KEY_FILE" && v == "SHORT" {
 					v = writeFile(t, dir, "short", "short")
 				}
 				vars[k] = v
