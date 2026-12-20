@@ -1,14 +1,34 @@
 # SPDX-License-Identifier: Apache-2.0
 # The processing of personal data by this site, in one place. The shared legal pages read it.
-# The site has no API, no accounts, no forms, no analytics and loads nothing from another origin.
+# The site has one form, the contact form. Its data leaves only as a mail. The site has no accounts and no
+# analytics and loads nothing from another origin.
 hosting:
   provider: own cluster
   country: DE
 logs:
   # The ingress controller and static-server log each request.
-  fields: [timestamp, ip_address, method, path, status, user_agent, referrer]
-  retention_days: 30
-forms: []
+  - source: ingress controller and static-server
+    fields: [timestamp, ip_address, method, path, status, user_agent, referrer]
+    retention_days: 30
+  # The API logs each request without an address. No name, address, message or user agent is in a line.
+  - source: contact API
+    fields: [timestamp, method, path, status, duration]
+    retention_days: 30
+forms:
+  - name: contact
+    fields: [name, email, message, consent]
+    purpose: answering the inquiry
+    legal_basis: consent (Art. 6 (1) (a) GDPR)
+    recipient: the operator, through the operator's mail server
+    retention: not stored by the site; the mail stays in the operator's mailbox until the inquiry is done
+    # What the API holds in memory only, never on disk.
+    in_memory:
+      - what: the client address, or its IPv6 /64 prefix
+        purpose: the rate limit per client
+        duration: until the bucket of the client refills
+      - what: one hash of a solved challenge
+        purpose: refusing a challenge that is used twice
+        duration: until the challenge expires
 third_parties: []
 storage:
   # Cookie, set by the language module of the site, on a choice of the visitor.
