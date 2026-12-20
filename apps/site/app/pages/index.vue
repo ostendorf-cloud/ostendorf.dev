@@ -6,6 +6,7 @@ import { ogHeight, ogPath, ogWidth } from '../../shared/og'
 // The page is thin: it sets the head and shows the profile.
 const { t, locale } = useI18n()
 const settings = useSiteSettings()
+const localePath = useLocalePath()
 const links = useSiteLinks()
 const { employer, profiles } = useProfile()
 
@@ -47,6 +48,9 @@ const linkClass =
         <li v-if="links.email && links.emailAddress" :data-ss-any="links.emailAddress">
           <a :class="linkClass" :href="links.email">{{ t('home.email') }}</a>
           <span class="text-muted-foreground"> — {{ links.emailAddress }}</span>
+        </li>
+        <li>
+          <NuxtLink :class="linkClass" :to="localePath('/contact')">{{ t('home.contactForm') }}</NuxtLink>
         </li>
       </ul>
     </div>

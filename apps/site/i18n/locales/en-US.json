@@ -9,7 +9,8 @@
   },
   "nav": {
     "label": "Main",
-    "home": "Simon Ostendorf, to the top of the page"
+    "home": "Simon Ostendorf, to the top of the page",
+    "contact": "Contact"
   },
   "preferences": {
     "languageCurrent": "Language: {name}",
@@ -27,7 +28,8 @@
     "title": "Simon Ostendorf",
     "role": "DevOps & Cloud Engineer at {employer}.",
     "intro": "This is the developer site of Simon Ostendorf. The links below reach me.",
-    "email": "Email"
+    "email": "Email",
+    "contactForm": "Contact form"
   },
   "footer": {
     "label": "Footer",
@@ -42,5 +44,65 @@
     "title": "Page not found",
     "text": "The page you were looking for does not exist.",
     "home": "Back to the home page"
+  },
+  "contact": {
+    "meta": {
+      "title": "Contact: Simon Ostendorf",
+      "description": "Write to Simon Ostendorf about a project, a role or a question. The form sends your message as an email."
+    },
+    "title": "Contact",
+    "lead": "Write to me about a project, a role or a question. I answer by email.",
+    "formTitle": "Send a message",
+    "consent": "I agree that my name, email address and message are used to answer my enquiry. I have read the privacy policy.",
+    "field": {
+      "name": "Name",
+      "email": "Email address",
+      "message": "Message",
+      "honeypot": "Leave this field empty"
+    },
+    "wait": {
+      "minute": "in about a minute",
+      "minutes": "in about {n} minutes",
+      "hour": "in about an hour",
+      "hours": "in about {n} hours"
+    },
+    "privacy": "Privacy policy",
+    "privacyIntro": "How your details are handled:",
+    "submit": "Send message",
+    "solving": "Running the spam check in your browser. This takes a few seconds.",
+    "sending": "Sending your message",
+    "success": "Thank you. Your message was sent.",
+    "another": "Write another message",
+    "failure": "Sending failed.",
+    "unavailable": "The contact form is not available.",
+    "unavailableOther": "You can write by email instead.",
+    "noscript": "This form needs JavaScript, because it runs a spam check in your browser. Please turn on JavaScript to send a message.",
+    "error": {
+      "required": "Please fill in this field.",
+      "tooLong": "This is too long. At most {max} characters are allowed.",
+      "invalidChars": "This contains characters that are not allowed.",
+      "nonAsciiEmail": "Please use an email address without umlauts or other special characters, such as ä, ö, ü, ß or é.",
+      "invalid": "This is not valid.",
+      "consentRequired": "Please agree before sending.",
+      "invalidRequest": "The form could not be accepted. Please check your input and try again.",
+      "notConfigured": "The contact form is not set up yet. Please try again later.",
+      "powRequired": "The spam check is missing. Nothing was sent. Please send the form again.",
+      "powInvalid": "The spam check failed. Nothing was sent. Please send the form again.",
+      "powExpired": "The spam check ran out of time. Nothing was sent. Please send the form again.",
+      "powTooFast": "The form was sent too fast. Please wait a moment and send it again.",
+      "powReplay": "The spam check was already used. Nothing was sent. Please send the form again.",
+      "powBusy": "The server is busy right now. Nothing was sent. Please try again in a moment.",
+      "powBusyWait": "The server is busy right now. Nothing was sent. Please try again {wait}.",
+      "mailLimit": "The form has reached its limit of messages for now. Nothing was sent. Please try again later.",
+      "mailLimitWait": "The form has reached its limit of messages for now. Nothing was sent. Please try again {wait}.",
+      "sendFailed": "Your message may not have been sent. Please check before you send it again or write by another way.",
+      "rateLimited": "Too many messages. Please wait a few minutes and try again.",
+      "rateLimitedWait": "Too many messages. Please try again {wait}.",
+      "tooLarge": "The message is too large to send.",
+      "refused": "The request was refused. Please reload the page and try again.",
+      "solver": "The spam check could not run in this browser. Nothing was sent. Please reload the page or try another browser.",
+      "network": "No connection to the server. Please check your network and try again.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }
