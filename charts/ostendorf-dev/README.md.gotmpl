@@ -1,0 +1,16 @@
+# ostendorf-dev chart
+
+{{ template "chart.description" . }}
+
+The chart deploys the site ostendorf.dev. The image starts from the static-server base image, so it runs read-only as user 65532 and needs no volume.
+
+Neither routing resource is created by default. Turn on `ingressEnabled` or `httpRouteEnabled` and give the site a host. The public address of the site is a setting of the running image, so one image runs in every layout.
+
+The footer links to the imprint and the privacy policy from `imprintUrl` and `privacyUrl`. The home page links the email address `contactEmail`. A setting that is empty removes its link, and the repository holds no address.
+
+```sh
+helm install ostendorf-dev oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev \
+  --version <version> --values values.yaml
+```
+
+{{ template "chart.valuesSection" . }}

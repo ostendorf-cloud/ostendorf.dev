@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The built image of the site, run as it runs in the cluster: read-only, on port 3000. The
+# run-time settings come from the environment, empty by default, so their links stay out.
+# task dev runs the site with reload and needs no Compose file.
+name: ostendorf-dev
+
+services:
+  site:
+    profiles: [app]
+    image: localhost/ostendorf-dev-site:dev
+    build:
+      context: .
+      dockerfile: build/site/Containerfile
+      args:
+        VERSION: ${VERSION:-dev}
+        REVISION: ${REVISION:-unknown}
+    read_only: true
+    cap_drop: [ALL]
+    ports:
+      - "127.0.0.1:${SITE_PORT:-3000}:3000"
+    environment:
+      STATIC_SERVER_LISTEN_ADDR: ":3000"
+      STATIC_SERVER_PUBLIC_URL: http://localhost:${SITE_PORT:-3000}
+      STATIC_SERVER_VAR_REPOSITORY_URL: https://github.com/ostendorf-cloud/ostendorf.dev
+      STATIC_SERVER_VAR_IMPRINT_URL: ${IMPRINT_URL:-}
+      STATIC_SERVER_VAR_PRIVACY_URL: ${PRIVACY_URL:-}
+      STATIC_SERVER_VAR_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+    healthcheck:
+      test: ["CMD", "/static-server", "healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

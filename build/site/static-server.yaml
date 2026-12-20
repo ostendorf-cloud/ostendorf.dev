@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+mode: site
+
+variables:
+  repository_url: {type: url}
+  imprint_url: {type: url}
+  privacy_url: {type: url}
+  # The address of the email link on the home page, written as it is after `mailto:`.
+  contact_email: {type: text}
+
+csp:
+  # The pages of the build hold a few style attributes. No other origin is named: the page loads
+  # nothing from outside.
+  style_attributes: true
+
+cache:
+  immutable: [_nuxt/]
+  revalidate: [_nuxt/builds/]

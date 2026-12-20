@@ -1,0 +1,25 @@
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
+{{- $values := .Values.site }}
+{{- if and .Values.httpRouteEnabled $values.ingressHost }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "ostendorf-dev.fullname" . }}
+  labels:
+    {{- include "ostendorf-dev.labels" . | nindent 4 }}
+spec:
+  {{- with .Values.httpRouteParentRefs }}
+  parentRefs:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  hostnames:
+    - {{ $values.ingressHost | quote }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: {{ include "ostendorf-dev.rulePath" $values.ingressPath }}
+      backendRefs:
+        - name: {{ include "ostendorf-dev.fullname" . }}
+          port: 3000
+{{- end }}

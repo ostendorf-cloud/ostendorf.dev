@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# The site at the root of a host. Both routing resources are on, with a TLS secret and a gateway.
+ingressEnabled: true
+ingressClassName: nginx
+httpRouteEnabled: true
+httpRouteParentRefs:
+  - name: gateway
+    namespace: infra
+imprintUrl: https://legal.example.com/imprint
+privacyUrl: https://legal.example.com/privacy
+contactEmail: me@example.com
+site:
+  ingressHost: example.com
+  ingressTlsSecret: example-tls

@@ -1,0 +1,158 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: settings of the site
+templates:
+  - deployment.yaml
+tests:
+  - it: sets the imprint, the privacy and the email setting always, also empty
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_IMPRINT_URL
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_URL
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_CONTACT_EMAIL
+            value: ""
+
+  - it: passes the legal links and the email address to the site
+    set:
+      imprintUrl: https://example.com/imprint
+      privacyUrl: https://example.com/privacy
+      contactEmail: me@example.com
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_IMPRINT_URL
+            value: https://example.com/imprint
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_URL
+            value: https://example.com/privacy
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_CONTACT_EMAIL
+            value: me@example.com
+
+  - it: rejects an email address that is none
+    set:
+      contactEmail: not an address
+    asserts:
+      - failedTemplate: {}
+
+  - it: rejects a legal link that is no address
+    set:
+      imprintUrl: imprint
+    asserts:
+      - failedTemplate: {}
+
+  - it: builds the public address from host and path, with https when a TLS secret is named
+    set:
+      site.ingressHost: example.com
+      site.ingressPath: /site
+      site.ingressTlsSecret: tls
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_PUBLIC_URL
+            value: https://example.com/site
+
+  - it: builds an http address without a TLS secret
+    set:
+      site.ingressHost: example.com
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_PUBLIC_URL
+            value: http://example.com
+
+  - it: lets a public address win and drops a trailing slash
+    set:
+      site.ingressHost: example.com
+      site.publicUrl: https://static.example.org/
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_PUBLIC_URL
+            value: https://static.example.org
+
+  - it: leaves the public address to the image without a host
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_PUBLIC_URL
+            value: ""
+
+  - it: sets the repository link and lets it be emptied
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_REPOSITORY_URL
+            value: https://github.com/ostendorf-cloud/ostendorf.dev
+  - it: removes the repository link with an empty value
+    set:
+      site.repositoryUrl: ""
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_REPOSITORY_URL
+            value: ""
+
+  - it: turns metrics on with a port and a listen address
+    set:
+      site.metricsEnabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_METRICS_LISTEN_ADDR
+            value: 0.0.0.0:9091
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content:
+            name: metrics
+            containerPort: 9091
+            protocol: TCP
+
+  - it: has no metrics port by default
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].ports
+          content:
+            name: metrics
+            containerPort: 9091
+            protocol: TCP
+
+  - it: mounts the TLS secret and probes over HTTPS
+    set:
+      site.tlsSecretName: site-tls
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_TLS_CERT_FILE
+            value: /tls/tls.crt
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.scheme
+          value: HTTPS
+      - equal:
+          path: spec.template.spec.volumes[0].secret.secretName
+          value: site-tls
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts[0].readOnly
+          value: true
