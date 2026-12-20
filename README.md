@@ -38,11 +38,12 @@ The image is built once. These values are set when the container starts, so one 
 | Variable | What it does |
 | --- | --- |
 | `STATIC_SERVER_PUBLIC_URL` | The address of the site. It sets the canonical links, the sitemap and the base path. |
+| `STATIC_SERVER_VAR_REPOSITORY_URL` | The source link in the footer. The default is `https://github.com/ostendorf-cloud/ostendorf.dev`. An empty value removes the link. |
 | `STATIC_SERVER_VAR_IMPRINT_URL` | The imprint page, linked in the footer. |
 | `STATIC_SERVER_VAR_PRIVACY_URL` | The privacy page, linked in the footer. |
 | `STATIC_SERVER_VAR_CONTACT_EMAIL` | The address of the `mailto:` link on the home page. The repository holds no address. |
 
-The chart sets them from the values `imprintUrl`, `privacyUrl` and `contactEmail`, see the [chart README](charts/ostendorf-dev/README.md). What the site stores in the browser is in [privacy.yaml](privacy.yaml).
+The chart sets them from the values `repositoryUrl`, `imprintUrl`, `privacyUrl` and `contactEmail`, see the [chart README](charts/ostendorf-dev/README.md). What the site stores in the browser is in [privacy.yaml](privacy.yaml).
 
 ## 🛠️ Development
 

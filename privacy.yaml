@@ -11,13 +11,13 @@ logs:
 forms: []
 third_parties: []
 storage:
-  - name: ostendorf_dev_locale
-    kind: cookie
+  # Cookie, set by the language module of the site, on a choice of the visitor.
+  - key: ostendorf_dev_locale
     purpose: Remembers the language that the visitor chose, so that the root page leads to it.
     duration: one year
-    set_by: the language module of the site, on a choice of the visitor
-  - name: ui-color-mode
-    kind: localStorage
+    necessary: true
+  # localStorage, set by the theme control of the site, on a choice of the visitor.
+  - key: ui-color-mode
     purpose: Remembers the theme that the visitor chose (light, dark or system).
     duration: until the visitor clears the site data
-    set_by: the theme control of the site, on a choice of the visitor
+    necessary: true
