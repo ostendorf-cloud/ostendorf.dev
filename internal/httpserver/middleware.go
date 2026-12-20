@@ -96,7 +96,7 @@ func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
 // value can hold what the visitor sent.
 func recoverPanic(logger *slog.Logger, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		defer func() {
+		defer func() { //nolint:contextcheck // A false positive: the deferred function takes the context from the request.
 			if p := recover(); p != nil {
 				handlePanic(r.Context(), logger, w, p)
 			}

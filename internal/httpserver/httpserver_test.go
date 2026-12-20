@@ -523,7 +523,7 @@ func TestLogsHoldNoVisitorData(t *testing.T) {
 	const (
 		name    = "Zebulon Quux"
 		address = "zebulon.quux@visitor.example"
-		text    = "Unmistakable message text 7431"
+		text    = "Unmistakable message text xylophone"
 		client  = "203.0.113.77"
 	)
 	for _, tc := range []struct {
@@ -552,7 +552,7 @@ func TestLogsHoldNoVisitorData(t *testing.T) {
 			if !strings.Contains(logs, `"msg":"request"`) {
 				t.Fatalf("no access log in:\n%s", logs)
 			}
-			for _, secret := range []string{name, "zebulon", "quux", address, text, client, "SecretAgent", "visitor.example", "7431"} {
+			for _, secret := range []string{name, "zebulon", "quux", address, text, client, "SecretAgent", "visitor.example", "xylophone"} {
 				if strings.Contains(strings.ToLower(logs), strings.ToLower(secret)) {
 					t.Fatalf("the log holds %q:\n%s", secret, logs)
 				}
