@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# The site below a path on a host, with every setting, metrics and the network policy on.
+ingressEnabled: true
+ingressClassName: nginx
+httpRouteEnabled: true
+httpRouteParentRefs:
+  - name: gateway
+    namespace: infra
+networkPolicyEnabled: true
+networkPolicyMetricsFrom:
+  - namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: monitoring
+imprintUrl: https://legal.example.com/imprint
+privacyUrl: https://legal.example.com/privacy
+contactEmail: me@example.com
+site:
+  ingressHost: example.com
+  ingressPath: /site
+  ingressTlsSecret: example-tls
+  metricsEnabled: true
+  repositoryUrl: https://git.example.com/me/site

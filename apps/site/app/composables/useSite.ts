@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+
+import { mailtoLink, type Settings } from '../../shared/settings'
+
+// The settings of the build: shared/settings.ts. They are written into every page. The file server
+// writes the real addresses into the page when it starts, so the page a browser or a crawler gets
+// is complete and the page the browser renders agrees with it.
+export function useSiteSettings(): Settings {
+  return useRuntimeConfig().public as unknown as Settings
+}
+
+// A link is null when its address is not set. The component then renders nothing: the file server
+// leaves no element in the HTML for it either.
+export function useSiteLinks() {
+  const settings = useSiteSettings()
+  return computed(() => ({
+    repository: settings.repositoryUrl || null,
+    // The legal pages have no default: no address, no link.
+    imprint: settings.imprintUrl || null,
+    privacy: settings.privacyUrl || null,
+    // The email link has no default either. The handle is the address as the visitor reads it.
+    email: mailtoLink(settings),
+    emailAddress: settings.contactEmail || null,
+  }))
+}
+
+// The year of the copyright line. It is read once when the page is built and carried in the
+// payload, so the browser shows the year of the prerendered page.
+export function useCopyrightYear(): Ref<number> {
+  return useState('copyright-year', () => new Date().getFullYear())
+}

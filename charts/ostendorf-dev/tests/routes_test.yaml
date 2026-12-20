@@ -1,0 +1,182 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: ingress, httproute, service and network policy
+tests:
+  - it: creates no Ingress by default, also with a host
+    template: ingress.yaml
+    set:
+      site.ingressHost: example.com
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: creates no HTTPRoute by default
+    template: httproute.yaml
+    set:
+      site.ingressHost: example.com
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: creates an Ingress for the host
+    template: ingress.yaml
+    values:
+      - ../ci/host-values.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.rules[0].host
+          value: example.com
+      - equal:
+          path: spec.tls[0].secretName
+          value: example-tls
+      - equal:
+          path: spec.ingressClassName
+          value: nginx
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /
+  - it: routes the site below a path
+    template: ingress.yaml
+    values:
+      - ../ci/settings-values.yaml
+    asserts:
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /site
+      - equal:
+          path: spec.rules[0].http.paths[0].pathType
+          value: Prefix
+  - it: creates no Ingress without a host
+    template: ingress.yaml
+    set:
+      ingressEnabled: true
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: creates an HTTPRoute with the path of the layout
+    template: httproute.yaml
+    values:
+      - ../ci/settings-values.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.rules[0].matches[0].path.value
+          value: /site
+      - equal:
+          path: spec.parentRefs[0].name
+          value: gateway
+      - equal:
+          path: spec.hostnames[0]
+          value: example.com
+  - it: publishes the site on port 3000 and the metrics on a Service of their own
+    template: service-metrics.yaml
+    values:
+      - ../ci/settings-values.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.type
+          value: ClusterIP
+      - equal:
+          path: spec.ports[0].port
+          value: 9091
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-dev-metrics
+  - it: creates no metrics Service by default
+    template: service-metrics.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: has a Service on port 3000
+    template: service.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.ports[0].targetPort
+          value: http
+      - equal:
+          path: spec.ports[0].port
+          value: 3000
+  - it: creates no network policy by default
+    template: networkpolicy.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: restricts ingress only, and opens the metrics port to the named sources
+    template: networkpolicy.yaml
+    values:
+      - ../ci/settings-values.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.policyTypes
+          value: [Ingress]
+      - equal:
+          path: spec.ingress[1].ports[0].port
+          value: metrics
+      - equal:
+          path: spec.ingress[1].from[0].namespaceSelector.matchLabels["kubernetes.io/metadata.name"]
+          value: monitoring
+  - it: names every resource and labels it
+    template: serviceaccount.yaml
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: site
+      - equal:
+          path: metadata.labels["app.kubernetes.io/managed-by"]
+          value: Helm
+      - equal:
+          path: automountServiceAccountToken
+          value: false
+  - it: renders no rule for the metrics port without sources
+    template: networkpolicy.yaml
+    set:
+      networkPolicyEnabled: true
+      site.metricsEnabled: true
+    asserts:
+      - lengthEqual:
+          path: spec.ingress
+          count: 2
+      - notContains:
+          path: spec.ingress
+          content:
+            ports:
+              - port: metrics
+                protocol: TCP
+  - it: renders the metrics rule only with the named sources
+    template: networkpolicy.yaml
+    set:
+      networkPolicyEnabled: true
+      site.metricsEnabled: true
+      networkPolicyMetricsFrom:
+        - ipBlock:
+            cidr: 10.0.0.0/8
+    asserts:
+      - lengthEqual:
+          path: spec.ingress
+          count: 3
+      - equal:
+          path: spec.ingress[1].from[0].ipBlock.cidr
+          value: 10.0.0.0/8
+  - it: lets the test pod through to the site port, also with sources set for the site port
+    template: networkpolicy.yaml
+    set:
+      networkPolicyEnabled: true
+      networkPolicyIngressFrom:
+        - ipBlock:
+            cidr: 10.0.0.0/8
+    asserts:
+      - equal:
+          path: spec.ingress[1].ports[0].port
+          value: http
+      - equal:
+          path: spec.ingress[1].from[0].podSelector.matchLabels["ostendorf-dev-role"]
+          value: test
+      - equal:
+          path: spec.ingress[1].from[0].podSelector.matchLabels["app.kubernetes.io/instance"]
+          value: RELEASE-NAME
