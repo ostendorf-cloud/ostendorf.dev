@@ -176,8 +176,8 @@ func (l *loader) boolean(name string) bool {
 
 func (l *loader) limit(prefix string, burst int, per, maxPer time.Duration) Limit {
 	return Limit{
-		Burst: l.integer(prefix+"_LIMIT_BURST", burst, 1, 100_000),
-		Per:   l.duration(prefix+"_LIMIT_PER", per, time.Second, maxPer),
+		Burst: l.integer(prefix+"_BURST", burst, 1, 100_000),
+		Per:   l.duration(prefix+"_PERIOD", per, time.Second, maxPer),
 	}
 }
 

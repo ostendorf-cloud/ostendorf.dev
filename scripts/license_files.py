@@ -25,7 +25,11 @@ import subprocess
 from pathlib import Path
 
 # Paths that stay without a header, a directory prefix or a file. One reason each.
-EXEMPT_PATHS: tuple[str, ...] = ()
+EXEMPT_PATHS: tuple[str, ...] = (
+    # Generated from api/openapi.yaml. A change comes from the spec.
+    "internal/api/gen",
+    "apps/site/shared/api.gen.ts",
+)
 
 HEAD_LINES = 5
 

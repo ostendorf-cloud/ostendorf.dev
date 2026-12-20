@@ -95,12 +95,12 @@ func TestLoadEverySetting(t *testing.T) {
 	vars[p+"SMTP_PORT"] = "2525"
 	vars[p+"SMTP_TLS"] = "TLS"
 	vars[p+"SMTP_INSECURE"] = "true"
-	vars[p+"CHALLENGE_LIMIT_BURST"] = "3"
-	vars[p+"CHALLENGE_LIMIT_PER"] = "1m"
-	vars[p+"SUBMIT_LIMIT_BURST"] = "2"
-	vars[p+"SUBMIT_LIMIT_PER"] = "1h"
-	vars[p+"MAIL_LIMIT_BURST"] = "7"
-	vars[p+"MAIL_LIMIT_PER"] = "2h"
+	vars[p+"CHALLENGE_BURST"] = "3"
+	vars[p+"CHALLENGE_PERIOD"] = "1m"
+	vars[p+"SUBMIT_BURST"] = "2"
+	vars[p+"SUBMIT_PERIOD"] = "1h"
+	vars[p+"MAIL_BURST"] = "7"
+	vars[p+"MAIL_PERIOD"] = "2h"
 	c, err := config.Load(env(vars))
 	if err != nil {
 		t.Fatal(err)
@@ -166,8 +166,8 @@ func TestLoadRefuses(t *testing.T) {
 		{"bad recipient", map[string]string{p + "CONTACT_TO": "not an address"}, "CONTACT_TO"},
 		{"bad sender", map[string]string{p + "CONTACT_FROM": "x"}, "CONTACT_FROM"},
 		{"proxies cover everything", map[string]string{p + "TRUSTED_PROXIES": "0.0.0.0/0"}, "TRUSTED_PROXIES"},
-		{"bad limit", map[string]string{p + "MAIL_LIMIT_BURST": "0"}, "MAIL_LIMIT_BURST"},
-		{"bad period", map[string]string{p + "MAIL_LIMIT_PER": "soon"}, "MAIL_LIMIT_PER"},
+		{"bad limit", map[string]string{p + "MAIL_BURST": "0"}, "MAIL_BURST"},
+		{"bad period", map[string]string{p + "MAIL_PERIOD": "soon"}, "MAIL_PERIOD"},
 		{"smtp host with a scheme", map[string]string{p + "SMTP_HOST": "smtp://mail.example.org"}, "SMTP_HOST"},
 		{"password without a user", map[string]string{p + "SMTP_USERNAME": ""}, "SMTP_USERNAME"},
 		{"previous key alone", map[string]string{p + "CHALLENGE_KEY_FILE": ""}, "needs"},
