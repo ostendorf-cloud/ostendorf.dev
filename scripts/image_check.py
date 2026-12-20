@@ -1,11 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Builds the site image and runs it as hardened as a user can.
+"""Builds the images and runs each as hardened as a user can.
 
 The check fails when an image has a shell, runs as root, lacks a label, does not start
 with a read-only file system, all capabilities dropped and no network, does not answer
 its health check, or does not stop with exit code 0 on SIGTERM. A second run publishes
 the port on the loopback address and reads real answers: the start page, the values that the
 environment of the container sets, the security headers and `/healthz`.
+
+The API image is checked the same way, with its own program: it runs as user 65532 from an image
+that holds only the program, `version` prints the version that the build set, the health command
+of the program passes, `/healthz` and `/readyz` answer 200, and a route answers 503
+`not_configured` while no mail setting is there.
 
 The images start from the base image that their Containerfiles pin. The check builds from the
 root of the repository.
@@ -29,6 +34,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_IMAGES = ("site",)
+IMAGES = ("site", "api")
+# The program of each image and the port it listens on in the container.
+ENTRYPOINTS = {"site": "/static-server", "api": "/api"}
+PORTS = {"site": 3000, "api": 8080}
+API_VERSION = "check-1.2.3"
 # The page that the published run of each image is asked for, and the path the site lives below.
 PAGES = {"site": "/en-US"}
 PREFIXES = {"site": ""}
@@ -38,6 +48,7 @@ EXAMPLE_ENV: Mapping[str, Mapping[str, str]] = {
         "STATIC_SERVER_VAR_IMPRINT_URL": "https://legal.example.com/imprint",
         "STATIC_SERVER_VAR_CONTACT_EMAIL": "me@example.com",
     },
+    "api": {"OSTENDORF_DEV_API_SITE_URL": "https://example.com"},
 }
 REQUIRED_LABELS = (
     "org.opencontainers.image.title",
@@ -49,32 +60,40 @@ REQUIRED_LABELS = (
 HEALTH_WAIT_SECONDS = 20
 
 
-def build_site_command(engine: str, name: str, image: str) -> list[str]:
-    """The build of a site image, from the root of the repository."""
-    return [engine, "build", "--file", f"build/{name}/Containerfile", "--tag", image, "."]
+def build_image_command(engine: str, name: str, image: str) -> list[str]:
+    """The build of an image, from the root of the repository. The API gets a known version."""
+    command = [engine, "build", "--file", f"build/{name}/Containerfile", "--tag", image]
+    if name == "api":
+        command += ["--build-arg", f"VERSION={API_VERSION}"]
+    return [*command, "."]
 
 
 def hardened_run_command(
-    engine: str, container: str, image: str, env: Mapping[str, str], publish: bool
+    engine: str,
+    container: str,
+    image: str,
+    env: Mapping[str, str],
+    publish: bool,
+    port: int = 3000,
 ) -> list[str]:
     """Runs an image detached, read-only, without capabilities; without network unless published."""
     command = [
         engine, "run", "--detach", "--name", container, "--read-only", "--read-only-tmpfs=false",
         "--cap-drop=ALL", "--security-opt=no-new-privileges",
     ]  # fmt: skip
-    command += ["--publish", "127.0.0.1::3000"] if publish else ["--network=none"]
+    command += ["--publish", f"127.0.0.1::{port}"] if publish else ["--network=none"]
     for key, value in sorted(env.items()):
         command += ["--env", f"{key}={value}"]
     return [*command, image]
 
 
-def image_findings(config: Mapping[str, object]) -> list[str]:
+def image_findings(config: Mapping[str, object], entrypoint: str = "/static-server") -> list[str]:
     """Findings in the configuration of an image, as `podman image inspect` shows it."""
     findings = []
     if config.get("User") != "65532:65532":
         findings.append(f"the image runs as {config.get('User')!r}, want '65532:65532'")
-    if config.get("Entrypoint") != ["/static-server"]:
-        findings.append(f"the entrypoint is {config.get('Entrypoint')!r}, want ['/static-server']")
+    if config.get("Entrypoint") != [entrypoint]:
+        findings.append(f"the entrypoint is {config.get('Entrypoint')!r}, want [{entrypoint!r}]")
     labels = config.get("Labels") or {}
     assert isinstance(labels, dict)
     findings += [f"the label {name} is missing" for name in REQUIRED_LABELS if not labels.get(name)]
@@ -139,16 +158,11 @@ def inspect_json(engine: str, kind: str, name: str) -> dict[str, object]:
     return data[0]
 
 
-def wait_healthy(engine: str, container: str) -> None:
+def wait_healthy(engine: str, container: str, program: str = "/static-server") -> None:
     """Polls the health command of the binary inside the container."""
     deadline = time.monotonic() + HEALTH_WAIT_SECONDS
     while time.monotonic() < deadline:
-        if (
-            run(
-                [engine, "exec", container, "/static-server", "healthcheck"], check=False
-            ).returncode
-            == 0
-        ):
+        if run([engine, "exec", container, program, "healthcheck"], check=False).returncode == 0:
             return
         time.sleep(0.5)
     logs = run([engine, "logs", container], check=False)
@@ -166,8 +180,8 @@ def fetch(url: str, method: str = "GET") -> tuple[int, dict[str, str], str]:
         return error.code, dict(error.headers), error.read().decode()
 
 
-def published_address(engine: str, container: str) -> str:
-    return run([engine, "port", container, "3000/tcp"]).stdout.split()[0]
+def published_address(engine: str, container: str, port: int = 3000) -> str:
+    return run([engine, "port", container, f"{port}/tcp"]).stdout.split()[0]
 
 
 def stop_and_check_exit(engine: str, container: str) -> list[str]:
@@ -238,12 +252,56 @@ def check_published(engine: str, name: str, container: str) -> list[str]:
     return findings
 
 
+def api_findings(status: int, headers: Mapping[str, str], body: str) -> list[str]:
+    """Findings in the answer of the API to a submission while no mail setting is there."""
+    findings = []
+    if status != 503:
+        findings.append(f"api: a submission without settings answers {status}, want 503")
+    if "not_configured" not in body:
+        findings.append("api: the answer to a submission without settings lacks not_configured")
+    lowered = {key.lower(): value for key, value in headers.items()}
+    if lowered.get("x-content-type-options") != "nosniff":
+        findings.append("api: x-content-type-options is not nosniff")
+    return findings
+
+
+def check_api_published(engine: str, container: str) -> list[str]:
+    """Reads real answers from the API image that publishes its port."""
+    base = f"http://{published_address(engine, container, PORTS['api'])}"
+    findings = []
+    for path in ("/healthz", "/readyz"):
+        if fetch(base + path)[0] != 200:
+            findings.append(f"api: {path} does not answer 200")
+    request = urllib.request.Request(  # noqa: S310
+        base + "/v1/contact-challenges", data=b"{}", method="POST"
+    )
+    request.add_header("Content-Type", "application/json")
+    try:
+        with urllib.request.urlopen(request, timeout=5) as response:  # noqa: S310
+            answer = (response.status, dict(response.headers), response.read().decode())
+    except urllib.error.HTTPError as error:
+        answer = (error.code, dict(error.headers), error.read().decode())
+    findings += api_findings(*answer)
+    return findings
+
+
+def check_api_version(engine: str, image: str) -> list[str]:
+    """The `version` command prints the version that the build set."""
+    result = run([engine, "run", "--rm", "--network=none", image, "version"], check=False)
+    if result.returncode != 0 or API_VERSION not in result.stdout:
+        return [f"api: `version` printed {result.stdout.strip()!r}, want {API_VERSION!r}"]
+    return []
+
+
 def check_image(engine: str, name: str, image: str) -> list[str]:
     """Runs one image without network and then with a published port."""
+    program = ENTRYPOINTS[name]
     findings = [
         f"{name}: {finding}"
-        for finding in image_findings(inspect_json(engine, "image", image)["Config"])
+        for finding in image_findings(inspect_json(engine, "image", image)["Config"], program)
     ]  # type: ignore[arg-type]
+    if name == "api":
+        findings += check_api_version(engine, image)
     shell = run(
         [engine, "run", "--rm", "--entrypoint", "/bin/sh", image, "-c", "true"], check=False
     )
@@ -253,15 +311,21 @@ def check_image(engine: str, name: str, image: str) -> list[str]:
         container = f"ostendorf-dev-check-{name}-{'published' if publish else 'isolated'}"
         run([engine, "rm", "--force", container], check=False)
         try:
-            run(hardened_run_command(engine, container, image, EXAMPLE_ENV[name], publish))
-            wait_healthy(engine, container)
+            run(
+                hardened_run_command(
+                    engine, container, image, EXAMPLE_ENV[name], publish, PORTS[name]
+                )
+            )
+            wait_healthy(engine, container, program)
             findings += [
                 f"{name}: {f}"
                 for f in container_findings(
                     inspect_json(engine, "container", container), not publish
                 )
             ]
-            if publish:
+            if publish and name == "api":
+                findings += check_api_published(engine, container)
+            elif publish:
                 findings += check_published(engine, name, container)
             findings += stop_and_check_exit(engine, container)
         finally:
@@ -274,9 +338,9 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--engine", default="podman")
     args = parser.parse_args(argv)
     findings: list[str] = []
-    for name in SITE_IMAGES:
+    for name in IMAGES:
         image = f"localhost/ostendorf-dev-{name}:check"
-        run(build_site_command(args.engine, name, image))
+        run(build_image_command(args.engine, name, image))
         findings += check_image(args.engine, name, image)
     for finding in findings:
         print(f"image check: {finding}", file=sys.stderr)
