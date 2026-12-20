@@ -212,6 +212,7 @@ components:
         - unsupported_media_type
         - origin_refused
         - send_failed
+        - internal_error
     FieldCode:
       type: string
       enum:
@@ -334,7 +335,9 @@ components:
             status: 503
             code: not_configured
     SendFailed:
-      description: The mail server did not take the message. The code is `send_failed`.
+      description: |
+        The mail server did not take the message (`send_failed`), or the API failed for a
+        reason that is its own (`internal_error`, status 500).
       content:
         application/problem+json:
           schema:
