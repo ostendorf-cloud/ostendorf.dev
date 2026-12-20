@@ -42,7 +42,7 @@ RELEASE = "site"
 SITE = "localhost/ostendorf-dev-site:local"
 API = "localhost/ostendorf-dev-api:local"
 # The name of the Secret of the API in ci/api-values.yaml, with the keys the chart documents.
-API_SECRET = "ostendorf-dev-api"
+API_OBJECT = "ostendorf-dev-api"
 API_PORT = 8080
 K3S_IMAGE = "docker.io/rancher/k3s:v1.37.3-k3s1@sha256:80bfd663457d6bab8f12c97a6023bd681ceca2a3e9de8279e995665a33a2b956"  # noqa: E501
 # The namespace of the allowed client, and the namespace of a pod that the policy must refuse.
@@ -187,7 +187,7 @@ def run(command: Sequence[str], check: bool = True) -> str:
 def apply_secret(manifest: str) -> None:
     """Applies the manifest of a Secret from standard input. Neither the manifest nor an output
     is printed."""
-    print("+ kubectl apply the Secret", API_SECRET, flush=True)
+    print("+ kubectl apply", API_OBJECT, flush=True)
     result = subprocess.run(  # noqa: S603, S607
         ["kubectl", "apply", "--filename", "-"],
         cwd=ROOT,
@@ -360,7 +360,7 @@ def secret_manifest() -> str:
         {
             "apiVersion": "v1",
             "kind": "Secret",
-            "metadata": {"name": API_SECRET, "namespace": NAMESPACE},
+            "metadata": {"name": API_OBJECT, "namespace": NAMESPACE},
             "stringData": {
                 "smtp-password": secrets.token_hex(16),
                 "challenge-key": secrets.token_hex(32),
@@ -373,7 +373,7 @@ def secret_manifest() -> str:
 def create_api_secret() -> None:
     """Creates the namespace and the Secret that the pod of the API mounts, before the install."""
     run(["kubectl", "create", "namespace", NAMESPACE], check=False)
-    run(["kubectl", "--namespace", NAMESPACE, "delete", "secret", API_SECRET,
+    run(["kubectl", "--namespace", NAMESPACE, "delete", "secret", API_OBJECT,
          "--ignore-not-found"])  # fmt: skip
     apply_secret(secret_manifest())
 

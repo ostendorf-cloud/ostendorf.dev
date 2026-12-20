@@ -62,7 +62,7 @@ class Commands(unittest.TestCase):
 
     def test_the_secret_of_the_api_has_the_keys_of_the_chart_and_generated_values(self) -> None:
         manifest = json.loads(chart_install.secret_manifest())
-        self.assertEqual(manifest["metadata"]["name"], chart_install.API_SECRET)
+        self.assertEqual(manifest["metadata"]["name"], chart_install.API_OBJECT)
         values = manifest["stringData"]
         self.assertEqual(
             sorted(values), ["challenge-key", "challenge-key-previous", "smtp-password"]
