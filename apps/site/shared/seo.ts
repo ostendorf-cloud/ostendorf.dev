@@ -10,6 +10,8 @@ export const siteName = 'Simon Ostendorf'
 export interface HeadInput {
   settings: Settings
   locale: string
+  /** The path of the page below its locale, for example `/contact`. Empty for the home page. */
+  path?: string
   title: string
   description: string
   /** The absolute address of the picture for link previews, with its size. */
@@ -22,8 +24,8 @@ const ogLocale = (locale: string) => locale.replace('-', '_')
 type LinkTag = { rel: 'canonical'; href: string } | { rel: 'alternate'; hreflang: string; href: string }
 
 export function buildHead(input: HeadInput) {
-  const { settings, locale, title, description, image } = input
-  const canonical = pageUrl(settings, locale)
+  const { settings, locale, title, description, image, path = '' } = input
+  const canonical = pageUrl(settings, locale, path)
   const meta = [
     { name: 'description', content: description },
     { property: 'og:type', content: 'website' },
@@ -53,11 +55,12 @@ export function buildHead(input: HeadInput) {
     ...locales.map((other) => ({
       rel: 'alternate' as const,
       hreflang: other,
-      href: pageUrl(settings, other),
+      href: pageUrl(settings, other, path),
     })),
-    { rel: 'alternate', hreflang: 'x-default', href: pageUrl(settings, defaultLocale) },
+    { rel: 'alternate', hreflang: 'x-default', href: pageUrl(settings, defaultLocale, path) },
   ]
-  const script = [{ type: 'application/ld+json' as const, innerHTML: structuredData(input) }]
+  // The data names the site and the person: it belongs to the home page only.
+  const script = path === '' ? [{ type: 'application/ld+json' as const, innerHTML: structuredData(input) }] : []
   return { htmlAttrs: { lang: locale }, title, meta, link, script }
 }
 
@@ -100,15 +103,23 @@ export function robotsTxt(settings: Settings): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${settings.siteUrl}/sitemap.xml\n`
 }
 
+/** The pages below each locale that the sitemap lists. The home page has the empty path. */
+export const sitemapPaths = ['', '/contact'] as const
+
 export function sitemapXml(settings: Settings): string {
-  const alternates = [
-    ...locales.map(
-      (other) => `    <xhtml:link rel="alternate" hreflang="${other}" href="${pageUrl(settings, other)}"/>`,
-    ),
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl(settings, defaultLocale)}"/>`,
-  ].join('\n')
-  const entries = locales
-    .map((locale) => `  <url>\n    <loc>${pageUrl(settings, locale)}</loc>\n${alternates}\n  </url>`)
+  const entries = sitemapPaths
+    .flatMap((path) => {
+      const alternates = [
+        ...locales.map(
+          (other) =>
+            `    <xhtml:link rel="alternate" hreflang="${other}" href="${pageUrl(settings, other, path)}"/>`,
+        ),
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl(settings, defaultLocale, path)}"/>`,
+      ].join('\n')
+      return locales.map(
+        (locale) => `  <url>\n    <loc>${pageUrl(settings, locale, path)}</loc>\n${alternates}\n  </url>`,
+      )
+    })
     .join('\n')
   return (
     '<?xml version="1.0" encoding="UTF-8"?>\n' +

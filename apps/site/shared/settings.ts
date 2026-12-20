@@ -82,9 +82,9 @@ export function readSettings(env: Record<string, string | undefined>): Settings 
   return result
 }
 
-/** The address of this site in one locale. */
-export function pageUrl(settings: Settings, locale: string): string {
-  return `${settings.siteUrl}/${locale}`
+/** The address of a page of this site in one locale. The path starts with a slash, or is empty for the home page. */
+export function pageUrl(settings: Settings, locale: string, path = ''): string {
+  return `${settings.siteUrl}/${locale}${path}`
 }
 
 /** The `mailto:` address of the email link, or null without a contact address. */

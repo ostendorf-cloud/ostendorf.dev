@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+version: "2"
+run:
+  timeout: 5m
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - contextcheck
+    - errcheck
+    - errorlint
+    - exhaustive
+    - gocritic
+    - gosec
+    - govet
+    - ineffassign
+    - misspell
+    - noctx
+    - revive
+    - sloglint
+    - sqlclosecheck
+    - staticcheck
+    - unconvert
+    - unparam
+    - unused
+  settings:
+    misspell:
+      locale: US
+    sloglint:
+      no-mixed-args: true
+      kv-only: true
+      context: scope
+      static-msg: true
+      key-naming-case: snake
+  exclusions:
+    generated: strict
+    presets:
+      - std-error-handling
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/ostendorf-cloud/ostendorf.dev
+  exclusions:
+    generated: strict

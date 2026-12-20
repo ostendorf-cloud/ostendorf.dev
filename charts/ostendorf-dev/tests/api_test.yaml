@@ -1,0 +1,394 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: the contact API
+templates:
+  - deployment-api.yaml
+  - service-api.yaml
+  - service-metrics-api.yaml
+  - networkpolicy-api.yaml
+  - ingress.yaml
+  - httproute.yaml
+tests:
+  - it: creates no API object by default
+    template: deployment-api.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: creates no API Service by default
+    template: service-api.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: creates no API network policy by default, also with the network policy on
+    template: networkpolicy-api.yaml
+    set:
+      networkPolicyEnabled: true
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: adds no /api rule to the Ingress by default
+    template: ingress.yaml
+    values:
+      - ../ci/host-values.yaml
+    asserts:
+      - lengthEqual:
+          path: spec.rules[0].http.paths
+          count: 1
+
+  - it: deploys one API pod from the image of the chart version
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    chart:
+      version: 9.9.9
+      appVersion: 9.9.9
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-dev-api
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/ostendorf-cloud/ostendorf-dev-api:9.9.9
+      - equal:
+          path: spec.selector.matchLabels["app.kubernetes.io/component"]
+          value: api
+  - it: has both probes
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /healthz
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /readyz
+  - it: is hardened
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 65532
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.capabilities.drop
+          value: ["ALL"]
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+
+  - it: mounts the secret read-only as files
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.volumes[0].secret.secretName
+          value: ostendorf-dev-api
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts[0]
+          value:
+            name: secrets
+            mountPath: /run/secrets/api
+            readOnly: true
+  - it: hands secrets over as file paths and holds no secret value in an env entry
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OSTENDORF_DEV_API_SMTP_PASSWORD_FILE
+            value: /run/secrets/api/smtp-password
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OSTENDORF_DEV_API_CHALLENGE_KEY_FILE
+            value: /run/secrets/api/challenge-key
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: OSTENDORF_DEV_API_SMTP_PASSWORD
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: OSTENDORF_DEV_API_CHALLENGE_KEY
+      - notExists:
+          path: spec.template.spec.containers[0].env[0].valueFrom
+  - it: sets the previous key only when it is on
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.challengeKeyPreviousEnabled: false
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: OSTENDORF_DEV_API_CHALLENGE_KEY_PREVIOUS_FILE
+            value: /run/secrets/api/challenge-key-previous
+  - it: takes the site address, the recipient and the proxies from the values
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OSTENDORF_DEV_API_SITE_URL
+            value: https://example.com/site
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OSTENDORF_DEV_API_CONTACT_TO
+            value: owner@example.com
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OSTENDORF_DEV_API_TRUSTED_PROXIES
+            value: 10.42.0.0/16
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OSTENDORF_DEV_API_SUBMIT_BURST
+            value: "3"
+  - it: fails without a public address of the site
+    template: deployment-api.yaml
+    set:
+      api.enabled: true
+      api.contactTo: owner@example.com
+      api.smtpHost: mail.example.com
+      api.secretName: s
+    asserts:
+      - failedTemplate: {}
+  - it: refuses extraEnv with a plain secret
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.extraEnv:
+        - name: OSTENDORF_DEV_API_SMTP_PASSWORD
+          value: x
+    asserts:
+      - failedTemplate: {}
+  - it: refuses extraEnv with a setting of the chart
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.extraEnv:
+        - name: OSTENDORF_DEV_API_CONTACT_TO
+          value: x
+    asserts:
+      - failedTemplate: {}
+  - it: accepts other extraEnv
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.extraEnv:
+        - name: TZ
+          value: UTC
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TZ
+            value: UTC
+  - it: opens the metrics port only when it is on
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.metricsEnabled: false
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.containers[0].ports
+          count: 1
+
+  - it: has a Service on port 8080 that selects the API
+    template: service-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - equal:
+          path: spec.ports[0].port
+          value: 8080
+      - equal:
+          path: spec.selector["app.kubernetes.io/component"]
+          value: api
+  - it: has a metrics Service of its own
+    template: service-metrics-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - equal:
+          path: spec.ports[0].port
+          value: 9092
+  - it: has no metrics Service when metrics are off
+    template: service-metrics-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.metricsEnabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: lets the API reach DNS and the SMTP port and nothing else
+    template: networkpolicy-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - equal:
+          path: spec.policyTypes
+          value: [Ingress, Egress]
+      - lengthEqual:
+          path: spec.egress
+          count: 2
+      - equal:
+          path: spec.egress[0].ports[0].port
+          value: 53
+      - equal:
+          path: spec.egress[1].ports
+          value:
+            - port: 587
+              protocol: TCP
+      - equal:
+          path: spec.egress[1].to[0].ipBlock.cidr
+          value: 192.0.2.10/32
+  - it: lets the SMTP port reach any address when no target is pinned
+    template: networkpolicy-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.networkPolicySmtpTo: []
+      api.smtpPort: 465
+      api.smtpTls: tls
+    asserts:
+      - equal:
+          path: spec.egress[1].ports[0].port
+          value: 465
+      - notExists:
+          path: spec.egress[1].to
+
+  - it: sends /api below the path of the site to the API from the Ingress
+    template: ingress.yaml
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - equal:
+          path: spec.rules[0].http.paths[1].path
+          value: /site/api
+      - equal:
+          path: spec.rules[0].http.paths[1].backend.service.name
+          value: RELEASE-NAME-ostendorf-dev-api
+      - equal:
+          path: spec.rules[0].http.paths[1].backend.service.port.name
+          value: http
+  - it: sends /api at the root of a host
+    template: ingress.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      site.ingressPath: ""
+    asserts:
+      - equal:
+          path: spec.rules[0].http.paths[1].path
+          value: /api
+  - it: sends /api to the API from the HTTPRoute and cuts the prefix off
+    template: httproute.yaml
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - equal:
+          path: spec.rules[1].matches[0].path.value
+          value: /site/api
+      - equal:
+          path: spec.rules[1].backendRefs[0]
+          value:
+            name: RELEASE-NAME-ostendorf-dev-api
+            port: 8080
+      - equal:
+          path: spec.rules[1].filters[0].urlRewrite.path.replacePrefixMatch
+          value: /
+
+  - it: rejects a second replica
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.replicaCount: 2
+    asserts:
+      - failedTemplate: {}
+  - it: rejects an enabled API without a recipient
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.contactTo: ""
+    asserts:
+      - failedTemplate: {}
+  - it: rejects an enabled API without a mail server or a secret
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.smtpHost: ""
+    asserts:
+      - failedTemplate: {}
+  - it: rejects a security context while the hardening is on
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.securityContext.privileged: true
+    asserts:
+      - failedTemplate: {}
+  - it: sets the security context of the operator with the hardening off
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.hardeningEnabled: false
+      api.securityContext.allowPrivilegeEscalation: false
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
+      - notExists:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+  - it: passes no password file without an SMTP user name
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.smtpUsername: ""
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: OSTENDORF_DEV_API_SMTP_PASSWORD_FILE
+            value: /run/secrets/api/smtp-password
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: OSTENDORF_DEV_API_SMTP_USERNAME
+            value: ""

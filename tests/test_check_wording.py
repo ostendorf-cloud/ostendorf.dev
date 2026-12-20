@@ -227,6 +227,17 @@ class NotProse(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertTrue(problems[0].startswith('apps/web/i18n/locales/en-US.json:2:16: "robust"'))
 
+    def test_formal_address_is_allowed_only_inside_the_formal_keys(self):
+        path = "apps/site/i18n/locales/de-DE.json"
+        text = (
+            '{\n  "contact": {\n    "lead": "Schreiben Sie uns, wenn Sie wollen"\n  },\n'
+            '  "home": {\n    "lead": "Schreiben Sie uns, wenn Sie wollen"\n  }\n}\n'
+        )
+        with mock.patch.object(check_wording, "FORMAL_KEYS", {path: ("contact",)}):
+            problems = check_wording.scan_text(path, text)
+        self.assertTrue(problems)
+        self.assertTrue(all(":6:" in problem for problem in problems), problems)
+
     def test_a_locale_value_is_read_inside_its_quotes(self):
         text = '{\n  "a": "It works!",\n  "b": "{count} very long | {count} fine"\n}\n'
         problems = check_wording.scan_text("locales/en.json", text)

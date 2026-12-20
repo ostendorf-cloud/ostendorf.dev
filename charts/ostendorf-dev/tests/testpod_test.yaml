@@ -129,3 +129,16 @@ tests:
       site.tlsServerName: "bad name; rm"
     asserts:
       - failedTemplate: {}
+
+  - it: requests the health path of the API Service when the API is on
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: 'http://RELEASE-NAME-ostendorf-dev-api:8080'
+  - it: does not ask for the API when it is off
+    asserts:
+      - notMatchRegex:
+          path: spec.containers[0].args[0]
+          pattern: '-api:8080'

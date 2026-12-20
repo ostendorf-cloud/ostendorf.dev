@@ -126,8 +126,15 @@ class Commands(unittest.TestCase):
         self.assertNotIn("--network=none", command)
         self.assertIn("127.0.0.1::3000", command)
 
+    def test_the_api_runs_on_its_own_port_and_is_built_with_a_known_version(self) -> None:
+        run = image_check.hardened_run_command("podman", "c", "i", {}, True, 8080)
+        self.assertIn("127.0.0.1::8080", run)
+        build = image_check.build_image_command("podman", "api", "img")
+        self.assertIn(f"VERSION={image_check.API_VERSION}", build)
+        self.assertIn("build/api/Containerfile", build)
+
     def test_a_site_image_is_built_from_the_root_on_the_base_of_its_containerfile(self) -> None:
-        command = image_check.build_site_command("podman", "site", "img")
+        command = image_check.build_image_command("podman", "site", "img")
         self.assertEqual(command[-1], ".")
         self.assertNotIn("--build-arg", command)
         self.assertIn("build/site/Containerfile", command)
@@ -138,6 +145,28 @@ class Commands(unittest.TestCase):
             self.assertIn(name, image_check.PREFIXES)
             self.assertIn(name, image_check.EXAMPLE_ENV)
             self.assertTrue(image_check.PAGES[name].startswith(image_check.PREFIXES[name] or "/"))
+
+
+class ApiFindings(unittest.TestCase):
+    def test_an_unconfigured_api_answers_503_not_configured(self) -> None:
+        body = '{"code":"not_configured"}'
+        headers = {"X-Content-Type-Options": "nosniff"}
+        self.assertEqual(image_check.api_findings(503, headers, body), [])
+
+    def test_a_wrong_status_and_a_missing_code_are_found(self) -> None:
+        findings = image_check.api_findings(200, {"X-Content-Type-Options": "nosniff"}, "{}")
+        self.assertEqual(len(findings), 2)
+
+    def test_the_entrypoint_of_the_api_is_its_program(self) -> None:
+        config = {**GOOD_CONFIG, "Entrypoint": ["/api"]}
+        self.assertEqual(image_check.image_findings(config, "/api"), [])
+        self.assertEqual(len(image_check.image_findings(config)), 1)
+
+    def test_every_image_has_a_program_a_port_and_settings(self) -> None:
+        for name in image_check.IMAGES:
+            self.assertIn(name, image_check.ENTRYPOINTS)
+            self.assertIn(name, image_check.PORTS)
+            self.assertIn(name, image_check.EXAMPLE_ENV)
 
 
 class Assets(unittest.TestCase):

@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The gateway of `task up`. It gives the local setup the single origin of the cluster: the site
+# and the API answer on one address, and /api goes to the API with its prefix cut off, as the
+# HTTPRoute of the chart does.
+{
+	admin off
+	auto_https off
+}
+
+:3000 {
+	handle_path /api/* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		reverse_proxy site:3000
+	}
+}

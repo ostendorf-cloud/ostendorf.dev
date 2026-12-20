@@ -25,10 +25,13 @@ export default defineNuxtConfig({
   runtimeConfig: { public: { ...settings } },
 
   nitro: {
+    // `task dev`: the API runs on its own port, and the site asks the same origin for `/api`, as the
+    // cluster and `task up` do. The proxy strips the prefix, because the API serves `/v1/...`.
+    devProxy: { '/api': 'http://127.0.0.1:8080' },
     prerender: {
       // The root page that leads to a language, the two files for search engines and the page for
       // an unknown address. The pages of the languages are found through their links.
-      routes: ['/index.html', '/en-US', '/de-DE', '/robots.txt', '/sitemap.xml', '/404.html'],
+      routes: ['/index.html', '/en-US', '/de-DE', '/en-US/contact', '/de-DE/contact', '/robots.txt', '/sitemap.xml', '/404.html'],
       failOnError: true,
     },
   },

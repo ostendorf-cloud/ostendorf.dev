@@ -27,7 +27,11 @@ tasks:
       - check:commit-signatures
       - check:commit-signoff
       - check:commit-subjects
+      - check:generate
       - check:gitignore
+      - check:go-fmt
+      - check:go-lint
+      - check:go-test
       - check:image
       - check:license-headers
       - check:license-spdx
@@ -59,11 +63,11 @@ tasks:
       - python scripts/chart_install.py --engine {{.ENGINE}}
 
   check:chart-kubeconform:
-    desc: The rendered chart is valid Kubernetes, with the minimal values, with a host, with the settings and with the hardening off
+    desc: The rendered chart is valid Kubernetes, with the minimal values, with a host, with the settings, with the hardening off and with the API on
     vars:
       SCHEMAS: "https://raw.githubusercontent.com/datreeio/CRDs-catalog/3b743852b824013b4c6f16fbe7668882adb3e9af/{{`{{.Group}}`}}/{{`{{.ResourceKind}}`}}_{{`{{.ResourceAPIVersion}}`}}.json"
     cmds:
-      - for: [minimal-values.yaml, host-values.yaml, settings-values.yaml, hardening-off-values.yaml]
+      - for: [minimal-values.yaml, host-values.yaml, settings-values.yaml, hardening-off-values.yaml, api-values.yaml]
         cmd: helm template site charts/ostendorf-dev --values charts/ostendorf-dev/ci/{{.ITEM}} | kubeconform -strict -summary -kubernetes-version 1.33.0 -schema-location default -schema-location "{{.SCHEMAS}}" -
 
   check:chart-lint:
@@ -79,8 +83,37 @@ tasks:
     cmds:
       - helm unittest charts/ostendorf-dev
 
+  check:generate:
+    desc: Fails when a generated file is not the one its generator writes. Runs oapi-codegen and openapi-typescript on api/openapi.yaml and lists every changed or new generated file
+    deps: [generate:api, generate:site-types]
+    cmds:
+      - |
+        changed=$(git status --porcelain -- internal/api/gen apps/site/shared/api.gen.ts)
+        if [ -n "$changed" ]; then
+          echo "check:generate: the generated files are stale, run task generate and commit them:" >&2
+          echo "$changed" >&2
+          exit 1
+        fi
+
+  check:go-fmt:
+    desc: gofumpt and goimports list no Go file that they would change
+    cmds:
+      - golangci-lint fmt --diff
+
+  check:go-lint:
+    desc: golangci-lint of the Go code
+    cmds:
+      - golangci-lint run ./...
+
+  check:go-test:
+    desc: Go tests with the race detector, which needs cgo and so a C compiler
+    env:
+      CGO_ENABLED: "1"
+    cmds:
+      - go test -race ./...
+
   check:image:
-    desc: Builds the site image and runs it read-only, as user 65532, without capabilities and without network, then with a published port. Needs a container engine
+    desc: Builds the site and API images and runs each read-only, as user 65532, without capabilities and without network, then with a published port. Needs a container engine
     cmds:
       - python scripts/image_check.py --engine {{.ENGINE}}
 
@@ -194,16 +227,30 @@ tasks:
       - python scripts/check_license_headers.py --fix
 
   fmt:
-    desc: Format the Python code
+    desc: Format the Python and the Go code
     cmds:
       - ruff format .
       - ruff check --fix .
+      - golangci-lint fmt
 
   generate:
     desc: Run every generator
     cmds:
       - helm-docs --chart-search-root charts --log-level error
+      - task: generate:api
+      - task: generate:site-types
       - task: site:og-images
+
+  generate:api:
+    desc: Write the Go server code in internal/api/gen from api/openapi.yaml
+    cmds:
+      - go tool oapi-codegen -config api/oapi-codegen.yaml api/openapi.yaml
+
+  generate:site-types:
+    desc: Write the TypeScript types of the site in apps/site/shared/api.gen.ts from api/openapi.yaml
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @ostendorf-dev/site exec openapi-typescript ../../api/openapi.yaml --output shared/api.gen.ts
 
   clean:
     desc: Remove build output
@@ -240,7 +287,12 @@ tasks:
 
   build:
     desc: Build every component
-    deps: [build:site]
+    deps: [build:site, build:api]
+
+  build:api:
+    desc: Build the static binary of the API into dist/api
+    cmds:
+      - CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version={{.VERSION}} -X main.revision={{.REVISION}}" -o dist/api ./cmd/api
 
   build:site:
     desc: Build the site as static files in apps/site/.output/public, with the placeholders of its image
@@ -250,15 +302,40 @@ tasks:
       - python scripts/site_build.py build site
 
   dev:
-    desc: Start the site with reload on 127.0.0.1
+    desc: Start the site with reload and the API on 127.0.0.1, and Mailpit through Compose. Open http://localhost:3000/en-US/contact and read the mail on http://127.0.0.1:8025
+    deps: [dev:mailpit, dev:site, dev:api]
+
+  dev:mailpit:
+    desc: Start Mailpit, the local mail server that takes the mail of the API
+    cmds:
+      - "{{.COMPOSE}} up --detach mailpit"
+
+  dev:site:
+    desc: Start the site with reload on 127.0.0.1. Its dev server sends /api to the API on 127.0.0.1:8080
     deps: [install:web]
     vars:
       SITE_PORT: '{{.SITE_PORT | default "3000"}}'
     cmds:
       - pnpm --filter @ostendorf-dev/site exec nuxt dev --host 127.0.0.1 --port {{.SITE_PORT}}
 
+  dev:api:
+    desc: Run the API with go run on 127.0.0.1:8080, with Mailpit as its mail server and the development key of build/compose
+    vars:
+      SITE_PORT: '{{.SITE_PORT | default "3000"}}'
+    env:
+      OSTENDORF_DEV_API_LISTEN_ADDR: 127.0.0.1:8080
+      OSTENDORF_DEV_API_SITE_URL: "http://localhost:{{.SITE_PORT}}"
+      OSTENDORF_DEV_API_CONTACT_TO: owner@example.test
+      OSTENDORF_DEV_API_SMTP_HOST: 127.0.0.1
+      OSTENDORF_DEV_API_SMTP_PORT: "1025"
+      OSTENDORF_DEV_API_SMTP_INSECURE: "true"
+      OSTENDORF_DEV_API_CHALLENGE_KEY_FILE: "{{.ROOT_DIR}}/build/compose/challenge-key"
+      OSTENDORF_DEV_API_LOG_LEVEL: debug
+    cmds:
+      - go run ./cmd/api serve
+
   up:
-    desc: Build the image and run the site from it through Compose
+    desc: Build the images and run the site, the API, Mailpit and the gateway from them through Compose. The site is on http://localhost:3000
     cmds:
       - "{{.COMPOSE}} --profile app up --build --detach"
 
@@ -274,7 +351,12 @@ tasks:
 
   image:
     desc: Build every container image through Compose
-    deps: [image:site]
+    deps: [image:site, image:api]
+
+  image:api:
+    desc: Build the API image from scratch
+    cmds:
+      - "{{.COMPOSE}} --profile app build api"
 
   image:site:
     desc: Build the site image on the static-server base image
@@ -293,21 +375,26 @@ tasks:
       - python scripts/release.py verify
 
   release:image:
-    desc: Build the release image locally for amd64 and arm64 with QEMU, without pushing
+    desc: Build the release image NAME (site or api) locally for amd64 and arm64 with QEMU, without pushing
+    vars:
+      NAME: '{{.NAME | default "site"}}'
     cmds:
-      - python scripts/release.py image site
+      - python scripts/release.py image {{.NAME}}
 
   release:image-platform:
-    desc: Build one platform (linux/amd64 or linux/arm64) of the release image and push it by digest. Runs only in the release workflow, needs RELEASE_TAG and REPO_OWNER
+    desc: Build one platform (linux/amd64 or linux/arm64) of the release image NAME and push it by digest. Runs only in the release workflow, needs RELEASE_TAG and REPO_OWNER
     vars:
+      NAME: '{{.NAME | default "site"}}'
       PLATFORM: '{{.PLATFORM | default "linux/amd64"}}'
     cmds:
-      - python scripts/release.py image-platform site {{.PLATFORM}}
+      - python scripts/release.py image-platform {{.NAME}} {{.PLATFORM}}
 
   release:image-manifest:
-    desc: Create the index of the release image from the digests of its platforms, tag it with the version and sign it. Runs only in the release workflow, needs RELEASE_TAG and REPO_OWNER
+    desc: Create the index of the release image NAME from the digests of its platforms, tag it with the version and sign it. Runs only in the release workflow, needs RELEASE_TAG and REPO_OWNER
+    vars:
+      NAME: '{{.NAME | default "site"}}'
     cmds:
-      - python scripts/release.py image-manifest site
+      - python scripts/release.py image-manifest {{.NAME}}
 
   release:chart:
     desc: Package the chart into dist/. With PUBLISH=true push it as OCI and sign it. Needs RELEASE_TAG and REPO_OWNER

@@ -48,6 +48,14 @@ from pathlib import Path
 # Paths that are not checked: a file, a directory prefix or a glob. One reason each.
 EXEMPT_PATHS: tuple[str, ...] = ()
 
+# Top-level keys of a locale file whose German text keeps the formal "Sie". The contact form
+# texts are the approved formal texts of the old site (task 178), as the owner decided. The
+# check asks for "du", and a JSON line cannot carry the marker. Only that one rule is off,
+# and only inside these keys.
+FORMAL_KEYS: dict[str, tuple[str, ...]] = {
+    "apps/site/i18n/locales/de-DE.json": ("contact",),
+}
+
 PROSE_SUFFIXES = frozenset({".md", ".mdx"})
 LOCALE_SUFFIXES = frozenset({".json", ".yaml", ".yml"})
 LOCALE_DIRECTORIES = frozenset({"locales", "i18n", "lang"})
@@ -661,15 +669,34 @@ def prose_lines(path: str, text: str) -> list[tuple[int, int, str]]:
     return result
 
 
+def formal_lines(path: str, text: str) -> set[int]:
+    """Line numbers inside the top-level keys of FORMAL_KEYS for this locale file."""
+    keys = FORMAL_KEYS.get(path, ())
+    inside: set[int] = set()
+    current = False
+    for number, line in enumerate(text.splitlines(), start=1):
+        top = re.match(r'^ {2}"([^"]+)"\s*:', line)
+        if top:
+            current = top.group(1) in keys
+        elif re.match(r"^ ?\S", line) and not line.startswith(" "):
+            current = False
+        if current:
+            inside.add(number)
+    return inside
+
+
 def scan_text(path: str, text: str) -> list[str]:
     """Returns one message per finding in the text of one file."""
     problems = []
     german, locale = is_german(path), is_locale(path)
     readme = path.split("/")[-1].lower() == "readme.md"
+    formal = formal_lines(path, text)
     for number, offset, line in prose_lines(path, text):
         if marker_without_reason(line):
             problems.append(f"{path}:{number}: wording-ok needs a reason")
         for column, found, advice in find_in_line(line, german, locale, readme):
+            if advice == FORMAL_ADVICE and number in formal:
+                continue
             problems.append(f'{path}:{number}:{column + offset}: "{found}": {advice}')
     return problems
 

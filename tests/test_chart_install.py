@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the pure parts of the chart install check."""
 
+import contextlib
+import io
+import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -18,7 +22,7 @@ class Layouts(unittest.TestCase):
 
     def test_every_layout_asks_for_the_page_and_robots_txt(self) -> None:
         for _, expectations in chart_install.LAYOUTS.values():
-            paths = {e.path for e in expectations}
+            paths = {e.path for e in expectations if e.target == "site"}
             self.assertTrue(any(path.endswith("/en-US/") for path in paths))
             self.assertTrue(any(path.endswith("/robots.txt") for path in paths))
 
@@ -51,9 +55,50 @@ class Commands(unittest.TestCase):
     def test_the_install_leaves_out_the_httproutes_that_the_cluster_cannot_hold(self) -> None:
         self.assertIn("httpRouteEnabled=false", chart_install.install_command("host-values.yaml"))
 
-    def test_the_site_image_is_built_on_the_base_of_its_containerfile(self) -> None:
+    def test_the_install_points_the_api_at_its_local_image(self) -> None:
+        command = chart_install.install_command("api-values.yaml")
+        self.assertIn("api.imagePullPolicy=Never", command)
+        self.assertIn("api.imageRepository=localhost/ostendorf-dev-api", command)
+
+    def test_the_secret_of_the_api_has_the_keys_of_the_chart_and_generated_values(self) -> None:
+        manifest = json.loads(chart_install.secret_manifest())
+        self.assertEqual(manifest["metadata"]["name"], chart_install.API_OBJECT)
+        values = manifest["stringData"]
+        self.assertEqual(
+            sorted(values), ["challenge-key", "challenge-key-previous", "smtp-password"]
+        )
+        self.assertTrue(all(len(value) >= 32 for value in values.values()))
+        self.assertNotEqual(manifest, json.loads(chart_install.secret_manifest()))
+
+    def test_the_secret_reaches_kubectl_on_standard_input_and_is_never_printed(self) -> None:
+        out = io.StringIO()
+        with (
+            contextlib.redirect_stdout(out),
+            mock.patch.object(chart_install.subprocess, "run") as run,
+        ):
+            run.return_value = mock.Mock(returncode=0, stdout="", stderr="")
+            chart_install.create_api_secret()
+        applied = next(c for c in run.call_args_list if "input" in c.kwargs)
+        values = json.loads(applied.kwargs["input"])["stringData"].values()
+        self.assertEqual(len(values), 3)
+        self.assertNotIn(applied.kwargs["input"], " ".join(applied.args[0]))
+        for command in run.call_args_list:
+            for value in values:
+                self.assertNotIn(value, " ".join(command.args[0]))
+        self.assertTrue(all(value not in out.getvalue() for value in values))
+
+    def test_the_api_layout_asks_the_api_service_for_its_health_paths(self) -> None:
+        _, expectations = chart_install.LAYOUTS["api"]
+        paths = {e.path for e in expectations if e.target == "api"}
+        self.assertEqual(paths, {"/healthz", "/readyz"})
+        self.assertIn(":8080/healthz", chart_install.service_url("/healthz", "api"))
+        self.assertTrue(
+            chart_install.service_url("/", "api").startswith("http://site-ostendorf-dev-api.")
+        )
+
+    def test_the_images_are_built_on_the_base_of_their_containerfiles(self) -> None:
         commands = chart_install.build_commands("podman")
-        self.assertEqual(len(commands), 1)
+        self.assertEqual(len(commands), 2)
         for command in commands:
             self.assertNotIn("--build-arg", command)
             self.assertEqual(command[-1], ".")

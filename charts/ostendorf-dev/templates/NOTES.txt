@@ -9,3 +9,10 @@ No Ingress and no HTTPRoute were created. To reach the site from your machine:
 
 No public address is set. Set site.publicUrl or site.ingressHost, or the pages carry the default address of the image.
 {{- end }}
+{{- if .Values.api.enabled }}
+
+The contact API is on. It needs the Secret {{ .Values.api.secretName }} with the keys challenge-key{{ if .Values.api.smtpUsername }}, smtp-password{{ end }}{{ if .Values.api.challengeKeyPreviousEnabled }} and challenge-key-previous{{ end }}.
+{{- if not (or .Values.ingressEnabled .Values.httpRouteEnabled) }}
+No route sends {{ include "ostendorf-dev.apiPath" . }} to the API. Create an Ingress or an HTTPRoute, or the form cannot reach it.
+{{- end }}
+{{- end }}

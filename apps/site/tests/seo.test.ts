@@ -46,6 +46,26 @@ describe('buildHead', () => {
   })
 })
 
+describe('a page below the locale', () => {
+  const contact = { ...input, path: '/contact' }
+
+  it('has its own canonical and alternate addresses', () => {
+    const { link } = buildHead(contact)
+    expect(link).toContainEqual({ rel: 'canonical', href: 'https://example.com/de-DE/contact' })
+    expect(link).toContainEqual({ rel: 'alternate', hreflang: 'x-default', href: 'https://example.com/en-US/contact' })
+  })
+
+  it('has no structured data of the home page', () => {
+    expect(buildHead(contact).script).toEqual([])
+  })
+
+  it('is listed in the sitemap in every language', () => {
+    const xml = sitemapXml(settings)
+    expect(xml).toContain('<loc>https://example.com/en-US/contact</loc>')
+    expect(xml).toContain('<loc>https://example.com/de-DE/contact</loc>')
+  })
+})
+
 describe('structured data', () => {
   const image = { url: 'https://example.com/og/og-de-DE.png', width: 1200, height: 630, alt: 'Alt' }
 
@@ -117,7 +137,8 @@ describe('robotsTxt and sitemapXml', () => {
 
   it('lists each page once with the alternates', () => {
     const xml = sitemapXml(settings)
-    expect(xml.split('<url>')).toHaveLength(3)
+    // The home page and the contact page, each in two languages.
+    expect(xml.split('<url>')).toHaveLength(5)
     expect(xml).toContain('<loc>https://example.com/de-DE</loc>')
     expect(xml).toContain('hreflang="x-default" href="https://example.com/en-US"')
   })

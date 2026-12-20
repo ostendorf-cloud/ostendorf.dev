@@ -9,7 +9,7 @@ for (const code of ['en-US', 'de-DE']) {
     await page.goto(`/${code}/`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Simon Ostendorf')
     await expect(page.getByRole('main').getByRole('link', { name: 'GitHub' })).toBeVisible()
-    await expect(page.getByRole('main').getByRole('link')).toHaveCount(3)
+    await expect(page.getByRole('main').getByRole('link')).toHaveCount(4)
     await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
     const footer = page.getByRole('contentinfo')
     await expect(footer.getByRole('link')).toHaveCount(0)
