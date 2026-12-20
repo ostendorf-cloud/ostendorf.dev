@@ -5,15 +5,12 @@
 hosting:
   provider: own cluster
   country: DE
+# The ingress controller and static-server log each request. The contact API logs the same without the
+# address, the user agent and the referrer: timestamp, method, path, status and duration, and no name,
+# address, message or user agent.
 logs:
-  # The ingress controller and static-server log each request.
-  - source: ingress controller and static-server
-    fields: [timestamp, ip_address, method, path, status, user_agent, referrer]
-    retention_days: 30
-  # The API logs each request without an address. No name, address, message or user agent is in a line.
-  - source: contact API
-    fields: [timestamp, method, path, status, duration]
-    retention_days: 30
+  fields: [timestamp, ip_address, method, path, status, duration, user_agent, referrer]
+  retention_days: 30
 forms:
   - name: contact
     fields: [name, email, message, consent]

@@ -243,13 +243,13 @@ A secret comes only from a file of the Secret. Argument: the list. */}}
   value: {{ $values.smtpPort | quote }}
 - name: OSTENDORF_DEV_API_SMTP_TLS
   value: {{ $values.smtpTls | quote }}
+{{- /* A secret reaches the process only as a file path, never as a value. The password belongs to the login, so it is passed only with a user name. */}}
 {{- with $values.smtpUsername }}
 - name: OSTENDORF_DEV_API_SMTP_USERNAME
   value: {{ . | quote }}
-{{- end }}
-{{- /* A secret reaches the process only as a file path, never as a value. */}}
 - name: OSTENDORF_DEV_API_SMTP_PASSWORD_FILE
   value: /run/secrets/api/smtp-password
+{{- end }}
 - name: OSTENDORF_DEV_API_CHALLENGE_KEY_FILE
   value: /run/secrets/api/challenge-key
 {{- if $values.challengeKeyPreviousEnabled }}

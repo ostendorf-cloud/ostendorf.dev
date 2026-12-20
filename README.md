@@ -53,7 +53,7 @@ The chart sets them from the values `repositoryUrl`, `imprintUrl`, `privacyUrl` 
 
 The chart runs the API when `api.enabled` is `true`, and routes `/api` of the site host to it. Without it the form says that it is not available and offers the email link. The API runs as one replica: the limits and the record of used challenges live in its memory.
 
-1. Create a Secret in the namespace of the release. It needs the keys `smtp-password` and `challenge-key`. The challenge key is at least 32 random bytes. `challenge-key-previous` is optional and holds the former key while you rotate it.
+1. Create a Secret in the namespace of the release. It needs the key `challenge-key`, and `smtp-password` when the SMTP server needs a login. The challenge key is at least 32 random bytes. `challenge-key-previous` is optional and holds the former key while you rotate it.
 2. Set `api.enabled`, `api.secretName`, `api.contactTo`, `api.smtpHost`, `api.smtpPort`, `api.smtpTls` (`starttls` on port 587 or `tls` on port 465) and `api.smtpUsername`. The repository holds no address, so `api.contactTo` has no default.
 3. Name the proxies in front of the API in `api.trustedProxies`, as CIDR ranges. The pod range of your ingress controller belongs there. Without it every visitor shares the address of the proxy and one rate limit.
 4. Pin the address of the mail server in `api.networkPolicySmtpTo`. A network policy cannot match a host name, so an empty list allows any address on the SMTP port.

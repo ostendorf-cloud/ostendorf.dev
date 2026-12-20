@@ -14,7 +14,7 @@ The contact form needs the contact API, which is off by default. Without it the 
 
 - `api.contactTo`: the address that receives every message.
 - `api.smtpHost`, `api.smtpPort` and `api.smtpTls`: the mail server. Port 587 with `starttls` is the default, port 465 goes with `tls`.
-- `api.secretName`: an existing Secret with the keys `smtp-password` and `challenge-key`. Add `challenge-key-previous` and turn on `api.challengeKeyPreviousEnabled` to rotate the key. The chart mounts the Secret read-only as files at `/run/secrets/api/`. A secret never goes into an environment variable.
+- `api.secretName`: an existing Secret with the key `challenge-key` and, when `api.smtpUsername` is set, `smtp-password`. Add `challenge-key-previous` and turn on `api.challengeKeyPreviousEnabled` to rotate the key. The chart mounts the Secret read-only as files at `/run/secrets/api/`. A secret never goes into an environment variable.
 - `site.publicUrl` or `site.ingressHost`: the address of the site. The API accepts submissions only from this origin.
 
 The Ingress and the HTTPRoute send `{site.ingressPath}/api` on the host of the site to the API Service, so the form and the API share one origin. The HTTPRoute cuts the prefix off. The API runs as one pod, because its limits and its record of used challenges live in memory.
@@ -56,7 +56,7 @@ helm install ostendorf-dev oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev \
 | api.podSecurityContext | object | `{}` | Security context of the pod. It applies only when `hardeningEnabled` is `false`. |
 | api.replicaCount | int | `1` | Number of pods. It is always 1: the rate limits and the record of used challenges live in the memory of the process, and the schema rejects any other number. |
 | api.resources | object | `{}` | Resources of the container. Empty means none are set. For example `{requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 64Mi}}`. |
-| api.secretName | string | `""` | Name of an existing Secret with the keys `smtp-password`, `challenge-key` and, when `challengeKeyPreviousEnabled` is on, `challenge-key-previous`. The chart mounts it read-only as files at `/run/secrets/api/`. A secret never goes into an environment variable. |
+| api.secretName | string | `""` | Name of an existing Secret with the keys `challenge-key`, `smtp-password` (only when `smtpUsername` is set) and, when `challengeKeyPreviousEnabled` is on, `challenge-key-previous`. The chart mounts it read-only as files at `/run/secrets/api/`. A secret never goes into an environment variable. |
 | api.securityContext | object | `{}` | Security context of the container. It applies only when `hardeningEnabled` is `false`. |
 | api.smtpHost | string | `""` | Host name of the SMTP server. Required when the API is enabled. |
 | api.smtpPort | int | `587` | Port of the SMTP server: 587 for `starttls`, 465 for `tls`. |

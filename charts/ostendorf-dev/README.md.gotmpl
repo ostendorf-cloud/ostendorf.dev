@@ -14,7 +14,7 @@ The contact form needs the contact API, which is off by default. Without it the 
 
 - `api.contactTo`: the address that receives every message.
 - `api.smtpHost`, `api.smtpPort` and `api.smtpTls`: the mail server. Port 587 with `starttls` is the default, port 465 goes with `tls`.
-- `api.secretName`: an existing Secret with the keys `smtp-password` and `challenge-key`. Add `challenge-key-previous` and turn on `api.challengeKeyPreviousEnabled` to rotate the key. The chart mounts the Secret read-only as files at `/run/secrets/api/`. A secret never goes into an environment variable.
+- `api.secretName`: an existing Secret with the key `challenge-key` and, when `api.smtpUsername` is set, `smtp-password`. Add `challenge-key-previous` and turn on `api.challengeKeyPreviousEnabled` to rotate the key. The chart mounts the Secret read-only as files at `/run/secrets/api/`. A secret never goes into an environment variable.
 - `site.publicUrl` or `site.ingressHost`: the address of the site. The API accepts submissions only from this origin.
 
 The Ingress and the HTTPRoute send `{site.ingressPath}/api` on the host of the site to the API Service, so the form and the API share one origin. The HTTPRoute cuts the prefix off. The API runs as one pod, because its limits and its record of used challenges live in memory.

@@ -120,7 +120,7 @@ api:
   smtpTls: starttls
   # -- User name of the SMTP login. Empty means no login.
   smtpUsername: ""
-  # -- Name of an existing Secret with the keys `smtp-password`, `challenge-key` and, when `challengeKeyPreviousEnabled` is on, `challenge-key-previous`. The chart mounts it read-only as files at `/run/secrets/api/`. A secret never goes into an environment variable.
+  # -- Name of an existing Secret with the keys `challenge-key`, `smtp-password` (only when `smtpUsername` is set) and, when `challengeKeyPreviousEnabled` is on, `challenge-key-previous`. The chart mounts it read-only as files at `/run/secrets/api/`. A secret never goes into an environment variable.
   secretName: ""
   # -- The Secret holds the key `challenge-key-previous`, a former challenge key that only verifies. Use it to rotate the key without refusing the challenges that are in flight.
   challengeKeyPreviousEnabled: false

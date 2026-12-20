@@ -373,3 +373,22 @@ tests:
           value: false
       - notExists:
           path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+  - it: passes no password file without an SMTP user name
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.smtpUsername: ""
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: OSTENDORF_DEV_API_SMTP_PASSWORD_FILE
+            value: /run/secrets/api/smtp-password
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: OSTENDORF_DEV_API_SMTP_USERNAME
+            value: ""
