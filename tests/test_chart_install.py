@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the pure parts of the chart install check."""
 
+import contextlib
+import io
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -65,6 +68,22 @@ class Commands(unittest.TestCase):
         )
         self.assertTrue(all(len(value) >= 32 for value in literals.values()))
         self.assertNotEqual(command, chart_install.secret_command())
+
+    def test_the_secret_command_is_never_printed(self) -> None:
+        out = io.StringIO()
+        with (
+            contextlib.redirect_stdout(out),
+            mock.patch.object(chart_install.subprocess, "run") as run,
+        ):
+            run.return_value = mock.Mock(returncode=0, stdout="", stderr="")
+            chart_install.create_api_secret()
+        created = next(
+            c.args[0] for c in run.call_args_list if "create" in c.args[0] and "secret" in c.args[0]
+        )
+        values = [c.split("=", 1)[1] for c in created[7:]]
+        self.assertEqual(len(values), 3)
+        self.assertTrue(all(v not in out.getvalue() for v in values))
+        self.assertIn("values not shown", out.getvalue())
 
     def test_the_api_layout_asks_the_api_service_for_its_health_paths(self) -> None:
         _, expectations = chart_install.LAYOUTS["api"]

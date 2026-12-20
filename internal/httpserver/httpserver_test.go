@@ -513,6 +513,9 @@ func TestRequestID(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t, envOptions{})
 	rec := e.do(http.MethodGet, "/healthz", nil, reqOpts{})
+	if got := rec.Header().Get("X-Content-Type-Options"); got != "nosniff" {
+		t.Fatalf("X-Content-Type-Options = %q", got)
+	}
 	if got := rec.Header().Get("X-Request-ID"); len(got) != 16 {
 		t.Fatalf("X-Request-ID = %q", got)
 	}

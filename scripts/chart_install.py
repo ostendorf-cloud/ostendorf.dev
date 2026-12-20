@@ -172,6 +172,14 @@ def missing(expectations: Sequence[Expectation], answers: dict[Expectation, str]
 
 def run(command: Sequence[str], check: bool = True) -> str:
     print("+", " ".join(command), flush=True)
+    return run_hidden(command, check=check, label=None)
+
+
+def run_hidden(command: Sequence[str], label: str | None, check: bool = True) -> str:
+    """Runs a command whose arguments hold a secret. Only the label is printed, and no error holds
+    the command."""
+    if label is not None:
+        print("+", label, flush=True)
     result = subprocess.run(  # noqa: S603
         list(command),
         cwd=ROOT,
@@ -350,7 +358,9 @@ def create_api_secret() -> None:
     run(["kubectl", "create", "namespace", NAMESPACE], check=False)
     run(["kubectl", "--namespace", NAMESPACE, "delete", "secret", API_SECRET,
          "--ignore-not-found"])  # fmt: skip
-    run(secret_command())
+    run_hidden(
+        secret_command(), "kubectl create secret generic " + API_SECRET + " (values not shown)"
+    )
 
 
 def install(values: str) -> None:

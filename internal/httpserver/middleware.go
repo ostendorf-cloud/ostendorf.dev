@@ -78,6 +78,7 @@ func requestID(next http.Handler) http.Handler {
 		_, _ = rand.Read(raw[:])
 		id := hex.EncodeToString(raw[:])
 		w.Header().Set("X-Request-ID", id)
+		w.Header().Set("X-Content-Type-Options", "nosniff")
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), ctxKey{}, id)))
 	})
 }
