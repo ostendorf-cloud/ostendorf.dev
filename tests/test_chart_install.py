@@ -3,6 +3,7 @@
 
 import contextlib
 import io
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -60,16 +61,16 @@ class Commands(unittest.TestCase):
         self.assertIn("api.imageRepository=localhost/ostendorf-dev-api", command)
 
     def test_the_secret_of_the_api_has_the_keys_of_the_chart_and_generated_values(self) -> None:
-        command = chart_install.secret_command()
-        self.assertIn(chart_install.API_SECRET, command)
-        literals = dict(c.removeprefix("--from-literal=").split("=", 1) for c in command[7:])
+        manifest = json.loads(chart_install.secret_manifest())
+        self.assertEqual(manifest["metadata"]["name"], chart_install.API_SECRET)
+        values = manifest["stringData"]
         self.assertEqual(
-            sorted(literals), ["challenge-key", "challenge-key-previous", "smtp-password"]
+            sorted(values), ["challenge-key", "challenge-key-previous", "smtp-password"]
         )
-        self.assertTrue(all(len(value) >= 32 for value in literals.values()))
-        self.assertNotEqual(command, chart_install.secret_command())
+        self.assertTrue(all(len(value) >= 32 for value in values.values()))
+        self.assertNotEqual(manifest, json.loads(chart_install.secret_manifest()))
 
-    def test_the_secret_command_is_never_printed(self) -> None:
+    def test_the_secret_reaches_kubectl_on_standard_input_and_is_never_printed(self) -> None:
         out = io.StringIO()
         with (
             contextlib.redirect_stdout(out),
@@ -77,13 +78,14 @@ class Commands(unittest.TestCase):
         ):
             run.return_value = mock.Mock(returncode=0, stdout="", stderr="")
             chart_install.create_api_secret()
-        created = next(
-            c.args[0] for c in run.call_args_list if "create" in c.args[0] and "secret" in c.args[0]
-        )
-        values = [c.split("=", 1)[1] for c in created[7:]]
+        applied = next(c for c in run.call_args_list if "input" in c.kwargs)
+        values = json.loads(applied.kwargs["input"])["stringData"].values()
         self.assertEqual(len(values), 3)
-        self.assertTrue(all(v not in out.getvalue() for v in values))
-        self.assertIn("values not shown", out.getvalue())
+        self.assertNotIn(applied.kwargs["input"], " ".join(applied.args[0]))
+        for command in run.call_args_list:
+            for value in values:
+                self.assertNotIn(value, " ".join(command.args[0]))
+        self.assertTrue(all(value not in out.getvalue() for value in values))
 
     def test_the_api_layout_asks_the_api_service_for_its_health_paths(self) -> None:
         _, expectations = chart_install.LAYOUTS["api"]

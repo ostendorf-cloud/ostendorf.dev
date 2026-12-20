@@ -187,10 +187,12 @@ func (s *fakeServer) serve(conn net.Conn) {
 			sess.data = data.String()
 			say("250 queued")
 		case "QUIT":
-			say("221 bye")
+			// Record before the client can see the reply, so a test that reads right after
+			// Send returns finds the session.
 			s.mu.Lock()
 			s.sessions = append(s.sessions, sess)
 			s.mu.Unlock()
+			say("221 bye")
 			return
 		default:
 			say("250 ok")

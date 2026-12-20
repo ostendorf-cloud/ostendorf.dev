@@ -172,14 +172,6 @@ def missing(expectations: Sequence[Expectation], answers: dict[Expectation, str]
 
 def run(command: Sequence[str], check: bool = True) -> str:
     print("+", " ".join(command), flush=True)
-    return run_hidden(command, check=check, label=None)
-
-
-def run_hidden(command: Sequence[str], label: str | None, check: bool = True) -> str:
-    """Runs a command whose arguments hold a secret. Only the label is printed, and no error holds
-    the command."""
-    if label is not None:
-        print("+", label, flush=True)
     result = subprocess.run(  # noqa: S603
         list(command),
         cwd=ROOT,
@@ -190,6 +182,22 @@ def run_hidden(command: Sequence[str], label: str | None, check: bool = True) ->
     if check and result.returncode != 0:
         raise RuntimeError(f"{command[0]} failed: {result.stdout}{result.stderr}")
     return result.stdout
+
+
+def apply_secret(manifest: str) -> None:
+    """Applies the manifest of a Secret from standard input. Neither the manifest nor an output
+    is printed."""
+    print("+ kubectl apply the Secret", API_SECRET, flush=True)
+    result = subprocess.run(  # noqa: S603, S607
+        ["kubectl", "apply", "--filename", "-"],
+        cwd=ROOT,
+        check=False,
+        text=True,
+        input=manifest,
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"kubectl apply of the Secret failed with code {result.returncode}")
 
 
 def free_port() -> int:
@@ -343,14 +351,23 @@ def check_policy(name: str, target: str = "site") -> list[str]:
     return [f"{name} policy: a pod of {OTHER_NAMESPACE} reached the {target} Service"]
 
 
-def secret_command() -> list[str]:
-    """The Secret of the API, with generated values that are good for this cluster only."""
-    return [
-        "kubectl", "--namespace", NAMESPACE, "create", "secret", "generic", API_SECRET,
-        f"--from-literal=smtp-password={secrets.token_hex(16)}",
-        f"--from-literal=challenge-key={secrets.token_hex(32)}",
-        f"--from-literal=challenge-key-previous={secrets.token_hex(32)}",
-    ]  # fmt: skip
+def secret_manifest() -> str:
+    """The Secret of the API as JSON, with generated values that are good for this cluster only.
+
+    The values go to kubectl on its standard input, so they are in no command line.
+    """
+    return json.dumps(
+        {
+            "apiVersion": "v1",
+            "kind": "Secret",
+            "metadata": {"name": API_SECRET, "namespace": NAMESPACE},
+            "stringData": {
+                "smtp-password": secrets.token_hex(16),
+                "challenge-key": secrets.token_hex(32),
+                "challenge-key-previous": secrets.token_hex(32),
+            },
+        }
+    )
 
 
 def create_api_secret() -> None:
@@ -358,9 +375,7 @@ def create_api_secret() -> None:
     run(["kubectl", "create", "namespace", NAMESPACE], check=False)
     run(["kubectl", "--namespace", NAMESPACE, "delete", "secret", API_SECRET,
          "--ignore-not-found"])  # fmt: skip
-    run_hidden(
-        secret_command(), "kubectl create secret generic " + API_SECRET + " (values not shown)"
-    )
+    apply_secret(secret_manifest())
 
 
 def install(values: str) -> None:
