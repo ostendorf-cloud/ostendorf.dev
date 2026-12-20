@@ -1,0 +1,46 @@
+{
+  "app": {
+    "name": "Simon Ostendorf"
+  },
+  "meta": {
+    "title": "Simon Ostendorf: DevOps- und Cloud-Engineer",
+    "description": "Die Entwicklerseite von Simon Ostendorf, DevOps & Cloud Engineer bei Stackmeister.",
+    "imageAlt": "Der Name Simon Ostendorf und die Zeile DevOps & Cloud Engineer"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "home": "Simon Ostendorf, zum Seitenanfang"
+  },
+  "preferences": {
+    "languageCurrent": "Sprache: {name}",
+    "theme": "Darstellung"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "a11y": {
+    "skip": "Zum Inhalt springen"
+  },
+  "home": {
+    "title": "Simon Ostendorf",
+    "role": "DevOps & Cloud Engineer bei {employer}.",
+    "intro": "Dies ist die Entwicklerseite von Simon Ostendorf. Über die Links unten bin ich erreichbar.",
+    "email": "E-Mail"
+  },
+  "footer": {
+    "label": "Fußzeile",
+    "copyright": "© {year} Simon Ostendorf",
+    "repository": "Quellcode",
+    "legalLabel": "Rechtliches",
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "newTab": "(öffnet in einem neuen Tab)"
+  },
+  "error": {
+    "title": "Seite nicht gefunden",
+    "text": "Die gesuchte Seite existiert nicht.",
+    "home": "Zurück zur Startseite"
+  }
+}
