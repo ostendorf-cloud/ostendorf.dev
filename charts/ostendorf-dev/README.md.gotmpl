@@ -8,6 +8,21 @@ Neither routing resource is created by default. Turn on `ingressEnabled` or `htt
 
 The footer links to the imprint and the privacy policy from `imprintUrl` and `privacyUrl`. The home page links the email address `contactEmail`. A setting that is empty removes its link, and the repository holds no address.
 
+## Contact form
+
+The contact form needs the contact API, which is off by default. Without it the form page says that the form is not available and offers the email link. Turn it on with `api.enabled` and these values:
+
+- `api.contactTo`: the address that receives every message.
+- `api.smtpHost`, `api.smtpPort` and `api.smtpTls`: the mail server. Port 587 with `starttls` is the default, port 465 goes with `tls`.
+- `api.secretName`: an existing Secret with the keys `smtp-password` and `challenge-key`. Add `challenge-key-previous` and turn on `api.challengeKeyPreviousEnabled` to rotate the key. The chart mounts the Secret read-only as files at `/run/secrets/api/`. A secret never goes into an environment variable.
+- `site.publicUrl` or `site.ingressHost`: the address of the site. The API accepts submissions only from this origin.
+
+The Ingress and the HTTPRoute send `{site.ingressPath}/api` on the host of the site to the API Service, so the form and the API share one origin. The HTTPRoute cuts the prefix off. The API runs as one pod, because its limits and its record of used challenges live in memory.
+
+The API sees the address of the ingress controller, not the one of the visitor, unless it trusts the proxy header. Put the pod range of your ingress controller in `api.trustedProxies`. Without it all visitors share one rate limit.
+
+With `networkPolicyEnabled` the API may only resolve names and connect to `api.smtpPort`. A network policy cannot match a host name. Pin the address of your mail server in `api.networkPolicySmtpTo`, for example `[{ipBlock: {cidr: 192.0.2.10/32}}]`. Empty allows any address on that port.
+
 ```sh
 helm install ostendorf-dev oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev \
   --version <version> --values values.yaml

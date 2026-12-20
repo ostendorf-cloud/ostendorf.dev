@@ -94,3 +94,73 @@ site:
   tolerations: []
   # -- Affinity.
   affinity: {}
+
+api:
+  # -- Run the contact API and route `/api` of the site host to it. Off by default: the form then shows that it is not available.
+  enabled: false
+  # -- Number of pods. It is always 1: the rate limits and the record of used challenges live in the memory of the process, and the schema rejects any other number.
+  replicaCount: 1
+  # -- Image repository.
+  imageRepository: "ghcr.io/ostendorf-cloud/ostendorf-dev-api"
+  # -- Image tag. Empty means the `appVersion` of the chart.
+  imageTag: ""
+  # -- Image digest, for example `sha256:...`. It wins over the tag.
+  imageDigest: ""
+  # -- Image pull policy.
+  imagePullPolicy: IfNotPresent
+  # -- Address that receives every message. Required when the API is enabled. The repository holds no address.
+  contactTo: ""
+  # -- Sender address of the mails, for example `ostendorf.dev <no-reply@example.com>`. Empty means the default of the API.
+  contactFrom: ""
+  # -- Host name of the SMTP server. Required when the API is enabled.
+  smtpHost: ""
+  # -- Port of the SMTP server: 587 for `starttls`, 465 for `tls`.
+  smtpPort: 587
+  # -- Transport security of the SMTP connection: `starttls` or `tls`.
+  smtpTls: starttls
+  # -- User name of the SMTP login. Empty means no login.
+  smtpUsername: ""
+  # -- Name of an existing Secret with the keys `smtp-password`, `challenge-key` and, when `challengeKeyPreviousEnabled` is on, `challenge-key-previous`. The chart mounts it read-only as files at `/run/secrets/api/`. A secret never goes into an environment variable.
+  secretName: ""
+  # -- The Secret holds the key `challenge-key-previous`, a former challenge key that only verifies. Use it to rotate the key without refusing the challenges that are in flight.
+  challengeKeyPreviousEnabled: false
+  # -- Networks of the proxies in front of the API whose `X-Forwarded-For` header counts, as a list of CIDR ranges. The pod range of your ingress controller belongs here. Empty trusts no header: every visitor then shares the address of the proxy and one rate limit.
+  trustedProxies: []
+  # -- Burst of the challenge limit per client. Empty means the default of the API.
+  challengeBurst: ""
+  # -- Period in which the challenge limit refills one token, for example `10s`. Empty means the default of the API.
+  challengePeriod: ""
+  # -- Burst of the submission limit per client. Empty means the default of the API.
+  submitBurst: ""
+  # -- Period in which the submission limit refills one token. Empty means the default of the API.
+  submitPeriod: ""
+  # -- Burst of the ceiling of mails for all clients. Empty means the default of the API.
+  mailBurst: ""
+  # -- Period in which the mail ceiling refills one token. Empty means the default of the API.
+  mailPeriod: ""
+  # -- Turn on the Prometheus endpoint of the API, with a Service of its own. With `networkPolicyEnabled` only the sources in `networkPolicyMetricsFrom` may reach it.
+  metricsEnabled: false
+  # -- Log level: `debug`, `info`, `warn` or `error`.
+  logLevel: info
+  # -- `to` entries for the SMTP port of the egress rule of the network policy, for example an `ipBlock` with the address of your mail server. A network policy cannot match a host name, so pin the address here. Empty allows any address on the SMTP port.
+  networkPolicySmtpTo: []
+  # -- Resources of the container. Empty means none are set. For example `{requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 64Mi}}`.
+  resources: {}
+  # -- Extra environment variables of the container, as a list of Kubernetes `env` entries. A name that the chart sets itself, a name of a secret setting and `GODEBUG` fail the install. Use the values of the chart for these settings.
+  extraEnv: []
+  # -- Annotations of the pod.
+  podAnnotations: {}
+  # -- Labels of the pod.
+  podLabels: {}
+  # -- Container hardening: user 65532 that is not root, read-only root file system, no capabilities, no privilege escalation and seccomp `RuntimeDefault`. With it off the chart sets no security context of its own and `podSecurityContext` and `securityContext` apply. With it on they must be empty, and the schema rejects any other value.
+  hardeningEnabled: true
+  # -- Security context of the pod. It applies only when `hardeningEnabled` is `false`.
+  podSecurityContext: {}
+  # -- Security context of the container. It applies only when `hardeningEnabled` is `false`.
+  securityContext: {}
+  # -- Node selector.
+  nodeSelector: {}
+  # -- Tolerations.
+  tolerations: []
+  # -- Affinity.
+  affinity: {}

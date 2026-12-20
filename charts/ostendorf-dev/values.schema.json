@@ -206,6 +206,202 @@
           }
         }
       }
+    },
+    "api": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "replicaCount": {
+          "const": 1
+        },
+        "imageRepository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "imageTag": {
+          "type": "string"
+        },
+        "imageDigest": {
+          "type": "string",
+          "pattern": "^$|^sha256:[0-9a-f]{64}$"
+        },
+        "imagePullPolicy": {
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        },
+        "contactTo": {
+          "type": "string",
+          "pattern": "^$|^[^\\s@,;<>]+@[^\\s@,;<>]+$"
+        },
+        "contactFrom": {
+          "type": "string",
+          "pattern": "^[^\\r\\n]*$"
+        },
+        "smtpHost": {
+          "type": "string",
+          "pattern": "^$|^[A-Za-z0-9]([A-Za-z0-9.:-]*[A-Za-z0-9])?$"
+        },
+        "smtpPort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "smtpTls": {
+          "enum": [
+            "starttls",
+            "tls"
+          ]
+        },
+        "smtpUsername": {
+          "type": "string",
+          "pattern": "^[^\\r\\n]*$"
+        },
+        "secretName": {
+          "type": "string"
+        },
+        "challengeKeyPreviousEnabled": {
+          "type": "boolean"
+        },
+        "trustedProxies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "challengeBurst": {
+          "type": "string",
+          "pattern": "^$|^[1-9][0-9]*$"
+        },
+        "challengePeriod": {
+          "type": "string",
+          "pattern": "^$|^[0-9]+(ns|us|ms|s|m|h)$"
+        },
+        "submitBurst": {
+          "type": "string",
+          "pattern": "^$|^[1-9][0-9]*$"
+        },
+        "submitPeriod": {
+          "type": "string",
+          "pattern": "^$|^[0-9]+(ns|us|ms|s|m|h)$"
+        },
+        "mailBurst": {
+          "type": "string",
+          "pattern": "^$|^[1-9][0-9]*$"
+        },
+        "mailPeriod": {
+          "type": "string",
+          "pattern": "^$|^[0-9]+(ns|us|ms|s|m|h)$"
+        },
+        "metricsEnabled": {
+          "type": "boolean"
+        },
+        "logLevel": {
+          "enum": [
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ]
+        },
+        "networkPolicySmtpTo": {
+          "type": "array"
+        },
+        "resources": {
+          "type": "object"
+        },
+        "extraEnv": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              }
+            }
+          }
+        },
+        "podAnnotations": {
+          "type": "object"
+        },
+        "podLabels": {
+          "type": "object"
+        },
+        "nodeSelector": {
+          "type": "object"
+        },
+        "tolerations": {
+          "type": "array"
+        },
+        "affinity": {
+          "type": "object"
+        },
+        "hardeningEnabled": {
+          "type": "boolean"
+        },
+        "podSecurityContext": {
+          "type": "object"
+        },
+        "securityContext": {
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "hardeningEnabled": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "podSecurityContext": {
+                "maxProperties": 0
+              },
+              "securityContext": {
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "properties": {
+              "contactTo": {
+                "minLength": 1
+              },
+              "smtpHost": {
+                "minLength": 1
+              },
+              "secretName": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

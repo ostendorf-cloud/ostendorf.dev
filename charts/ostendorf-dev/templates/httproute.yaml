@@ -22,4 +22,20 @@ spec:
       backendRefs:
         - name: {{ include "ostendorf-dev.fullname" . }}
           port: 3000
+    {{- if .Values.api.enabled }}
+    {{- /* The API serves /v1/..., so the rule cuts its own prefix off. */}}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: {{ include "ostendorf-dev.apiPath" . }}
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      backendRefs:
+        - name: {{ include "ostendorf-dev.apiFullname" . }}
+          port: 8080
+    {{- end }}
 {{- end }}

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# The contact API on, below a path on a host, with every setting, metrics and the network policy.
+# The addresses are examples. The Secret `ostendorf-dev-api` exists only in the install test.
+ingressEnabled: true
+ingressClassName: nginx
+httpRouteEnabled: true
+httpRouteParentRefs:
+  - name: gateway
+    namespace: infra
+networkPolicyEnabled: true
+networkPolicyMetricsFrom:
+  - namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: monitoring
+privacyUrl: https://legal.example.com/privacy
+contactEmail: me@example.com
+site:
+  ingressHost: example.com
+  ingressPath: /site
+  ingressTlsSecret: example-tls
+api:
+  enabled: true
+  contactTo: owner@example.com
+  contactFrom: "ostendorf.dev <no-reply@example.com>"
+  smtpHost: mail.example.com
+  smtpPort: 587
+  smtpTls: starttls
+  smtpUsername: sender
+  secretName: ostendorf-dev-api
+  challengeKeyPreviousEnabled: true
+  trustedProxies:
+    - 10.42.0.0/16
+  submitBurst: "3"
+  submitPeriod: 10m
+  metricsEnabled: true
+  networkPolicySmtpTo:
+    - ipBlock:
+        cidr: 192.0.2.10/32

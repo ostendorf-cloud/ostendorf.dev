@@ -32,4 +32,14 @@ spec:
                 name: {{ include "ostendorf-dev.fullname" . }}
                 port:
                   name: http
+          {{- if .Values.api.enabled }}
+          {{- /* The longer path wins, so the API gets everything below /api. */}}
+          - path: {{ include "ostendorf-dev.apiPath" . }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "ostendorf-dev.apiFullname" . }}
+                port:
+                  name: http
+          {{- end }}
 {{- end }}

@@ -2,7 +2,8 @@
 {{- /*
 One test pod. It requests the Service of the site with curl, so a Service that points nowhere
 fails the test. It asks for the health path and for the start page below
-the base path, and expects the status 200 and the security headers on both. With TLS it checks the
+the base path, and expects the status 200 and the security headers on both. With the API on it also
+requests the health path of the API Service. With TLS it checks the
 certificate of the secret against the server name. The image of the test is a value of the chart.
 */}}
 {{- $values := .Values.site }}
@@ -62,6 +63,12 @@ spec:
             done
             echo "GET $path: $status"
           done
+          {{- if .Values.api.enabled }}
+          # The API answers on its Service in plain HTTP, so a Service that points nowhere fails.
+          api={{ printf "http://%s:8080" (include "ostendorf-dev.apiFullname" .) | quote }}
+          curl --silent --show-error --max-time 10 --output /dev/null --fail --retry 30 --retry-delay 2 --retry-connrefused --retry-all-errors "$api/healthz"
+          echo "GET $api/healthz: 200"
+          {{- end }}
       {{- if $tls }}
       volumeMounts:
         - name: tls

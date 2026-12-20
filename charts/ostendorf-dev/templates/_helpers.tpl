@@ -171,3 +171,99 @@ allowed unless the chart sets it. Argument: the list. */}}
 {{- trimSuffix "/" (last $parts) -}}
 {{- end -}}
 {{- end }}
+
+{{/* The base name of the resources of the API. */}}
+{{- define "ostendorf-dev.apiFullname" -}}
+{{- printf "%s-api" (include "ostendorf-dev.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/* The labels that select the pods of the API. */}}
+{{- define "ostendorf-dev.apiSelectorLabels" -}}
+app.kubernetes.io/name: {{ include "ostendorf-dev.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: api
+{{- end }}
+
+{{- define "ostendorf-dev.apiLabels" -}}
+helm.sh/chart: {{ include "ostendorf-dev.chart" . }}
+{{ include "ostendorf-dev.apiSelectorLabels" . }}
+app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+{{- end }}
+
+{{/* The path of the API on the host of the site: the path of the site and /api. */}}
+{{- define "ostendorf-dev.apiPath" -}}
+{{- printf "%s/api" (trimSuffix "/" (default "" .Values.site.ingressPath)) -}}
+{{- end }}
+
+{{/* The variables the chart sets itself in the API. extraEnv may not name one of them. */}}
+{{- define "ostendorf-dev.apiOwnedEnv" -}}
+OSTENDORF_DEV_API_LISTEN_ADDR OSTENDORF_DEV_API_METRICS_ADDR OSTENDORF_DEV_API_LOG_LEVEL OSTENDORF_DEV_API_SITE_URL OSTENDORF_DEV_API_TRUSTED_PROXIES OSTENDORF_DEV_API_CONTACT_TO OSTENDORF_DEV_API_CONTACT_FROM OSTENDORF_DEV_API_SMTP_HOST OSTENDORF_DEV_API_SMTP_PORT OSTENDORF_DEV_API_SMTP_TLS OSTENDORF_DEV_API_SMTP_INSECURE OSTENDORF_DEV_API_SMTP_USERNAME OSTENDORF_DEV_API_SMTP_PASSWORD_FILE OSTENDORF_DEV_API_CHALLENGE_KEY_FILE OSTENDORF_DEV_API_CHALLENGE_KEY_PREVIOUS_FILE OSTENDORF_DEV_API_CHALLENGE_BURST OSTENDORF_DEV_API_CHALLENGE_PERIOD OSTENDORF_DEV_API_SUBMIT_BURST OSTENDORF_DEV_API_SUBMIT_PERIOD OSTENDORF_DEV_API_MAIL_BURST OSTENDORF_DEV_API_MAIL_PERIOD
+{{- end }}
+
+{{/* Fails when extraEnv names a variable that the chart owns, a plain secret setting or GODEBUG.
+A secret comes only from a file of the Secret. Argument: the list. */}}
+{{- define "ostendorf-dev.checkApiExtraEnv" -}}
+{{- $owned := splitList " " (include "ostendorf-dev.apiOwnedEnv" .) }}
+{{- range . }}
+{{- if or (has .name $owned) (eq .name "GODEBUG") (regexMatch "^OSTENDORF_DEV_API_(SMTP_PASSWORD|CHALLENGE_KEY)" .name) }}
+{{- fail (printf "api.extraEnv: %s is set by the chart, holds a secret or changes the runtime. Use the values of the chart instead" .name) }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{/* The environment of the API container, as the items of an env list. */}}
+{{- define "ostendorf-dev.apiEnv" -}}
+{{- $values := .Values.api }}
+{{- $siteUrl := include "ostendorf-dev.publicUrl" .Values.site }}
+{{- if not $siteUrl }}{{- fail "api.enabled needs the public address of the site: set site.publicUrl or site.ingressHost" }}{{- end }}
+- name: OSTENDORF_DEV_API_LISTEN_ADDR
+  value: ":8080"
+- name: OSTENDORF_DEV_API_SITE_URL
+  value: {{ $siteUrl | quote }}
+- name: OSTENDORF_DEV_API_LOG_LEVEL
+  value: {{ $values.logLevel | quote }}
+{{- if $values.metricsEnabled }}
+- name: OSTENDORF_DEV_API_METRICS_ADDR
+  value: "0.0.0.0:9092"
+{{- end }}
+{{- with $values.trustedProxies }}
+- name: OSTENDORF_DEV_API_TRUSTED_PROXIES
+  value: {{ join "," . | quote }}
+{{- end }}
+- name: OSTENDORF_DEV_API_CONTACT_TO
+  value: {{ $values.contactTo | quote }}
+{{- with $values.contactFrom }}
+- name: OSTENDORF_DEV_API_CONTACT_FROM
+  value: {{ . | quote }}
+{{- end }}
+- name: OSTENDORF_DEV_API_SMTP_HOST
+  value: {{ $values.smtpHost | quote }}
+- name: OSTENDORF_DEV_API_SMTP_PORT
+  value: {{ $values.smtpPort | quote }}
+- name: OSTENDORF_DEV_API_SMTP_TLS
+  value: {{ $values.smtpTls | quote }}
+{{- with $values.smtpUsername }}
+- name: OSTENDORF_DEV_API_SMTP_USERNAME
+  value: {{ . | quote }}
+{{- end }}
+{{- /* A secret reaches the process only as a file path, never as a value. */}}
+- name: OSTENDORF_DEV_API_SMTP_PASSWORD_FILE
+  value: /run/secrets/api/smtp-password
+- name: OSTENDORF_DEV_API_CHALLENGE_KEY_FILE
+  value: /run/secrets/api/challenge-key
+{{- if $values.challengeKeyPreviousEnabled }}
+- name: OSTENDORF_DEV_API_CHALLENGE_KEY_PREVIOUS_FILE
+  value: /run/secrets/api/challenge-key-previous
+{{- end }}
+{{- range $name, $value := dict "CHALLENGE_BURST" $values.challengeBurst "CHALLENGE_PERIOD" $values.challengePeriod "SUBMIT_BURST" $values.submitBurst "SUBMIT_PERIOD" $values.submitPeriod "MAIL_BURST" $values.mailBurst "MAIL_PERIOD" $values.mailPeriod }}
+{{- if $value }}
+- name: {{ printf "OSTENDORF_DEV_API_%s" $name }}
+  value: {{ $value | quote }}
+{{- end }}
+{{- end }}
+{{- with $values.extraEnv }}
+{{- include "ostendorf-dev.checkApiExtraEnv" . }}
+{{ toYaml . }}
+{{- end }}
+{{- end }}
