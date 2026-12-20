@@ -1,0 +1,49 @@
+# Contributing
+
+## Set up
+
+```sh
+mise install
+git config core.hooksPath hooks/git
+task install:web
+```
+
+`task dev` serves the site with reload on port 3000. `task up` builds the image and runs it through Compose.
+
+The commit hook needs `python3` on the path. You need a container engine for `check:image` and `check:chart-install`. The default is Podman. Set `ENGINE=docker` to use Docker for the chart install.
+
+The repository holds the site (`apps/site`), the image (`build/site`), the Helm chart (`charts/ostendorf-dev`) and the scripts of the checks (`scripts`, with tests in `tests`).
+
+## Checks
+
+```sh
+task check --concurrency 4
+```
+
+The full run builds an image, starts a k3s cluster and runs a browser. A lower concurrency keeps the builds from timing out on a small machine.
+
+Each check is its own task named `check:<name>`. CI runs one job per check, named like the check.
+
+- `check:site-lint`, `check:site-typecheck`, `check:site-test` and `check:site-i18n` cover the site. The last one fails when the two languages differ in their keys.
+- `check:site-build` prerenders the site and checks the files. `check:site-e2e` runs a browser against the real server, with an accessibility scan.
+- `check:seo` builds the site as the image builds it, serves it in two layouts (the root of a host, and below a path) and checks the search engine data of every page the sitemap lists.
+- `check:image` builds the image, runs it read-only, without capabilities and without network, and reads real answers.
+- `check:chart-lint`, `check:chart-unittest`, `check:chart-kubeconform`, `check:chart-docs` and `check:chart-install` cover the chart. The last one installs it into a k3s cluster that enforces NetworkPolicy, in both layouts, and requests the page. The container engine must be able to run a privileged container. Rootless podman may not, and then `ENGINE=docker task check:chart-install` works.
+- `check:lint` and `check:test` cover the Python scripts. `check:spelling`, `check:wording`, `check:license-headers` and `check:license-spdx` cover the text and the files.
+- `check:commit-subjects` and `check:commit-signoff` check the commit messages of the range from `origin/main`. `check:commit-signatures` asks GitHub whether every commit of the pull request is verified and has nothing to do outside a pull request.
+- `check:gitignore` fails when the `.gitignore` differs from the stacks in its managed region. `task gitignore:sync` renders the region again after a tool update. Add own lines below the region, with a comment that says why.
+
+## Commits and pull requests
+
+- Conventional Commit: `type(scope): subject`, at most 72 characters.
+- Every commit is signed and has a `Signed-off-by` line: `git commit -s`.
+- One feature per pull request, with its tests.
+- Pull requests are squash merged.
+
+## Releases
+
+Releases are cut with `release-me`. It keeps one release pull request open with the next version and the changelog. Merging that pull request tags the commit and creates the release as a draft. The workflow `release` then builds the image `ghcr.io/<owner>/ostendorf-dev-site` for `linux/amd64` and `linux/arm64`, pushes it with an SBOM and a provenance attestation, and signs it with keyless `cosign`. After the image it pushes the chart as `oci://ghcr.io/<owner>/charts/ostendorf-dev` and signs it. The version of the chart and its `appVersion` is the release version. When everything is there, the workflow makes the release public.
+
+The image has one tag, its full version. No tag moves, and a published version is never overwritten. To repeat a failed publish for an existing tag, run the workflow by hand on `main` with the tag.
+
+Releases start once the variable `GH_APP_RELEASE_CLIENT_ID` and the secret `GH_APP_RELEASE_PRIVATE_KEY` of a GitHub App with write access to contents, pull requests and issues exist. Until then the release job is skipped. After the first release the owner makes the packages `ostendorf-dev-site` and `charts/ostendorf-dev` public in the package settings.

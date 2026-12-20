@@ -1,0 +1,77 @@
+# region gitignore-sync
+# stacks: core, git, node, python, playwright, nuxt, mise
+# ─────────────────────────────────────────
+
+# region core@v1
+.DS_Store
+# endregion
+
+# region git@v1
+*.orig
+*.rej
+*.BACKUP.*
+*.BASE.*
+*.LOCAL.*
+*.REMOTE.*
+*_BACKUP_*.txt
+*_BASE_*.txt
+*_LOCAL_*.txt
+*_REMOTE_*.txt
+# endregion
+
+# region node@v1
+node_modules
+dist
+coverage
+/logs
+*.log
+*.tsbuildinfo
+.eslintcache
+.npm
+*.tgz
+# endregion
+
+# region python@v1
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# endregion
+
+# region playwright@v1
+test-results/
+playwright-report/
+blob-report/
+.last-run.json
+# endregion
+
+# region nuxt@v1
+.nuxt
+.output
+.nitro
+.data
+# endregion
+
+# region mise@v1
+.mise.*.local.toml
+.mise.local.toml
+mise.*.local.toml
+mise.local.toml
+**/.mise/*.local.toml
+**/mise/*.local.toml
+**/mise/conf.d/*.local.toml
+mise.local.lock
+mise.*.local.lock
+# endregion
+
+# endregion
+
+# Secrets and local state that no stack covers.
+*.pem
+*.key
+.tmp/
+# Work area of the tasks, with the helm-unittest plugin.
+.task/
