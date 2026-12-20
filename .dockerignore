@@ -4,11 +4,8 @@
 !pnpm-workspace.yaml
 !.npmrc
 !apps
-!docs
-!build/docs/build.env
-!build/docs/static-server.yaml
-!build/landing/build.env
-!build/landing/static-server.yaml
+!build/site/build.env
+!build/site/static-server.yaml
 **/node_modules
 **/.nuxt
 **/.output
