@@ -23,6 +23,7 @@ package contact
 import (
 	"net/mail"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -45,8 +46,7 @@ const (
 	CodeInvalid       = "invalid"
 )
 
-// The field names used in [Validate] and in the JSON body. FieldConsent is
-// reported by [Handler.Submit] only, with [Config.RequireConsent].
+// The field names of the field codes.
 const (
 	FieldName    = "name"
 	FieldEmail   = "email"
@@ -54,41 +54,33 @@ const (
 	FieldConsent = "consent"
 )
 
+// CodeConsentRequired is the field code of a consent box that is not ticked.
+const CodeConsentRequired = "consent_required"
+
 // Request is what the visitor wrote, plus the time the server received it.
 type Request struct {
-	Name    string `json:"name"`
-	Email   string `json:"email"`
-	Message string `json:"message"`
+	Name    string
+	Email   string
+	Message string
 
-	// Consent is the state of the form's consent box as the client sent it.
-	// A missing key decodes as false. It records a claim of the client, not
-	// a proof: a modified client sends true without showing a box. A site
-	// that wants a trail puts it into the mail through Config.Body, together
-	// with Received. GovueContactForm sends it when it shows the box.
-	Consent bool `json:"consent"`
+	// Consent is the state of the consent box as the client sent it. It is a
+	// claim of the client, not a proof.
+	Consent bool
 
-	// Language is the language of the page the visitor wrote on, a hint that
-	// picks the labels of [DefaultBody]. It is optional: a missing key is the
-	// empty string, and [Normalize] turns a value that is not a language tag
-	// shape (ASCII letters and hyphens, at most [MaxLanguageLen] bytes) into
-	// the empty string, never into an error. An unknown or empty language
-	// selects the English labels. The value is never written into the mail.
-	Language string `json:"language"`
+	// Language is the language of the page, "en" or "de". It picks the labels
+	// of the mail body. Anything else gives English. The value is never
+	// written into the mail.
+	Language string
 
-	// Received is the server's clock (Config.Now) when Submit decoded the
-	// request, without a monotonic reading. It never comes from the client:
-	// a body that carries it is refused as an unknown field. It is the zero
-	// time outside Submit.
-	Received time.Time `json:"-"`
+	// Received is the server clock when the request arrived.
+	Received time.Time
 }
 
 // Normalize trims white space around every text field and turns CRLF and CR
-// in the message into LF. A Language that is not a language tag shape becomes
-// empty and otherwise is lower cased. It changes nothing else: a control
-// character stays and is refused by [Validate], never repaired, and Consent
-// and Received are kept as they are.
+// in the message into LF. It changes nothing else: a control character stays
+// and is refused by [Validate], never repaired, and Consent, Language and
+// Received are kept as they are.
 func Normalize(r Request) Request {
-	r.Language = cleanLanguage(r.Language)
 	msg := strings.ReplaceAll(r.Message, "\r\n", "\n")
 	msg = strings.ReplaceAll(msg, "\r", "\n")
 	r.Name = strings.TrimSpace(r.Name)
@@ -163,7 +155,7 @@ func checkEmail(s string) string {
 	if err != nil || parsed.Name != "" || parsed.Address != s {
 		return CodeInvalid
 	}
-	_, err = govuemail.Build(govuemail.Message{
+	_, err = mailer.Build(mailer.Message{
 		From: "a@example.org", To: []string{"a@example.org"}, ReplyTo: s, Subject: "x", Body: "x",
 	})
 	if err != nil {
