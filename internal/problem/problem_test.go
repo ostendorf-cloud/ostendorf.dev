@@ -17,7 +17,7 @@ import (
 
 func TestStatusTableMatchesSpec(t *testing.T) {
 	t.Parallel()
-	spec, err := gen.GetSwagger()
+	spec, err := gen.GetSpec()
 	if err != nil {
 		t.Fatal(err)
 	}
