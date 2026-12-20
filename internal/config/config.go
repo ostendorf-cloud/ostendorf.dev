@@ -261,8 +261,8 @@ func (l *loader) siteURL() *url.URL {
 	}
 	u, err := url.Parse(raw)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" ||
-		u.User != nil || (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" {
-		l.fail("SITE_URL", "must be an http or https address with a host and no path")
+		u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+		l.fail("SITE_URL", "must be an http or https address with a host, a path is allowed and ignored")
 		return &url.URL{}
 	}
 	return &url.URL{Scheme: u.Scheme, Host: u.Host}

@@ -62,7 +62,7 @@ The API reads its secrets only from files. The settings carry the prefix `OSTEND
 
 | Variable | What it does |
 | --- | --- |
-| `SITE_URL` | The public address of the site, without a path. The API accepts a message only with this `Origin`. Required. |
+| `SITE_URL` | The public address of the site, which may have a path. Only its origin counts. The API accepts a message only with this `Origin`. Required. |
 | `CONTACT_TO` | The address that receives every message. |
 | `CONTACT_FROM` | The sender of the mails. The default is `ostendorf.dev <no-reply@ostendorf.cloud>`. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS`, `SMTP_USERNAME` | The mail server. A connection without TLS is refused unless the host is a loopback address or `SMTP_INSECURE` is `true`. |

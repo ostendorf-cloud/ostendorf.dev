@@ -47,16 +47,29 @@ func (h ContextHandler) WithGroup(name string) slog.Handler {
 }
 
 // stripAPIPrefix lets /api/v1/... and /v1/... reach the same routes, for an
-// ingress that cannot rewrite a path. It changes the request in place, so the
-// route pattern the mux sets stays readable by the middleware outside it.
+// ingress that cannot rewrite a path. The prefix may follow the path of the
+// site, as in /site/api/v1/... . It changes the request in place, so the route
+// pattern the mux sets stays readable by the middleware outside it.
 func stripAPIPrefix(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if rest, ok := strings.CutPrefix(r.URL.Path, "/api"); ok && (rest == "" || rest[0] == '/') {
-			r.URL.Path = "/" + strings.TrimPrefix(rest, "/")
+		if rest, ok := apiRest(r.URL.Path); ok {
+			r.URL.Path = rest
 			r.URL.RawPath = ""
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// apiRest returns the path after the first /api segment that leads to a
+// route, with a leading slash.
+func apiRest(path string) (string, bool) {
+	if rest, ok := strings.CutPrefix(path, "/api"); ok && (rest == "" || rest[0] == '/') {
+		return "/" + strings.TrimPrefix(rest, "/"), true
+	}
+	if i := strings.Index(path, "/api/v1/"); i > 0 {
+		return path[i+len("/api"):], true
+	}
+	return "", false
 }
 
 func requestID(next http.Handler) http.Handler {

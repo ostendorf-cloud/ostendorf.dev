@@ -470,7 +470,7 @@ func TestRateLimits(t *testing.T) {
 func TestNotConfigured(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t, envOptions{unconfigured: true})
-	for _, path := range []string{"/v1/contact-challenges", "/v1/contact-messages", "/api/v1/contact-messages"} {
+	for _, path := range []string{"/v1/contact-challenges", "/v1/contact-messages", "/api/v1/contact-messages", "/site/api/v1/contact-messages"} {
 		rec := e.do(http.MethodPost, path, []byte("{}"), reqOpts{})
 		if rec.Code != http.StatusServiceUnavailable || decodeProblem(t, rec).Code != gen.ProblemCodeNotConfigured {
 			t.Fatalf("%s: %d %s", path, rec.Code, rec.Body)

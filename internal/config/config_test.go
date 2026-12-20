@@ -152,7 +152,7 @@ func TestLoadRefuses(t *testing.T) {
 		want string
 	}{
 		{"no site url", map[string]string{p + "SITE_URL": ""}, "SITE_URL: is required"},
-		{"site url with a path", map[string]string{p + "SITE_URL": "https://example.org/app"}, "SITE_URL"},
+		{"site url with a query", map[string]string{p + "SITE_URL": "https://example.org/?a=b"}, "SITE_URL"},
 		{"site url with another scheme", map[string]string{p + "SITE_URL": "ftp://example.org"}, "SITE_URL"},
 		{"plain smtp password", map[string]string{p + "SMTP_PASSWORD": "x"}, "SMTP_PASSWORD_FILE"},
 		{"plain challenge key", map[string]string{p + "CHALLENGE_KEY": "x"}, "CHALLENGE_KEY_FILE"},
@@ -243,5 +243,17 @@ func TestSecretsNeverPrint(t *testing.T) {
 	}
 	if got := fmt.Sprint(c.ChallengeKey); got != "[redacted]" {
 		t.Errorf("String = %q", got)
+	}
+}
+
+// The chart passes the public address of the site, and that has the ingress path.
+func TestSiteURLWithAPathKeepsTheOrigin(t *testing.T) {
+	t.Parallel()
+	c, err := config.Load(env(map[string]string{config.Prefix + "SITE_URL": "https://example.org/site"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Origin() != "https://example.org" {
+		t.Fatalf("origin = %q", c.Origin())
 	}
 }
