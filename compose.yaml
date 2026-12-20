@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# The built image of the site, run as it runs in the cluster: read-only, on port 3000. The
-# run-time settings come from the environment, empty by default, so their links stay out.
-# task dev runs the site with reload and needs no Compose file.
+# The built images of the site and the API, run as they run in the cluster: read-only, behind one
+# gateway on one address. The site, the API and the gateway carry the profile `app`, which
+# `task up` turns on. Mailpit takes every mail of the API and shows it on http://127.0.0.1:8025;
+# it starts without the profile, so `task dev` finds it too.
+# The run-time settings come from the environment, empty by default, so their links stay out.
+# task dev runs the site with reload and the API with `go run`.
 name: ostendorf-dev
 
 services:
@@ -17,8 +20,6 @@ services:
         REVISION: ${REVISION:-unknown}
     read_only: true
     cap_drop: [ALL]
-    ports:
-      - "127.0.0.1:${SITE_PORT:-3000}:3000"
     environment:
       STATIC_SERVER_LISTEN_ADDR: ":3000"
       STATIC_SERVER_PUBLIC_URL: http://localhost:${SITE_PORT:-3000}
@@ -31,3 +32,77 @@ services:
       interval: 10s
       timeout: 3s
       retries: 3
+
+  api:
+    profiles: [app]
+    image: localhost/ostendorf-dev-api:dev
+    build:
+      context: .
+      dockerfile: build/api/Containerfile
+      args:
+        VERSION: ${VERSION:-dev}
+        REVISION: ${REVISION:-unknown}
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      OSTENDORF_DEV_API_LISTEN_ADDR: ":8080"
+      OSTENDORF_DEV_API_SITE_URL: http://localhost:${SITE_PORT:-3000}
+      # The gateway is the only proxy. Its address is in a private range of the Compose network.
+      OSTENDORF_DEV_API_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # The recipient is a placeholder of this machine, and the mail never leaves Mailpit.
+      OSTENDORF_DEV_API_CONTACT_TO: ${CONTACT_TO:-owner@example.test}
+      OSTENDORF_DEV_API_SMTP_HOST: mailpit
+      OSTENDORF_DEV_API_SMTP_PORT: "1025"
+      # Mailpit speaks no TLS, so the API may send in plain text to this host.
+      OSTENDORF_DEV_API_SMTP_INSECURE: "true"
+      OSTENDORF_DEV_API_CHALLENGE_KEY_FILE: /run/secrets/api/challenge-key
+    volumes:
+      - ./build/compose/challenge-key:/run/secrets/api/challenge-key:ro
+    depends_on:
+      mailpit:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/api", "healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  gateway:
+    profiles: [app]
+    # One address for the site and the API, as the Ingress gives them in the cluster.
+    image: docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    read_only: true
+    user: "65532:65532"
+    cap_drop: [ALL]
+    tmpfs:
+      - /data
+      - /config
+    ports:
+      - "127.0.0.1:${SITE_PORT:-3000}:3000"
+    volumes:
+      - ./build/compose/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      site:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:3000/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  mailpit:
+    image: docker.io/axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    read_only: true
+    user: "65532:65532"
+    cap_drop: [ALL]
+    # 8025 is the web interface. 1025 takes the mail of the API that `task dev` runs on the host.
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
