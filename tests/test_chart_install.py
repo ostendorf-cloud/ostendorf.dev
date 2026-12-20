@@ -18,7 +18,7 @@ class Layouts(unittest.TestCase):
 
     def test_every_layout_asks_for_the_page_and_robots_txt(self) -> None:
         for _, expectations in chart_install.LAYOUTS.values():
-            paths = {e.path for e in expectations}
+            paths = {e.path for e in expectations if e.target == "site"}
             self.assertTrue(any(path.endswith("/en-US/") for path in paths))
             self.assertTrue(any(path.endswith("/robots.txt") for path in paths))
 
@@ -51,9 +51,33 @@ class Commands(unittest.TestCase):
     def test_the_install_leaves_out_the_httproutes_that_the_cluster_cannot_hold(self) -> None:
         self.assertIn("httpRouteEnabled=false", chart_install.install_command("host-values.yaml"))
 
-    def test_the_site_image_is_built_on_the_base_of_its_containerfile(self) -> None:
+    def test_the_install_points_the_api_at_its_local_image(self) -> None:
+        command = chart_install.install_command("api-values.yaml")
+        self.assertIn("api.imagePullPolicy=Never", command)
+        self.assertIn("api.imageRepository=localhost/ostendorf-dev-api", command)
+
+    def test_the_secret_of_the_api_has_the_keys_of_the_chart_and_generated_values(self) -> None:
+        command = chart_install.secret_command()
+        self.assertIn(chart_install.API_SECRET, command)
+        literals = dict(c.removeprefix("--from-literal=").split("=", 1) for c in command[7:])
+        self.assertEqual(
+            sorted(literals), ["challenge-key", "challenge-key-previous", "smtp-password"]
+        )
+        self.assertTrue(all(len(value) >= 32 for value in literals.values()))
+        self.assertNotEqual(command, chart_install.secret_command())
+
+    def test_the_api_layout_asks_the_api_service_for_its_health_paths(self) -> None:
+        _, expectations = chart_install.LAYOUTS["api"]
+        paths = {e.path for e in expectations if e.target == "api"}
+        self.assertEqual(paths, {"/healthz", "/readyz"})
+        self.assertIn(":8080/healthz", chart_install.service_url("/healthz", "api"))
+        self.assertTrue(
+            chart_install.service_url("/", "api").startswith("http://site-ostendorf-dev-api.")
+        )
+
+    def test_the_images_are_built_on_the_base_of_their_containerfiles(self) -> None:
         commands = chart_install.build_commands("podman")
-        self.assertEqual(len(commands), 1)
+        self.assertEqual(len(commands), 2)
         for command in commands:
             self.assertNotIn("--build-arg", command)
             self.assertEqual(command[-1], ".")

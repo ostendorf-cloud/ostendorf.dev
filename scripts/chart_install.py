@@ -1,11 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Installs the chart into a throwaway k3s cluster with the images built from this tree.
 
-It builds the site image, starts k3s in a privileged container with its NetworkPolicy controller
-on, imports the image, and installs the chart once for each layout of its values (the site at the
-root of a host, and the site below a path), with the NetworkPolicy of the chart on. It waits until
+It builds the site image and the API image, starts k3s in a privileged container with its
+NetworkPolicy controller on, imports the images, and installs the chart once for each layout of its
+values (the site at the root of a host, the site below a path, and the site with the contact API
+on), with the NetworkPolicy of the chart on. The API layout runs on a Secret with generated test
+values. It waits until
 the pods and jobs are ready, runs `helm test`, and requests the pages of the site through its
-Service from a pod of an allowed namespace. The cluster has no ingress controller, so a request
+Service from a pod of an allowed namespace; the API layout also requests the health path of the
+API Service. The cluster has no ingress controller, so a request
 goes to the Service with the path that the host would send. The pages must carry the public
 address of the layout and the settings of the values. A pod of another namespace must be refused.
 The release is then upgraded and tested again. The cluster is deleted at the end, also after a
@@ -21,6 +24,7 @@ import argparse
 import json
 import os
 import re
+import secrets
 import socket
 import subprocess
 import sys
@@ -36,6 +40,10 @@ CLUSTER = "ostendorf-dev-ci"
 NAMESPACE = "ostendorf-dev"
 RELEASE = "site"
 SITE = "localhost/ostendorf-dev-site:local"
+API = "localhost/ostendorf-dev-api:local"
+# The name of the Secret of the API in ci/api-values.yaml, with the keys the chart documents.
+API_SECRET = "ostendorf-dev-api"
+API_PORT = 8080
 K3S_IMAGE = "docker.io/rancher/k3s:v1.37.3-k3s1@sha256:80bfd663457d6bab8f12c97a6023bd681ceca2a3e9de8279e995665a33a2b956"  # noqa: E501
 # The namespace of the allowed client, and the namespace of a pod that the policy must refuse.
 CLIENT_NAMESPACE = "ostendorf-dev-client"
@@ -48,6 +56,8 @@ class Expectation:
 
     path: str
     contains: str
+    # The Service that answers: the site, or the contact API.
+    target: str = "site"
 
 
 # The first column is the path below the Service (the path the host would send), the second text
@@ -72,12 +82,26 @@ LAYOUTS: dict[str, tuple[str, list[Expectation]]] = {
             Expectation("/site/robots.txt", "Sitemap: https://example.com/site/sitemap.xml"),
         ],
     ),
+    # The API answers its health paths on its own Service. `--fail` of the request makes any
+    # answer but 2xx a failure, so the empty text proves no more than that.
+    "api": (
+        "api-values.yaml",
+        [
+            Expectation("/site/en-US/", "https://example.com/site/en-US"),
+            Expectation("/site/robots.txt", "Sitemap: https://example.com/site/sitemap.xml"),
+            Expectation("/healthz", "", "api"),
+            Expectation("/readyz", "", "api"),
+        ],
+    ),
 }
 
 
 def build_commands(engine: str) -> list[list[str]]:
-    """The build of the image, on the base image that its Containerfile pins."""
-    return [[engine, "build", "-f", "build/site/Containerfile", "-t", SITE, "."]]
+    """The build of the images, the site on the base image that its Containerfile pins."""
+    return [
+        [engine, "build", "-f", "build/site/Containerfile", "-t", SITE, "."],
+        [engine, "build", "-f", "build/api/Containerfile", "-t", API, "."],
+    ]
 
 
 def install_command(values_file: str) -> list[str]:
@@ -104,11 +128,17 @@ def install_command(values_file: str) -> list[str]:
         "--set", f"site.imageTag={tag}",
         "--set", "site.imagePullPolicy=Never",
     ]  # fmt: skip
+    repository, _, tag = API.rpartition(":")
+    command += [
+        "--set", f"api.imageRepository={repository}",
+        "--set", f"api.imageTag={tag}",
+        "--set", "api.imagePullPolicy=Never",
+    ]  # fmt: skip
     return command
 
 
-def service_name() -> str:
-    return f"{RELEASE}-ostendorf-dev"
+def service_name(target: str = "site") -> str:
+    return f"{RELEASE}-ostendorf-dev" + ("-api" if target == "api" else "")
 
 
 def diagnostic_commands(namespace: str) -> list[list[str]]:
@@ -243,12 +273,14 @@ def load_image(engine: str, image: str) -> None:
 
 
 def load_images(engine: str) -> None:
-    """Imports the image of the site."""
-    load_image(engine, SITE)
+    """Imports the images of the site and the API."""
+    for image in (SITE, API):
+        load_image(engine, image)
     listed = run([engine, "exec", CLUSTER, "ctr", "--namespace", "k8s.io", "images", "list",
                   "--quiet"])  # fmt: skip
-    if SITE not in listed.split():
-        raise RuntimeError(f"the cluster does not list {SITE} after the import:\n{listed}")
+    for image in (SITE, API):
+        if image not in listed.split():
+            raise RuntimeError(f"the cluster does not list {image} after the import:\n{listed}")
 
 
 def client_pod_commands(namespace: str) -> list[list[str]]:
@@ -271,26 +303,27 @@ def create_clients() -> None:
             run(command)
 
 
-def service_url(path: str) -> str:
-    return f"http://{service_name()}.{NAMESPACE}.svc:3000{path}"
+def service_url(path: str, target: str = "site") -> str:
+    port = API_PORT if target == "api" else 3000
+    return f"http://{service_name(target)}.{NAMESPACE}.svc:{port}{path}"
 
 
-def fetch(namespace: str, path: str) -> str:
+def fetch(namespace: str, path: str, target: str = "site") -> str:
     """The body of an answer to a request from the client pod of a namespace. Unlike a
     port-forward, which goes through the kubelet, a request from a pod meets the NetworkPolicy."""
     return run([
         "kubectl", "--namespace", namespace, "exec", "client", "--", "curl", "--silent",
         "--show-error", "--fail", "--max-time", "5", "--retry", "10", "--retry-delay", "2",
-        "--retry-all-errors", service_url(path),
+        "--retry-all-errors", service_url(path, target),
     ])  # fmt: skip
 
 
-def check_policy(name: str) -> list[str]:
+def check_policy(name: str, target: str = "site") -> list[str]:
     """A pod of another namespace must not reach the Service."""
     try:
         run([
             "kubectl", "--namespace", OTHER_NAMESPACE, "exec", "client", "--", "curl",
-            "--silent", "--max-time", "5", service_url("/healthz"),
+            "--silent", "--max-time", "5", service_url("/healthz", target),
         ])  # fmt: skip
     except RuntimeError as error:
         # curl exits with 7 when the connection is refused and with 28 on a timeout, which
@@ -299,7 +332,25 @@ def check_policy(name: str) -> list[str]:
             raise
         print(f"{name} policy: {OTHER_NAMESPACE} is refused, as it must")
         return []
-    return [f"{name} policy: a pod of {OTHER_NAMESPACE} reached the site"]
+    return [f"{name} policy: a pod of {OTHER_NAMESPACE} reached the {target} Service"]
+
+
+def secret_command() -> list[str]:
+    """The Secret of the API, with generated values that are good for this cluster only."""
+    return [
+        "kubectl", "--namespace", NAMESPACE, "create", "secret", "generic", API_SECRET,
+        f"--from-literal=smtp-password={secrets.token_hex(16)}",
+        f"--from-literal=challenge-key={secrets.token_hex(32)}",
+        f"--from-literal=challenge-key-previous={secrets.token_hex(32)}",
+    ]  # fmt: skip
+
+
+def create_api_secret() -> None:
+    """Creates the namespace and the Secret that the pod of the API mounts, before the install."""
+    run(["kubectl", "create", "namespace", NAMESPACE], check=False)
+    run(["kubectl", "--namespace", NAMESPACE, "delete", "secret", API_SECRET,
+         "--ignore-not-found"])  # fmt: skip
+    run(secret_command())
 
 
 def install(values: str) -> None:
@@ -321,13 +372,17 @@ def helm_test(timeout: str = "120s") -> None:
 
 def check_layout(name: str) -> list[str]:
     values, expectations = LAYOUTS[name]
+    if name == "api":
+        create_api_secret()
     install(values)
     helm_test()
     answers: dict[Expectation, str] = {}
     for expectation in expectations:
-        answers[expectation] = fetch(CLIENT_NAMESPACE, expectation.path)
+        answers[expectation] = fetch(CLIENT_NAMESPACE, expectation.path, expectation.target)
     findings = [f"{name}: {finding}" for finding in missing(expectations, answers)]
     findings += check_policy(name)
+    if name == "api":
+        findings += check_policy(name, "api")
     install(values)  # the upgrade
     helm_test()
     run(["helm", "uninstall", RELEASE, "--namespace", NAMESPACE, "--wait"])
