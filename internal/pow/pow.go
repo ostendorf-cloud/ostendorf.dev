@@ -41,7 +41,7 @@
 // Verify behind a per client rate limit so that one client cannot fill the
 // set.
 //
-// Privacy facts a consumer's page can quote, all true of this package:
+// What this package keeps about a visitor:
 //
 //   - Nothing is stored about a visitor. The server keeps no challenge, no
 //     address and no identifier of a person. The single use record holds one

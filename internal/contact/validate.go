@@ -13,11 +13,10 @@
 // Every answer carries a stable code. A field error is a code per field. No
 // log line holds a name, an address, message text or a client address.
 //
-// Privacy facts for the privacy text of the site. This package persists
-// nothing. In process memory it holds the limiter keys, which are the IPv4
-// address or the IPv6 /64 of a client, until the bucket refills, and one hash
-// of each solved challenge until it expires. The name, the address and the
-// message leave the process only through the mail.
+// This package persists nothing. In process memory it holds the limiter keys,
+// which are the IPv4 address or the IPv6 /64 of a client, until the bucket
+// refills, and one hash of each solved challenge until it expires. The name,
+// the address and the message leave the process only through the mail.
 package contact
 
 import (

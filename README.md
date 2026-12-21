@@ -47,7 +47,7 @@ The image is built once. These values are set when the container starts, so one 
 | `STATIC_SERVER_VAR_PRIVACY_URL` | The privacy page, linked in the footer. |
 | `STATIC_SERVER_VAR_CONTACT_EMAIL` | The address of the `mailto:` link on the home page. The repository holds no address. |
 
-The chart sets them from the values `repositoryUrl`, `imprintUrl`, `privacyUrl` and `contactEmail`, see the [chart README](charts/ostendorf-dev/README.md). What the site stores in the browser is in [privacy.yaml](privacy.yaml).
+The chart sets them from the values `repositoryUrl`, `imprintUrl`, `privacyUrl` and `contactEmail`, see the [chart README](charts/ostendorf-dev/README.md).
 
 ## 📬 Contact form
 
