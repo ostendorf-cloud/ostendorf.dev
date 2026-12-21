@@ -7,6 +7,5 @@ The developer site of Simon Ostendorf. A prerendered Nuxt site in `apps/site`, s
 - Run-time settings are placeholders in the build and static-server variables at start. A setting never goes into the repository, and the contact address least of all.
 - Every visible text is a key in both `apps/site/i18n/locales` files.
 - Colors are tokens in `apps/site/app/assets/css/site.css`. A change records its contrast.
-- What the site and the API process and store is in `privacy.yaml`. Change both together.
 - The API keeps no message, address or name, and no log line holds one. Its secrets come from files only.
 - Commits are Conventional Commits, signed and signed off, with no AI attribution.
