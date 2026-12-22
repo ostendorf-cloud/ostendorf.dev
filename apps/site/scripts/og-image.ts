@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { locales } from '../shared/settings.ts'
 import { ogHeight, ogName, ogWidth } from '../shared/og.ts'
+import { employer } from '../shared/profile.ts'
 
 const outDir = fileURLToPath(new URL('../public/og', import.meta.url))
 const localeDir = fileURLToPath(new URL('../i18n/locales', import.meta.url))
@@ -25,8 +26,7 @@ const muted = '#4a5a6a'
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 // The line of the role names the employer: `DevOps & Cloud Engineer at {employer}.` without the full stop.
-const employer = 'Stackmeister'
-const role = (text: string) => text.replace('{employer}', employer).replace(/\.$/, '')
+const role = (text: string) => text.replace('{employer}', employer.name).replace(/\.$/, '')
 
 function svg(name: string, role: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${ogWidth}" height="${ogHeight}" viewBox="0 0 ${ogWidth} ${ogHeight}" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">

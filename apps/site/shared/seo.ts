@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { siteName } from './profile'
 import { defaultLocale, locales, pageUrl, type Settings } from './settings'
-
-/** The name of the site and of the person it is about. */
-export const siteName = 'Simon Ostendorf'
 
 // The head of a page and the two files for search engines. Pure functions, so tests can read them.
 
