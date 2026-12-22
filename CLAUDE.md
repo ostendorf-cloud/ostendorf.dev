@@ -4,6 +4,7 @@ The developer site of Simon Ostendorf. A prerendered Nuxt site in `apps/site`, s
 
 - Conventions come from the plugin `ostendorf-cloud-skills`. Read the skill of the topic before you change it.
 - `task check` runs every check. Each check is `task check:<name>` and has one CI job of the same name.
+- The code is Apache-2.0, the content is all rights reserved. A new content file goes into `NOTICE`, and into `EXEMPT_PATHS` of `scripts/license_files.py` when the license check covers its type.
 - Run-time settings are placeholders in the build and static-server variables at start. A setting never goes into the repository, and the contact address least of all.
 - Every visible text is a key in both `apps/site/i18n/locales` files.
 - Colors are tokens in `apps/site/app/assets/css/site.css`. A change records its contrast.

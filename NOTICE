@@ -1,0 +1,19 @@
+ostendorf.dev
+Copyright 2026 Simon Ostendorf
+
+The code of this repository is licensed under the Apache License 2.0, see LICENSE.
+
+The content is not part of that license. All rights reserved. The content is:
+
+- apps/site/i18n/locales/de-DE.json
+- apps/site/i18n/locales/en-US.json
+- apps/site/public/apple-touch-icon.png
+- apps/site/public/favicon.svg
+- apps/site/public/og/og-de-DE.png
+- apps/site/public/og/og-en-US.png
+- apps/site/shared/profile.ts
+
+The content stays reserved where another file, a test or a build of the site repeats it.
+
+The GitHub mark in apps/site/app/components/GithubMark.vue comes from Simple Icons (CC0)
+and is not claimed here.
