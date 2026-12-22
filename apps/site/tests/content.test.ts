@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { employer, profiles } from '../shared/profile'
 import { locales } from '../shared/settings'
 
 // The content of the home page: the texts in both languages and the profile links.
@@ -58,12 +59,14 @@ describe('the message files', () => {
 })
 
 describe('the profile', () => {
-  const profile = readFileSync(new URL('../app/composables/useProfile.ts', import.meta.url), 'utf8')
+  const profile = readFileSync(new URL('../shared/profile.ts', import.meta.url), 'utf8')
 
   it('links GitHub, LinkedIn and the employer', () => {
-    expect(profile).toContain("href: 'https://github.com/simonostendorf'")
-    expect(profile).toContain("href: 'https://www.linkedin.com/in/simonostendorf'")
-    expect(profile).toContain("href: 'https://stackmeister.com'")
+    expect(profiles.map((link) => link.href)).toEqual([
+      'https://github.com/simonostendorf',
+      'https://www.linkedin.com/in/simonostendorf',
+    ])
+    expect(employer.href).toBe('https://stackmeister.com')
   })
 
   it('holds no email address: the address is a setting of the running site', () => {

@@ -79,4 +79,4 @@ To set up the checks and send a change, see [CONTRIBUTING](CONTRIBUTING.md).
 
 ## 📄 License
 
-[Apache License 2.0](LICENSE).
+The code is under the [Apache License 2.0](LICENSE). The content of the site (texts, pictures, mark and personal data) is all rights reserved, and [NOTICE](NOTICE) lists its files.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { siteName } from './profile'
 import { defaultLocale, pageUrl, type Settings } from './settings'
 
 // The page at the root address. Every page of the site lives under a locale, so the root only
@@ -31,7 +32,7 @@ export function rootPage(settings: Settings): string {
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Simon Ostendorf</title>
+    <title>${siteName}</title>
     <meta name="robots" content="noindex, follow">
     <link rel="icon" type="image/svg+xml" href="${settings.basePath}/favicon.svg">
     <link rel="stylesheet" href="${settings.basePath}/root.css">
@@ -40,7 +41,7 @@ ${alternates}
   </head>
   <body>
     <main>
-      <h1>Simon Ostendorf</h1>
+      <h1>${siteName}</h1>
       <ul>
 ${links}
       </ul>
