@@ -1,9 +1,22 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-// The name on the left. On the right, in this order: the language control and the color mode control.
-// On a phone the right side wraps below the name, so nothing scrolls sideways.
-const { t } = useI18n()
+// The name on the left, the language and the theme control of the UI library on the right.
+const { t, locale, locales, setLocale } = useI18n()
 const localePath = useLocalePath()
+
+// The language goes through setLocale, which stores the choice and keeps the visitor on the page.
+const language = computed({
+  get: () => locale.value,
+  set: (code: string) => {
+    void setLocale(code as typeof locale.value)
+  },
+})
+const languages = computed(() => locales.value.map((item) => ({ code: item.code, name: item.name ?? item.code })))
+const languageLabel = computed(() =>
+  t('preferences.languageCurrent', {
+    name: languages.value.find((item) => item.code === locale.value)?.name ?? locale.value,
+  }),
+)
 </script>
 
 <template>
@@ -18,10 +31,16 @@ const localePath = useLocalePath()
       >
         {{ t('app.name') }}
       </NuxtLink>
-      <nav :aria-label="t('nav.label')" class="ml-auto flex items-center gap-2">
-        <LanguageMenu />
-        <ThemeMenu />
-      </nav>
+      <CustomHeaderControls
+        v-model="language"
+        class="ml-auto"
+        :locales="languages"
+        :language-label="languageLabel"
+        :theme-label="t('preferences.theme')"
+        :light-label="t('theme.light')"
+        :dark-label="t('theme.dark')"
+        :system-label="t('theme.system')"
+      />
     </div>
   </header>
 </template>

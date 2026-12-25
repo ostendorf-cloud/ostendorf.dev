@@ -15,8 +15,9 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/eslint', '@nuxtjs/i18n'],
 
-  // The tokens of the site, loaded after the layer. They override the defaults of the library.
-  css: ['~/assets/css/site.css'],
+  // The font of the site, bundled, so the site serves it itself. Then the tokens of the site, loaded
+  // after the layer. They override the defaults of the library.
+  css: ['@fontsource-variable/figtree', '~/assets/css/site.css'],
 
   typescript: { strict: true, typeCheck: false },
 

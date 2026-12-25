@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const locales = [
   {
@@ -134,19 +134,23 @@ test('the root leads to a language page', async ({ page }) => {
   await expect(page).toHaveURL(/\/en-US$/)
 })
 
+// The controls are menus of the UI library. The page is prerendered, so a click before the page has
+// loaded opens nothing: try again until it does.
+async function choose(page: Page, control: string | RegExp, choice: string) {
+  await expect(async () => {
+    await page.getByRole('button', { name: control }).click()
+    await expect(page.getByRole('menuitemradio', { name: choice })).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 15_000 })
+  await page.getByRole('menuitemradio', { name: choice }).click()
+}
+
 test('the theme control switches to dark and keeps the choice after a reload', async ({ page }) => {
   await page.goto('/en-US/')
-  const group = page.getByRole('group', { name: 'Theme' })
-  // The control is drawn in the browser: wait until it is there.
-  await expect(group).toBeVisible()
-  await expect(group.getByRole('button', { name: 'System' })).toHaveAttribute('aria-pressed', 'true')
-  await group.getByRole('button', { name: 'Dark' }).click()
+  await expect(page.locator('html[data-theme-preference="system"]')).toHaveCount(1)
+  await choose(page, 'Theme', 'Dark')
   await expect(page.locator('html.dark')).toHaveCount(1)
   await page.reload()
-  await expect(page.locator('html.dark')).toHaveCount(1)
-  await expect(
-    page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Dark' }),
-  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html.dark[data-theme-preference="dark"]')).toHaveCount(1)
 })
 
 test('no request leaves to another origin on load', async ({ page, baseURL }) => {
@@ -167,14 +171,8 @@ test('no request leaves to another origin on load', async ({ page, baseURL }) =>
 // The site stores the choice of the theme and the choice of the language, nothing else.
 test('the site stores only the choice of the theme and of the language', async ({ page, context }) => {
   await page.goto('/en-US/')
-  const group = page.getByRole('group', { name: 'Theme' })
-  await expect(group).toBeVisible()
-  await group.getByRole('button', { name: 'Dark' }).click()
-  await expect(async () => {
-    await page.getByRole('button', { name: /^Language/ }).click()
-    await expect(page.getByRole('menuitemradio', { name: 'Deutsch' })).toBeVisible({ timeout: 1000 })
-  }).toPass({ timeout: 15_000 })
-  await page.getByRole('menuitemradio', { name: 'Deutsch' }).click()
+  await choose(page, 'Theme', 'Dark')
+  await choose(page, /^Language/, 'Deutsch')
   await expect(page).toHaveURL(/\/de-DE\/?$/)
   const keys = await page.evaluate(() => Object.keys(window.localStorage).sort())
   expect(keys).toEqual(['ui-color-mode'])
