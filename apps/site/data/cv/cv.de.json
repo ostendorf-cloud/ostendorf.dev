@@ -40,8 +40,8 @@
       "id": "openstack-private-cloud-platform",
       "industry": "Öffentlicher Sektor",
       "start": "2026",
-      "summary": "Aufbau und Betrieb einer OpenStack-basierten Private-Cloud-Plattform, die Compute, Storage und Netzwerk für Verwaltungsanwendungen bereitstellt. Deployment, Konfiguration und Updates sind mit Kolla-Ansible und Ansible automatisiert und in Git versioniert, ergänzt um CI/CD-Pipelines. Zur Arbeit gehören Härtung der Basissysteme, Netzwerk-, Storage- und Mandantenkonzepte, Monitoring, Patch-Management und Upgrades. Dazu kommen Betriebshandbücher und die Abstimmung mit Fachabteilungen, Betrieb und Security-Verantwortlichen.",
-      "title": "Plattformaufbau und -betrieb einer OpenStack Private Cloud im öffentlichen Sektor"
+      "summary": "Aufbau und Betrieb einer OpenStack-basierten Private-Cloud-Plattform, die Compute, Storage und Netzwerk für Verwaltungsanwendungen bereitstellt. Deployment, Konfiguration und Updates sind mit Kolla-Ansible und Ansible automatisiert, in Git versioniert und um CI/CD-Pipelines ergänzt. Weitere Aufgaben sind die Härtung der Basissysteme, Konzepte für Netzwerk, Storage und Mandanten, Monitoring, Patch-Management und Upgrades, außerdem Betriebshandbücher und die Abstimmung mit Fachabteilungen, Betrieb und Sicherheitsverantwortlichen.",
+      "title": "Aufbau und Betrieb einer Private Cloud mit OpenStack im öffentlichen Sektor"
     },
     {
       "end": "2026",
@@ -49,7 +49,7 @@
       "id": "magnum-kubernetes-poc",
       "industry": "Öffentlicher Sektor",
       "start": "2026",
-      "summary": "Proof of Concept für OpenStack Magnum mit Cluster API in einer bestehenden, mit Kolla-Ansible betriebenen OpenStack-Umgebung. Installation und Anpassung von Magnum samt Abhängigkeiten, danach Bereitstellung eines Testclusters über ein Cluster-Template mit einer Beispielanwendung. Das Kundenteam wurde zu Installation, Konfiguration und Anpassung geschult. Ergebnis war eine dokumentierte Entscheidungsvorlage zur Wahl eines passenden Cluster-API-Providers.",
+      "summary": "Proof of Concept für OpenStack Magnum mit Cluster API in einer bestehenden OpenStack-Umgebung, die mit Kolla-Ansible betrieben wird. Nachdem Magnum und seine Abhängigkeiten installiert und angepasst waren, wurde über ein Cluster-Template ein Testcluster mit einer Beispielanwendung bereitgestellt. Das Team des Kunden wurde in Installation, Konfiguration und Anpassung geschult. Am Ende stand eine dokumentierte Entscheidungsvorlage für die Wahl eines passenden Cluster-API-Providers.",
       "title": "Proof of Concept für Kubernetes as a Service auf OpenStack"
     },
     {
@@ -58,16 +58,16 @@
       "id": "vmware-migration-public-sector",
       "industry": "Öffentlicher Sektor",
       "start": "2026",
-      "summary": "Ablösung eines VMware-Rechenzentrums durch Migration in eine OpenStack-basierte Cloud-Umgebung. Die Fachverfahren und Basisdienste wurden spezifiziert und dokumentiert, ihre Infrastruktur mit OpenTofu aufgebaut und die Softwarebereitstellung mit Ansible automatisiert. Dazu kamen Architekturentscheidungen zu Netzwerk und Cloud, die Einbindung in Monitoring und Backup, Betriebshandbücher und das Enablement der Mitarbeitenden.",
+      "summary": "Ablösung eines VMware-Rechenzentrums und Migration in eine OpenStack-basierte Cloud-Umgebung. Die Fachverfahren und Basisdienste wurden spezifiziert und dokumentiert, ihre Infrastruktur wurde mit OpenTofu aufgebaut und die Software mit Ansible automatisiert bereitgestellt. Zum Projekt gehörten auch Architekturentscheidungen zu Netzwerk und Cloud, die Anbindung an Monitoring und Backup, Betriebshandbücher und die Schulung der Mitarbeitenden.",
       "title": "Migration einer virtualisierten Bestandsumgebung in eine OpenStack-Cloud im öffentlichen Sektor"
     },
     {
       "end": "2026",
       "experience": "stackmeister-devops-cloud-engineer",
       "id": "vmware-migration-sovereign-cloud",
-      "industry": "Verbands- und Organisationsumfeld",
+      "industry": "Verbände und Organisationen",
       "start": "2026",
-      "summary": "Ablösung eines VMware-Rechenzentrums durch Migration der Anwendungen und Infrastrukturdienste in eine OpenStack-basierte Cloud. Nach Inventarisierung und Abhängigkeitsanalyse wurden wiederverwendbare OpenTofu-Module für Compute, Storage, Netzwerk und Security erstellt und Ansible-Playbooks für Konfiguration und Härtung der VMs entwickelt. CI/CD-Pipelines automatisieren die Infrastrukturbereitstellung, Funktions-, Integrations- und Migrationstests begleiteten die Umstellung. Migrationsabläufe und Wartungsfenster wurden mit dem Kunden und externen Dienstleistern abgestimmt und in Migrationskonzepten, ADRs und Betriebsanleitungen dokumentiert.",
+      "summary": "Ablösung eines VMware-Rechenzentrums und Migration der Anwendungen und Infrastrukturdienste in eine OpenStack-basierte Cloud. Nach einer Inventarisierung und Abhängigkeitsanalyse entstanden wiederverwendbare OpenTofu-Module für Compute, Storage, Netzwerk und Security sowie Ansible-Playbooks, mit denen die VMs konfiguriert und gehärtet werden. CI/CD-Pipelines stellen die Infrastruktur automatisiert bereit, und Funktions-, Integrations- und Migrationstests begleiteten die Umstellung. Migrationsabläufe und Wartungsfenster wurden mit dem Kunden und externen Dienstleistern abgestimmt und in Migrationskonzepten, ADRs und Betriebsanleitungen dokumentiert.",
       "title": "Migration einer VMware-Umgebung in eine souveräne OpenStack-Cloud"
     },
     {
@@ -76,8 +76,8 @@
       "id": "kubernetes-self-service-automation",
       "industry": "IT-Dienstleistung",
       "start": "2023",
-      "summary": "Entwicklung einer automatisierten Plattform, über die Kunden Kubernetes-Cluster im Self-Service über ein Cloud-Portal anlegen. Provisionierung und Konfiguration laufen Ende zu Ende über Terraform/OpenTofu und Cluster API, das Portal selbst gehörte nicht zum Umfang. Jeder Cluster erhält einen standardisierten Add-on-Stack und wird in das zentrale Monitoring eingebunden, Grafana-Dashboards zeigen die Auslastung.",
-      "title": "Ende-zu-Ende-Automatisierung von Kubernetes-Clustern im Self-Service"
+      "summary": "Entwicklung einer automatisierten Plattform, auf der Kunden über ein Cloud-Portal selbst Kubernetes-Cluster anlegen. Provisionierung und Konfiguration laufen durchgängig über Terraform/OpenTofu und Cluster API. Das Portal selbst gehörte nicht zum Projekt. Jeder Cluster erhält einen einheitlichen Satz von Add-ons und wird an das zentrale Monitoring angebunden, wo Grafana-Dashboards die Auslastung zeigen.",
+      "title": "Durchgängige Automatisierung von Kubernetes-Clustern im Self-Service"
     },
     {
       "end": "2025",
@@ -85,8 +85,8 @@
       "id": "cluster-api-provider-openstack",
       "industry": "IT-Dienstleistung",
       "start": "2024",
-      "summary": "Wartung und Weiterentwicklung des Cluster API Providers für OpenStack für die automatisierte Bereitstellung von Kubernetes-Clustern. Umgesetzt wurden Bugfixes für die eingesetzte OpenStack-Version sowie neue Funktionen rund um Load-Balancer, Netzwerk und das Löschen von Nodes, jeweils mit Go-Unit-Tests. Die Änderungen wurden upstream eingereicht und laufend auf neue Upstream-Versionen rebased, Provider-Updates wurden vorbereitet und dokumentiert.",
-      "title": "Weiterentwicklung des Cluster API Providers für OpenStack"
+      "summary": "Wartung und Weiterentwicklung des Cluster-API-Providers für OpenStack, mit dem Kubernetes-Cluster automatisiert bereitgestellt werden. Dazu gehörten Bugfixes für die eingesetzte OpenStack-Version und neue Funktionen rund um Load Balancer, Netzwerk und das Löschen von Nodes, jeweils mit Unit-Tests in Go. Die Änderungen wurden beim Upstream-Projekt eingereicht und laufend per Rebase auf neue Upstream-Versionen gebracht. Auch Updates des Providers wurden vorbereitet und dokumentiert.",
+      "title": "Weiterentwicklung des Cluster-API-Providers für OpenStack"
     },
     {
       "end": "2025",
@@ -94,8 +94,8 @@
       "id": "kubelet-credential-provider",
       "industry": "IT-Dienstleistung",
       "start": "2025",
-      "summary": "Anforderungsanalyse und Entwicklung eines Kubelet Credential Providers in Go auf Basis neuer Kubernetes-Funktionen für Credential Provider. Für die Tests entstand eine eigene Umgebung aus Kubernetes-Cluster, Vault und Harbor Registry.",
-      "title": "Entwicklung eines Kubelet Credential Providers"
+      "summary": "Anforderungsanalyse und Entwicklung eines Kubelet-Credential-Providers in Go, der auf neuen Kubernetes-Funktionen für Credential Provider aufbaut. Getestet wurde in einer eigens aufgebauten Umgebung mit einem Kubernetes-Cluster, Vault und einer Harbor-Registry.",
+      "title": "Entwicklung eines Kubelet-Credential-Providers"
     }
   ],
   "experience": [
@@ -106,7 +106,7 @@
       "id": "stackmeister-devops-cloud-engineer",
       "location": "Remote",
       "start": "2026-03",
-      "summary": "Plattformaufbau, Entwicklung und vor allem DevOps, Cloud-Migration und Beratung für unterschiedliche Kunden. In meinen Projekten baue und betreibe ich Plattformen wie eine OpenStack-Plattform mit Kolla-Ansible und Ansible, erstelle Proofs of Concept wie für OpenStack Magnum mit Cluster API und migriere VMware-Rechenzentren mit OpenTofu und Ansible in OpenStack-basierte Clouds.",
+      "summary": "Schwerpunkte sind DevOps, Cloud-Migration und Beratung für unterschiedliche Kunden, außerdem Aufbau und Entwicklung von Plattformen. Zu den Projekten gehören der Aufbau und Betrieb einer OpenStack-Plattform mit Kolla-Ansible und Ansible, ein Proof of Concept für OpenStack Magnum mit Cluster API und die Migration von VMware-Rechenzentren in OpenStack-basierte Clouds mit OpenTofu und Ansible.",
       "title": "DevOps- und Cloud-Engineer"
     },
     {
@@ -126,7 +126,7 @@
       "id": "cancom-working-student",
       "location": "Aachen, Nordrhein-Westfalen, Deutschland, Hybrid",
       "start": "2023-07",
-      "summary": "Ende-zu-Ende-Automatisierung von Kubernetes-Clustern im Self-Service (Terraform, Cluster API), Weiterentwicklung und Wartung des Cluster API Providers für OpenStack in Go mit Beiträgen an das Upstream-Projekt, Entwicklung eines Kubelet Credential Providers sowie Proof of Concept für DBaaS (Database as a Service) auf Kubernetes.",
+      "summary": "Durchgängige Automatisierung von Kubernetes-Clustern im Self-Service mit Terraform und Cluster API. Wartung und Weiterentwicklung des Cluster-API-Providers für OpenStack in Go, mit Beiträgen zum Upstream-Projekt. Außerdem Entwicklung eines Kubelet-Credential-Providers und ein Proof of Concept für Database as a Service (DBaaS) auf Kubernetes.",
       "title": "Werkstudent"
     },
     {
@@ -216,7 +216,7 @@
   "projects": [
     {
       "category": "Tools",
-      "description": "Die eine Quelle für diesen Lebenslauf: eine CLI, die ihn validiert und rendert, und ein Dienst, der ihn ausliefert.",
+      "description": "Alle Daten dieses Lebenslaufs an einer Stelle. Ein Kommandozeilenprogramm prüft sie und erzeugt daraus JSON und PDF, ein Dienst stellt beides bereit.",
       "emoji": "📄",
       "github_repo": "ostendorf-cloud/cv",
       "id": "cv",
@@ -269,7 +269,7 @@
     },
     {
       "category": "Libraries",
-      "description": "Bibliothek für Webanwendungen mit Go-Backend und Vue-Frontend: HTTP-Server-Schicht mit Timeouts, Security-Headern, Health-Endpunkten, Sessions, OIDC-Login, CSRF-Schutz, Rate Limiting und Prometheus-Metriken sowie ein Vue-Paket mit Komponenten und Design-Token-Vertrag.",
+      "description": "Bibliothek für Webanwendungen mit Go-Backend und Vue-Frontend. Der Go-Teil ist eine HTTP-Server-Schicht mit Timeouts, Security-Headern, Health-Endpunkten, Sessions, OIDC-Anmeldung, CSRF-Schutz, Rate Limiting und Prometheus-Metriken. Das Vue-Paket enthält Komponenten und einen festen Satz von Design-Tokens.",
       "emoji": "🧩",
       "github_repo": "ostendorf-cloud/govue-old",
       "id": "govue",
@@ -303,7 +303,7 @@
     },
     {
       "category": "Tools",
-      "description": "Klont Repositories in ein vorhersagbares Pfadlayout, wendet je Remote ein Git-Identitätsprofil an und springt aus der Shell zu jedem Repository.",
+      "description": "Legt geklonte Repositories nach einem festen Schema ab, verwendet für jedes Remote das passende Profil mit der Git-Identität und wechselt in der Shell direkt in das gewünschte Repository.",
       "emoji": "🌿",
       "github_repo": "ostendorf-cloud/gitcd",
       "id": "gitcd"
@@ -351,7 +351,7 @@
     },
     {
       "category": "Apps",
-      "description": "Geheimnisse einmalig teilen: Der Browser verschlüsselt, der Server gibt den Inhalt genau einmal heraus und kennt nie einen Schlüssel.",
+      "description": "Geheimnisse einmalig teilen: Der Browser verschlüsselt sie, und der Server gibt sie genau einmal heraus, ohne den Schlüssel je zu kennen.",
       "emoji": "🔥",
       "github_repo": "ostendorf-cloud/burnlink",
       "id": "burnlink",
@@ -388,7 +388,7 @@
     },
     {
       "category": "Apps",
-      "description": "Geplante Buchhaltung für Einzelunternehmer mit Angeboten, Rechnungen, Ausgaben, EÜR und den Zahlen für Elster. Noch nicht umgesetzt.",
+      "description": "Buchhaltung für Einzelunternehmer mit Angeboten, Rechnungen, Ausgaben, EÜR und den Zahlen für Elster. Sie ist geplant, aber noch nicht umgesetzt.",
       "emoji": "🧾",
       "github_repo": "ostendorf-cloud/solobill",
       "id": "solobill"
@@ -409,14 +409,14 @@
     },
     {
       "category": "Websites",
-      "description": "Die Geschäfts-Website von Simon Ostendorf Veranstaltungstechnik: deutsch und englisch, mit hellem und dunklem Design, zur Bauzeit vorgerendert.",
+      "description": "Die geschäftliche Website von Simon Ostendorf Veranstaltungstechnik auf Deutsch und Englisch, mit hellem und dunklem Design. Die Seiten werden beim Build vorgerendert.",
       "emoji": "🎤",
       "github_repo": "ostendorf-cloud/ostendorf.tech",
       "id": "ostendorf-tech"
     },
     {
       "category": "Websites",
-      "description": "Die persönliche Startseite von Simon Ostendorf mit dem Weg zur Softwareentwicklung oder Veranstaltungstechnik und dem Lebenslauf.",
+      "description": "Die persönliche Website von Simon Ostendorf mit dem Lebenslauf und Links zu den Websites für Softwareentwicklung und Veranstaltungstechnik.",
       "emoji": "🏠",
       "github_repo": "ostendorf-cloud/simon-ostendorf.de",
       "id": "simon-ostendorf-de"
@@ -751,7 +751,7 @@
       ],
       "id": "infrastructure-as-code",
       "level": "proficient",
-      "name": "Infrastructure as code (IaC)"
+      "name": "Infrastructure as Code (IaC)"
     },
     {
       "category": "tools",
@@ -911,10 +911,6 @@
     {
       "category": "programming",
       "evidence": [
-        {
-          "ref": "solobill",
-          "type": "project"
-        },
         {
           "ref": "calbridge",
           "type": "project"
@@ -1157,10 +1153,6 @@
         {
           "ref": "qarr",
           "type": "project"
-        },
-        {
-          "ref": "solobill",
-          "type": "project"
         }
       ],
       "id": "vue-js",
@@ -1255,10 +1247,6 @@
       "category": "platforms",
       "evidence": [
         {
-          "ref": "solobill",
-          "type": "project"
-        },
-        {
           "ref": "calbridge",
           "type": "project"
         }
@@ -1273,10 +1261,6 @@
         {
           "ref": "govue",
           "type": "project"
-        },
-        {
-          "ref": "solobill",
-          "type": "project"
         }
       ],
       "id": "oidc",
@@ -1285,12 +1269,7 @@
     },
     {
       "category": "security",
-      "evidence": [
-        {
-          "ref": "solobill",
-          "type": "project"
-        }
-      ],
+      "evidence": [],
       "id": "keycloak",
       "level": "familiar",
       "name": "Keycloak"
@@ -1361,7 +1340,7 @@
       ],
       "id": "multi-arch-images",
       "level": "working",
-      "name": "Multi-Architektur-Containerimages (Buildx)"
+      "name": "Container-Images für mehrere Architekturen (Buildx)"
     },
     {
       "category": "devops-cloud",
@@ -1456,10 +1435,6 @@
           "type": "project"
         },
         {
-          "ref": "solobill",
-          "type": "project"
-        },
-        {
           "ref": "burnlink",
           "type": "project"
         },
@@ -1488,10 +1463,6 @@
           "type": "project"
         },
         {
-          "ref": "solobill",
-          "type": "project"
-        },
-        {
           "ref": "burnlink",
           "type": "project"
         },
@@ -1516,10 +1487,6 @@
           "type": "project"
         },
         {
-          "ref": "solobill",
-          "type": "project"
-        },
-        {
           "ref": "ostendorf-tech",
           "type": "project"
         }
@@ -1537,10 +1504,6 @@
         },
         {
           "ref": "calbridge",
-          "type": "project"
-        },
-        {
-          "ref": "solobill",
           "type": "project"
         },
         {
@@ -1566,7 +1529,7 @@
       ],
       "id": "web-accessibility",
       "level": "working",
-      "name": "Web-Barrierefreiheit (WCAG)"
+      "name": "Barrierefreiheit im Web (WCAG)"
     },
     {
       "category": "programming",
@@ -1581,10 +1544,6 @@
         },
         {
           "ref": "calbridge",
-          "type": "project"
-        },
-        {
-          "ref": "solobill",
           "type": "project"
         },
         {
@@ -1609,10 +1568,6 @@
         },
         {
           "ref": "wishlist",
-          "type": "project"
-        },
-        {
-          "ref": "solobill",
           "type": "project"
         },
         {
@@ -1642,7 +1597,7 @@
       ],
       "id": "supply-chain-security",
       "level": "working",
-      "name": "Lieferkettensicherheit (gepinnte Action-Digests, CodeQL)"
+      "name": "Sicherheit der Software-Lieferkette (gepinnte Action-Digests, CodeQL)"
     },
     {
       "category": "security",
@@ -1811,10 +1766,6 @@
           "type": "project"
         },
         {
-          "ref": "solobill",
-          "type": "project"
-        },
-        {
           "ref": "qarr",
           "type": "project"
         }
@@ -1829,15 +1780,11 @@
         {
           "ref": "calbridge",
           "type": "project"
-        },
-        {
-          "ref": "solobill",
-          "type": "project"
         }
       ],
       "id": "sqlc-migrations",
       "level": "working",
-      "name": "sqlc und dbmate-Migrationen"
+      "name": "sqlc und Migrationen mit dbmate"
     },
     {
       "category": "tools",
@@ -1909,7 +1856,7 @@
       ],
       "id": "adr",
       "level": "working",
-      "name": "Architecture decision records (ADR)"
+      "name": "Architecture Decision Records (ADR)"
     },
     {
       "category": "methods",
@@ -1957,7 +1904,7 @@
       ],
       "id": "open-source-maintenance",
       "level": "working",
-      "name": "Open-Source-Pflege"
+      "name": "Pflege von Open-Source-Projekten"
     },
     {
       "category": "methods",
@@ -2009,7 +1956,7 @@
       ],
       "id": "teaching-tutoring",
       "level": "working",
-      "name": "Lehre und Tutorium"
+      "name": "Lehre und Tutorien"
     }
   ]
 }

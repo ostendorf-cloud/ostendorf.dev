@@ -912,10 +912,6 @@
       "category": "programming",
       "evidence": [
         {
-          "ref": "solobill",
-          "type": "project"
-        },
-        {
           "ref": "calbridge",
           "type": "project"
         }
@@ -1157,10 +1153,6 @@
         {
           "ref": "qarr",
           "type": "project"
-        },
-        {
-          "ref": "solobill",
-          "type": "project"
         }
       ],
       "id": "vue-js",
@@ -1255,10 +1247,6 @@
       "category": "platforms",
       "evidence": [
         {
-          "ref": "solobill",
-          "type": "project"
-        },
-        {
           "ref": "calbridge",
           "type": "project"
         }
@@ -1273,10 +1261,6 @@
         {
           "ref": "govue",
           "type": "project"
-        },
-        {
-          "ref": "solobill",
-          "type": "project"
         }
       ],
       "id": "oidc",
@@ -1285,12 +1269,7 @@
     },
     {
       "category": "security",
-      "evidence": [
-        {
-          "ref": "solobill",
-          "type": "project"
-        }
-      ],
+      "evidence": [],
       "id": "keycloak",
       "level": "familiar",
       "name": "Keycloak"
@@ -1456,10 +1435,6 @@
           "type": "project"
         },
         {
-          "ref": "solobill",
-          "type": "project"
-        },
-        {
           "ref": "burnlink",
           "type": "project"
         },
@@ -1488,10 +1463,6 @@
           "type": "project"
         },
         {
-          "ref": "solobill",
-          "type": "project"
-        },
-        {
           "ref": "burnlink",
           "type": "project"
         },
@@ -1516,10 +1487,6 @@
           "type": "project"
         },
         {
-          "ref": "solobill",
-          "type": "project"
-        },
-        {
           "ref": "ostendorf-tech",
           "type": "project"
         }
@@ -1537,10 +1504,6 @@
         },
         {
           "ref": "calbridge",
-          "type": "project"
-        },
-        {
-          "ref": "solobill",
           "type": "project"
         },
         {
@@ -1584,10 +1547,6 @@
           "type": "project"
         },
         {
-          "ref": "solobill",
-          "type": "project"
-        },
-        {
           "ref": "burnlink",
           "type": "project"
         },
@@ -1609,10 +1568,6 @@
         },
         {
           "ref": "wishlist",
-          "type": "project"
-        },
-        {
-          "ref": "solobill",
           "type": "project"
         },
         {
@@ -1811,10 +1766,6 @@
           "type": "project"
         },
         {
-          "ref": "solobill",
-          "type": "project"
-        },
-        {
           "ref": "qarr",
           "type": "project"
         }
@@ -1828,10 +1779,6 @@
       "evidence": [
         {
           "ref": "calbridge",
-          "type": "project"
-        },
-        {
-          "ref": "solobill",
           "type": "project"
         }
       ],

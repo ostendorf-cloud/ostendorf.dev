@@ -29,7 +29,7 @@ const locales = [
     sections: ['Ich arbeite auf allen Ebenen des Stacks', 'Mein Werdegang', 'Womit ich arbeite', 'Kontakt'],
     layers: ['Agenten', 'Software', 'Kubernetes', 'Cloud', 'Automatisierung'],
     cta: 'Schreib mir',
-    clientWork: 'Ende-zu-Ende-Automatisierung von Kubernetes-Clustern im Self-Service',
+    clientWork: 'Durchgängige Automatisierung von Kubernetes-Clustern im Self-Service',
     since: 'Öffentlicher Sektor · seit 2026',
     pause: 'Bewegung anhalten',
     play: 'Bewegung fortsetzen',
