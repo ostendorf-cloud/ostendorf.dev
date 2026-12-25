@@ -134,6 +134,23 @@ describe('the tools', () => {
     expect(new Set(tools.map((tool) => tool.skill)).size).toBe(30)
   })
 
+  // A logo is added only after the rules of its owner were read, see shared/tools.ts.
+  it('draw no logo whose owner forbids the use', () => {
+    expect(tools.filter((tool) => tool.logo).map((tool) => tool.name)).toEqual([
+      'Talos Linux',
+      'Rancher',
+      'VMware',
+      'Ansible',
+      'GitHub Actions',
+      'Grafana',
+      'TypeScript',
+      'Vue.js',
+      'Nuxt',
+      'Linux',
+      'Claude',
+    ])
+  })
+
   it('draw every logo with a contrast of at least 3 on its square', () => {
     for (const { name, logo } of tools) {
       if (logo) expect(contrast(logoColor(logo.color), logo.color), name).toBeGreaterThanOrEqual(3)
