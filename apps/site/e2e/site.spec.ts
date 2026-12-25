@@ -109,6 +109,21 @@ for (const locale of locales) {
       await expect(page.locator('a.layer-link[aria-current]')).toHaveCount(1)
     })
 
+    // A jump over all sections changes none of them between visible and hidden.
+    test('marks no layer after a jump from below the layers to the top', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto(`/${locale.code}`)
+      await hydrated(page)
+      const marked = page.locator('a.layer-link[aria-current]')
+      await page.locator('a[href="#layer-automation"]').click()
+      await expect(marked).toHaveCount(1)
+      await page.getByRole('banner').locator('a[href$="#contact"]').click()
+      await expect(page.locator('#contact h2')).toBeInViewport()
+      await page.getByRole('banner').getByRole('link', { name: 'Simon Ostendorf' }).click()
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+      await expect(marked).toHaveCount(0)
+    })
+
     test('stops and starts the rows of tools with the button', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       await hydrated(page)
