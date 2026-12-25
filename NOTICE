@@ -32,5 +32,8 @@ designed by Evan You and licensed under Creative Commons Attribution-NonCommerci
 4.0 International (CC BY-NC-SA 4.0), from https://github.com/vuejs/art. The site draws it in
 one color.
 
+The Linux logo in apps/site/shared/tools.ts is Tux. Larry Ewing is the original artist,
+see https://kernel.org/doc/Documentation/images/COPYING-logo.
+
 The built site bundles the font Figtree (package @fontsource-variable/figtree), under the
 SIL Open Font License 1.1 (OFL-1.1).

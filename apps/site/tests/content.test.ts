@@ -134,20 +134,15 @@ describe('the tools', () => {
     expect(new Set(tools.map((tool) => tool.skill)).size).toBe(30)
   })
 
-  // A logo is added only after the rules of its owner were read, see shared/tools.ts.
+  // Another logo is added only after the rules of its owner were read, see shared/tools.ts.
   it('draw no logo whose owner forbids the use', () => {
     expect(tools.filter((tool) => tool.logo).map((tool) => tool.name)).toEqual([
       'Talos Linux',
       'Rancher',
-      'VMware',
-      'Ansible',
-      'GitHub Actions',
-      'Grafana',
       'TypeScript',
       'Vue.js',
       'Nuxt',
       'Linux',
-      'Claude',
     ])
   })
 
