@@ -28,7 +28,6 @@ from pathlib import Path
 EXEMPT_PATHS: tuple[str, ...] = (
     # Generated from api/openapi.yaml. A change comes from the spec.
     "internal/api/gen",
-    "apps/site/shared/api.gen.ts",
     # Content, all rights reserved. See NOTICE.
     "apps/site/shared/profile.ts",
 )

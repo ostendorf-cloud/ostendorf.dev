@@ -19,12 +19,6 @@ const localePath = useLocalePath()
         {{ t('app.name') }}
       </NuxtLink>
       <nav :aria-label="t('nav.label')" class="ml-auto flex items-center gap-2">
-        <NuxtLink
-          :to="localePath('/contact')"
-          class="rounded-md px-2 py-1 text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
-          {{ t('nav.contact') }}
-        </NuxtLink>
         <LanguageMenu />
         <ThemeMenu />
       </nav>

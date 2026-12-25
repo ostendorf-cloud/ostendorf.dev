@@ -9,8 +9,7 @@
   },
   "nav": {
     "label": "Hauptnavigation",
-    "home": "Simon Ostendorf, zum Seitenanfang",
-    "contact": "Kontakt"
+    "home": "Simon Ostendorf, zum Seitenanfang"
   },
   "preferences": {
     "languageCurrent": "Sprache: {name}",
@@ -28,8 +27,7 @@
     "title": "Simon Ostendorf",
     "role": "DevOps & Cloud Engineer bei {employer}.",
     "intro": "Dies ist die Entwicklerseite von Simon Ostendorf. Über die Links unten bin ich erreichbar.",
-    "email": "E-Mail",
-    "contactForm": "Kontaktformular"
+    "email": "E-Mail"
   },
   "footer": {
     "label": "Fußzeile",
@@ -44,65 +42,5 @@
     "title": "Seite nicht gefunden",
     "text": "Die gesuchte Seite existiert nicht.",
     "home": "Zurück zur Startseite"
-  },
-  "contact": {
-    "meta": {
-      "title": "Kontakt: Simon Ostendorf",
-      "description": "Schreiben Sie Simon Ostendorf zu einem Projekt, einer Stelle oder einer Frage. Das Formular sendet Ihre Nachricht als E-Mail."
-    },
-    "title": "Kontakt",
-    "lead": "Schreiben Sie mir zu einem Projekt, einer Stelle oder einer Frage. Ich antworte per E-Mail.",
-    "formTitle": "Nachricht senden",
-    "consent": "Ich willige ein, dass mein Name, meine E-Mail-Adresse und meine Nachricht zur Beantwortung meiner Anfrage verwendet werden. Die Datenschutzerklärung habe ich gelesen.",
-    "field": {
-      "name": "Name",
-      "email": "E-Mail-Adresse",
-      "message": "Nachricht",
-      "honeypot": "Dieses Feld bitte leer lassen"
-    },
-    "wait": {
-      "minute": "in etwa einer Minute",
-      "minutes": "in etwa {n} Minuten",
-      "hour": "in etwa einer Stunde",
-      "hours": "in etwa {n} Stunden"
-    },
-    "privacy": "Datenschutzerklärung",
-    "privacyIntro": "So gehen wir mit Ihren Angaben um:",
-    "submit": "Nachricht senden",
-    "solving": "Die Spam-Prüfung läuft in Ihrem Browser. Das dauert ein paar Sekunden.",
-    "sending": "Ihre Nachricht wird gesendet",
-    "success": "Danke. Ihre Nachricht wurde gesendet.",
-    "another": "Weitere Nachricht schreiben",
-    "failure": "Das Senden ist fehlgeschlagen.",
-    "unavailable": "Das Kontaktformular ist nicht verfügbar.",
-    "unavailableOther": "Sie können stattdessen per E-Mail schreiben.",
-    "noscript": "Dieses Formular braucht JavaScript, weil es eine Spam-Prüfung in Ihrem Browser ausführt. Bitte schalten Sie JavaScript ein, um eine Nachricht zu senden.",
-    "error": {
-      "required": "Bitte füllen Sie dieses Feld aus.",
-      "tooLong": "Das ist zu lang. Erlaubt sind höchstens {max} Zeichen.",
-      "invalidChars": "Das enthält Zeichen, die nicht erlaubt sind.",
-      "nonAsciiEmail": "Bitte nutzen Sie eine E-Mail-Adresse ohne Umlaute und andere Sonderzeichen, etwa ä, ö, ü, ß oder é.",
-      "invalid": "Das ist nicht gültig.",
-      "consentRequired": "Bitte stimmen Sie zu, bevor Sie senden.",
-      "invalidRequest": "Das Formular konnte nicht angenommen werden. Bitte prüfen Sie Ihre Eingaben und versuchen Sie es erneut.",
-      "notConfigured": "Das Kontaktformular ist noch nicht eingerichtet. Bitte versuchen Sie es später erneut.",
-      "powRequired": "Die Spam-Prüfung fehlt. Es wurde nichts gesendet. Bitte senden Sie das Formular erneut.",
-      "powInvalid": "Die Spam-Prüfung ist fehlgeschlagen. Es wurde nichts gesendet. Bitte senden Sie das Formular erneut.",
-      "powExpired": "Die Spam-Prüfung ist abgelaufen. Es wurde nichts gesendet. Bitte senden Sie das Formular erneut.",
-      "powTooFast": "Das Formular wurde zu schnell gesendet. Bitte warten Sie einen Moment und senden Sie es erneut.",
-      "powReplay": "Die Spam-Prüfung wurde schon verwendet. Es wurde nichts gesendet. Bitte senden Sie das Formular erneut.",
-      "powBusy": "Der Server ist gerade ausgelastet. Es wurde nichts gesendet. Bitte versuchen Sie es gleich erneut.",
-      "powBusyWait": "Der Server ist gerade ausgelastet. Es wurde nichts gesendet. Bitte versuchen Sie es {wait} erneut.",
-      "mailLimit": "Das Formular hat sein Limit an Nachrichten vorerst erreicht. Es wurde nichts gesendet. Bitte versuchen Sie es später erneut.",
-      "mailLimitWait": "Das Formular hat sein Limit an Nachrichten vorerst erreicht. Es wurde nichts gesendet. Bitte versuchen Sie es {wait} erneut.",
-      "sendFailed": "Ihre Nachricht wurde möglicherweise nicht gesendet. Bitte prüfen Sie das, bevor Sie sie erneut senden, oder schreiben Sie auf einem anderen Weg.",
-      "rateLimited": "Zu viele Nachrichten. Bitte warten Sie ein paar Minuten und versuchen Sie es erneut.",
-      "rateLimitedWait": "Zu viele Nachrichten. Bitte versuchen Sie es {wait} erneut.",
-      "tooLarge": "Die Nachricht ist zu groß zum Senden.",
-      "refused": "Die Anfrage wurde abgelehnt. Bitte laden Sie die Seite neu und versuchen Sie es erneut.",
-      "solver": "Die Spam-Prüfung konnte in diesem Browser nicht laufen. Es wurde nichts gesendet. Bitte laden Sie die Seite neu oder nutzen Sie einen anderen Browser.",
-      "network": "Keine Verbindung zum Server. Bitte prüfen Sie Ihr Netzwerk und versuchen Sie es erneut.",
-      "generic": "Etwas ist schiefgegangen. Bitte versuchen Sie es erneut."
-    }
   }
 }
