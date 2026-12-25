@@ -361,6 +361,12 @@ tasks:
     cmds:
       - "{{.COMPOSE}} --profile app build site"
 
+  site:pictures:
+    desc: Take the pictures of the built site that the README shows into .github/assets/site
+    deps: [build:site, install:web-browsers]
+    cmds:
+      - pnpm --filter @ostendorf-dev/site exec node scripts/pictures.ts
+
   site:og-images:
     desc: Draw the pictures for link previews (1200 by 630 pixels, one for each language) into apps/site/public/og
     deps: [install:web]

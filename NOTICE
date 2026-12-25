@@ -5,6 +5,12 @@ The code of this repository is licensed under the Apache License 2.0, see LICENS
 
 The content is not part of that license. All rights reserved. The content is:
 
+- .github/assets/site/first-view-dark.png
+- .github/assets/site/first-view-light.png
+- .github/assets/site/layers-dark.png
+- .github/assets/site/layers-light.png
+- .github/assets/site/phone-dark.png
+- .github/assets/site/phone-light.png
 - apps/site/app/assets/portrait.jpg
 - apps/site/data/cv/
 - apps/site/i18n/locales/de-DE.json
