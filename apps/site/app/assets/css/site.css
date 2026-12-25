@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
  * The tokens of ostendorf.dev: navy, blue gray and one accent, copper. They override those of the UI
- * library. This is the only place of the site with color values, apart from the brand colors of the
- * tool logos in shared/tools.ts.
+ * library. This is the only place of the site with color values. The tool logos in
+ * public/logos keep the colors of their owners.
  *
  * Copper has 2.21:1 on white and 1.95:1 on blue gray. In the light theme it is therefore a fill
  * only, never text and never the only sign of a state: the active layer also moves out, its label
@@ -64,6 +64,9 @@
   --slab-4: #8190b8;
   --slab-5: #6b7ba8;
   --slab-edge: #4d5d8a;
+
+  /* The square below a tool logo, the same in both themes. */
+  --logo-tile: #ffffff;
 }
 
 .dark {
@@ -179,12 +182,25 @@ html {
 .tool-tile:hover {
   transform: translateY(-4px);
 }
+/* White in both themes: some of the official logos are dark and would vanish on a dark tile. */
 .tool-logo {
-  transform-origin: 20px 20px;
-  transition: transform 200ms ease-out;
+  background: var(--logo-tile);
 }
-.tool-tile:hover .tool-logo {
-  transform: rotate(-8deg);
+a.tool-tile:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}
+/* A focused tile must not glide out of view: its row stands still and wraps. */
+.tool-row:has(:focus-visible) .tool-track {
+  width: auto;
+  animation: none;
+}
+.tool-row:has(:focus-visible) .tool-copy {
+  flex-wrap: wrap;
+  padding-right: 0;
+}
+.tool-row:has(:focus-visible) .tool-copy[aria-hidden='true'] {
+  display: none;
 }
 @keyframes glide {
   to {
@@ -198,13 +214,11 @@ html {
   }
   .layer-slab,
   .layer-top,
-  .tool-tile,
-  .tool-logo {
+  .tool-tile {
     transition: none;
   }
   .layer-link[aria-current] .layer-slab,
-  .tool-tile:hover,
-  .tool-tile:hover .tool-logo {
+  .tool-tile:hover {
     transform: none;
   }
   .tool-track {

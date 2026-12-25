@@ -142,6 +142,31 @@ for (const locale of locales) {
       await expect(page.locator('#tools').getByRole('listitem')).toHaveCount(30)
     })
 
+    test('shows the logos, each on a link to its project', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      const logos = page.locator('#tools .tool-copy:not([aria-hidden]) a img')
+      await expect(logos).toHaveCount(15)
+      await expect
+        .poll(() => logos.evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0)))
+        .toBe(true)
+      await expect(page.locator('#tools').getByRole('link', { name: 'Kubernetes' })).toHaveAttribute(
+        'href',
+        'https://kubernetes.io',
+      )
+      await expect(page.locator('#tools .tool-copy[aria-hidden="true"] a:not([tabindex="-1"])')).toHaveCount(0)
+    })
+
+    test('stops a row and keeps the tile in view that has the focus', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      await hydrated(page)
+      const link = page.locator('#tools').getByRole('link', { name: 'Harbor' })
+      // Tab from the tile before it, so the focus counts as one of the keyboard.
+      await page.locator('#tools').getByRole('link', { name: 'Keycloak' }).focus()
+      await page.keyboard.press('Tab')
+      await expect(link).toBeFocused()
+      await expect(link).toBeInViewport({ ratio: 1 })
+    })
+
     test('moves nothing with reduced motion', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto(`/${locale.code}`)

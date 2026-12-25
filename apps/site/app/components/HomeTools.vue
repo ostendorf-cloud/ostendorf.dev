@@ -6,7 +6,8 @@ import { toolRows } from '../../shared/tools'
 // Three rows of tiles that glide in opposite directions without an end. Each row is written twice,
 // so the second copy follows the first. The second one is hidden from assistive technology. The
 // movement is in the token file: it stops on hover and with the button, and with reduced motion the
-// tiles stand still and wrap.
+// tiles stand still and wrap. They also do while a tile has the focus of the keyboard, so the
+// focused one is in view.
 const { t } = useI18n()
 const paused = ref(false)
 </script>
@@ -27,12 +28,14 @@ const paused = ref(false)
           <div class="tool-track">
             <ul v-for="copy in 2" :key="copy" class="tool-copy" :aria-hidden="copy === 2 ? 'true' : undefined">
               <li v-for="tool in row" :key="tool.skill">
-                <ToolTile :tool="tool" />
+                <ToolTile :tool="tool" :copy="copy === 2" />
               </li>
             </ul>
           </div>
         </div>
       </div>
+
+      <p class="mt-8 text-sm text-muted-foreground">{{ t('tools.trademarks') }}</p>
     </div>
   </section>
 </template>

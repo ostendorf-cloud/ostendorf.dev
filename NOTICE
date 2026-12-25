@@ -23,17 +23,17 @@ The content is not part of that license. All rights reserved. The content is:
 
 The content stays reserved where another file, a test or a build of the site repeats it.
 
-The GitHub mark in apps/site/app/components/GithubMark.vue and the tool logos in
-apps/site/shared/tools.ts come from Simple Icons (CC0) and are not claimed here. The marks
-belong to their owners.
+The GitHub mark in apps/site/app/components/GithubMark.vue comes from Simple Icons (CC0) and is
+not claimed here. The mark belongs to its owner.
 
-The Vue.js logo in apps/site/shared/tools.ts is the exception: it is not CC0. The Vue logo is
-designed by Evan You and licensed under Creative Commons Attribution-NonCommercial-ShareAlike
-4.0 International (CC BY-NC-SA 4.0), from https://github.com/vuejs/art. The site draws it in
-one color.
+The tool logos in apps/site/public/logos/ are not claimed here. They are the official files of
+their owners, the marks belong to their owners, and apps/site/logos.md names the source and the
+rule of each. Two of them carry terms of their own:
 
-The Linux logo in apps/site/shared/tools.ts is Tux. Larry Ewing is the original artist,
-see https://kernel.org/doc/Documentation/images/COPYING-logo.
+- vue.svg: designed by Evan You, Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+  International (CC BY-NC-SA 4.0), from https://github.com/vuejs/art.
+- linux.svg: Tux. Larry Ewing is the original artist, Garrett LeSage re-illustrated it in vector
+  and IFo Hancroft refined it, see https://kernel.org/doc/Documentation/images/COPYING-logo.
 
 The built site bundles the font Figtree (package @fontsource-variable/figtree), under the
 SIL Open Font License 1.1 (OFL-1.1).

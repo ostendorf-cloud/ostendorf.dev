@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import deCv from '../data/cv/cv.de.json'
@@ -9,7 +10,7 @@ import { byId, newestFirst, projectName, type Cv } from '../shared/cv'
 import { degrees, furtherProjects, layers, positions } from '../shared/layers'
 import { employer, profiles } from '../shared/profile'
 import { locales } from '../shared/settings'
-import { contrast, logoColor, toolRows } from '../shared/tools'
+import { toolRows } from '../shared/tools'
 
 // The content of the home page: the texts, the ids of what it shows, the CV copy and the profile.
 const site = new URL('..', import.meta.url).pathname
@@ -134,21 +135,42 @@ describe('the tools', () => {
     expect(new Set(tools.map((tool) => tool.skill)).size).toBe(30)
   })
 
-  // Another logo is added only after the rules of its owner were read, see shared/tools.ts.
-  it('draw no logo whose owner forbids the use', () => {
+  // Another logo is added only after the rules of its owner were read, see logos.md.
+  it('draw a logo only where the rules of its owner allow it', () => {
     expect(tools.filter((tool) => tool.logo).map((tool) => tool.name)).toEqual([
-      'Talos Linux',
-      'Rancher',
+      'OpenStack',
+      'Kubernetes',
+      'Cilium',
+      'Ceph',
+      'Helm',
+      'Flux',
+      'OpenTofu',
+      'Prometheus',
+      'OpenBao',
+      'Keycloak',
+      'Harbor',
       'TypeScript',
       'Vue.js',
-      'Nuxt',
+      'Python',
       'Linux',
     ])
   })
 
-  it('draw every logo with a contrast of at least 3 on its square', () => {
+  it('have a file for every logo and no file that no tile shows', () => {
+    const used = tools.flatMap((tool) => (tool.logo ? [tool.logo.src] : []))
+    for (const src of used) expect(existsSync(join(site, 'public', src)), src).toBe(true)
+    expect(readdirSync(join(site, 'public/logos')).sort()).toEqual(used.map((src) => src.slice('/logos/'.length)).sort())
+  })
+
+  // The files are the official ones, byte for byte: no logo is recolored.
+  it('list every logo file with its checksum, and every tool, in logos.md', () => {
+    const list = readFileSync(join(site, 'logos.md'), 'utf8')
     for (const { name, logo } of tools) {
-      if (logo) expect(contrast(logoColor(logo.color), logo.color), name).toBeGreaterThanOrEqual(3)
+      expect(list, name).toContain(`| ${name} |`)
+      if (logo) {
+        const sum = createHash('sha256').update(readFileSync(join(site, 'public', logo.src))).digest('hex')
+        expect(list, name).toContain(sum)
+      }
     }
   })
 })

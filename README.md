@@ -16,7 +16,7 @@
 
 ## ✨ What it is
 
-The site is one page in two languages (`en-US` and `de-DE`) with a light, dark and system theme. It shows the work on each layer of the stack with client work and own projects, the positions and degrees, the tools and the ways to write. It has no tracking and no request to another origin.
+The site is one page in two languages (`en-US` and `de-DE`) with a light, dark and system theme. It shows the work on each layer of the stack with client work and own projects, the positions and degrees, the tools and the ways to write. It has no tracking and no request to another origin. A tool shows its official logo only where the rules of its owner allow that without asking, and `apps/site/logos.md` lists source and rule for each.
 
 Nuxt prerenders the page, so it is a folder of files. The image `ghcr.io/ostendorf-cloud/ostendorf-dev-site` serves them with [static-server](https://github.com/ostendorf-cloud/static-server) and the Helm chart `ostendorf-dev` runs the image in a cluster.
 
