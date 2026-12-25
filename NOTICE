@@ -17,5 +17,9 @@ The content is not part of that license. All rights reserved. The content is:
 
 The content stays reserved where another file, a test or a build of the site repeats it.
 
-The GitHub mark in apps/site/app/components/GithubMark.vue comes from Simple Icons (CC0)
-and is not claimed here.
+The GitHub mark in apps/site/app/components/GithubMark.vue and the tool logos in
+apps/site/shared/tools.ts come from Simple Icons (CC0) and are not claimed here. The marks
+belong to their owners.
+
+The built site bundles the font Figtree (package @fontsource-variable/figtree), under the
+SIL Open Font License 1.1 (OFL-1.1).

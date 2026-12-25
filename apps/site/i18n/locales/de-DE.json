@@ -3,12 +3,17 @@
     "name": "Simon Ostendorf"
   },
   "meta": {
-    "title": "Simon Ostendorf: DevOps & Cloud Engineer",
-    "description": "Die Entwicklerseite von Simon Ostendorf, DevOps & Cloud Engineer bei Stackmeister.",
-    "imageAlt": "Der Name Simon Ostendorf und die Zeile DevOps & Cloud Engineer"
+    "title": "Simon Ostendorf: Cloud-Plattformen, Automatisierung und KI-Agenten",
+    "description": "Simon Ostendorf baut Cloud-Plattformen mit OpenStack und Kubernetes, automatisiert sie und setzt für beides KI-Agenten ein. Mit Kundenprojekten, öffentlichen Projekten und Kontakt.",
+    "imageAlt": "Der Name Simon Ostendorf und der Satz: Ich baue Cloud-Plattformen, automatisiere sie und setze für beides KI-Agenten ein."
   },
   "nav": {
-    "home": "Simon Ostendorf, zum Seitenanfang"
+    "label": "Hauptnavigation",
+    "home": "Simon Ostendorf, zum Seitenanfang",
+    "work": "Projekte",
+    "history": "Werdegang",
+    "tools": "Werkzeuge",
+    "contact": "Kontakt"
   },
   "preferences": {
     "languageCurrent": "Sprache: {name}",
@@ -22,11 +27,67 @@
   "a11y": {
     "skip": "Zum Inhalt springen"
   },
-  "home": {
-    "title": "Simon Ostendorf",
-    "role": "DevOps & Cloud Engineer bei {employer}.",
-    "intro": "Dies ist die Entwicklerseite von Simon Ostendorf. Über die Links unten bin ich erreichbar.",
-    "email": "E-Mail"
+  "hero": {
+    "headline": "Ich baue Cloud-Plattformen, automatisiere sie und setze für beides KI-Agenten ein.",
+    "lead": "Ich entwickle Software und baue Infrastruktur, von Aachen aus. Meine Werkzeuge liegen offen auf GitHub.",
+    "cta": "Schreib mir"
+  },
+  "work": {
+    "heading": "Ich arbeite auf allen Ebenen des Stacks",
+    "drawing": "Ebenen des Stacks",
+    "client": "Kundenprojekte",
+    "own": "Eigene Projekte",
+    "details": "Worum es ging",
+    "more": "Weitere Projekte",
+    "links": {
+      "repository": "Repository",
+      "docs": "Dokumentation",
+      "demo": "Demo"
+    },
+    "platform": {
+      "name": "Meine eigene Plattform",
+      "text": "Kubernetes auf Talos Linux mit Cilium und Longhorn. Beschrieben ist sie in OpenTofu und Ansible, die Secrets liegen in OpenBao."
+    },
+    "layer": {
+      "agents": {
+        "name": "Agenten",
+        "text": "Ich entwickle windkraft. Damit planen, bauen, prüfen und mergen Coding-Agenten Änderungen. Die Regeln dafür schreibe ich als Skills."
+      },
+      "software": {
+        "name": "Software",
+        "text": "Ich entwickle Server, Web-Apps und Kommandozeilenprogramme in Go und TypeScript."
+      },
+      "kubernetes": {
+        "name": "Kubernetes",
+        "text": "Ich betreibe Kubernetes auf Talos Linux und habe den Cluster-API-Provider weiterentwickelt, der Cluster auf OpenStack anlegt."
+      },
+      "cloud": {
+        "name": "Cloud",
+        "text": "Ich baue und betreibe OpenStack-Clouds und migriere VMware-Rechenzentren dorthin."
+      },
+      "automation": {
+        "name": "Automatisierung",
+        "text": "Ich automatisiere den Weg von der Bestellung zum fertigen Cluster und vom Commit zum Release."
+      }
+    }
+  },
+  "history": {
+    "heading": "Mein Werdegang",
+    "portraitAlt": "Porträt von Simon Ostendorf",
+    "master": "Master of Science in Informatik"
+  },
+  "tools": {
+    "heading": "Womit ich arbeite",
+    "pause": "Bewegung anhalten",
+    "play": "Bewegung fortsetzen"
+  },
+  "contact": {
+    "heading": "Kontakt",
+    "employer": "Ich arbeite bei {employer}."
+  },
+  "dates": {
+    "since": "seit {date}",
+    "range": "{from} bis {to}"
   },
   "footer": {
     "label": "Fußzeile",

@@ -6,65 +6,142 @@ import { expect, test, type Page } from '@playwright/test'
 const locales = [
   {
     code: 'en-US',
-    role: 'DevOps & Cloud Engineer at Stackmeister.',
-    intro: 'This is the developer site of Simon Ostendorf. The links below reach me.',
-    email: 'Email',
+    headline: 'I build cloud platforms, automate them, and put AI agents to work on both.',
+    sections: ['I work on every layer of the stack', 'How I got here', 'What I work with', 'Contact'],
+    layers: ['Agents', 'Software', 'Kubernetes', 'Cloud', 'Automation'],
+    cta: 'Get in touch',
+    clientWork: 'End to end automation of self-service Kubernetes clusters',
+    since: 'Public sector · since 2026',
+    pause: 'Stop the movement',
+    play: 'Start the movement',
+    employer: 'I work at Stackmeister.',
     language: /^Language: English/,
     flagMark: '#3c3b6e',
     imprint: /Imprint/,
     privacy: /Privacy/,
     source: 'Source code',
     otherName: 'Deutsch',
-    otherPath: '/de-DE/',
+    otherPath: '/de-DE',
   },
   {
     code: 'de-DE',
-    role: 'DevOps & Cloud Engineer bei Stackmeister.',
-    intro: 'Dies ist die Entwicklerseite von Simon Ostendorf. Über die Links unten bin ich erreichbar.',
-    email: 'E-Mail',
+    headline: 'Ich baue Cloud-Plattformen, automatisiere sie und setze für beides KI-Agenten ein.',
+    sections: ['Ich arbeite auf allen Ebenen des Stacks', 'Mein Werdegang', 'Womit ich arbeite', 'Kontakt'],
+    layers: ['Agenten', 'Software', 'Kubernetes', 'Cloud', 'Automatisierung'],
+    cta: 'Schreib mir',
+    clientWork: 'Ende-zu-Ende-Automatisierung von Kubernetes-Clustern im Self-Service',
+    since: 'Öffentlicher Sektor · seit 2026',
+    pause: 'Bewegung anhalten',
+    play: 'Bewegung fortsetzen',
+    employer: 'Ich arbeite bei Stackmeister.',
     language: /^Sprache: Deutsch/,
     flagMark: '#dd0000',
     imprint: /Impressum/,
     privacy: /Datenschutz/,
     source: 'Quellcode',
     otherName: 'English',
-    otherPath: '/en-US/',
+    otherPath: '/en-US',
   },
 ]
 
 const themes = ['light', 'dark'] as const
 
+// The page is prerendered: wait until Vue has taken it over, so a button does what it says.
+const hydrated = (page: Page) =>
+  page.waitForFunction(() => '__vue_app__' in (document.querySelector('#__nuxt') ?? {}))
+
+// The controls are menus of the UI library. A click before the page has loaded opens nothing: try
+// again until it does.
+async function choose(page: Page, control: string | RegExp, choice: string) {
+  await expect(async () => {
+    await page.getByRole('button', { name: control }).click()
+    await expect(page.getByRole('menuitemradio', { name: choice })).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 15_000 })
+  await page.getByRole('menuitemradio', { name: choice }).click()
+}
+
+const positions = (page: Page) =>
+  page.locator('.tool-track').evaluateAll((tracks) => tracks.map((track) => getComputedStyle(track).transform))
+
 for (const locale of locales) {
   test.describe(locale.code, () => {
-    test('shows the name, the role, the intro and the profile links', async ({ page }) => {
-      await page.goto(`/${locale.code}/`)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Simon Ostendorf')
-      const main = page.getByRole('main')
-      await expect(main.getByText(locale.role)).toBeVisible()
-      await expect(main.getByText(locale.intro)).toBeVisible()
-      await expect(main.getByRole('link', { name: 'Stackmeister' })).toHaveAttribute(
-        'href',
-        'https://stackmeister.com',
-      )
-      await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
-        'href',
-        'https://github.com/simonostendorf',
-      )
-      await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
-        'href',
-        'https://www.linkedin.com/in/simonostendorf',
-      )
+    test('shows the headline, the sections, the layers and the projects', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(locale.headline)
+      await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(locale.sections)
+      for (const name of locale.layers) {
+        await expect(page.getByRole('heading', { level: 3, name, exact: true })).toBeVisible()
+      }
+      const work = page.locator('#work')
+      for (const name of ['windkraft', 'skills', 'static-server', 'burnlink', 'qarr', 'release-me']) {
+        await expect(work.getByText(name, { exact: true }).first()).toBeVisible()
+      }
+      await expect(work.getByText(locale.clientWork, { exact: true })).toBeVisible()
+      await expect(work.getByText(locale.since)).toBeVisible()
+      await expect(page.getByRole('img', { name: /Simon Ostendorf/ })).toBeAttached()
+      await expect(page.locator('#contact').getByText(locale.employer)).toBeVisible()
+    })
+
+    test('leads to the contact section with the button', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      await page.getByRole('link', { name: locale.cta }).click()
+      await expect(page).toHaveURL(/#contact$/)
+      await expect(page.locator('#contact h2')).toBeInViewport()
     })
 
     test('links the email address of the setting', async ({ page }) => {
-      await page.goto(`/${locale.code}/`)
-      const link = page.getByRole('main').getByRole('link', { name: locale.email })
+      await page.goto(`/${locale.code}`)
+      const link = page.locator('#contact').getByRole('link', { name: 'me@example.com' })
       await expect(link).toHaveAttribute('href', 'mailto:me@example.com')
-      await expect(page.getByRole('main').getByText('— me@example.com')).toBeVisible()
+    })
+
+    test('leads to a section with its slab and marks the visible one', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      await hydrated(page)
+      const slab = (id: string) => page.locator(`a[href="#layer-${id}"]`)
+      await expect(page.locator('a.layer-link[aria-current]')).toHaveCount(0)
+      await slab('cloud').click()
+      await expect(page).toHaveURL(/#layer-cloud$/)
+      await expect(page.locator('#layer-cloud h3')).toBeInViewport()
+      await expect(slab('cloud')).toHaveAttribute('aria-current', 'true')
+      await page.locator('#layer-software').evaluate((section) => section.scrollIntoView({ behavior: 'instant' }))
+      await expect(slab('software')).toHaveAttribute('aria-current', 'true')
+      await expect(page.locator('a.layer-link[aria-current]')).toHaveCount(1)
+    })
+
+    test('stops and starts the rows of tools with the button', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      await hydrated(page)
+      await page.getByRole('button', { name: locale.pause }).click()
+      await page.mouse.move(0, 0)
+      const before = await positions(page)
+      await page.waitForTimeout(300)
+      expect(await positions(page)).toEqual(before)
+      await page.getByRole('button', { name: locale.play }).click()
+      await page.mouse.move(0, 0)
+      await expect.poll(() => positions(page)).not.toEqual(before)
+    })
+
+    test('names each tool once to a screen reader', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      await expect(page.locator('#tools').getByRole('listitem')).toHaveCount(30)
+    })
+
+    test('moves nothing with reduced motion', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto(`/${locale.code}`)
+      await hydrated(page)
+      await page.locator('a[href="#layer-kubernetes"]').click()
+      await expect(page.locator('a[href="#layer-kubernetes"]')).toHaveAttribute('aria-current', 'true')
+      const slab = page.locator('a[href="#layer-kubernetes"] .layer-slab')
+      expect(await slab.evaluate((element) => getComputedStyle(element).transform)).toBe('none')
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+      await expect(page.locator('.tool-copy[aria-hidden="true"]').first()).toBeHidden()
+      await expect(page.getByRole('button', { name: locale.pause })).toBeHidden()
     })
 
     test('links the imprint, the privacy policy and the source to the set addresses', async ({ page }) => {
-      await page.goto(`/${locale.code}/`)
+      await page.goto(`/${locale.code}`)
       const footer = page.getByRole('contentinfo')
       await expect(footer.getByRole('link', { name: locale.imprint })).toHaveAttribute(
         'href',
@@ -81,19 +158,16 @@ for (const locale of locales) {
       await expect(footer.getByText(`© ${new Date().getFullYear()} Simon Ostendorf`)).toBeVisible()
     })
 
-    test('has the header in the order of the skill, with the flag of the language', async ({ page }) => {
-      await page.goto(`/${locale.code}/`)
-      const header = page.getByRole('banner')
-      await expect(header.getByRole('link', { name: /Simon Ostendorf/ })).toBeVisible()
-      const language = header.getByRole('button', { name: locale.language })
-      await expect(language.locator('svg[aria-hidden="true"]')).toHaveCount(1)
-      await expect(language.locator(`svg rect[fill="${locale.flagMark}"]`)).toHaveCount(1)
+    test('has the language control with the flag of the language', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      const language = page.getByRole('banner').getByRole('button', { name: locale.language })
+      await expect(language.locator(`svg[aria-hidden="true"] rect[fill="${locale.flagMark}"]`)).toHaveCount(1)
     })
 
     for (const theme of themes) {
       test(`has no accessibility finding in the ${theme} theme`, async ({ page }) => {
         await page.addInitScript((value) => window.localStorage.setItem('ui-color-mode', value), theme)
-        await page.goto(`/${locale.code}/`)
+        await page.goto(`/${locale.code}`)
         await expect(page.locator(theme === 'dark' ? 'html.dark' : 'html:not(.dark)')).toHaveCount(1)
         const result = await new AxeBuilder({ page }).analyze()
         expect(result.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
@@ -102,29 +176,27 @@ for (const locale of locales) {
 
     test('does not scroll sideways at the width of a phone', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 740 })
-      await page.goto(`/${locale.code}/`)
+      await page.goto(`/${locale.code}`)
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(0)
     })
 
+    test('has no contact page', async ({ page }) => {
+      const response = await page.goto(`/${locale.code}/contact`)
+      expect(response?.status()).toBe(404)
+    })
+
     test('keeps the page when the language is switched, and the flag after a reload', async ({ page }) => {
-      await page.goto(`/${locale.code}/`)
-      // The page is prerendered, so a click before the page has loaded opens nothing: try again until it does.
-      await expect(async () => {
-        await page.getByRole('button', { name: locale.language }).click()
-        await expect(page.getByRole('menuitemradio', { name: locale.otherName })).toBeVisible({ timeout: 1000 })
-      }).toPass({ timeout: 15_000 })
-      await page.getByRole('menuitemradio', { name: locale.otherName }).click()
-      await expect(page).toHaveURL(new RegExp(`${locale.otherPath.replace(/\/$/, '')}/?$`))
+      await page.goto(`/${locale.code}`)
+      await choose(page, locale.language, locale.otherName)
+      await expect(page).toHaveURL(new RegExp(`${locale.otherPath}/?$`))
       await page.reload()
       const other = locales.find((item) => item.code !== locale.code)!
       await expect(page.getByRole('banner').getByRole('button', { name: other.language })).toBeVisible()
-      await expect(
-        page.getByRole('banner').locator(`svg rect[fill="${other.flagMark}"]`),
-      ).toHaveCount(1)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Simon Ostendorf')
+      await expect(page.getByRole('banner').locator(`svg rect[fill="${other.flagMark}"]`)).toHaveCount(1)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(other.headline)
     })
   })
 }
@@ -134,18 +206,8 @@ test('the root leads to a language page', async ({ page }) => {
   await expect(page).toHaveURL(/\/en-US$/)
 })
 
-// The controls are menus of the UI library. The page is prerendered, so a click before the page has
-// loaded opens nothing: try again until it does.
-async function choose(page: Page, control: string | RegExp, choice: string) {
-  await expect(async () => {
-    await page.getByRole('button', { name: control }).click()
-    await expect(page.getByRole('menuitemradio', { name: choice })).toBeVisible({ timeout: 1000 })
-  }).toPass({ timeout: 15_000 })
-  await page.getByRole('menuitemradio', { name: choice }).click()
-}
-
 test('the theme control switches to dark and keeps the choice after a reload', async ({ page }) => {
-  await page.goto('/en-US/')
+  await page.goto('/en-US')
   await expect(page.locator('html[data-theme-preference="system"]')).toHaveCount(1)
   await choose(page, 'Theme', 'Dark')
   await expect(page.locator('html.dark')).toHaveCount(1)
@@ -163,14 +225,17 @@ test('no request leaves to another origin on load', async ({ page, baseURL }) =>
     }
   })
   for (const code of ['en-US', 'de-DE']) {
-    await page.goto(`/${code}/`, { waitUntil: 'networkidle' })
+    await page.goto(`/${code}`, { waitUntil: 'networkidle' })
+    // The portrait loads when it comes into view.
+    await page.locator('#history img').scrollIntoViewIfNeeded()
+    await page.waitForLoadState('networkidle')
   }
   expect(foreign).toEqual([])
 })
 
 // The site stores the choice of the theme and the choice of the language, nothing else.
 test('the site stores only the choice of the theme and of the language', async ({ page, context }) => {
-  await page.goto('/en-US/')
+  await page.goto('/en-US')
   await choose(page, 'Theme', 'Dark')
   await choose(page, /^Language/, 'Deutsch')
   await expect(page).toHaveURL(/\/de-DE\/?$/)
@@ -184,4 +249,5 @@ test('an unknown address answers 404 with the page of the site', async ({ page }
   const response = await page.goto('/no-such-page')
   expect(response?.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/en-US#work')
 })
