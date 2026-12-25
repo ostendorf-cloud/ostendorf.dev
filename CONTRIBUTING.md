@@ -34,6 +34,23 @@ Each check is its own task named `check:<name>`. CI runs one job per check, name
 - `check:commit-subjects` and `check:commit-signoff` check the commit messages of the range from `origin/main`. `check:commit-signatures` asks GitHub whether every commit of the pull request is verified. It has nothing to do outside a pull request run, and a pull request run that cannot check fails.
 - `check:gitignore` fails when the `.gitignore` differs from the stacks in its managed region. `task gitignore:sync` renders the region again after a tool update. Add own lines below the region, with a comment that says why.
 
+## CV data
+
+The page reads positions, degrees, projects and skills from `apps/site/data/cv`, a copy of the data of [cv](https://github.com/ostendorf-cloud/cv). Never edit the copy by hand: change the data in `cv` and import it again. Clone `cv` into a folder outside this repository and run these commands there:
+
+```sh
+go run ./cmd/cv render json --dir data --out <dir>
+```
+
+Then run this here, and name the commit of `cv` in the commit message:
+
+```sh
+task cv:import -- <dir>
+task site:pictures
+```
+
+The portrait is `assets/portrait.jpg` of `cv`, copied unchanged to `apps/site/app/assets/portrait.jpg`. `task site:pictures` takes the pictures of the README again. After a change of the headline, set the line breaks in `apps/site/scripts/og-image.ts` and run `task site:og-images`.
+
 ## Commits and pull requests
 
 - Conventional Commit: `type(scope): subject`, at most 72 characters.
