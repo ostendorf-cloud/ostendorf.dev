@@ -332,6 +332,11 @@ tasks:
     cmds:
       - "{{.COMPOSE}} --profile app up --build --detach"
 
+  cv:import:
+    desc: Copy the website data of the CV into apps/site/data/cv. Pass the folder that `cv render json` wrote, as in `task cv:import -- <dir>`
+    cmds:
+      - python scripts/cv_import.py {{.CLI_ARGS}}
+
   down:
     desc: Stop the Compose services
     cmds:

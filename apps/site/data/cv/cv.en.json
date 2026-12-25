@@ -1,0 +1,2015 @@
+{
+  "contact": {
+    "address": {
+      "city": "Aachen"
+    }
+  },
+  "education": [
+    {
+      "degree": "Master of Science - MS, Computer Science (part-time)",
+      "end": "2026-02",
+      "grade": "1,6",
+      "id": "fh-aachen-msc-computer-science",
+      "institution": "Aachen University of Applied Sciences",
+      "start": "2024-03",
+      "summary": null
+    },
+    {
+      "degree": "Bachelor of Science - BS, Computer Science",
+      "end": "2024-02",
+      "grade": "1,3",
+      "id": "fh-aachen-bsc-computer-science",
+      "institution": "Aachen University of Applied Sciences",
+      "start": "2020-09",
+      "summary": null
+    },
+    {
+      "degree": "Abitur",
+      "end": "2020-06",
+      "grade": "1,7",
+      "id": "goethe-gymnasium-abitur",
+      "institution": "Goethe-Gymnasium Ibbenbüren",
+      "start": "2020-06",
+      "summary": null
+    }
+  ],
+  "engagements": [
+    {
+      "end": null,
+      "experience": "stackmeister-devops-cloud-engineer",
+      "id": "openstack-private-cloud-platform",
+      "industry": "Public sector",
+      "start": "2026",
+      "summary": "Building and running an OpenStack based private cloud platform that provides compute, storage and networking for administrative applications. Deployment, configuration and updates are automated with Kolla-Ansible and Ansible, versioned in Git and backed by CI/CD pipelines. The work covers hardening of the base systems, network, storage and tenancy concepts, monitoring, patch management and upgrades. It also includes operations handbooks and coordination with business units, operations and security staff.",
+      "title": "Building and running an OpenStack private cloud platform in the public sector"
+    },
+    {
+      "end": "2026",
+      "experience": "stackmeister-devops-cloud-engineer",
+      "id": "magnum-kubernetes-poc",
+      "industry": "Public sector",
+      "start": "2026",
+      "summary": "Proof of concept for OpenStack Magnum with Cluster API in an existing OpenStack environment run with Kolla-Ansible. Installed and customised Magnum and its dependencies, then provisioned a test cluster from a cluster template with a sample application. Trained the client team on installation, configuration and customisation. Delivered documentation and a decision paper for choosing a suitable Cluster API provider.",
+      "title": "Proof of concept for Kubernetes as a service on OpenStack"
+    },
+    {
+      "end": "2026",
+      "experience": "stackmeister-devops-cloud-engineer",
+      "id": "vmware-migration-public-sector",
+      "industry": "Public sector",
+      "start": "2026",
+      "summary": "Replaced a VMware data centre by migrating it into an OpenStack based cloud environment. Specified and documented the business applications and base services, built their infrastructure with OpenTofu and automated software delivery with Ansible. Also covered network and cloud architecture decisions, integration into monitoring and backup, operations handbooks and enablement of the client's staff.",
+      "title": "Migration of a virtualised legacy environment into an OpenStack cloud in the public sector"
+    },
+    {
+      "end": "2026",
+      "experience": "stackmeister-devops-cloud-engineer",
+      "id": "vmware-migration-sovereign-cloud",
+      "industry": "Associations and organisations",
+      "start": "2026",
+      "summary": "Replaced a VMware data centre by migrating applications and infrastructure services into an OpenStack based cloud. After inventory and dependency analysis, built reusable OpenTofu modules for compute, storage, network and security resources and Ansible playbooks to configure and harden the VMs. CI/CD pipelines automate infrastructure provisioning, and functional, integration and migration tests accompanied the cutover. Coordinated migration runs and maintenance windows with the client and external service providers, documented in migration concepts, ADRs and operations guides.",
+      "title": "Migration of a VMware environment into a sovereign OpenStack cloud"
+    },
+    {
+      "end": "2026",
+      "experience": "cancom-working-student",
+      "id": "kubernetes-self-service-automation",
+      "industry": "IT services",
+      "start": "2023",
+      "summary": "Built an automated platform that lets customers create Kubernetes clusters self-service through a cloud portal. Provisioning and configuration run end to end on Terraform/OpenTofu and Cluster API, the portal itself was out of scope. Every cluster gets a standard add-on stack and joins central monitoring, with Grafana dashboards for utilisation.",
+      "title": "End to end automation of self-service Kubernetes clusters"
+    },
+    {
+      "end": "2025",
+      "experience": "cancom-working-student",
+      "id": "cluster-api-provider-openstack",
+      "industry": "IT services",
+      "start": "2024",
+      "summary": "Maintained and extended the Cluster API provider for OpenStack used for automated Kubernetes cluster provisioning. Delivered bug fixes for the OpenStack version in use and new features around load balancers, networking and node deletion, each with Go unit tests. Submitted the changes upstream, rebased them continuously on new upstream releases and prepared and documented provider updates.",
+      "title": "Development of the Cluster API provider for OpenStack"
+    },
+    {
+      "end": "2025",
+      "experience": "cancom-working-student",
+      "id": "kubelet-credential-provider",
+      "industry": "IT services",
+      "start": "2025",
+      "summary": "Analysed the requirements for and developed a kubelet credential provider in Go, built on new Kubernetes features for credential providers. Set up a dedicated test environment with a Kubernetes cluster, Vault and a Harbor registry.",
+      "title": "Development of a kubelet credential provider"
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Stackmeister",
+      "employment_type": "Full-time",
+      "end": null,
+      "id": "stackmeister-devops-cloud-engineer",
+      "location": "Remote",
+      "start": "2026-03",
+      "summary": "Platform building, development and above all DevOps, cloud migration and consulting for a variety of customers. In my projects I build and run platforms such as an OpenStack platform with Kolla-Ansible and Ansible, create proofs of concept such as one for OpenStack Magnum with Cluster API, and migrate VMware data centers to OpenStack based clouds with OpenTofu and Ansible.",
+      "title": "DevOps and Cloud Engineer"
+    },
+    {
+      "employer": "Self-employed",
+      "employment_type": "Self-employed",
+      "end": null,
+      "id": "self-employed-event-technician",
+      "location": "Aachen",
+      "start": "2023-06",
+      "summary": "Sole trader for event technology in Aachen.",
+      "title": "Event technician"
+    },
+    {
+      "employer": "CANCOM",
+      "employment_type": "Working student",
+      "end": "2026-02",
+      "id": "cancom-working-student",
+      "location": "Aachen, North Rhine-Westphalia, Germany, hybrid",
+      "start": "2023-07",
+      "summary": "End-to-end automation of self-service Kubernetes clusters (Terraform, Cluster API), further development and maintenance of the Cluster API provider for OpenStack in Go with contributions to the upstream project, development of a Kubelet credential provider, and a proof of concept for DBaaS (database as a service) on Kubernetes.",
+      "title": "Working Student"
+    },
+    {
+      "employer": "CANCOM",
+      "employment_type": "Internship",
+      "end": "2023-07",
+      "id": "cancom-internship-semester",
+      "location": "Aachen, North Rhine-Westphalia, Germany, hybrid",
+      "start": "2023-03",
+      "summary": null,
+      "title": "Internship Semester"
+    },
+    {
+      "employer": "CANCOM",
+      "employment_type": "Working student",
+      "end": "2023-02",
+      "id": "cancom-working-student-2022",
+      "location": "Aachen, North Rhine-Westphalia, Germany, hybrid",
+      "start": "2022-10",
+      "summary": null,
+      "title": "Working Student"
+    },
+    {
+      "employer": "Aachen University of Applied Sciences",
+      "employment_type": null,
+      "end": "2022-09",
+      "id": "fh-tutor-math-precourse-2022",
+      "location": null,
+      "start": "2022-09",
+      "summary": null,
+      "title": "Tutor for the mathematics pre-course"
+    },
+    {
+      "employer": "Aachen University of Applied Sciences",
+      "employment_type": null,
+      "end": "2022-07",
+      "id": "fh-tutor-hoehere-mathematik-2",
+      "location": null,
+      "start": "2022-04",
+      "summary": null,
+      "title": "Tutor of the module \"Höhere Mathematik 2\""
+    },
+    {
+      "employer": "Aachen University of Applied Sciences",
+      "employment_type": null,
+      "end": "2022-01",
+      "id": "fh-tutor-informatik-grundlagen",
+      "location": null,
+      "start": "2021-10",
+      "summary": null,
+      "title": "Tutor of the module \"Grundlagen der Informatik und höhere Programmiersprachen\""
+    },
+    {
+      "employer": "Aachen University of Applied Sciences",
+      "employment_type": null,
+      "end": "2022-01",
+      "id": "fh-tutor-hoehere-mathematik-1",
+      "location": null,
+      "start": "2021-10",
+      "summary": null,
+      "title": "Tutor of the module \"Höhere Mathematik 1\""
+    },
+    {
+      "employer": "Aachen University of Applied Sciences",
+      "employment_type": null,
+      "end": "2021-09",
+      "id": "fh-tutor-math-precourse-2021",
+      "location": null,
+      "start": "2021-09",
+      "summary": null,
+      "title": "Tutor for the mathematics pre-course"
+    }
+  ],
+  "language": "en",
+  "languages": [
+    {
+      "id": "german",
+      "level": "expert",
+      "name": "German"
+    },
+    {
+      "id": "english",
+      "level": "proficient",
+      "name": "English"
+    }
+  ],
+  "projects": [
+    {
+      "category": "Tools",
+      "description": "The one source for this CV: a CLI that validates and renders it, and a service that serves it.",
+      "emoji": "📄",
+      "github_repo": "ostendorf-cloud/cv",
+      "id": "cv",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/cv"
+        }
+      ],
+      "name": "cv",
+      "summary": "The CV of Simon Ostendorf as data, with a CLI that checks it and a service that serves it as JSON and PDF."
+    },
+    {
+      "category": "Tools",
+      "description": "You approve a concept, and coding agents on your own hosts plan, build, review and merge the change. The server and the web app run in Kubernetes, and a runner on each host starts Claude Code or Codex.",
+      "emoji": "🌬️",
+      "github_repo": "ostendorf-cloud/windkraft",
+      "id": "windkraft",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/windkraft"
+        },
+        {
+          "type": "docs",
+          "url": "https://docs.windkraft.dev"
+        }
+      ],
+      "name": "windkraft",
+      "summary": "You approve a concept, and coding agents on your own hosts plan, build, review and merge the change."
+    },
+    {
+      "category": "Tools",
+      "description": "A hardened server for static sites and single page apps, built to be the base image of a site. The image holds one binary and no shell. The server fills in the base path, the public URL and your own values at start, so the same image runs in every environment.",
+      "emoji": "🧱",
+      "github_repo": "ostendorf-cloud/static-server",
+      "id": "static-server",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/static-server"
+        },
+        {
+          "type": "docs",
+          "url": "https://docs.static-server.dev"
+        }
+      ],
+      "name": "static-server",
+      "summary": "A hardened server for static sites and single page apps, built to be the base image of a site."
+    },
+    {
+      "category": "Libraries",
+      "description": "A library for web applications with a Go backend and a Vue frontend: an HTTP server layer with timeouts, security headers, health endpoints, sessions, OIDC login, CSRF protection, rate limiting and Prometheus metrics, plus a Vue package with components and a design token contract.",
+      "emoji": "🧩",
+      "github_repo": "ostendorf-cloud/govue-old",
+      "id": "govue",
+      "state": "archived"
+    },
+    {
+      "category": "Libraries",
+      "description": "A Nuxt layer with the components of shadcn-vue, own components and colour tokens for light and dark.",
+      "emoji": "🎨",
+      "github_repo": "ostendorf-cloud/ui",
+      "id": "ui"
+    },
+    {
+      "category": "CI and Automation",
+      "description": "Release automation for GitHub and GitLab. It takes the next version from the Conventional Commits since the last tag, writes the changelog in one of four modes and opens a release pull request. After the merge it creates the tag and the release.",
+      "emoji": "🚀",
+      "github_repo": "ostendorf-cloud/release-me",
+      "id": "release-me",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/release-me"
+        },
+        {
+          "type": "docs",
+          "url": "https://docs.release-me.dev"
+        }
+      ],
+      "name": "release-me",
+      "summary": "Takes the next version and the changelog from the commit history and opens a release pull request on GitHub or GitLab."
+    },
+    {
+      "category": "Tools",
+      "description": "Clones repositories into a predictable path layout, applies a git identity profile per remote and jumps to any of them from the shell.",
+      "emoji": "🌿",
+      "github_repo": "ostendorf-cloud/gitcd",
+      "id": "gitcd"
+    },
+    {
+      "category": "Tools",
+      "description": "Convention skills for Claude Code, Codex and Antigravity, one per topic. A second plugin blocks, among other things, commits with secrets and pushes to the default branch.",
+      "emoji": "🧠",
+      "github_repo": "ostendorf-cloud/skills",
+      "id": "skills",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/skills"
+        }
+      ],
+      "name": "skills",
+      "summary": "Convention skills for Claude Code, Codex and Antigravity, one short skill per topic."
+    },
+    {
+      "category": "CI and Automation",
+      "description": "Shared, reusable GitHub Actions workflows for the ostendorf-cloud organisation.",
+      "emoji": "🔁",
+      "github_repo": "ostendorf-cloud/workflows",
+      "id": "workflows"
+    },
+    {
+      "category": "Apps",
+      "description": "QR codes with your own content, colours and logo, generated in your browser.",
+      "emoji": "🔳",
+      "github_repo": "ostendorf-cloud/qarr",
+      "id": "qarr",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/qarr"
+        },
+        {
+          "type": "demo",
+          "url": "https://qarr.de"
+        }
+      ],
+      "name": "qarr",
+      "summary": "Makes QR codes in your browser, with your own colours and logo, as PNG, SVG or a PDF sheet."
+    },
+    {
+      "category": "Apps",
+      "description": "One time secret sharing: the browser encrypts, the server hands the secret out exactly once and never sees a key.",
+      "emoji": "🔥",
+      "github_repo": "ostendorf-cloud/burnlink",
+      "id": "burnlink",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/burnlink"
+        },
+        {
+          "type": "demo",
+          "url": "https://burnlink.de"
+        },
+        {
+          "type": "docs",
+          "url": "https://docs.burnlink.de"
+        }
+      ],
+      "name": "burnlink",
+      "summary": "Shares a secret through a link that works once, encrypted in the browser so that the server cannot read it."
+    },
+    {
+      "category": "Apps",
+      "description": "Shared wish lists with reservations the owner never sees. A Go API with a Nuxt app.",
+      "emoji": "🎁",
+      "github_repo": "ostendorf-cloud/wishlist",
+      "id": "wishlist"
+    },
+    {
+      "category": "Apps",
+      "description": "Selective calendar mirroring across Google Calendar, Microsoft 365 and iCloud, one detail level per connection. Under construction.",
+      "emoji": "📅",
+      "github_repo": "ostendorf-cloud/calbridge",
+      "id": "calbridge"
+    },
+    {
+      "category": "Apps",
+      "description": "Planned accounting for a sole trader: offers, invoices, expenses, EÜR and the numbers for Elster. Not built yet.",
+      "emoji": "🧾",
+      "github_repo": "ostendorf-cloud/solobill",
+      "id": "solobill"
+    },
+    {
+      "category": "Tools",
+      "description": "Homebrew formulae for ostendorf-cloud tools.",
+      "emoji": "🍺",
+      "github_repo": "ostendorf-cloud/homebrew-tap",
+      "id": "homebrew-tap"
+    },
+    {
+      "category": "Websites",
+      "description": "The developer site of Simon Ostendorf in English and German, prerendered with Nuxt.",
+      "emoji": "💻",
+      "github_repo": "ostendorf-cloud/ostendorf.dev",
+      "id": "ostendorf-dev"
+    },
+    {
+      "category": "Websites",
+      "description": "The business website of Simon Ostendorf Veranstaltungstechnik: German and English, light and dark themed, prerendered at build time.",
+      "emoji": "🎤",
+      "github_repo": "ostendorf-cloud/ostendorf.tech",
+      "id": "ostendorf-tech"
+    },
+    {
+      "category": "Websites",
+      "description": "The personal hub of Simon Ostendorf: the way to development or event technology, plus the CV.",
+      "emoji": "🏠",
+      "github_repo": "ostendorf-cloud/simon-ostendorf.de",
+      "id": "simon-ostendorf-de"
+    }
+  ],
+  "schema_version": 1,
+  "skill_categories": [
+    {
+      "id": "devops-cloud",
+      "name": "DevOps and Cloud",
+      "order": null
+    },
+    {
+      "id": "platforms",
+      "name": "Platforms and Operating Systems",
+      "order": null
+    },
+    {
+      "id": "programming",
+      "name": "Programming",
+      "order": null
+    },
+    {
+      "id": "security",
+      "name": "Security",
+      "order": null
+    },
+    {
+      "id": "tools",
+      "name": "Tools",
+      "order": null
+    },
+    {
+      "id": "methods",
+      "name": "Methods and Foundations",
+      "order": null
+    }
+  ],
+  "skills": [
+    {
+      "category": "security",
+      "evidence": [],
+      "id": "isms",
+      "level": "familiar",
+      "name": "Information security management (ISMS)"
+    },
+    {
+      "category": "security",
+      "evidence": [],
+      "id": "informationssicherheit",
+      "level": "working",
+      "name": "Information security"
+    },
+    {
+      "category": "security",
+      "evidence": [],
+      "id": "iso-27001",
+      "level": "familiar",
+      "name": "ISO 27001"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "ostendorf-dev",
+          "type": "project"
+        },
+        {
+          "ref": "wishlist",
+          "type": "project"
+        },
+        {
+          "ref": "qarr",
+          "type": "project"
+        }
+      ],
+      "id": "webentwicklung",
+      "level": "working",
+      "name": "Web development"
+    },
+    {
+      "category": "methods",
+      "evidence": [],
+      "id": "interdisziplinaere-zusammenarbeit",
+      "level": "working",
+      "name": "Interdisciplinary collaboration"
+    },
+    {
+      "category": "methods",
+      "evidence": [],
+      "id": "graphentheorie",
+      "level": "familiar",
+      "name": "Graph theory"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "cancom-internship-semester",
+          "type": "experience"
+        },
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "linux-essentials",
+          "type": "certificate"
+        }
+      ],
+      "id": "bash",
+      "level": "proficient",
+      "name": "Bash"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        }
+      ],
+      "id": "microservices",
+      "level": "working",
+      "name": "Microservices"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "burnlink",
+          "type": "project"
+        }
+      ],
+      "id": "helm-charts",
+      "level": "proficient",
+      "name": "Helm"
+    },
+    {
+      "category": "platforms",
+      "evidence": [],
+      "id": "proxmox",
+      "level": "familiar",
+      "name": "Proxmox"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "release-me",
+          "type": "project"
+        },
+        {
+          "ref": "gitcd",
+          "type": "project"
+        }
+      ],
+      "id": "go",
+      "level": "proficient",
+      "name": "Go"
+    },
+    {
+      "category": "security",
+      "evidence": [
+        {
+          "ref": "cancom-internship-semester",
+          "type": "experience"
+        },
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        }
+      ],
+      "id": "hashicorp-vault",
+      "level": "working",
+      "name": "HashiCorp Vault"
+    },
+    {
+      "category": "methods",
+      "evidence": [],
+      "id": "informatik",
+      "level": "proficient",
+      "name": "Computer science"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "ansible",
+      "level": "proficient",
+      "name": "Ansible"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "workflows",
+          "type": "project"
+        }
+      ],
+      "id": "ci-cd",
+      "level": "proficient",
+      "name": "CI/CD"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "burnlink",
+          "type": "project"
+        }
+      ],
+      "id": "docker",
+      "level": "proficient",
+      "name": "Docker"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "cluster-api",
+      "level": "proficient",
+      "name": "Cluster API"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "gitlab",
+      "level": "working",
+      "name": "GitLab"
+    },
+    {
+      "category": "platforms",
+      "evidence": [
+        {
+          "ref": "cancom-internship-semester",
+          "type": "experience"
+        },
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        }
+      ],
+      "id": "it-infrastruktur-management",
+      "level": "working",
+      "name": "IT infrastructure management"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "devops",
+      "level": "proficient",
+      "name": "DevOps"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        }
+      ],
+      "id": "gitops",
+      "level": "working",
+      "name": "GitOps"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "infrastructure-as-code",
+      "level": "proficient",
+      "name": "Infrastructure as code (IaC)"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "cv",
+          "type": "project"
+        }
+      ],
+      "id": "yaml",
+      "level": "proficient",
+      "name": "YAML"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "kubernetes",
+      "level": "proficient",
+      "name": "Kubernetes"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        }
+      ],
+      "id": "rancher",
+      "level": "working",
+      "name": "Rancher"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "openstack",
+      "level": "proficient",
+      "name": "OpenStack"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        },
+        {
+          "ref": "skills",
+          "type": "project"
+        }
+      ],
+      "id": "python",
+      "level": "working",
+      "name": "Python"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "fh-tutor-informatik-grundlagen",
+          "type": "experience"
+        }
+      ],
+      "id": "cpp",
+      "level": "working",
+      "name": "C++"
+    },
+    {
+      "category": "methods",
+      "evidence": [
+        {
+          "ref": "fh-tutor-hoehere-mathematik-1",
+          "type": "experience"
+        },
+        {
+          "ref": "fh-tutor-hoehere-mathematik-2",
+          "type": "experience"
+        },
+        {
+          "ref": "fh-tutor-math-precourse-2021",
+          "type": "experience"
+        },
+        {
+          "ref": "fh-tutor-math-precourse-2022",
+          "type": "experience"
+        }
+      ],
+      "id": "mathematik",
+      "level": "proficient",
+      "name": "Mathematics"
+    },
+    {
+      "category": "programming",
+      "evidence": [],
+      "id": "java",
+      "level": "familiar",
+      "name": "Java"
+    },
+    {
+      "category": "platforms",
+      "evidence": [
+        {
+          "ref": "cancom-internship-semester",
+          "type": "experience"
+        },
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "linux-essentials",
+          "type": "certificate"
+        }
+      ],
+      "id": "linux-systemadministration",
+      "level": "proficient",
+      "name": "Linux system administration"
+    },
+    {
+      "category": "platforms",
+      "evidence": [
+        {
+          "ref": "cancom-internship-semester",
+          "type": "experience"
+        },
+        {
+          "ref": "linux-essentials",
+          "type": "certificate"
+        }
+      ],
+      "id": "linux",
+      "level": "proficient",
+      "name": "Linux"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "solobill",
+          "type": "project"
+        },
+        {
+          "ref": "calbridge",
+          "type": "project"
+        }
+      ],
+      "id": "sql",
+      "level": "working",
+      "name": "SQL"
+    },
+    {
+      "category": "programming",
+      "evidence": [],
+      "id": "php",
+      "level": "familiar",
+      "name": "PHP"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "gitcd",
+          "type": "project"
+        }
+      ],
+      "id": "git",
+      "level": "proficient",
+      "name": "Git"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "workflows",
+          "type": "project"
+        },
+        {
+          "ref": "govue",
+          "type": "project"
+        }
+      ],
+      "id": "github",
+      "level": "proficient",
+      "name": "GitHub"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "cv",
+          "type": "project"
+        }
+      ],
+      "id": "json",
+      "level": "working",
+      "name": "JSON"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        },
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        }
+      ],
+      "id": "opentofu",
+      "level": "proficient",
+      "name": "OpenTofu and Terraform"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "kolla-ansible",
+      "level": "working",
+      "name": "Kolla-Ansible"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "openstack-magnum",
+      "level": "familiar",
+      "name": "OpenStack Magnum"
+    },
+    {
+      "category": "platforms",
+      "evidence": [
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "vmware",
+      "level": "familiar",
+      "name": "VMware vSphere"
+    },
+    {
+      "category": "platforms",
+      "evidence": [
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "ceph",
+      "level": "familiar",
+      "name": "Ceph"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "powershell",
+      "level": "familiar",
+      "name": "PowerShell"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "govue",
+          "type": "project"
+        }
+      ],
+      "id": "prometheus",
+      "level": "working",
+      "name": "Prometheus"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        },
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "grafana",
+      "level": "working",
+      "name": "Grafana"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        }
+      ],
+      "id": "loki",
+      "level": "familiar",
+      "name": "Loki"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        }
+      ],
+      "id": "harbor",
+      "level": "working",
+      "name": "Harbor"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        }
+      ],
+      "id": "flux",
+      "level": "working",
+      "name": "Flux"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "workflows",
+          "type": "project"
+        },
+        {
+          "ref": "release-me",
+          "type": "project"
+        }
+      ],
+      "id": "github-actions",
+      "level": "proficient",
+      "name": "GitHub Actions"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "workflows",
+          "type": "project"
+        }
+      ],
+      "id": "renovate",
+      "level": "working",
+      "name": "Renovate"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "qarr",
+          "type": "project"
+        },
+        {
+          "ref": "solobill",
+          "type": "project"
+        }
+      ],
+      "id": "vue-js",
+      "level": "working",
+      "name": "Vue.js"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "windkraft",
+          "type": "project"
+        },
+        {
+          "ref": "ui",
+          "type": "project"
+        },
+        {
+          "ref": "burnlink",
+          "type": "project"
+        },
+        {
+          "ref": "qarr",
+          "type": "project"
+        },
+        {
+          "ref": "wishlist",
+          "type": "project"
+        },
+        {
+          "ref": "calbridge",
+          "type": "project"
+        },
+        {
+          "ref": "ostendorf-dev",
+          "type": "project"
+        },
+        {
+          "ref": "ostendorf-tech",
+          "type": "project"
+        },
+        {
+          "ref": "simon-ostendorf-de",
+          "type": "project"
+        }
+      ],
+      "id": "nuxt",
+      "level": "working",
+      "name": "Nuxt"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "calbridge",
+          "type": "project"
+        }
+      ],
+      "id": "typescript",
+      "level": "working",
+      "name": "TypeScript"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "govue",
+          "type": "project"
+        }
+      ],
+      "id": "vitest",
+      "level": "working",
+      "name": "Vitest"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "govue",
+          "type": "project"
+        }
+      ],
+      "id": "playwright",
+      "level": "working",
+      "name": "Playwright"
+    },
+    {
+      "category": "platforms",
+      "evidence": [
+        {
+          "ref": "solobill",
+          "type": "project"
+        },
+        {
+          "ref": "calbridge",
+          "type": "project"
+        }
+      ],
+      "id": "postgresql",
+      "level": "working",
+      "name": "PostgreSQL"
+    },
+    {
+      "category": "security",
+      "evidence": [
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "solobill",
+          "type": "project"
+        }
+      ],
+      "id": "oidc",
+      "level": "working",
+      "name": "OIDC"
+    },
+    {
+      "category": "security",
+      "evidence": [
+        {
+          "ref": "solobill",
+          "type": "project"
+        }
+      ],
+      "id": "keycloak",
+      "level": "familiar",
+      "name": "Keycloak"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "cloud-migration",
+      "level": "proficient",
+      "name": "Cloud migration"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "cloud-architecture",
+      "level": "working",
+      "name": "Cloud architecture"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "qarr",
+          "type": "project"
+        },
+        {
+          "ref": "burnlink",
+          "type": "project"
+        },
+        {
+          "ref": "wishlist",
+          "type": "project"
+        }
+      ],
+      "id": "docker-compose",
+      "level": "working",
+      "name": "Docker Compose"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "qarr",
+          "type": "project"
+        },
+        {
+          "ref": "burnlink",
+          "type": "project"
+        }
+      ],
+      "id": "multi-arch-images",
+      "level": "working",
+      "name": "Multi-architecture container images (Buildx)"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "qarr",
+          "type": "project"
+        },
+        {
+          "ref": "burnlink",
+          "type": "project"
+        }
+      ],
+      "id": "gateway-api",
+      "level": "working",
+      "name": "Kubernetes Gateway API"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [],
+      "id": "cilium",
+      "level": "working",
+      "name": "Cilium"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [],
+      "id": "cert-manager",
+      "level": "working",
+      "name": "cert-manager"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [],
+      "id": "external-secrets-operator",
+      "level": "working",
+      "name": "External Secrets Operator"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [],
+      "id": "kubevirt",
+      "level": "familiar",
+      "name": "KubeVirt"
+    },
+    {
+      "category": "devops-cloud",
+      "evidence": [],
+      "id": "cloudflare",
+      "level": "working",
+      "name": "Cloudflare"
+    },
+    {
+      "category": "platforms",
+      "evidence": [],
+      "id": "talos-linux",
+      "level": "working",
+      "name": "Talos Linux"
+    },
+    {
+      "category": "platforms",
+      "evidence": [],
+      "id": "longhorn",
+      "level": "working",
+      "name": "Longhorn"
+    },
+    {
+      "category": "platforms",
+      "evidence": [
+        {
+          "ref": "burnlink",
+          "type": "project"
+        }
+      ],
+      "id": "valkey-redis",
+      "level": "working",
+      "name": "Valkey and Redis"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "wishlist",
+          "type": "project"
+        },
+        {
+          "ref": "calbridge",
+          "type": "project"
+        },
+        {
+          "ref": "solobill",
+          "type": "project"
+        },
+        {
+          "ref": "burnlink",
+          "type": "project"
+        },
+        {
+          "ref": "qarr",
+          "type": "project"
+        },
+        {
+          "ref": "ostendorf-tech",
+          "type": "project"
+        }
+      ],
+      "id": "tailwind-css",
+      "level": "working",
+      "name": "Tailwind CSS"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "wishlist",
+          "type": "project"
+        },
+        {
+          "ref": "calbridge",
+          "type": "project"
+        },
+        {
+          "ref": "solobill",
+          "type": "project"
+        },
+        {
+          "ref": "burnlink",
+          "type": "project"
+        },
+        {
+          "ref": "qarr",
+          "type": "project"
+        },
+        {
+          "ref": "ostendorf-tech",
+          "type": "project"
+        }
+      ],
+      "id": "vite",
+      "level": "working",
+      "name": "Vite"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "calbridge",
+          "type": "project"
+        },
+        {
+          "ref": "solobill",
+          "type": "project"
+        },
+        {
+          "ref": "ostendorf-tech",
+          "type": "project"
+        }
+      ],
+      "id": "vue-router",
+      "level": "working",
+      "name": "Vue Router"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "calbridge",
+          "type": "project"
+        },
+        {
+          "ref": "solobill",
+          "type": "project"
+        },
+        {
+          "ref": "ostendorf-tech",
+          "type": "project"
+        }
+      ],
+      "id": "internationalisation",
+      "level": "working",
+      "name": "Internationalisation (vue-i18n)"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "wishlist",
+          "type": "project"
+        }
+      ],
+      "id": "web-accessibility",
+      "level": "working",
+      "name": "Web accessibility (WCAG)"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "wishlist",
+          "type": "project"
+        },
+        {
+          "ref": "calbridge",
+          "type": "project"
+        },
+        {
+          "ref": "solobill",
+          "type": "project"
+        },
+        {
+          "ref": "burnlink",
+          "type": "project"
+        },
+        {
+          "ref": "qarr",
+          "type": "project"
+        }
+      ],
+      "id": "nodejs-pnpm",
+      "level": "working",
+      "name": "Node.js and pnpm"
+    },
+    {
+      "category": "programming",
+      "evidence": [
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "wishlist",
+          "type": "project"
+        },
+        {
+          "ref": "solobill",
+          "type": "project"
+        },
+        {
+          "ref": "calbridge",
+          "type": "project"
+        }
+      ],
+      "id": "rest-apis",
+      "level": "proficient",
+      "name": "REST APIs and web services"
+    },
+    {
+      "category": "security",
+      "evidence": [
+        {
+          "ref": "workflows",
+          "type": "project"
+        },
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "release-me",
+          "type": "project"
+        }
+      ],
+      "id": "supply-chain-security",
+      "level": "working",
+      "name": "Supply chain security (pinned action digests, CodeQL)"
+    },
+    {
+      "category": "security",
+      "evidence": [
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "burnlink",
+          "type": "project"
+        },
+        {
+          "ref": "wishlist",
+          "type": "project"
+        }
+      ],
+      "id": "secret-scanning",
+      "level": "working",
+      "name": "Secret scanning (gitleaks)"
+    },
+    {
+      "category": "security",
+      "evidence": [
+        {
+          "ref": "govue",
+          "type": "project"
+        }
+      ],
+      "id": "web-application-security",
+      "level": "working",
+      "name": "Web application security (CSP, HSTS, CSRF)"
+    },
+    {
+      "category": "security",
+      "evidence": [],
+      "id": "openbao",
+      "level": "working",
+      "name": "OpenBao"
+    },
+    {
+      "category": "security",
+      "evidence": [
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "system-hardening",
+      "level": "working",
+      "name": "System hardening"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "release-me",
+          "type": "project"
+        }
+      ],
+      "id": "taskfile",
+      "level": "proficient",
+      "name": "Taskfile (go-task)"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "release-me",
+          "type": "project"
+        }
+      ],
+      "id": "mise",
+      "level": "proficient",
+      "name": "mise"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "release-me",
+          "type": "project"
+        }
+      ],
+      "id": "golangci-lint",
+      "level": "proficient",
+      "name": "golangci-lint"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "release-me",
+          "type": "project"
+        }
+      ],
+      "id": "goreleaser",
+      "level": "working",
+      "name": "GoReleaser"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "qarr",
+          "type": "project"
+        },
+        {
+          "ref": "burnlink",
+          "type": "project"
+        },
+        {
+          "ref": "wishlist",
+          "type": "project"
+        },
+        {
+          "ref": "ostendorf-tech",
+          "type": "project"
+        }
+      ],
+      "id": "infrastructure-linters",
+      "level": "working",
+      "name": "Linters for infrastructure code (actionlint, yamllint, hadolint, ShellCheck, kubeconform)"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "wishlist",
+          "type": "project"
+        },
+        {
+          "ref": "calbridge",
+          "type": "project"
+        },
+        {
+          "ref": "solobill",
+          "type": "project"
+        },
+        {
+          "ref": "qarr",
+          "type": "project"
+        }
+      ],
+      "id": "eslint-prettier",
+      "level": "working",
+      "name": "ESLint and Prettier"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "calbridge",
+          "type": "project"
+        },
+        {
+          "ref": "solobill",
+          "type": "project"
+        }
+      ],
+      "id": "sqlc-migrations",
+      "level": "working",
+      "name": "sqlc and dbmate migrations"
+    },
+    {
+      "category": "tools",
+      "evidence": [
+        {
+          "ref": "skills",
+          "type": "project"
+        },
+        {
+          "ref": "cv",
+          "type": "project"
+        }
+      ],
+      "id": "ai-coding-agents",
+      "level": "proficient",
+      "name": "AI coding agents (Claude Code, AGENTS.md)"
+    },
+    {
+      "category": "methods",
+      "evidence": [
+        {
+          "ref": "release-me",
+          "type": "project"
+        },
+        {
+          "ref": "cv",
+          "type": "project"
+        }
+      ],
+      "id": "conventional-commits-semver",
+      "level": "proficient",
+      "name": "Conventional Commits and Semantic Versioning"
+    },
+    {
+      "category": "methods",
+      "evidence": [
+        {
+          "ref": "release-me",
+          "type": "project"
+        },
+        {
+          "ref": "workflows",
+          "type": "project"
+        }
+      ],
+      "id": "release-automation",
+      "level": "proficient",
+      "name": "Release automation"
+    },
+    {
+      "category": "methods",
+      "evidence": [
+        {
+          "ref": "release-me",
+          "type": "project"
+        },
+        {
+          "ref": "burnlink",
+          "type": "project"
+        },
+        {
+          "ref": "skills",
+          "type": "project"
+        },
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "adr",
+      "level": "working",
+      "name": "Architecture decision records (ADR)"
+    },
+    {
+      "category": "methods",
+      "evidence": [
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "technical-documentation",
+      "level": "proficient",
+      "name": "Technical documentation"
+    },
+    {
+      "category": "methods",
+      "evidence": [
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "release-me",
+          "type": "project"
+        },
+        {
+          "ref": "gitcd",
+          "type": "project"
+        },
+        {
+          "ref": "lfc102-inclusive-open-source",
+          "type": "certificate"
+        },
+        {
+          "ref": "cancom-working-student",
+          "type": "experience"
+        }
+      ],
+      "id": "open-source-maintenance",
+      "level": "working",
+      "name": "Open source maintenance"
+    },
+    {
+      "category": "methods",
+      "evidence": [
+        {
+          "ref": "govue",
+          "type": "project"
+        },
+        {
+          "ref": "cv",
+          "type": "project"
+        },
+        {
+          "ref": "wishlist",
+          "type": "project"
+        },
+        {
+          "ref": "stackmeister-devops-cloud-engineer",
+          "type": "experience"
+        }
+      ],
+      "id": "test-automation",
+      "level": "working",
+      "name": "Test automation"
+    },
+    {
+      "category": "methods",
+      "evidence": [
+        {
+          "ref": "fh-tutor-math-precourse-2022",
+          "type": "experience"
+        },
+        {
+          "ref": "fh-tutor-hoehere-mathematik-2",
+          "type": "experience"
+        },
+        {
+          "ref": "fh-tutor-informatik-grundlagen",
+          "type": "experience"
+        },
+        {
+          "ref": "fh-tutor-hoehere-mathematik-1",
+          "type": "experience"
+        },
+        {
+          "ref": "fh-tutor-math-precourse-2021",
+          "type": "experience"
+        }
+      ],
+      "id": "teaching-tutoring",
+      "level": "working",
+      "name": "Teaching and tutoring"
+    }
+  ]
+}
