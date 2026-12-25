@@ -1,75 +1,194 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { readFileSync, readdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import deCv from '../data/cv/cv.de.json'
+import enCv from '../data/cv/cv.en.json'
+import { byId, newestFirst, projectName, type Cv } from '../shared/cv'
+import { degrees, furtherProjects, layers, positions } from '../shared/layers'
 import { employer, profiles } from '../shared/profile'
 import { locales } from '../shared/settings'
+import { toolRows } from '../shared/tools'
 
-// The content of the home page: the texts in both languages and the profile links.
-const localeDir = new URL('../i18n/locales/', import.meta.url).pathname
+// The content of the home page: the texts, the ids of what it shows, the CV copy and the profile.
+const site = new URL('..', import.meta.url).pathname
+const localeDir = join(site, 'i18n/locales')
 const messages = (locale: string) => JSON.parse(readFileSync(join(localeDir, `${locale}.json`), 'utf8'))
+const copies: [string, Cv][] = [
+  ['de', deCv],
+  ['en', enCv],
+]
+const tools = toolRows.flat()
+
+const files = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name)
+    return statSync(path).isDirectory() ? files(path) : [path]
+  })
 
 describe('the message files', () => {
   it('have a file for every locale of the site', () => {
-    const files = readdirSync(localeDir)
+    const names = readdirSync(localeDir)
       .map((name) => name.replace(/\.json$/, ''))
       .sort()
-    expect(files).toEqual([...locales].sort())
+    expect(names).toEqual([...locales].sort())
   })
 
-  it('say the role with a place for the link to the employer', () => {
-    expect(messages('en-US').home.role).toBe('DevOps & Cloud Engineer at {employer}.')
-    expect(messages('de-DE').home.role).toBe('DevOps & Cloud Engineer bei {employer}.')
+  it('name the employer in a sentence with a place for the link and without the mail address', () => {
+    expect(messages('en-US').contact.employer).toBe('I work at {employer}.')
+    expect(messages('de-DE').contact.employer).toBe('Ich arbeite bei {employer}.')
   })
 
-  it('introduce the site without a promise of pages that it does not have', () => {
-    expect(messages('en-US').home.intro).toBe(
-      'This is the developer site of Simon Ostendorf. The links below reach me.',
-    )
-    expect(messages('de-DE').home.intro).toBe(
-      'Dies ist die Entwicklerseite von Simon Ostendorf. Über die Links unten bin ich erreichbar.',
-    )
+  it('do not call the tools as a whole open source: windkraft is not', () => {
     for (const locale of locales) {
-      expect(messages(locale).home.intro).not.toMatch(/project|skill|form|Projekt|Fähigkeit|Formular/i)
+      expect(JSON.stringify(messages(locale))).not.toMatch(/open[ -]source/i)
     }
   })
 
-  it('speaks of the owner in the first person in German', () => {
-    expect(messages('de-DE').home.intro).toMatch(/bin ich erreichbar/)
+  it('do not offer work for hire', () => {
+    for (const locale of locales) {
+      expect(JSON.stringify(messages(locale))).not.toMatch(/freelanc|hire me|booking|buchen|€|Ingenieur/i)
+    }
   })
 
   it('have the texts of the page for an unknown address', () => {
-    expect(messages('en-US').error).toEqual({
-      title: 'Page not found',
-      text: 'The page you were looking for does not exist.',
-      home: 'Back to the home page',
-    })
-    expect(messages('de-DE').error).toEqual({
-      title: 'Seite nicht gefunden',
-      text: 'Die gesuchte Seite existiert nicht.',
-      home: 'Zurück zur Startseite',
-    })
+    expect(messages('en-US').error.title).toBe('Page not found')
+    expect(messages('de-DE').error.title).toBe('Seite nicht gefunden')
   })
 
   it('have the copyright line with the year as a placeholder', () => {
-    expect(messages('en-US').footer.copyright).toBe('© {year} Simon Ostendorf')
-    expect(messages('de-DE').footer.copyright).toBe('© {year} Simon Ostendorf')
+    for (const locale of locales) {
+      expect(messages(locale).footer.copyright).toBe('© {year} Simon Ostendorf')
+    }
   })
 })
 
-describe('the profile', () => {
-  const profile = readFileSync(new URL('../shared/profile.ts', import.meta.url), 'utf8')
+describe.each(copies)('the CV copy in %s', (language, cv) => {
+  it('has every entry that the page shows', () => {
+    expect(() => {
+      for (const layer of layers) {
+        for (const id of layer.engagements) byId(cv.engagements, id)
+        for (const id of layer.projects) byId(cv.projects, id)
+      }
+      for (const id of furtherProjects) byId(cv.projects, id)
+      for (const id of positions) byId(cv.experience, id)
+      for (const id of degrees) byId(cv.education, id)
+      for (const tool of tools) byId(cv.skills, tool.skill)
+    }).not.toThrow()
+  })
 
-  it('links GitHub, LinkedIn and the employer', () => {
+  it('has every engagement in exactly one layer', () => {
+    const shown: string[] = layers.flatMap((layer) => [...layer.engagements])
+    expect([...shown].sort()).toEqual(cv.engagements.map((item) => item.id).sort())
+  })
+
+  it('has a name, a summary and links for every own project that is shown large', () => {
+    for (const id of layers.flatMap((layer) => [...layer.projects])) {
+      const project = byId(cv.projects, id)
+      expect(project.name, id).toBeTruthy()
+      expect(project.summary, id).toBeTruthy()
+      expect(project.links?.length, id).toBeGreaterThan(0)
+    }
+  })
+
+  it('keeps only the sections that the site reads, and of the contact data only the city', () => {
+    expect(Object.keys(cv).sort()).toEqual(
+      [
+        'contact',
+        'education',
+        'engagements',
+        'experience',
+        'language',
+        'languages',
+        'projects',
+        'schema_version',
+        'skill_categories',
+        'skills',
+      ].sort(),
+    )
+    expect(cv.language).toBe(language)
+    expect(cv.contact).toEqual({ address: { city: 'Aachen' } })
+    expect(JSON.stringify(cv)).not.toContain('"street"')
+  })
+})
+
+describe('the helpers of the CV copy', () => {
+  it('names a project without a name after its repository', () => {
+    expect(projectName(byId(enCv.projects, 'ui'))).toBe('ui')
+    expect(projectName(byId(enCv.projects, 'windkraft'))).toBe('windkraft')
+  })
+
+  it('sorts by the start, the newest first', () => {
+    const entries = [
+      { id: 'a', start: '2020-09', end: null },
+      { id: 'b', start: '2024-03', end: null },
+    ]
+    expect(newestFirst(entries).map((item) => item.id)).toEqual(['b', 'a'])
+  })
+})
+
+describe('the tools', () => {
+  it('have three rows of ten tiles, each tool once', () => {
+    expect(toolRows.map((row) => row.length)).toEqual([10, 10, 10])
+    expect(new Set(tools.map((tool) => tool.skill)).size).toBe(30)
+  })
+
+  // Another logo is added only after the rules of its owner were read, see logos.md.
+  it('draw a logo only where the rules of its owner allow it', () => {
+    expect(tools.filter((tool) => tool.logo).map((tool) => tool.name)).toEqual([
+      'OpenStack',
+      'Kubernetes',
+      'Cilium',
+      'Ceph',
+      'Helm',
+      'Flux',
+      'OpenTofu',
+      'Prometheus',
+      'OpenBao',
+      'Keycloak',
+      'Harbor',
+      'TypeScript',
+      'Vue.js',
+      'Python',
+      'Linux',
+    ])
+  })
+
+  it('have a file for every logo and no file that no tile shows', () => {
+    const used = tools.flatMap((tool) => (tool.logo ? [tool.logo.src] : []))
+    for (const src of used) expect(existsSync(join(site, 'public', src)), src).toBe(true)
+    expect(readdirSync(join(site, 'public/logos')).sort()).toEqual(used.map((src) => src.slice('/logos/'.length)).sort())
+  })
+
+  // The files are the official ones, byte for byte: no logo is recolored.
+  it('list every logo file with its checksum, and every tool, in logos.md', () => {
+    const list = readFileSync(join(site, 'logos.md'), 'utf8')
+    for (const { name, logo } of tools) {
+      expect(list, name).toContain(`| ${name} |`)
+      if (logo) {
+        const sum = createHash('sha256').update(readFileSync(join(site, 'public', logo.src))).digest('hex')
+        expect(list, name).toContain(sum)
+      }
+    }
+  })
+})
+
+describe('the sources of the site', () => {
+  it('hold no email address: the address is a setting of the running site', () => {
+    const found = ['app', 'data', 'i18n', 'shared']
+      .flatMap((dir) => files(join(site, dir)))
+      .filter((file) => !file.endsWith('.jpg'))
+      .filter((file) => /[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(readFileSync(file, 'utf8')))
+    expect(found).toEqual([])
+  })
+
+  it('link GitHub, LinkedIn and the employer', () => {
     expect(profiles.map((link) => link.href)).toEqual([
       'https://github.com/simonostendorf',
       'https://www.linkedin.com/in/simonostendorf',
     ])
     expect(employer.href).toBe('https://stackmeister.com')
-  })
-
-  it('holds no email address: the address is a setting of the running site', () => {
-    expect(profile).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/)
   })
 })

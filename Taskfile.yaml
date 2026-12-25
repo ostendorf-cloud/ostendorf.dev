@@ -84,11 +84,11 @@ tasks:
       - helm unittest charts/ostendorf-dev
 
   check:generate:
-    desc: Fails when a generated file is not the one its generator writes. Runs oapi-codegen and openapi-typescript on api/openapi.yaml and lists every changed or new generated file
-    deps: [generate:api, generate:site-types]
+    desc: Fails when a generated file is not the one its generator writes. Runs oapi-codegen on api/openapi.yaml and lists every changed or new generated file
+    deps: [generate:api]
     cmds:
       - |
-        changed=$(git status --porcelain -- internal/api/gen apps/site/shared/api.gen.ts)
+        changed=$(git status --porcelain -- internal/api/gen)
         if [ -n "$changed" ]; then
           echo "check:generate: the generated files are stale, run task generate and commit them:" >&2
           echo "$changed" >&2
@@ -238,19 +238,12 @@ tasks:
     cmds:
       - helm-docs --chart-search-root charts --log-level error
       - task: generate:api
-      - task: generate:site-types
       - task: site:og-images
 
   generate:api:
     desc: Write the Go server code in internal/api/gen from api/openapi.yaml
     cmds:
       - go tool oapi-codegen -config api/oapi-codegen.yaml api/openapi.yaml
-
-  generate:site-types:
-    desc: Write the TypeScript types of the site in apps/site/shared/api.gen.ts from api/openapi.yaml
-    deps: [install:web]
-    cmds:
-      - pnpm --filter @ostendorf-dev/site exec openapi-typescript ../../api/openapi.yaml --output shared/api.gen.ts
 
   clean:
     desc: Remove build output
@@ -302,7 +295,7 @@ tasks:
       - python scripts/site_build.py build site
 
   dev:
-    desc: Start the site with reload and the API on 127.0.0.1, and Mailpit through Compose. Open http://localhost:3000/en-US/contact and read the mail on http://127.0.0.1:8025
+    desc: Start the site with reload and the API on 127.0.0.1, and Mailpit through Compose. The site is on http://localhost:3000, the API on 127.0.0.1:8080 and Mailpit on http://127.0.0.1:8025
     deps: [dev:mailpit, dev:site, dev:api]
 
   dev:mailpit:
@@ -311,7 +304,7 @@ tasks:
       - "{{.COMPOSE}} up --detach mailpit"
 
   dev:site:
-    desc: Start the site with reload on 127.0.0.1. Its dev server sends /api to the API on 127.0.0.1:8080
+    desc: Start the site with reload on 127.0.0.1
     deps: [install:web]
     vars:
       SITE_PORT: '{{.SITE_PORT | default "3000"}}'
@@ -339,6 +332,11 @@ tasks:
     cmds:
       - "{{.COMPOSE}} --profile app up --build --detach"
 
+  cv:import:
+    desc: Copy the website data of the CV into apps/site/data/cv. Pass the folder that `cv render json` wrote, as in `task cv:import -- <dir>`
+    cmds:
+      - python scripts/cv_import.py {{.CLI_ARGS}}
+
   down:
     desc: Stop the Compose services
     cmds:
@@ -362,6 +360,12 @@ tasks:
     desc: Build the site image on the static-server base image
     cmds:
       - "{{.COMPOSE}} --profile app build site"
+
+  site:pictures:
+    desc: Take the pictures of the built site that the README shows into .github/assets/site
+    deps: [build:site, install:web-browsers]
+    cmds:
+      - pnpm --filter @ostendorf-dev/site exec node scripts/pictures.ts
 
   site:og-images:
     desc: Draw the pictures for link previews (1200 by 630 pixels, one for each language) into apps/site/public/og

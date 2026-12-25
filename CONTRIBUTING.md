@@ -28,11 +28,28 @@ Each check is its own task named `check:<name>`. CI runs one job per check, name
 - `check:site-build` prerenders the site and checks the files. `check:site-e2e` runs a browser against the real server, with an accessibility scan.
 - `check:seo` builds the site as the image builds it, serves it in two layouts (the root of a host, and below a path) and checks the search engine data of every page the sitemap lists.
 - `check:image` builds the site and API images, runs each read-only, without capabilities and without network, and reads real answers.
-- `check:go-lint`, `check:go-fmt` and `check:go-test` cover the Go code of the API. The tests run with the race detector, which needs cgo and so a C compiler. `check:generate` runs oapi-codegen and openapi-typescript on `api/openapi.yaml` and fails when a generated file changes. `task generate` writes them.
+- `check:go-lint`, `check:go-fmt` and `check:go-test` cover the Go code of the API. The tests run with the race detector, which needs cgo and so a C compiler. `check:generate` runs oapi-codegen on `api/openapi.yaml` and fails when a generated file changes. `task generate` writes them.
 - `check:chart-lint`, `check:chart-unittest`, `check:chart-kubeconform`, `check:chart-docs` and `check:chart-install` cover the chart. The last one installs it into a k3s cluster that enforces NetworkPolicy, in three layouts (the root of a host, below a path, and with the contact API on), and requests the page and the API. The container engine must be able to run a privileged container. Rootless podman may not, and then `ENGINE=docker task check:chart-install` works.
 - `check:lint` and `check:test` cover the Python scripts. `check:spelling`, `check:wording`, `check:license-headers` and `check:license-spdx` cover the text and the files.
 - `check:commit-subjects` and `check:commit-signoff` check the commit messages of the range from `origin/main`. `check:commit-signatures` asks GitHub whether every commit of the pull request is verified. It has nothing to do outside a pull request run, and a pull request run that cannot check fails.
 - `check:gitignore` fails when the `.gitignore` differs from the stacks in its managed region. `task gitignore:sync` renders the region again after a tool update. Add own lines below the region, with a comment that says why.
+
+## CV data
+
+The page reads positions, degrees, projects and skills from `apps/site/data/cv`, a copy of the data of [cv](https://github.com/ostendorf-cloud/cv). Never edit the copy by hand: change the data in `cv` and import it again. Clone `cv` into a folder outside this repository and run these commands there:
+
+```sh
+go run ./cmd/cv render json --dir data --out <dir>
+```
+
+Then run this here, and name the commit of `cv` in the commit message:
+
+```sh
+task cv:import -- <dir>
+task site:pictures
+```
+
+The portrait is `assets/portrait.jpg` of `cv`, copied unchanged to `apps/site/app/assets/portrait.jpg`. `task site:pictures` takes the pictures of the README again. After a change of the headline, set the line breaks in `apps/site/scripts/og-image.ts` and run `task site:og-images`.
 
 ## Commits and pull requests
 

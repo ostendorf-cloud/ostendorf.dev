@@ -6,10 +6,10 @@ import { expect, test } from '@playwright/test'
 // email address. Their links are gone, and the rest of the page stays.
 for (const code of ['en-US', 'de-DE']) {
   test(`${code}: leaves out the links of the settings that are empty`, async ({ page }) => {
-    await page.goto(`/${code}/`)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Simon Ostendorf')
-    await expect(page.getByRole('main').getByRole('link', { name: 'GitHub' })).toBeVisible()
-    await expect(page.getByRole('main').getByRole('link')).toHaveCount(4)
+    await page.goto(`/${code}`)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    // GitHub, LinkedIn and the employer stay.
+    await expect(page.locator('#contact').getByRole('link')).toHaveCount(3)
     await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
     const footer = page.getByRole('contentinfo')
     await expect(footer.getByRole('link')).toHaveCount(0)

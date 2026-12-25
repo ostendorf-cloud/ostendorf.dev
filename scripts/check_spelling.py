@@ -41,6 +41,7 @@ from pathlib import Path
 # Paths that are not checked: a file, a directory prefix or a glob. One reason each.
 EXEMPT_PATHS: tuple[str, ...] = (
     "CHANGELOG.md",  # history written by the releases, never edited
+    "apps/site/data/cv/",  # written by cv, never edited here
     "apps/*/i18n/locales/de.*",  # German locale files
     "apps/*/i18n/locales/de-*",  # German locale files with a region
     "scripts/check_spelling.py",  # holds the table of British forms

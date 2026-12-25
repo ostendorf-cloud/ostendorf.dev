@@ -1,7 +1,9 @@
 # ostendorf.dev
 
-The developer site of Simon Ostendorf. A prerendered Nuxt site in `apps/site`, served by static-server, and a Go API for the contact form in `cmd/api` with its spec in `api/openapi.yaml`. Both are images (`build/site`, `build/api`) and run through the chart `charts/ostendorf-dev`.
+The developer site of Simon Ostendorf. A prerendered Nuxt site in `apps/site`, served by static-server, and a Go API for a contact form in `cmd/api` with its spec in `api/openapi.yaml`. Both are images (`build/site`, `build/api`) and run through the chart `charts/ostendorf-dev`.
 
+- The site has no contact form at present. The API and the chart still support one.
+- `apps/site/data/cv` is generated from `ostendorf-cloud/cv` by `task cv:import`. Never edit it by hand, see `CONTRIBUTING.md`.
 - Conventions come from the plugin `ostendorf-cloud-skills`. Read the skill of the topic before you change it.
 - `task check` runs every check. Each check is `task check:<name>` and has one CI job of the same name.
 - The code is Apache-2.0, the content is all rights reserved. A new content file goes into `NOTICE`, and into `EXEMPT_PATHS` of `scripts/license_files.py` when the license check covers its type.

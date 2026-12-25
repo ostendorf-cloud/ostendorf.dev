@@ -1,85 +1,235 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * The brand of ostendorf.dev: the color seeds of the old site, neutral #4a5a6a (oklch 0.46 0.033 248)
- * and accent #1fb58f (oklch 0.69 0.131 170). The tokens below override those of the UI library.
- * The neutrals keep the hue of the neutral seed. The accent keeps the hue of the accent seed and
- * moves in lightness until the text on it reaches 4.5:1 in each theme.
- * This is the only place of the site with color values.
+ * The tokens of ostendorf.dev: navy, blue gray and one accent, copper. They override those of the UI
+ * library. This is the only place of the site with color values. The tool logos in
+ * public/logos keep the colors of their owners.
  *
- * Contrast of the pairs, computed from the oklch values:
- *   light: foreground on background 17.1, muted-foreground on background 7.0, on muted 6.4,
- *          primary on background 5.1, primary-foreground on primary 5.0, input border 3.6
- *   dark:  foreground on background 16.7, muted-foreground on background 8.2, on muted 6.7,
- *          primary on background 9.3, primary-foreground on primary 8.9, input border 4.1
+ * Copper has 2.21:1 on white and 1.95:1 on blue gray. In the light theme it is therefore a fill
+ * only, never text and never the only sign of a state: the active layer also moves out, its label
+ * turns bold and its link has aria-current.
+ *
+ * Contrast of the pairs, computed from the hex values:
+ *   light: foreground on background and card 14.81, on muted and accent 13.09,
+ *          muted-foreground on background and card 6.46, on muted 5.71,
+ *          primary on background 14.81, primary-foreground on primary 14.81,
+ *          input border on background and card 4.36, on muted 3.85,
+ *          ring on background 14.81, on muted 13.09, at half opacity on background about 3.1
+ *   dark:  foreground on background 15.76, on card 14.39, on muted 13.52, on accent 11.59,
+ *          muted-foreground on background 9.69, on card 8.85, on muted 8.31,
+ *          primary on background 9.69, primary-foreground on primary 9.69, copper on background 8.07,
+ *          input border on background 4.14, on card 3.78, on muted 3.55,
+ *          ring on background 9.69, on muted 8.31, at half opacity on background about 3.3
+ *   hero, both themes: white 14.81, muted 8.40, copper 6.71, button text on copper 6.71,
+ *          white on the hover color 11.18, ring 14.81, at half opacity about 4.7
+ *
+ * The slabs of the drawing are decoration: each has its name beside it in the foreground color.
  */
 :root {
   --radius: 0.5rem;
+  --ui-font-sans: 'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* About 38px at a width of 360px and about 90px at 1360px. */
+  --headline: clamp(2.375rem, 1.1rem + 5.25vw, 5.625rem);
 
-  --background: oklch(0.995 0.002 248);
-  --foreground: oklch(0.22 0.02 248);
-  --card: oklch(0.995 0.002 248);
-  --card-foreground: oklch(0.22 0.02 248);
-  --popover: oklch(0.995 0.002 248);
-  --popover-foreground: oklch(0.22 0.02 248);
+  --background: #ffffff;
+  --foreground: #1c2450;
+  --card: #ffffff;
+  --card-foreground: #1c2450;
+  --popover: #ffffff;
+  --popover-foreground: #1c2450;
 
-  --primary: oklch(0.52 0.11 170);
-  --primary-foreground: oklch(0.99 0 248);
-  --secondary: oklch(0.965 0.006 248);
-  --secondary-foreground: oklch(0.27 0.02 248);
-  --muted: oklch(0.965 0.006 248);
-  --muted-foreground: oklch(0.46 0.033 248);
-  --accent: oklch(0.945 0.01 248);
-  --accent-foreground: oklch(0.22 0.02 248);
+  --primary: #1c2450;
+  --primary-foreground: #ffffff;
+  --secondary: #eef1f7;
+  --secondary-foreground: #1c2450;
+  --muted: #eef1f7;
+  --muted-foreground: #4d5d8a;
+  --accent: #eef1f7;
+  --accent-foreground: #1c2450;
   --destructive: oklch(0.5 0.19 27);
 
-  --border: oklch(0.91 0.008 248);
-  --input: oklch(0.62 0.02 248);
-  --ring: oklch(0.52 0.11 170);
+  --border: #d8ddea;
+  --input: #6b78a0;
+  --ring: #1c2450;
 
-  --sidebar: oklch(0.985 0.004 248);
-  --sidebar-foreground: oklch(0.27 0.02 248);
-  --sidebar-primary: oklch(0.52 0.11 170);
-  --sidebar-primary-foreground: oklch(0.99 0 248);
-  --sidebar-accent: oklch(0.945 0.01 248);
-  --sidebar-accent-foreground: oklch(0.22 0.02 248);
-  --sidebar-border: oklch(0.91 0.008 248);
-  --sidebar-ring: oklch(0.52 0.11 170);
+  --hero: #1c2450;
+  --hero-foreground: #ffffff;
+  --hero-muted: #b9c3dc;
+  --copper: #dba283;
+  --copper-foreground: #1c2450;
+
+  /* The top faces of the drawing from the top layer to the bottom one, and the sides of all. */
+  --slab-1: #c3cbe0;
+  --slab-2: #adb8d4;
+  --slab-3: #97a4c6;
+  --slab-4: #8190b8;
+  --slab-5: #6b7ba8;
+  --slab-edge: #4d5d8a;
+
+  /* The square below a tool logo, the same in both themes. */
+  --logo-tile: #ffffff;
 }
 
 .dark {
-  --background: oklch(0.18 0.012 248);
-  --foreground: oklch(0.96 0.005 248);
-  --card: oklch(0.21 0.013 248);
-  --card-foreground: oklch(0.96 0.005 248);
-  --popover: oklch(0.23 0.014 248);
-  --popover-foreground: oklch(0.96 0.005 248);
+  --background: #11162e;
+  --foreground: #eef1f7;
+  --card: #181e3c;
+  --card-foreground: #eef1f7;
+  --popover: #1c2344;
+  --popover-foreground: #eef1f7;
 
-  --primary: oklch(0.76 0.13 170);
-  --primary-foreground: oklch(0.2 0.02 248);
-  --secondary: oklch(0.26 0.014 248);
-  --secondary-foreground: oklch(0.96 0.005 248);
-  --muted: oklch(0.26 0.014 248);
-  --muted-foreground: oklch(0.74 0.02 248);
-  --accent: oklch(0.3 0.016 248);
-  --accent-foreground: oklch(0.96 0.005 248);
+  --primary: #b4bfdb;
+  --primary-foreground: #11162e;
+  --secondary: #1c2344;
+  --secondary-foreground: #eef1f7;
+  --muted: #1c2344;
+  --muted-foreground: #b4bfdb;
+  --accent: #262e54;
+  --accent-foreground: #eef1f7;
   --destructive: oklch(0.7 0.16 25);
 
-  --border: oklch(0.3 0.014 248);
-  --input: oklch(0.56 0.02 248);
-  --ring: oklch(0.76 0.13 170);
+  --border: #2c3560;
+  --input: #6b78a8;
+  --ring: #b4bfdb;
 
-  --sidebar: oklch(0.21 0.013 248);
-  --sidebar-foreground: oklch(0.96 0.005 248);
-  --sidebar-primary: oklch(0.76 0.13 170);
-  --sidebar-primary-foreground: oklch(0.2 0.02 248);
-  --sidebar-accent: oklch(0.3 0.016 248);
-  --sidebar-accent-foreground: oklch(0.96 0.005 248);
-  --sidebar-border: oklch(0.3 0.014 248);
-  --sidebar-ring: oklch(0.76 0.13 170);
+  --slab-1: #525f8c;
+  --slab-2: #48547e;
+  --slab-3: #3f4a70;
+  --slab-4: #374062;
+  --slab-5: #2f3756;
+  --slab-edge: #6b78a8;
+}
+
+/*
+ * The navy field of the header and the first view, the same in both themes. The roles that the
+ * controls use are set for its content, so their text, hover and focus ring are visible on navy.
+ */
+.hero {
+  --foreground: var(--hero-foreground);
+  --primary: var(--copper);
+  --primary-foreground: var(--copper-foreground);
+  --accent: #2f3866;
+  --accent-foreground: var(--hero-foreground);
+  --ring: var(--hero-foreground);
+  background: var(--hero);
+  color: var(--hero-foreground);
+}
+
+.headline {
+  font-size: var(--headline);
+  line-height: 1.08;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* The drawing of the layers. */
+.layer-link:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+.layer-link:hover .layer-label {
+  text-decoration: underline;
+}
+.layer-slab {
+  transition: transform 300ms ease-out;
+}
+.layer-top {
+  transition: fill 300ms ease-out;
+}
+.layer-link[aria-current] .layer-slab {
+  transform: translateX(-16px);
+}
+.layer-link[aria-current] .layer-top {
+  fill: var(--copper);
+}
+.layer-link[aria-current] .layer-label {
+  font-weight: 600;
+}
+
+/*
+ * The rows of tools. A row holds two equal copies, so moving it by half of its width shows the same
+ * picture again.
+ */
+.tool-row {
+  overflow: hidden;
+  padding-block: 0.375rem;
+}
+.tool-track {
+  display: flex;
+  width: max-content;
+  animation: glide 70s linear infinite;
+}
+.tool-row:nth-child(2) .tool-track {
+  animation-duration: 84s;
+  animation-direction: reverse;
+}
+.tool-row:nth-child(3) .tool-track {
+  animation-duration: 62s;
+}
+.tool-copy {
+  display: flex;
+  gap: 0.75rem;
+  padding-right: 0.75rem;
+}
+.tool-row:hover .tool-track,
+[data-paused] .tool-track {
+  animation-play-state: paused;
+}
+.tool-tile {
+  transition: transform 200ms ease-out;
+}
+.tool-tile:hover {
+  transform: translateY(-4px);
+}
+/* White in both themes: some of the official logos are dark and would vanish on a dark tile. */
+.tool-logo {
+  background: var(--logo-tile);
+}
+a.tool-tile:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}
+/* A focused tile must not glide out of view: its row stands still and wraps. */
+.tool-row:has(:focus-visible) .tool-track {
+  width: auto;
+  animation: none;
+}
+.tool-row:has(:focus-visible) .tool-copy {
+  flex-wrap: wrap;
+  padding-right: 0;
+}
+.tool-row:has(:focus-visible) .tool-copy[aria-hidden='true'] {
+  display: none;
+}
+@keyframes glide {
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .layer-slab,
+  .layer-top,
+  .tool-tile {
+    transition: none;
+  }
+  .layer-link[aria-current] .layer-slab,
+  .tool-tile:hover {
+    transform: none;
+  }
+  .tool-track {
+    width: auto;
+    animation: none;
+  }
+  .tool-copy {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+  .tool-copy[aria-hidden='true'] {
+    display: none;
   }
 }

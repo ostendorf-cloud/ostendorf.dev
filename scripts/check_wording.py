@@ -48,13 +48,9 @@ from pathlib import Path
 # Paths that are not checked: a file, a directory prefix or a glob. One reason each.
 EXEMPT_PATHS: tuple[str, ...] = ()
 
-# Top-level keys of a locale file whose German text keeps the formal "Sie". The contact form
-# texts are the approved formal texts of the old site (task 178), as the owner decided. The
-# check asks for "du", and a JSON line cannot carry the marker. Only that one rule is off,
-# and only inside these keys.
-FORMAL_KEYS: dict[str, tuple[str, ...]] = {
-    "apps/site/i18n/locales/de-DE.json": ("contact",),
-}
+# Top-level keys of a locale file whose German text keeps the formal "Sie", by the owner's choice.
+# Only that one rule is off, and only inside these keys. The site has no such text at present.
+FORMAL_KEYS: dict[str, tuple[str, ...]] = {}
 
 PROSE_SUFFIXES = frozenset({".md", ".mdx"})
 LOCALE_SUFFIXES = frozenset({".json", ".yaml", ".yml"})

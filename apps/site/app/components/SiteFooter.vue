@@ -20,8 +20,8 @@ const legalSettings = computed(() => legal.value.map((item) => item.href).join('
 </script>
 
 <template>
-  <footer class="border-t px-4 py-8 sm:px-6">
-    <div class="mx-auto flex max-w-4xl flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+  <footer class="border-t py-8">
+    <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 sm:px-6 sm:flex-row sm:items-start sm:justify-between">
       <p class="text-sm text-muted-foreground">{{ t('footer.copyright', { year }) }}</p>
       <div class="flex flex-col gap-3 sm:items-end">
         <nav v-if="links.repository" :data-ss-any="links.repository" :aria-label="t('footer.label')">

@@ -5,6 +5,14 @@ The code of this repository is licensed under the Apache License 2.0, see LICENS
 
 The content is not part of that license. All rights reserved. The content is:
 
+- .github/assets/site/first-view-dark.png
+- .github/assets/site/first-view-light.png
+- .github/assets/site/layers-dark.png
+- .github/assets/site/layers-light.png
+- .github/assets/site/phone-dark.png
+- .github/assets/site/phone-light.png
+- apps/site/app/assets/portrait.jpg
+- apps/site/data/cv/
 - apps/site/i18n/locales/de-DE.json
 - apps/site/i18n/locales/en-US.json
 - apps/site/public/apple-touch-icon.png
@@ -15,5 +23,17 @@ The content is not part of that license. All rights reserved. The content is:
 
 The content stays reserved where another file, a test or a build of the site repeats it.
 
-The GitHub mark in apps/site/app/components/GithubMark.vue comes from Simple Icons (CC0)
-and is not claimed here.
+The GitHub mark in apps/site/app/components/GithubMark.vue comes from Simple Icons (CC0) and is
+not claimed here. The mark belongs to its owner.
+
+The tool logos in apps/site/public/logos/ are not claimed here. They are the official files of
+their owners, the marks belong to their owners, and apps/site/logos.md names the source and the
+rule of each. Two of them carry terms of their own:
+
+- vue.svg: designed by Evan You, Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+  International (CC BY-NC-SA 4.0), from https://github.com/vuejs/art.
+- linux.svg: Tux. Larry Ewing is the original artist, Garrett LeSage re-illustrated it in vector
+  and IFo Hancroft refined it, see https://kernel.org/doc/Documentation/images/COPYING-logo.
+
+The built site bundles the font Figtree (package @fontsource-variable/figtree), under the
+SIL Open Font License 1.1 (OFL-1.1).
