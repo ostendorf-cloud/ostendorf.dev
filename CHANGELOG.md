@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.2.0](https://github.com/ostendorf-cloud/ostendorf.dev/compare/v0.1.0...v0.2.0) (2026-12-25)
+
+### Features
+
+- **site:** show the work, the history and the tools on one page ([#8](https://github.com/ostendorf-cloud/ostendorf.dev/pull/8))
+
+### Bug Fixes
+
+- **site:** import the rewritten German CV texts ([#10](https://github.com/ostendorf-cloud/ostendorf.dev/pull/10))
+- **release:** stop when a release lookup or signature check is unclear ([#9](https://github.com/ostendorf-cloud/ostendorf.dev/pull/9))
+- **release:** build every image for both platforms ([#5](https://github.com/ostendorf-cloud/ostendorf.dev/pull/5))
+
 ## v0.1.0 (2026-12-20)
 
 ### Features
