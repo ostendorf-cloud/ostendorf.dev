@@ -11,7 +11,6 @@ describe('readSettings', () => {
       imprintUrl: '',
       privacyUrl: '',
       contactEmail: '',
-      basePath: '',
     })
   })
 

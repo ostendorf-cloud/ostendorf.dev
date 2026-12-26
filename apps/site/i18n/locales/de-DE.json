@@ -97,8 +97,7 @@
     "repository": "Quellcode",
     "legalLabel": "Rechtliches",
     "imprint": "Impressum",
-    "privacy": "Datenschutz",
-    "newTab": "(öffnet in einem neuen Tab)"
+    "privacy": "Datenschutz"
   },
   "error": {
     "title": "Seite nicht gefunden",

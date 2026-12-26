@@ -36,7 +36,7 @@ function years({ start, end }: Engagement): string {
     <h2 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{{ t('work.heading') }}</h2>
 
     <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <div class="lg:sticky lg:top-8 lg:self-start">
+      <div class="lg:sticky lg:top-20 lg:self-start">
         <LayerStack :layers="sections" :active="active" />
       </div>
 

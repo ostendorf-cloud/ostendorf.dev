@@ -248,6 +248,21 @@ for (const locale of locales) {
       expect(overflow).toBeLessThanOrEqual(0)
     })
 
+    for (const width of [360, 1280]) {
+      test(`keeps the target heading below the sticky header at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 740 })
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.goto(`/${locale.code}`)
+        await hydrated(page)
+        const header = page.getByRole('banner')
+        await header.locator('a[href$="#history"]').click()
+        const heading = page.getByRole('heading', { name: locale.sections[1], level: 2 })
+        await expect(heading).toBeInViewport({ ratio: 1 })
+        const bottom = await header.evaluate((element) => element.getBoundingClientRect().bottom)
+        expect(await heading.evaluate((element) => element.getBoundingClientRect().top)).toBeGreaterThan(bottom)
+      })
+    }
+
     test('has no contact page', async ({ page }) => {
       const response = await page.goto(`/${locale.code}/contact`)
       expect(response?.status()).toBe(404)
@@ -266,9 +281,16 @@ for (const locale of locales) {
   })
 }
 
-test('the root leads to a language page', async ({ page }) => {
-  await page.goto('/')
-  await expect(page).toHaveURL(/\/en-US$/)
+test.describe('without a choice', () => {
+  test.use({ locale: 'de-DE' })
+
+  test('the root follows the browser without storing a preference', async ({ page, context }) => {
+    await page.goto('/')
+    await expect(page).toHaveURL(/\/de-DE\/?$/)
+    await hydrated(page)
+    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
+    expect(await context.cookies()).toEqual([])
+  })
 })
 
 test('the theme control switches to dark and keeps the choice after a reload', async ({ page }) => {
@@ -304,10 +326,13 @@ test('the site stores only the choice of the theme and of the language', async (
   await choose(page, 'Theme', 'Dark')
   await choose(page, /^Language/, 'Deutsch')
   await expect(page).toHaveURL(/\/de-DE\/?$/)
-  const keys = await page.evaluate(() => Object.keys(window.localStorage).sort())
-  expect(keys).toEqual(['ui-color-mode'])
-  const cookies = (await context.cookies()).map((cookie) => cookie.name)
-  expect(cookies).toEqual(['ostendorf_dev_locale'])
+  expect(await page.evaluate(() => ({ ...localStorage }))).toEqual({
+    'ui-color-mode': 'dark',
+    'ui-locale': 'de-DE',
+  })
+  expect(await context.cookies()).toEqual([])
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/de-DE\/?$/)
 })
 
 test('an unknown address answers 404 with the page of the site', async ({ page }) => {

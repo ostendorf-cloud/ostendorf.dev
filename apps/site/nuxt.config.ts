@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { defaultLocale, readSettings } from './shared/settings'
+import { defaultLocale, languages, readSettings } from './shared/settings'
 
 // The addresses are build-time settings, read in one place: shared/settings.ts.
 const settings = readSettings(process.env)
@@ -44,18 +44,7 @@ export default defineNuxtConfig({
     strategy: 'prefix',
     defaultLocale,
     baseUrl: settings.siteUrl,
-    locales: [
-      { code: 'en-US', language: 'en-US', name: 'English', file: 'en-US.json' },
-      { code: 'de-DE', language: 'de-DE', name: 'Deutsch', file: 'de-DE.json' },
-    ],
-    // First visit: the path, then the stored choice, then the browser, then the default.
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'ostendorf_dev_locale',
-      cookieSecure: !import.meta.dev,
-      redirectOn: 'root',
-      alwaysRedirect: false,
-      fallbackLocale: defaultLocale,
-    },
+    locales: languages.map(({ code, name }) => ({ code, name, language: code, file: `${code}.json` })),
+    detectBrowserLanguage: false,
   },
 })

@@ -23,9 +23,6 @@ The content is not part of that license. All rights reserved. The content is:
 
 The content stays reserved where another file, a test or a build of the site repeats it.
 
-The GitHub mark in apps/site/app/components/GithubMark.vue comes from Simple Icons (CC0) and is
-not claimed here. The mark belongs to its owner.
-
 The tool logos in apps/site/public/logos/ are not claimed here. They are the official files of
 their owners, the marks belong to their owners, and apps/site/logos.md names the source and the
 rule of each. Two of them carry terms of their own:
