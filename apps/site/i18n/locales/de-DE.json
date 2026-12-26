@@ -42,6 +42,7 @@
     "links": {
       "repository": "Repository",
       "docs": "Dokumentation",
+      "website": "Website",
       "demo": "Demo"
     },
     "platform": {

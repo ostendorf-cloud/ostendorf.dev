@@ -10,6 +10,7 @@ const locales = [
     sections: ['I work on every layer of the stack', 'How I got here', 'What I work with', 'Contact'],
     layers: ['Agents', 'Software', 'Kubernetes', 'Cloud', 'Automation'],
     cta: 'Get in touch',
+    docs: 'Documentation',
     clientWork: 'End to end automation of self-service Kubernetes clusters',
     since: 'Public sector · since 2026',
     pause: 'Stop the movement',
@@ -29,6 +30,7 @@ const locales = [
     sections: ['Ich arbeite auf allen Ebenen des Stacks', 'Mein Werdegang', 'Womit ich arbeite', 'Kontakt'],
     layers: ['Agenten', 'Software', 'Kubernetes', 'Cloud', 'Automatisierung'],
     cta: 'Schreib mir',
+    docs: 'Dokumentation',
     clientWork: 'Durchgängige Automatisierung von Kubernetes-Clustern im Self-Service',
     since: 'Öffentlicher Sektor · seit 2026',
     pause: 'Bewegung anhalten',
@@ -80,6 +82,29 @@ for (const locale of locales) {
       await expect(work.getByText(locale.since)).toBeVisible()
       await expect(page.getByRole('img', { name: /Simon Ostendorf/ })).toBeAttached()
       await expect(page.locator('#contact').getByText(locale.employer)).toBeVisible()
+    })
+
+    test('links each project in one order, under its name without a prefix', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      const work = page.locator('#work')
+      await expect(work).not.toContainText('ostendorf-cloud/')
+      const links = async (name: string) => {
+        const entry = work.getByRole('listitem').filter({ has: page.getByText(name, { exact: true }) })
+        return entry
+          .getByRole('link')
+          .evaluateAll((anchors) => anchors.map((a) => [a.textContent?.trim(), a.getAttribute('href')]))
+      }
+      // The data has the demo of burnlink before its documentation.
+      expect(await links('burnlink')).toEqual([
+        ['Repository: burnlink', 'https://github.com/ostendorf-cloud/burnlink'],
+        [`${locale.docs}: burnlink`, 'https://docs.burnlink.de'],
+        ['Demo: burnlink', 'https://burnlink.de'],
+      ])
+      // One of the further projects.
+      expect(await links('ostendorf.tech')).toEqual([
+        ['Repository: ostendorf.tech', 'https://github.com/ostendorf-cloud/ostendorf.tech'],
+        ['Website: ostendorf.tech', 'https://ostendorf.tech'],
+      ])
     })
 
     test('leads to the contact section with the button', async ({ page }) => {

@@ -26,16 +26,19 @@ export interface Engagement extends Period {
   summary: string
 }
 
-export type LinkType = 'repository' | 'docs' | 'demo'
+/** The link types that the page shows, in the order in which it shows them. */
+export const linkTypes = ['repository', 'docs', 'website', 'demo'] as const
+
+export type LinkType = (typeof linkTypes)[number]
 
 export interface Project {
   id: string
-  name?: string | null
+  name: string
   summary?: string | null
   description: string
   github_repo: string
   links?: { type: string; url: string }[] | null
-  archived?: boolean | null
+  state?: string | null
 }
 
 export interface Cv {
@@ -56,9 +59,11 @@ export function byId<T extends { id: string }>(entries: readonly T[], id: string
   return entry
 }
 
-/** The name of a project, or the name of its repository when it has none. */
-export function projectName(project: Project): string {
-  return project.name || project.github_repo.slice(project.github_repo.indexOf('/') + 1)
+/** The links of a project that have a known type, in the order of `linkTypes`. */
+export function projectLinks({ links }: Pick<Project, 'links'>): { type: LinkType; url: string }[] {
+  return linkTypes.flatMap((type) =>
+    (links ?? []).filter((link) => link.type === type).map(({ url }) => ({ type, url })),
+  )
 }
 
 /** The newest first, by the start. A date is `YYYY-MM`, so the text order is the order in time. */

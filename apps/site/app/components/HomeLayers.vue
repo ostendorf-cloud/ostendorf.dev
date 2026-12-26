@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-import { byId, projectName, yearOf, type Engagement, type LinkType, type Project } from '../../shared/cv'
+import { byId, yearOf, type Engagement } from '../../shared/cv'
 import { furtherProjects, layers } from '../../shared/layers'
 
 // The work on every layer of the stack: the drawing on the left, a section for each layer on the
@@ -20,9 +20,7 @@ const sections = computed(() =>
   })),
 )
 
-const further = computed(() =>
-  furtherProjects.map((id) => byId(cv.value.projects, id)).filter((project) => !project.archived),
-)
+const further = computed(() => furtherProjects.map((id) => byId(cv.value.projects, id)))
 
 // One year when it started and ended in the same year, "since" while it goes on. Intl.formatRange
 // is not used: Node and the browser write different spaces, so the page would not hydrate.
@@ -31,12 +29,6 @@ function years({ start, end }: Engagement): string {
   if (end === null) return t('dates.since', { date: from })
   return yearOf(end) === from ? String(from) : t('dates.range', { from, to: yearOf(end) })
 }
-
-const linkTypes: readonly string[] = ['repository', 'docs', 'demo'] satisfies LinkType[]
-const linksOf = (project: Project) => (project.links ?? []).filter((link) => linkTypes.includes(link.type))
-
-const linkClass =
-  'rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring'
 </script>
 
 <template>
@@ -85,16 +77,9 @@ const linkClass =
             <h4 class="font-semibold">{{ t('work.own') }}</h4>
             <ul class="mt-3 flex flex-col gap-5">
               <li v-for="project in section.projects" :key="project.id">
-                <p class="font-medium">{{ projectName(project) }}</p>
+                <p class="font-medium">{{ project.name }}</p>
                 <p class="mt-1">{{ project.summary }}</p>
-                <ul class="mt-1 flex flex-wrap gap-x-5 text-sm">
-                  <li v-for="link in linksOf(project)" :key="link.url">
-                    <a :class="linkClass" class="inline-block py-1" :href="link.url" rel="noopener noreferrer"
-                      >{{ t(`work.links.${link.type}`)
-                      }}<span class="sr-only">: {{ projectName(project) }}</span></a
-                    >
-                  </li>
-                </ul>
+                <ProjectLinks :project="project" />
               </li>
               <li v-if="section.ownPlatform">
                 <p class="font-medium">{{ t('work.platform.name') }}</p>
@@ -110,8 +95,9 @@ const linkClass =
       <h3 class="text-xl font-semibold tracking-tight">{{ t('work.more') }}</h3>
       <ul class="mt-4 flex flex-col gap-2">
         <li v-for="project in further" :key="project.id">
-          <span class="font-medium">{{ projectName(project) }}</span>
+          <span class="font-medium">{{ project.name }}</span>
           <span class="ml-3 text-muted-foreground">{{ project.description }}</span>
+          <ProjectLinks :project="project" />
         </li>
       </ul>
     </div>
