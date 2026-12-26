@@ -35,10 +35,8 @@ export type LayerId = (typeof layers)[number]['id']
 export const furtherProjects = [
   'ui',
   'gitcd',
-  'workflows',
   'wishlist',
   'calbridge',
-  'homebrew-tap',
   'ostendorf-tech',
   'simon-ostendorf-de',
 ] as const

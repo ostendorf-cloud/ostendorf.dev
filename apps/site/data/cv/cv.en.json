@@ -6,7 +6,7 @@
   },
   "education": [
     {
-      "degree": "Master of Science - MS, Computer Science (part-time)",
+      "degree": "M.Sc. Computer Science (part-time)",
       "end": "2026-02",
       "grade": "1,6",
       "id": "fh-aachen-msc-computer-science",
@@ -15,7 +15,7 @@
       "summary": null
     },
     {
-      "degree": "Bachelor of Science - BS, Computer Science",
+      "degree": "B.Sc. Computer Science",
       "end": "2024-02",
       "grade": "1,3",
       "id": "fh-aachen-bsc-computer-science",
@@ -243,6 +243,10 @@
         {
           "type": "docs",
           "url": "https://docs.windkraft.dev"
+        },
+        {
+          "type": "website",
+          "url": "https://windkraft.dev"
         }
       ],
       "name": "windkraft",
@@ -262,6 +266,10 @@
         {
           "type": "docs",
           "url": "https://docs.static-server.dev"
+        },
+        {
+          "type": "website",
+          "url": "https://static-server.dev"
         }
       ],
       "name": "static-server",
@@ -269,18 +277,17 @@
     },
     {
       "category": "Libraries",
-      "description": "A library for web applications with a Go backend and a Vue frontend: an HTTP server layer with timeouts, security headers, health endpoints, sessions, OIDC login, CSRF protection, rate limiting and Prometheus metrics, plus a Vue package with components and a design token contract.",
-      "emoji": "🧩",
-      "github_repo": "ostendorf-cloud/govue-old",
-      "id": "govue",
-      "state": "archived"
-    },
-    {
-      "category": "Libraries",
       "description": "A Nuxt layer with the components of shadcn-vue, own components and colour tokens for light and dark.",
       "emoji": "🎨",
       "github_repo": "ostendorf-cloud/ui",
-      "id": "ui"
+      "id": "ui",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/ui"
+        }
+      ],
+      "name": "ui"
     },
     {
       "category": "CI and Automation",
@@ -296,6 +303,10 @@
         {
           "type": "docs",
           "url": "https://docs.release-me.dev"
+        },
+        {
+          "type": "website",
+          "url": "https://release-me.dev"
         }
       ],
       "name": "release-me",
@@ -306,7 +317,14 @@
       "description": "Clones repositories into a predictable path layout, applies a git identity profile per remote and jumps to any of them from the shell.",
       "emoji": "🌿",
       "github_repo": "ostendorf-cloud/gitcd",
-      "id": "gitcd"
+      "id": "gitcd",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/gitcd"
+        }
+      ],
+      "name": "gitcd"
     },
     {
       "category": "Tools",
@@ -318,17 +336,18 @@
         {
           "type": "repository",
           "url": "https://github.com/ostendorf-cloud/skills"
+        },
+        {
+          "type": "docs",
+          "url": "https://skills.ostendorf.cloud/docs/"
+        },
+        {
+          "type": "website",
+          "url": "https://skills.ostendorf.cloud"
         }
       ],
       "name": "skills",
       "summary": "Convention skills for Claude Code, Codex and Antigravity, one short skill per topic."
-    },
-    {
-      "category": "CI and Automation",
-      "description": "Shared, reusable GitHub Actions workflows for the ostendorf-cloud organisation.",
-      "emoji": "🔁",
-      "github_repo": "ostendorf-cloud/workflows",
-      "id": "workflows"
     },
     {
       "category": "Apps",
@@ -377,49 +396,96 @@
       "description": "Shared wish lists with reservations the owner never sees. A Go API with a Nuxt app.",
       "emoji": "🎁",
       "github_repo": "ostendorf-cloud/wishlist",
-      "id": "wishlist"
+      "id": "wishlist",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/wishlist"
+        }
+      ],
+      "name": "wishlist"
     },
     {
       "category": "Apps",
       "description": "Selective calendar mirroring across Google Calendar, Microsoft 365 and iCloud, one detail level per connection. Under construction.",
       "emoji": "📅",
       "github_repo": "ostendorf-cloud/calbridge",
-      "id": "calbridge"
+      "id": "calbridge",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/calbridge"
+        }
+      ],
+      "name": "calbridge"
     },
     {
       "category": "Apps",
       "description": "Planned accounting for a sole trader: offers, invoices, expenses, EÜR and the numbers for Elster. Not built yet.",
       "emoji": "🧾",
       "github_repo": "ostendorf-cloud/solobill",
-      "id": "solobill"
-    },
-    {
-      "category": "Tools",
-      "description": "Homebrew formulae for ostendorf-cloud tools.",
-      "emoji": "🍺",
-      "github_repo": "ostendorf-cloud/homebrew-tap",
-      "id": "homebrew-tap"
+      "id": "solobill",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/solobill"
+        }
+      ],
+      "name": "solobill"
     },
     {
       "category": "Websites",
       "description": "The developer site of Simon Ostendorf in English and German, prerendered with Nuxt.",
       "emoji": "💻",
       "github_repo": "ostendorf-cloud/ostendorf.dev",
-      "id": "ostendorf-dev"
+      "id": "ostendorf-dev",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/ostendorf.dev"
+        },
+        {
+          "type": "website",
+          "url": "https://ostendorf.dev"
+        }
+      ],
+      "name": "ostendorf.dev"
     },
     {
       "category": "Websites",
       "description": "The business website of Simon Ostendorf Veranstaltungstechnik: German and English, light and dark themed, prerendered at build time.",
       "emoji": "🎤",
       "github_repo": "ostendorf-cloud/ostendorf.tech",
-      "id": "ostendorf-tech"
+      "id": "ostendorf-tech",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/ostendorf.tech"
+        },
+        {
+          "type": "website",
+          "url": "https://ostendorf.tech"
+        }
+      ],
+      "name": "ostendorf.tech"
     },
     {
       "category": "Websites",
       "description": "The personal hub of Simon Ostendorf: the way to development or event technology, plus the CV.",
       "emoji": "🏠",
       "github_repo": "ostendorf-cloud/simon-ostendorf.de",
-      "id": "simon-ostendorf-de"
+      "id": "simon-ostendorf-de",
+      "links": [
+        {
+          "type": "repository",
+          "url": "https://github.com/ostendorf-cloud/simon-ostendorf.de"
+        },
+        {
+          "type": "website",
+          "url": "https://simon-ostendorf.de"
+        }
+      ],
+      "name": "simon-ostendorf.de"
     }
   ],
   "schema_version": 1,
@@ -578,10 +644,6 @@
           "type": "experience"
         },
         {
-          "ref": "govue",
-          "type": "project"
-        },
-        {
           "ref": "release-me",
           "type": "project"
         },
@@ -635,10 +697,6 @@
         {
           "ref": "cancom-working-student",
           "type": "experience"
-        },
-        {
-          "ref": "workflows",
-          "type": "project"
         }
       ],
       "id": "ci-cd",
@@ -945,16 +1003,7 @@
     },
     {
       "category": "tools",
-      "evidence": [
-        {
-          "ref": "workflows",
-          "type": "project"
-        },
-        {
-          "ref": "govue",
-          "type": "project"
-        }
-      ],
+      "evidence": [],
       "id": "github",
       "level": "proficient",
       "name": "GitHub"
@@ -1053,10 +1102,6 @@
         {
           "ref": "cancom-working-student",
           "type": "experience"
-        },
-        {
-          "ref": "govue",
-          "type": "project"
         }
       ],
       "id": "prometheus",
@@ -1119,10 +1164,6 @@
       "category": "tools",
       "evidence": [
         {
-          "ref": "workflows",
-          "type": "project"
-        },
-        {
           "ref": "release-me",
           "type": "project"
         }
@@ -1133,12 +1174,7 @@
     },
     {
       "category": "tools",
-      "evidence": [
-        {
-          "ref": "workflows",
-          "type": "project"
-        }
-      ],
+      "evidence": [],
       "id": "renovate",
       "level": "working",
       "name": "Renovate"
@@ -1146,10 +1182,6 @@
     {
       "category": "programming",
       "evidence": [
-        {
-          "ref": "govue",
-          "type": "project"
-        },
         {
           "ref": "qarr",
           "type": "project"
@@ -1207,10 +1239,6 @@
       "category": "programming",
       "evidence": [
         {
-          "ref": "govue",
-          "type": "project"
-        },
-        {
           "ref": "calbridge",
           "type": "project"
         }
@@ -1221,24 +1249,14 @@
     },
     {
       "category": "tools",
-      "evidence": [
-        {
-          "ref": "govue",
-          "type": "project"
-        }
-      ],
+      "evidence": [],
       "id": "vitest",
       "level": "working",
       "name": "Vitest"
     },
     {
       "category": "tools",
-      "evidence": [
-        {
-          "ref": "govue",
-          "type": "project"
-        }
-      ],
+      "evidence": [],
       "id": "playwright",
       "level": "working",
       "name": "Playwright"
@@ -1257,12 +1275,7 @@
     },
     {
       "category": "security",
-      "evidence": [
-        {
-          "ref": "govue",
-          "type": "project"
-        }
-      ],
+      "evidence": [],
       "id": "oidc",
       "level": "working",
       "name": "OIDC"
@@ -1499,10 +1512,6 @@
       "category": "programming",
       "evidence": [
         {
-          "ref": "govue",
-          "type": "project"
-        },
-        {
           "ref": "calbridge",
           "type": "project"
         },
@@ -1519,10 +1528,6 @@
       "category": "programming",
       "evidence": [
         {
-          "ref": "govue",
-          "type": "project"
-        },
-        {
           "ref": "wishlist",
           "type": "project"
         }
@@ -1534,10 +1539,6 @@
     {
       "category": "programming",
       "evidence": [
-        {
-          "ref": "govue",
-          "type": "project"
-        },
         {
           "ref": "wishlist",
           "type": "project"
@@ -1563,10 +1564,6 @@
       "category": "programming",
       "evidence": [
         {
-          "ref": "govue",
-          "type": "project"
-        },
-        {
           "ref": "wishlist",
           "type": "project"
         },
@@ -1582,10 +1579,6 @@
     {
       "category": "security",
       "evidence": [
-        {
-          "ref": "workflows",
-          "type": "project"
-        },
         {
           "ref": "cv",
           "type": "project"
@@ -1621,12 +1614,7 @@
     },
     {
       "category": "security",
-      "evidence": [
-        {
-          "ref": "govue",
-          "type": "project"
-        }
-      ],
+      "evidence": [],
       "id": "web-application-security",
       "level": "working",
       "name": "Web application security (CSP, HSTS, CSRF)"
@@ -1658,10 +1646,6 @@
           "type": "project"
         },
         {
-          "ref": "govue",
-          "type": "project"
-        },
-        {
           "ref": "release-me",
           "type": "project"
         }
@@ -1678,10 +1662,6 @@
           "type": "project"
         },
         {
-          "ref": "govue",
-          "type": "project"
-        },
-        {
           "ref": "release-me",
           "type": "project"
         }
@@ -1695,10 +1675,6 @@
       "evidence": [
         {
           "ref": "cv",
-          "type": "project"
-        },
-        {
-          "ref": "govue",
           "type": "project"
         },
         {
@@ -1824,10 +1800,6 @@
         {
           "ref": "release-me",
           "type": "project"
-        },
-        {
-          "ref": "workflows",
-          "type": "project"
         }
       ],
       "id": "release-automation",
@@ -1866,10 +1838,6 @@
           "type": "project"
         },
         {
-          "ref": "govue",
-          "type": "project"
-        },
-        {
           "ref": "stackmeister-devops-cloud-engineer",
           "type": "experience"
         }
@@ -1881,10 +1849,6 @@
     {
       "category": "methods",
       "evidence": [
-        {
-          "ref": "govue",
-          "type": "project"
-        },
         {
           "ref": "release-me",
           "type": "project"
@@ -1909,10 +1873,6 @@
     {
       "category": "methods",
       "evidence": [
-        {
-          "ref": "govue",
-          "type": "project"
-        },
         {
           "ref": "cv",
           "type": "project"
