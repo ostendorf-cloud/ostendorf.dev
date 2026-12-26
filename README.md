@@ -16,9 +16,9 @@
 
 ## ✨ What it is
 
-The site is one page in two languages (`en-US` and `de-DE`) with a light, dark and system theme. It shows the work on each layer of the stack with client work and own projects, the positions and degrees, the tools and the ways to write. It has no tracking and no request to another origin. A tool shows its official logo only where the rules of its owner allow that without asking, and `apps/site/logos.md` lists source and rule for each.
+The home page, imprint and privacy policy are available in two languages (`en-US` and `de-DE`) with a light, dark and system theme. The home page shows the work on each layer of the stack with client work and own projects, the positions and degrees, the tools and the ways to write. It has no tracking and no request to another origin. A tool shows its official logo only where the rules of its owner allow that without asking, and `apps/site/logos.md` lists source and rule for each.
 
-Nuxt prerenders the page, so it is a folder of files. The image `ghcr.io/ostendorf-cloud/ostendorf-dev-site` serves them with [static-server](https://github.com/ostendorf-cloud/static-server) and the Helm chart `ostendorf-dev` runs the image in a cluster.
+Nuxt prerenders the pages as static files. The image `ghcr.io/ostendorf-cloud/ostendorf-dev-site` serves them with [static-server](https://github.com/ostendorf-cloud/static-server) and the Helm chart `ostendorf-dev` runs the image in a cluster.
 
 | | Light | Dark |
 | --- | --- | --- |
@@ -39,7 +39,11 @@ To run the built images as they run in the cluster, use `task up` and `task down
 
 ## ⚙️ Settings
 
-The image is built once. These values are set when the container starts, so one image serves every environment. A setting that is empty leaves its link out of the page.
+The image is built once. These values are set when the container starts, so one image serves every environment. An empty link address hides the link. To use the built-in legal pages, set the two footer links to the full addresses of `/imprint` and `/privacy` under the public URL. Each page opens in the language the visitor chose or, without a choice, in the browser language.
+
+The legal pages show their text only when you supply the operator’s name, street, postal code, city and email address. Otherwise they show a title and a notice about missing details. Use up to 200 ASCII characters per operator field. Supply the values at deployment.
+
+Leave a privacy variable empty to omit its section. Any nonempty value, even `false`, enables it. Choose at most one hosting option. If you set both, the rented server takes precedence.
 
 | Variable | What it does |
 | --- | --- |
@@ -48,8 +52,24 @@ The image is built once. These values are set when the container starts, so one 
 | `STATIC_SERVER_VAR_IMPRINT_URL` | The imprint page, linked in the footer. |
 | `STATIC_SERVER_VAR_PRIVACY_URL` | The privacy page, linked in the footer. |
 | `STATIC_SERVER_VAR_CONTACT_EMAIL` | The mail address in the contact section, shown as a `mailto:` link. The repository holds no address. |
+| `STATIC_SERVER_VAR_OPERATOR_NAME` | Name of the operator. |
+| `STATIC_SERVER_VAR_OPERATOR_STREET` | Street and house number. |
+| `STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE` | Postal code. |
+| `STATIC_SERVER_VAR_OPERATOR_CITY` | City. |
+| `STATIC_SERVER_VAR_OPERATOR_EMAIL` | Email address for the legal pages, independent of the contact section. |
+| `STATIC_SERVER_VAR_OPERATOR_COUNTRY` | Optional country on the English pages. |
+| `STATIC_SERVER_VAR_OPERATOR_PHONE` | Optional phone number. |
+| `STATIC_SERVER_VAR_OPERATOR_REPRESENTATIVE` | Optional representative. |
+| `STATIC_SERVER_VAR_OPERATOR_REGISTER` | Optional register entry. |
+| `STATIC_SERVER_VAR_OPERATOR_VAT_ID` | Optional VAT identification number. |
+| `STATIC_SERVER_VAR_OPERATOR_CONTENT_RESPONSIBLE` | Person responsible for the content if different from the operator. |
+| `STATIC_SERVER_VAR_OPERATOR_DATA_PROTECTION` | Optional contact for data protection questions. |
+| `STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING` | Hosting on your own hardware in Germany and retention of server logs. |
+| `STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING` | Hosting on a server rented from Hetzner in Germany or Finland and server logs. |
+| `STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE` | Cloudflare proxy with TLS to the server. Leave empty for DNS alone. |
+| `STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL` | Mail server you operate on a rented Hetzner server. |
 
-The chart sets them from the values `repositoryUrl`, `imprintUrl`, `privacyUrl` and `contactEmail`, see the [chart README](charts/ostendorf-dev/README.md).
+The [chart](charts/ostendorf-dev/README.md) takes the addresses from `site.repositoryUrl`, `imprintUrl`, `privacyUrl` and `contactEmail`. Set the operator fields under `operator`. The chart takes booleans for `privacySelfHosting`, `privacyHetznerHosting`, `privacyCloudflare` and `privacyHetznerMail` and sends an empty string for each disabled option.
 
 ## 📬 Contact form
 

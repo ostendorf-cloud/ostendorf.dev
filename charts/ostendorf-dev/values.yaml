@@ -16,10 +16,46 @@ testImage:
   # -- Digest of the test image. The default pins the tag. Renovate keeps all three values current.
   digest: "sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c"
 
-# -- Address of the imprint, hosted by you. The footer links it. Empty means no link.
+# -- Full address of the imprint, for example https://example.com/imprint. Empty hides the footer link.
 imprintUrl: ""
-# -- Address of the privacy policy, hosted by you. The footer links it. Empty means no link.
+# -- Full address of the privacy policy, for example https://example.com/privacy. Empty hides the footer link.
 privacyUrl: ""
+# -- Describe hosting on your own hardware in Germany and the retention of server logs.
+privacySelfHosting: false
+# -- Describe hosting on a rented Hetzner server in Germany or Finland and the server logs.
+privacyHetznerHosting: false
+# -- Describe the Cloudflare proxy and its TLS connection to the server.
+privacyCloudflare: false
+# -- Describe email processing on a mail server you run at Hetzner.
+privacyHetznerMail: false
+
+# -- The legal pages show their text only when name, street, postalCode, city and email are all set. Use ASCII.
+operator:
+  # -- Name of the operator.
+  name: ""
+  # -- Street and number.
+  street: ""
+  # -- Postal code.
+  postalCode: ""
+  # -- City.
+  city: ""
+  # -- Email address. The legal pages use this address independently of contactEmail.
+  email: ""
+  # -- Country. An empty value removes the line.
+  country: ""
+  # -- Phone number. An empty value removes the line.
+  phone: ""
+  # -- Representative. An empty value removes the line.
+  representative: ""
+  # -- Register entry. An empty value removes the section.
+  register: ""
+  # -- VAT identification number. An empty value removes the section.
+  vatId: ""
+  # -- Person responsible for the content in the sense of Section 18(2) MStV, when it is not the operator. An empty value removes the line.
+  contentResponsible: ""
+  # -- Contact for questions about data protection, shown in the privacy policy. An empty value removes the line.
+  dataProtection: ""
+
 # -- Email address of the email link on the home page. Empty means no link. The repository holds no address.
 contactEmail: ""
 

@@ -102,13 +102,29 @@ seccompProfile:
 {{/* The variables the chart sets itself. extraEnv may not name one of them. */}}
 {{- define "ostendorf-dev.ownedEnv" -}}
 STATIC_SERVER_LISTEN_ADDR STATIC_SERVER_PUBLIC_URL STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_VAR_CONTACT_EMAIL STATIC_SERVER_VAR_REPOSITORY_URL STATIC_SERVER_METRICS_LISTEN_ADDR STATIC_SERVER_TLS_CERT_FILE STATIC_SERVER_TLS_KEY_FILE STATIC_SERVER_BEHIND_TLS_PROXY STATIC_SERVER_LOG_LEVEL STATIC_SERVER_DIR STATIC_SERVER_MANIFEST STATIC_SERVER_MODE
+STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING
+STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING
+STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE
+STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL
+STATIC_SERVER_VAR_OPERATOR_NAME
+STATIC_SERVER_VAR_OPERATOR_STREET
+STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE
+STATIC_SERVER_VAR_OPERATOR_CITY
+STATIC_SERVER_VAR_OPERATOR_EMAIL
+STATIC_SERVER_VAR_OPERATOR_COUNTRY
+STATIC_SERVER_VAR_OPERATOR_PHONE
+STATIC_SERVER_VAR_OPERATOR_REPRESENTATIVE
+STATIC_SERVER_VAR_OPERATOR_REGISTER
+STATIC_SERVER_VAR_OPERATOR_VAT_ID
+STATIC_SERVER_VAR_OPERATOR_CONTENT_RESPONSIBLE
+STATIC_SERVER_VAR_OPERATOR_DATA_PROTECTION
 {{- end }}
 
 {{/* Fails when extraEnv names a variable that the chart owns, any other setting of the server
 (STATIC_SERVER_ without VAR_) or GODEBUG. A value of a manifest variable (STATIC_SERVER_VAR_*) is
 allowed unless the chart sets it. Argument: the list. */}}
 {{- define "ostendorf-dev.checkExtraEnv" -}}
-{{- $owned := splitList " " (include "ostendorf-dev.ownedEnv" .) }}
+{{- $owned := regexSplit "\\s+" (include "ostendorf-dev.ownedEnv" .) -1 }}
 {{- range . }}
 {{- if or (has .name $owned) (and (hasPrefix "STATIC_SERVER_" .name) (not (hasPrefix "STATIC_SERVER_VAR_" .name))) (eq .name "GODEBUG") }}
 {{- fail (printf "extraEnv: %s is set by the chart or changes the server. Use the values of the chart instead" .name) }}
@@ -130,6 +146,16 @@ allowed unless the chart sets it. Argument: the list. */}}
   value: {{ .Values.imprintUrl | quote }}
 - name: STATIC_SERVER_VAR_PRIVACY_URL
   value: {{ .Values.privacyUrl | quote }}
+{{- /* Any nonempty string enables a privacy block, including "false". */}}
+{{- range $field := list "privacySelfHosting" "privacyHetznerHosting" "privacyCloudflare" "privacyHetznerMail" }}
+- name: STATIC_SERVER_VAR_{{ $field | snakecase | upper }}
+  value: "{{ if index $.Values $field }}true{{ end }}"
+{{- end }}
+{{- $operator := .Values.operator | default dict }}
+{{- range $field := list "name" "street" "postalCode" "city" "email" "country" "phone" "representative" "register" "vatId" "contentResponsible" "dataProtection" }}
+- name: STATIC_SERVER_VAR_OPERATOR_{{ $field | snakecase | upper }}
+  value: {{ index $operator $field | default "" | quote }}
+{{- end }}
 - name: STATIC_SERVER_VAR_CONTACT_EMAIL
   value: {{ .Values.contactEmail | quote }}
 - name: STATIC_SERVER_VAR_REPOSITORY_URL

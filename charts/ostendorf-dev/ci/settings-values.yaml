@@ -11,9 +11,26 @@ networkPolicyMetricsFrom:
   - namespaceSelector:
       matchLabels:
         kubernetes.io/metadata.name: monitoring
-imprintUrl: https://legal.example.com/imprint
-privacyUrl: https://legal.example.com/privacy
-contactEmail: me@example.com
+imprintUrl: https://example.com/site/imprint
+privacyUrl: https://example.com/site/privacy
+privacySelfHosting: false
+privacyHetznerHosting: true
+privacyCloudflare: true
+privacyHetznerMail: true
+operator:
+  name: "Example Person"
+  street: "Example Street 1"
+  postalCode: "12345"
+  city: "Example City"
+  email: "me@example.com"
+  country: "Example Country"
+  phone: "+1 202 555 0100"
+  representative: "Example Representative"
+  register: "Example Register"
+  vatId: "EX12345"
+  contentResponsible: "Example Editor"
+  dataProtection: "privacy@example.com"
+contactEmail: contact@example.com
 site:
   ingressHost: example.com
   ingressPath: /site

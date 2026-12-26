@@ -6,7 +6,13 @@ The chart deploys the site ostendorf.dev. The image starts from the static-serve
 
 Neither routing resource is created by default. Turn on `ingressEnabled` or `httpRouteEnabled` and give the site a host. The public address of the site is a setting of the running image, so one image runs in every layout.
 
-The footer links to the imprint and the privacy policy from `imprintUrl` and `privacyUrl`. The home page links the email address `contactEmail`. A setting that is empty removes its link, and the repository holds no address.
+## Legal pages
+
+Set `imprintUrl` and `privacyUrl` to full addresses. For example, a site at `https://example.com/site` can link to `https://example.com/site/imprint` and `https://example.com/site/privacy`. Each empty address hides its footer link. You can also link to your own pages.
+
+All fields under `operator` are optional. The built-in pages show their text only when you set `name`, `street`, `postalCode`, `city` and `email` together. Otherwise the visitor sees a title and a notice about missing details. Each field takes up to 200 ASCII characters. Set `contactEmail` separately to show the email link on the home page.
+
+Enable only the sections that apply to the deployment. Set `privacySelfHosting` for your own hardware or `privacyHetznerHosting` for a rented server at Hetzner. Both include server logs. If both are on, the rented server takes precedence. Set `privacyCloudflare` for a Cloudflare proxy with TLS to the server and `privacyHetznerMail` for a mail server you run at Hetzner. The chart sends `true` for each enabled setting and an empty string for each disabled one.
 
 ## Contact form
 
@@ -71,7 +77,7 @@ helm install ostendorf-dev oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev \
 | httpRouteEnabled | bool | `false` | Create an HTTPRoute of the Gateway API when the site has a host. |
 | httpRouteParentRefs | list | `[]` | Parent references of the HTTPRoutes, as a list of `{name, namespace, sectionName}`. |
 | imagePullSecrets | list | `[]` | Secrets for pulling the images, as a list of `{name: secret}`. |
-| imprintUrl | string | `""` | Address of the imprint, hosted by you. The footer links it. Empty means no link. |
+| imprintUrl | string | `""` | Full address of the imprint, for example https://example.com/imprint. Empty hides the footer link. |
 | ingressAnnotations | object | `{}` | Annotations of every Ingress. |
 | ingressClassName | string | `""` | Ingress class name. Empty means the default class of the cluster. |
 | ingressEnabled | bool | `false` | Create an Ingress when the site has a host. |
@@ -79,7 +85,24 @@ helm install ostendorf-dev oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev \
 | networkPolicyEnabled | bool | `false` | Create a NetworkPolicy for the site. |
 | networkPolicyIngressFrom | list | `[]` | `from` entries for the site port. Empty allows every source. |
 | networkPolicyMetricsFrom | list | `[]` | `from` entries for the metrics port. Empty creates no rule for the port, so no source may reach it. |
-| privacyUrl | string | `""` | Address of the privacy policy, hosted by you. The footer links it. Empty means no link. |
+| operator | object | `{"city":"","contentResponsible":"","country":"","dataProtection":"","email":"","name":"","phone":"","postalCode":"","register":"","representative":"","street":"","vatId":""}` | The legal pages show their text only when name, street, postalCode, city and email are all set. Use ASCII. |
+| operator.city | string | `""` | City. |
+| operator.contentResponsible | string | `""` | Person responsible for the content in the sense of Section 18(2) MStV, when it is not the operator. An empty value removes the line. |
+| operator.country | string | `""` | Country. An empty value removes the line. |
+| operator.dataProtection | string | `""` | Contact for questions about data protection, shown in the privacy policy. An empty value removes the line. |
+| operator.email | string | `""` | Email address. The legal pages use this address independently of contactEmail. |
+| operator.name | string | `""` | Name of the operator. |
+| operator.phone | string | `""` | Phone number. An empty value removes the line. |
+| operator.postalCode | string | `""` | Postal code. |
+| operator.register | string | `""` | Register entry. An empty value removes the section. |
+| operator.representative | string | `""` | Representative. An empty value removes the line. |
+| operator.street | string | `""` | Street and number. |
+| operator.vatId | string | `""` | VAT identification number. An empty value removes the section. |
+| privacyCloudflare | bool | `false` | Describe the Cloudflare proxy and its TLS connection to the server. |
+| privacyHetznerHosting | bool | `false` | Describe hosting on a rented Hetzner server in Germany or Finland and the server logs. |
+| privacyHetznerMail | bool | `false` | Describe email processing on a mail server you run at Hetzner. |
+| privacySelfHosting | bool | `false` | Describe hosting on your own hardware in Germany and the retention of server logs. |
+| privacyUrl | string | `""` | Full address of the privacy policy, for example https://example.com/privacy. Empty hides the footer link. |
 | serviceType | string | `"ClusterIP"` | Type of the Service of the site. |
 | site.affinity | object | `{}` | Affinity. |
 | site.behindTlsProxy | bool | `false` | A proxy ends TLS in front of the server. The server then sends `Strict-Transport-Security`. |
