@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from 'vitest'
-import { rootPage } from '../shared/root-page'
 import { buildHead, robotsTxt, sitemapXml, structuredData } from '../shared/seo'
 import { readSettings } from '../shared/settings'
 
@@ -123,33 +122,19 @@ describe('robotsTxt and sitemapXml', () => {
     expect(text.match(/^Sitemap:/gm)).toHaveLength(1)
   })
 
-  it('writes the base path into the links of the root page', () => {
-    const page = rootPage(readSettings({ SITE_BASE: '/site' }))
-    expect(page).toContain('href="/site/en-US"')
-    expect(page).toContain('src="/site/choose-language.js"')
-  })
-
   it('lists each page once with the alternates', () => {
     const xml = sitemapXml(settings)
-    // The home page, in two languages.
-    expect(xml.split('<url>')).toHaveLength(3)
-    expect(xml).toContain('<loc>https://example.com/de-DE</loc>')
-    expect(xml).toContain('hreflang="x-default" href="https://example.com/en-US"')
+    expect(xml.match(/<url>/g)).toHaveLength(6)
+    for (const path of ['', '/imprint', '/privacy']) {
+      for (const code of ['en-US', 'de-DE']) {
+        expect(xml).toContain(`<loc>https://example.com/${code}${path}</loc>`)
+      }
+      expect(xml).toContain(`hreflang="x-default" href="https://example.com/en-US${path}"`)
+    }
   })
 
   it('follows another address of the site', () => {
     const other = readSettings({ SITE_URL: 'https://example.com' })
     expect(sitemapXml(other)).toContain('<loc>https://example.com/en-US</loc>')
-  })
-})
-
-describe('rootPage', () => {
-  it('links both languages, loads its script from a file and is not indexed', () => {
-    const page = rootPage(settings)
-    expect(page).toContain('href="/en-US"')
-    expect(page).toContain('href="/de-DE"')
-    expect(page).toContain('<script src="/choose-language.js"></script>')
-    // The browser tests parse the built page and check that it has no inline code.
-    expect(page).toContain('noindex')
   })
 })

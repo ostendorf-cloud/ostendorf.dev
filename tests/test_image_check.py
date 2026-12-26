@@ -169,6 +169,38 @@ class ApiFindings(unittest.TestCase):
             self.assertIn(name, image_check.EXAMPLE_ENV)
 
 
+class LegalPages(unittest.TestCase):
+    def test_checks_the_root_and_the_operator_in_both_languages(self) -> None:
+        policy = {"Content-Security-Policy": "script-src 'self' 'sha256-" + "A" * 43 + "='"}
+        pages = [(200, policy, ""), (200, {}, "Example Person"), (200, {}, "Example Person")]
+        with mock.patch.object(image_check, "fetch", side_effect=pages) as fetch:
+            self.assertEqual(image_check.legal_page_findings("/site", "Example Person"), [])
+        self.assertEqual(
+            fetch.call_args_list,
+            [
+                mock.call("/site/"),
+                mock.call("/site/en-US/imprint"),
+                mock.call("/site/de-DE/privacy"),
+            ],
+        )
+
+    def test_a_style_hash_does_not_cover_the_script(self) -> None:
+        policy = {
+            "content-security-policy": "script-src 'self'; style-src 'sha256-" + "A" * 43 + "='"
+        }
+        pages = [(200, policy, ""), (404, {}, ""), (200, {}, "Example Person __ss_origin__")]
+        with mock.patch.object(image_check, "fetch", side_effect=pages):
+            self.assertEqual(
+                image_check.legal_page_findings("", "Example Person"),
+                [
+                    "the policy of / lacks a script hash",
+                    "/en-US/imprint answers 404",
+                    "/en-US/imprint lacks the operator",
+                    "/de-DE/privacy still has a placeholder",
+                ],
+            )
+
+
 class Assets(unittest.TestCase):
     page = (
         '<link rel="icon" type="image/svg+xml" href="/docs/favicon.svg">'

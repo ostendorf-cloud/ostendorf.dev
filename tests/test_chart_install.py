@@ -20,6 +20,15 @@ class Layouts(unittest.TestCase):
         for values, _ in chart_install.LAYOUTS.values():
             self.assertTrue((chart_install.CHART / "ci" / values).is_file(), values)
 
+    def test_path_layout_checks_the_operator_and_the_separate_contact_link(self) -> None:
+        _, expectations = chart_install.LAYOUTS["path"]
+        self.assertIn(
+            chart_install.Expectation("/site/en-US/", 'href="mailto:contact@example.com"'),
+            expectations,
+        )
+        for path in ("/site/en-US/imprint/", "/site/de-DE/privacy/"):
+            self.assertIn(chart_install.Expectation(path, "Example Person"), expectations)
+
     def test_every_layout_asks_for_the_page_and_robots_txt(self) -> None:
         for _, expectations in chart_install.LAYOUTS.values():
             paths = {e.path for e in expectations if e.target == "site"}

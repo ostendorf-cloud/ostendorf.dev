@@ -19,7 +19,7 @@
  *          primary on background 9.69, primary-foreground on primary 9.69, copper on background 8.07,
  *          input border on background 4.14, on card 3.78, on muted 3.55,
  *          ring on background 9.69, on muted 8.31, at half opacity on background about 3.3
- *   hero, both themes: white 14.81, muted 8.40, copper 6.71, button text on copper 6.71,
+ *   hero, both themes: white 14.81, muted (including header links) 8.40, copper 6.71, button text on copper 6.71,
  *          white on the hover color 11.18, ring 14.81, at half opacity about 4.7
  *
  * The slabs of the drawing are decoration: each has its name beside it in the foreground color.
@@ -104,6 +104,8 @@
  * controls use are set for its content, so their text, hover and focus ring are visible on navy.
  */
 .hero {
+  --muted-foreground: var(--hero-muted);
+  --border: var(--hero);
   --foreground: var(--hero-foreground);
   --primary: var(--copper);
   --primary-foreground: var(--copper-foreground);
@@ -121,6 +123,13 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+@media (min-width: 40rem) {
+  html {
+    scroll-padding-top: 4rem;
+  }
 }
 
 /* The drawing of the layers. */

@@ -49,8 +49,11 @@ from pathlib import Path
 EXEMPT_PATHS: tuple[str, ...] = ()
 
 # Top-level keys of a locale file whose German text keeps the formal "Sie", by the owner's choice.
-# Only that one rule is off, and only inside these keys. The site has no such text at present.
-FORMAL_KEYS: dict[str, tuple[str, ...]] = {}
+# Only that one rule is off, and only inside these keys.
+FORMAL_KEYS: dict[str, tuple[str, ...]] = {
+    # The approved privacy notice addresses the reader as "Sie", like the shared legal texts.
+    "apps/site/i18n/locales/de-DE.json": ("privacy",),
+}
 
 PROSE_SUFFIXES = frozenset({".md", ".mdx"})
 LOCALE_SUFFIXES = frozenset({".json", ".yaml", ".yml"})

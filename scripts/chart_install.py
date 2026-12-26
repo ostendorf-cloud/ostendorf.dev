@@ -77,8 +77,10 @@ LAYOUTS: dict[str, tuple[str, list[Expectation]]] = {
         "settings-values.yaml",
         [
             Expectation("/site/en-US/", "https://example.com/site/en-US"),
-            Expectation("/site/en-US/", 'href="mailto:me@example.com"'),
+            Expectation("/site/en-US/", 'href="mailto:contact@example.com"'),
             Expectation("/site/en-US/", 'href="https://git.example.com/me/site"'),
+            Expectation("/site/en-US/imprint/", "Example Person"),
+            Expectation("/site/de-DE/privacy/", "Example Person"),
             Expectation("/site/robots.txt", "Sitemap: https://example.com/site/sitemap.xml"),
         ],
     ),

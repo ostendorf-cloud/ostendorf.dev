@@ -6,7 +6,13 @@ The chart deploys the site ostendorf.dev. The image starts from the static-serve
 
 Neither routing resource is created by default. Turn on `ingressEnabled` or `httpRouteEnabled` and give the site a host. The public address of the site is a setting of the running image, so one image runs in every layout.
 
-The footer links to the imprint and the privacy policy from `imprintUrl` and `privacyUrl`. The home page links the email address `contactEmail`. A setting that is empty removes its link, and the repository holds no address.
+## Legal pages
+
+Set `imprintUrl` and `privacyUrl` to full addresses. For example, a site at `https://example.com/site` can link to `https://example.com/site/imprint` and `https://example.com/site/privacy`. Each empty address hides its footer link. You can also link to your own pages.
+
+All fields under `operator` are optional. The built-in pages show their text only when you set `name`, `street`, `postalCode`, `city` and `email` together. Otherwise the visitor sees a title and a notice about missing details. Each field takes up to 200 ASCII characters. Set `contactEmail` separately to show the email link on the home page.
+
+Enable only the sections that apply to the deployment. Set `privacySelfHosting` for your own hardware or `privacyHetznerHosting` for a rented server at Hetzner. Both include server logs. If both are on, the rented server takes precedence. Set `privacyCloudflare` for a Cloudflare proxy with TLS to the server and `privacyHetznerMail` for a mail server you run at Hetzner. The chart sends `true` for each enabled setting and an empty string for each disabled one.
 
 ## Contact form
 

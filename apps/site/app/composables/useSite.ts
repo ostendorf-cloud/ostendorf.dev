@@ -14,11 +14,7 @@ export function useSiteSettings(): Settings {
 export function useSiteLinks() {
   const settings = useSiteSettings()
   return computed(() => ({
-    repository: settings.repositoryUrl || null,
-    // The legal pages have no default: no address, no link.
-    imprint: settings.imprintUrl || null,
-    privacy: settings.privacyUrl || null,
-    // The email link has no default either. The handle is the address as the visitor reads it.
+    // The address is the text of the email link.
     email: mailtoLink(settings),
     emailAddress: settings.contactEmail || null,
   }))

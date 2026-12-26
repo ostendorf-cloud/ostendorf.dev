@@ -50,6 +50,60 @@
       "type": "string",
       "pattern": "^$|^https?://\\S+$"
     },
+    "privacySelfHosting": {
+      "type": "boolean"
+    },
+    "privacyHetznerHosting": {
+      "type": "boolean"
+    },
+    "privacyCloudflare": {
+      "type": "boolean"
+    },
+    "privacyHetznerMail": {
+      "type": "boolean"
+    },
+    "operator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/operatorField"
+        },
+        "street": {
+          "$ref": "#/definitions/operatorField"
+        },
+        "postalCode": {
+          "$ref": "#/definitions/operatorField"
+        },
+        "city": {
+          "$ref": "#/definitions/operatorField"
+        },
+        "email": {
+          "$ref": "#/definitions/operatorField"
+        },
+        "country": {
+          "$ref": "#/definitions/operatorField"
+        },
+        "phone": {
+          "$ref": "#/definitions/operatorField"
+        },
+        "representative": {
+          "$ref": "#/definitions/operatorField"
+        },
+        "register": {
+          "$ref": "#/definitions/operatorField"
+        },
+        "vatId": {
+          "$ref": "#/definitions/operatorField"
+        },
+        "contentResponsible": {
+          "$ref": "#/definitions/operatorField"
+        },
+        "dataProtection": {
+          "$ref": "#/definitions/operatorField"
+        }
+      }
+    },
     "contactEmail": {
       "type": "string",
       "pattern": "^$|^[^\\s@]+@[^\\s@]+$"
@@ -402,6 +456,13 @@
           }
         }
       ]
+    }
+  },
+  "definitions": {
+    "operatorField": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9 \\-_.,:@/+()!?#~*]*$"
     }
   }
 }

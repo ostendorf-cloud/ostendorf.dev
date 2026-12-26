@@ -7,7 +7,11 @@
 // the file server writes the real value into the files when the container starts. A build for
 // development or for the tests takes the defaults below.
 
-export const locales = ['en-US', 'de-DE'] as const
+export const languages = [
+  { code: 'en-US', name: 'English' },
+  { code: 'de-DE', name: 'Deutsch' },
+] as const
+export const locales = languages.map(({ code }) => code)
 export type LocaleCode = (typeof locales)[number]
 export const defaultLocale: LocaleCode = 'en-US'
 
@@ -21,8 +25,6 @@ export interface Settings {
   privacyUrl: string
   /** The address of the email link on the home page. Empty means no link. */
   contactEmail: string
-  /** The base path in the files the build writes by hand: the root page. Empty at the root of a host. */
-  basePath: string
 }
 
 const defaults: Settings = {
@@ -31,7 +33,6 @@ const defaults: Settings = {
   imprintUrl: '',
   privacyUrl: '',
   contactEmail: '',
-  basePath: '',
 }
 
 // The environment variable of each setting.
@@ -41,12 +42,11 @@ export const variables: Record<keyof Settings, string> = {
   imprintUrl: 'IMPRINT_URL',
   privacyUrl: 'PRIVACY_URL',
   contactEmail: 'CONTACT_EMAIL',
-  basePath: 'SITE_BASE',
 }
 
 // A setting that may be empty, and a setting that is a plain value and no address.
-const optional: (keyof Settings)[] = ['repositoryUrl', 'imprintUrl', 'privacyUrl', 'contactEmail', 'basePath']
-const plain: (keyof Settings)[] = ['contactEmail', 'basePath']
+const optional: (keyof Settings)[] = ['repositoryUrl', 'imprintUrl', 'privacyUrl', 'contactEmail']
+const plain: (keyof Settings)[] = ['contactEmail']
 
 /** Checks that a value is an http or https address and returns it without a trailing slash. */
 export function normalizeUrl(name: string, value: string): string {
