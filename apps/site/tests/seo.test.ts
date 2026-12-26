@@ -124,10 +124,13 @@ describe('robotsTxt and sitemapXml', () => {
 
   it('lists each page once with the alternates', () => {
     const xml = sitemapXml(settings)
-    // The home page, in two languages.
-    expect(xml.split('<url>')).toHaveLength(3)
-    expect(xml).toContain('<loc>https://example.com/de-DE</loc>')
-    expect(xml).toContain('hreflang="x-default" href="https://example.com/en-US"')
+    expect(xml.match(/<url>/g)).toHaveLength(6)
+    for (const path of ['', '/imprint', '/privacy']) {
+      for (const code of ['en-US', 'de-DE']) {
+        expect(xml).toContain(`<loc>https://example.com/${code}${path}</loc>`)
+      }
+      expect(xml).toContain(`hreflang="x-default" href="https://example.com/en-US${path}"`)
+    }
   })
 
   it('follows another address of the site', () => {

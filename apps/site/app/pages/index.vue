@@ -1,27 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-import { buildHead } from '../../shared/seo'
-import { ogHeight, ogPath, ogWidth } from '../../shared/og'
-
-// The page is thin: it sets the head and holds one component for each section.
-const { t, locale } = useI18n()
-const settings = useSiteSettings()
-
-useHead(() =>
-  buildHead({
-    settings,
-    locale: locale.value,
-    title: t('meta.title'),
-    description: t('meta.description'),
-    image: {
-      // The site address holds the base path already.
-      url: `${settings.siteUrl}${ogPath(locale.value)}`,
-      width: ogWidth,
-      height: ogHeight,
-      alt: t('meta.imageAlt'),
-    },
-  }),
-)
+usePageHead('', 'meta.title', 'meta.description')
 </script>
 
 <template>

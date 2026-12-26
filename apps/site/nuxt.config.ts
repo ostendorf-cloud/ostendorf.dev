@@ -27,9 +27,21 @@ export default defineNuxtConfig({
 
   nitro: {
     prerender: {
-      // The root page that leads to a language, the two files for search engines and the page for
-      // an unknown address. The pages of the languages are found through their links.
-      routes: ['/index.html', '/en-US', '/de-DE', '/robots.txt', '/sitemap.xml', '/404.html'],
+      // The footer addresses are set at run time, so the crawler cannot discover the legal pages.
+      routes: [
+        '/index.html',
+        '/en-US',
+        '/de-DE',
+        '/imprint/index.html',
+        '/privacy/index.html',
+        '/en-US/imprint',
+        '/de-DE/imprint',
+        '/en-US/privacy',
+        '/de-DE/privacy',
+        '/robots.txt',
+        '/sitemap.xml',
+        '/404.html',
+      ],
       failOnError: true,
     },
   },

@@ -19,6 +19,8 @@ const locales = [
     language: /^Language: English/,
     flagMark: '#3c3b6e',
     imprint: /Imprint/,
+    titles: { imprint: 'Imprint', privacy: 'Privacy policy' },
+    links: 'Links to other providers',
     privacy: /Privacy/,
     source: 'Source code',
     otherName: 'Deutsch',
@@ -39,6 +41,8 @@ const locales = [
     language: /^Sprache: Deutsch/,
     flagMark: '#dd0000',
     imprint: /Impressum/,
+    titles: { imprint: 'Impressum', privacy: 'Datenschutzerklärung' },
+    links: 'Links zu anderen Anbietern',
     privacy: /Datenschutz/,
     source: 'Quellcode',
     otherName: 'English',
@@ -67,6 +71,8 @@ const positions = (page: Page) =>
 
 for (const locale of locales) {
   test.describe(locale.code, () => {
+    test.use({ locale: locale.code })
+
     test('shows the headline, the sections, the layers and the projects', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(locale.headline)
@@ -205,16 +211,16 @@ for (const locale of locales) {
       await expect(page.getByRole('button', { name: locale.pause })).toBeHidden()
     })
 
-    test('links the imprint, the privacy policy and the source to the set addresses', async ({ page }) => {
+    test('links the imprint, the privacy policy and the source to the set addresses', async ({ page, baseURL }) => {
       await page.goto(`/${locale.code}`)
       const footer = page.getByRole('contentinfo')
       await expect(footer.getByRole('link', { name: locale.imprint })).toHaveAttribute(
         'href',
-        'https://legal.example.com/imprint',
+        `${baseURL}/imprint`,
       )
       await expect(footer.getByRole('link', { name: locale.privacy })).toHaveAttribute(
         'href',
-        'https://legal.example.com/privacy',
+        `${baseURL}/privacy`,
       )
       await expect(footer.getByRole('link', { name: locale.source })).toHaveAttribute(
         'href',
@@ -229,24 +235,53 @@ for (const locale of locales) {
       await expect(language.locator(`svg[aria-hidden="true"] rect[fill="${locale.flagMark}"]`)).toHaveCount(1)
     })
 
-    for (const theme of themes) {
-      test(`has no accessibility finding in the ${theme} theme`, async ({ page }) => {
-        await page.addInitScript((value) => window.localStorage.setItem('ui-color-mode', value), theme)
+    for (const path of ['imprint', 'privacy'] as const) {
+      test(`opens the ${path} from the footer and keeps it when switching languages`, async ({ page }) => {
         await page.goto(`/${locale.code}`)
-        await expect(page.locator(theme === 'dark' ? 'html.dark' : 'html:not(.dark)')).toHaveCount(1)
-        const result = await new AxeBuilder({ page }).analyze()
-        expect(result.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+        await page.getByRole('contentinfo').getByRole('link', { name: locale[path] }).click()
+        await expect(page).toHaveURL(new RegExp(`/${locale.code}/${path}/?$`))
+        const heading = page.getByRole('heading', { level: 1 })
+        await expect(heading).toHaveText(locale.titles[path])
+        const main = page.getByRole('main')
+        await expect(main).toContainText('Example Person')
+        if (path === 'privacy') {
+          await expect(main.getByRole('heading', { name: locale.links })).toBeVisible()
+          await expect(main.getByRole('heading', { name: /Cloudflare/ })).toBeVisible()
+          await expect(main).toContainText('Hetzner Online GmbH')
+        }
+        await choose(page, locale.language, locale.otherName)
+        await expect(page).toHaveURL(new RegExp(`${locale.otherPath}/${path}/?$`))
+        const other = locales.find((item) => item.code !== locale.code)!
+        await expect(heading).toHaveText(other.titles[path])
+        await expect(main).toContainText('Example Person')
       })
     }
 
-    test('does not scroll sideways at the width of a phone', async ({ page }) => {
-      await page.setViewportSize({ width: 360, height: 740 })
-      await page.goto(`/${locale.code}`)
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      )
-      expect(overflow).toBeLessThanOrEqual(0)
-    })
+    for (const path of ['', '/imprint', '/privacy']) {
+      for (const theme of themes) {
+        test(`/${locale.code}${path} has no accessibility finding in ${theme}`, async ({ page }) => {
+          await page.addInitScript((value) => window.localStorage.setItem('ui-color-mode', value), theme)
+          await page.goto(`/${locale.code}${path}`)
+          await hydrated(page)
+          await expect(page.locator(theme === 'dark' ? 'html.dark' : 'html:not(.dark)')).toHaveCount(1)
+          const result = await new AxeBuilder({ page }).analyze()
+          expect(result.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+        })
+      }
+
+      test(`/${locale.code}${path} does not scroll sideways`, async ({ page }) => {
+        await page.goto(`/${locale.code}${path}`)
+        await hydrated(page)
+        await page.evaluate(() => document.fonts.ready)
+        for (const width of [360, 768, 1280]) {
+          await page.setViewportSize({ width, height: 740 })
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          )
+          expect(overflow, `at ${width}px`).toBeLessThanOrEqual(0)
+        }
+      })
+    }
 
     for (const width of [360, 1280]) {
       test(`keeps the target heading below the sticky header at ${width}px`, async ({ page }) => {
@@ -331,8 +366,10 @@ test('the site stores only the choice of the theme and of the language', async (
     'ui-locale': 'de-DE',
   })
   expect(await context.cookies()).toEqual([])
-  await page.goto('/')
-  await expect(page).toHaveURL(/\/de-DE\/?$/)
+  for (const path of ['', '/imprint', '/privacy']) {
+    await page.goto(path || '/')
+    await expect(page).toHaveURL(new RegExp(`/de-DE${path}/?$`))
+  }
 })
 
 test('an unknown address answers 404 with the page of the site', async ({ page }) => {

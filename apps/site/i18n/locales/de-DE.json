@@ -99,6 +99,25 @@
     "imprint": "Impressum",
     "privacy": "Datenschutz"
   },
+  "imprint": {
+    "title": "Impressum",
+    "metaTitle": "Impressum: Simon Ostendorf",
+    "metaDescription": "Betreiber und Kontakt dieser Website."
+  },
+  "privacy": {
+    "title": "Datenschutzerklärung",
+    "metaTitle": "Datenschutzerklärung: Simon Ostendorf",
+    "metaDescription": "Welche Daten diese Website verarbeitet und welche Rechte Sie haben.",
+    "links": {
+      "title": "Links zu anderen Anbietern",
+      "providers": "Auf der Startseite verlinken wir auf unsere Profile bei GitHub und LinkedIn, auf die Website von Stackmeister, auf Repositorys, Dokumentationen, Websites und Demos von Projekten sowie auf die Websites der dort gezeigten Werkzeuge. Die Anschriften der Anbieter finden Sie in den jeweiligen Datenschutzhinweisen.",
+      "navigation": "Es handelt sich um einfache Links. Plugins oder andere Elemente dieser Dienste sind auf unserer Website nicht eingebunden, sodass beim Besuch unserer Website keine Daten an diese Anbieter übermittelt werden. Erst wenn Sie einen Link anklicken, öffnet Ihr Browser die verlinkte Seite. Ab dann gelten deren Datenschutzbestimmungen.",
+      "email": "Ein Link zu einer E-Mail-Adresse öffnet die Mailanwendung Ihres Geräts. Dabei werden von dieser Website keine Daten übermittelt."
+    }
+  },
+  "legal": {
+    "missing": "Der Betreiber dieser Installation hat keine Angaben hinterlegt."
+  },
   "error": {
     "title": "Seite nicht gefunden",
     "text": "Die gesuchte Seite existiert nicht.",

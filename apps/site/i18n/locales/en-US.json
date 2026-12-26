@@ -99,6 +99,25 @@
     "imprint": "Imprint",
     "privacy": "Privacy"
   },
+  "imprint": {
+    "title": "Imprint",
+    "metaTitle": "Imprint: Simon Ostendorf",
+    "metaDescription": "Operator and contact of this website."
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "metaTitle": "Privacy policy: Simon Ostendorf",
+    "metaDescription": "Which data this website processes, and your rights.",
+    "links": {
+      "title": "Links to other providers",
+      "providers": "On the start page, we link to our profiles on GitHub and LinkedIn, to the website of Stackmeister, to the repositories, documentation, websites and demos of projects, and to the websites of the tools shown there. You can find the addresses of the providers in their respective privacy notices.",
+      "navigation": "These are simple links. Plugins or other elements of these services are not embedded on our website, so no data is transmitted to these providers when you visit our website. Only once you click on a link does your browser open the linked page. From that point, the privacy policy of that page applies.",
+      "email": "A link to an email address opens the mail application of your device. This website transmits no data in the process."
+    }
+  },
+  "legal": {
+    "missing": "The operator of this installation has not entered any details."
+  },
   "error": {
     "title": "Page not found",
     "text": "The page you were looking for does not exist.",

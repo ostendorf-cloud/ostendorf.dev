@@ -102,7 +102,7 @@ export function robotsTxt(settings: Settings): string {
 }
 
 /** The pages below each locale that the sitemap lists. The home page has the empty path. */
-export const sitemapPaths = [''] as const
+export const sitemapPaths = ['', '/imprint', '/privacy'] as const
 
 export function sitemapXml(settings: Settings): string {
   const entries = sitemapPaths

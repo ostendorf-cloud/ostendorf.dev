@@ -32,5 +32,8 @@ rule of each. Two of them carry terms of their own:
 - linux.svg: Tux. Larry Ewing is the original artist, Garrett LeSage re-illustrated it in vector
   and IFo Hancroft refined it, see https://kernel.org/doc/Documentation/images/COPYING-logo.
 
+The built site bundles the legal texts of @ostendorf-cloud/ui. All rights reserved. See the
+NOTICE of that package.
+
 The built site bundles the font Figtree (package @fontsource-variable/figtree), under the
 SIL Open Font License 1.1 (OFL-1.1).

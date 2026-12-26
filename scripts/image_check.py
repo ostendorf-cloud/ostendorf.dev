@@ -45,7 +45,13 @@ PREFIXES = {"site": ""}
 EXAMPLE_ENV: Mapping[str, Mapping[str, str]] = {
     "site": {
         "STATIC_SERVER_PUBLIC_URL": "https://example.com",
-        "STATIC_SERVER_VAR_IMPRINT_URL": "https://legal.example.com/imprint",
+        "STATIC_SERVER_VAR_IMPRINT_URL": "https://example.com/imprint",
+        "STATIC_SERVER_VAR_PRIVACY_URL": "https://example.com/privacy",
+        "STATIC_SERVER_VAR_OPERATOR_NAME": "Example Person",
+        "STATIC_SERVER_VAR_OPERATOR_STREET": "Example Street 1",
+        "STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE": "12345",
+        "STATIC_SERVER_VAR_OPERATOR_CITY": "Example City",
+        "STATIC_SERVER_VAR_OPERATOR_EMAIL": "operator@example.com",
         "STATIC_SERVER_VAR_CONTACT_EMAIL": "me@example.com",
     },
     "api": {"OSTENDORF_DEV_API_SITE_URL": "https://example.com"},
@@ -220,6 +226,26 @@ def asset_findings(name: str, body: str, prefix: str, base: str) -> list[str]:
     return findings
 
 
+def legal_page_findings(prefix: str, operator: str) -> list[str]:
+    """Check the language selection script and both types of legal page."""
+    findings = []
+    for path in ("/", "/en-US/imprint", "/de-DE/privacy"):
+        status, headers, body = fetch(prefix + path)
+        if status != 200:
+            findings.append(f"{path} answers {status}")
+        if "__ss_" in body:
+            findings.append(f"{path} still has a placeholder")
+        if path == "/":
+            policy = {key.lower(): value for key, value in headers.items()}.get(
+                "content-security-policy", ""
+            )
+            if not re.search(r"(?:^|;)\s*script-src\s+[^;]*'sha256-[A-Za-z0-9+/]{43}='", policy):
+                findings.append("the policy of / lacks a script hash")
+        elif operator not in body:
+            findings.append(f"{path} lacks the operator")
+    return findings
+
+
 def check_published(engine: str, name: str, container: str) -> list[str]:
     """Reads real answers from an image that publishes its port."""
     base = f"http://{published_address(engine, container)}"
@@ -243,6 +269,8 @@ def check_published(engine: str, name: str, container: str) -> list[str]:
         if want.format(value) not in body:
             findings.append(f"{name}: {setting.lower()} is not in the page")
     findings += asset_findings(name, body, PREFIXES[name], base)
+    operator = EXAMPLE_ENV[name]["STATIC_SERVER_VAR_OPERATOR_NAME"]
+    findings += [f"{name}: {item}" for item in legal_page_findings(prefix, operator)]
     if fetch(prefix + "/healthz")[0] != 200:
         findings.append(f"{name}: /healthz does not answer 200")
     if fetch(prefix + "/.env")[0] != 404:
