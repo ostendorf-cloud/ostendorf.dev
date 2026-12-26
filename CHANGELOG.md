@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.3.0](https://github.com/ostendorf-cloud/ostendorf.dev/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+### Features
+
+- **site:** link each project to its repository, docs and website ([#11](https://github.com/ostendorf-cloud/ostendorf.dev/pull/11))
+
 ## [v0.2.0](https://github.com/ostendorf-cloud/ostendorf.dev/compare/v0.1.0...v0.2.0) (2026-12-25)
 
 ### Features
