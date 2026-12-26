@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import deCv from '../data/cv/cv.de.json'
 import enCv from '../data/cv/cv.en.json'
-import { byId, newestFirst, projectName, type Cv } from '../shared/cv'
+import { byId, linkTypes, newestFirst, projectLinks, type Cv } from '../shared/cv'
 import { degrees, furtherProjects, layers, positions } from '../shared/layers'
 import { employer, profiles } from '../shared/profile'
 import { locales } from '../shared/settings'
@@ -21,6 +21,7 @@ const copies: [string, Cv][] = [
   ['en', enCv],
 ]
 const tools = toolRows.flat()
+const shownProjects = [...layers.flatMap((layer) => [...layer.projects]), ...furtherProjects]
 
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
@@ -93,6 +94,24 @@ describe.each(copies)('the CV copy in %s', (language, cv) => {
     }
   })
 
+  it('has a name without a prefix for every shown project, and shows no archived one', () => {
+    for (const id of shownProjects) {
+      const project = byId(cv.projects, id)
+      expect(project.name, id).toBeTruthy()
+      expect(project.name, id).not.toContain('/')
+      expect(project.state, id).not.toBe('archived')
+    }
+  })
+
+  // A type that the page does not know would disappear from it without notice.
+  it('gives the shown projects only link types that are known and have a label', () => {
+    const types = new Set(shownProjects.flatMap((id) => byId(cv.projects, id).links ?? []).map((link) => link.type))
+    for (const type of types) {
+      expect(linkTypes).toContain(type)
+      for (const locale of locales) expect(messages(locale).work.links[type], `${locale} ${type}`).toBeTruthy()
+    }
+  })
+
   it('keeps only the sections that the site reads, and of the contact data only the city', () => {
     expect(Object.keys(cv).sort()).toEqual(
       [
@@ -115,9 +134,18 @@ describe.each(copies)('the CV copy in %s', (language, cv) => {
 })
 
 describe('the helpers of the CV copy', () => {
-  it('names a project without a name after its repository', () => {
-    expect(projectName(byId(enCv.projects, 'ui'))).toBe('ui')
-    expect(projectName(byId(enCv.projects, 'windkraft'))).toBe('windkraft')
+  it('sorts the links of a project and leaves out what it does not know', () => {
+    const link = (type: string) => ({ type, url: `https://example.com/${type}` })
+    const links = [link('demo'), link('website'), link('other'), link('repository'), link('docs')]
+    expect(projectLinks({ links })).toEqual(['repository', 'docs', 'website', 'demo'].map(link))
+    expect(projectLinks({ links: [link('website'), link('repository')] })).toEqual(
+      ['repository', 'website'].map(link),
+    )
+  })
+
+  it('has no links for a project without them', () => {
+    expect(projectLinks({})).toEqual([])
+    expect(projectLinks({ links: null })).toEqual([])
   })
 
   it('sorts by the start, the newest first', () => {
