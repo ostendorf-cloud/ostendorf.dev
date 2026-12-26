@@ -21,6 +21,7 @@ const locales = [
     imprint: /Imprint/,
     titles: { imprint: 'Imprint', privacy: 'Privacy policy' },
     links: 'Links to other providers',
+    hosting: 'on a rented server in the European Union',
     privacy: /Privacy/,
     source: 'Source code',
     otherName: 'Deutsch',
@@ -43,6 +44,7 @@ const locales = [
     imprint: /Impressum/,
     titles: { imprint: 'Impressum', privacy: 'Datenschutzerklärung' },
     links: 'Links zu anderen Anbietern',
+    hosting: 'auf einem gemieteten Server in der Europäischen Union',
     privacy: /Datenschutz/,
     source: 'Quellcode',
     otherName: 'English',
@@ -247,7 +249,10 @@ for (const locale of locales) {
         if (path === 'privacy') {
           await expect(main.getByRole('heading', { name: locale.links })).toBeVisible()
           await expect(main.getByRole('heading', { name: /Cloudflare/ })).toBeVisible()
-          await expect(main).toContainText('Hetzner Online GmbH')
+          await expect(main.locator('#hosting-rented')).toContainText(locale.hosting)
+          // Only the paragraph on the mail server names the company.
+          await expect(main.getByText('Hetzner')).toHaveCount(1)
+          await expect(main.locator('#contact-by-email')).toContainText('Hetzner Online GmbH')
         }
         await choose(page, locale.language, locale.otherName)
         await expect(page).toHaveURL(new RegExp(`${locale.otherPath}/${path}/?$`))
