@@ -65,7 +65,7 @@ Leave a privacy variable empty to omit its section. Any nonempty value, even `fa
 | `STATIC_SERVER_VAR_OPERATOR_CONTENT_RESPONSIBLE` | Person responsible for the content if different from the operator. |
 | `STATIC_SERVER_VAR_OPERATOR_DATA_PROTECTION` | Optional contact for data protection questions. |
 | `STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING` | Hosting on your own hardware in Germany and retention of server logs. |
-| `STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING` | Hosting on a server rented from Hetzner in Germany or Finland and server logs. |
+| `STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING` | Hosting on a rented server in the European Union and server logs. |
 | `STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE` | Cloudflare proxy with TLS to the server. Leave empty for DNS alone. |
 | `STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL` | Mail server you operate on a rented Hetzner server. |
 

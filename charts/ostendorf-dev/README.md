@@ -12,7 +12,7 @@ Set `imprintUrl` and `privacyUrl` to full addresses. For example, a site at `htt
 
 All fields under `operator` are optional. The built-in pages show their text only when you set `name`, `street`, `postalCode`, `city` and `email` together. Otherwise the visitor sees a title and a notice about missing details. Each field takes up to 200 ASCII characters. Set `contactEmail` separately to show the email link on the home page.
 
-Enable only the sections that apply to the deployment. Set `privacySelfHosting` for your own hardware or `privacyHetznerHosting` for a rented server at Hetzner. Both include server logs. If both are on, the rented server takes precedence. Set `privacyCloudflare` for a Cloudflare proxy with TLS to the server and `privacyHetznerMail` for a mail server you run at Hetzner. The chart sends `true` for each enabled setting and an empty string for each disabled one.
+Enable only the sections that apply to the deployment. Set `privacySelfHosting` for your own hardware or `privacyHetznerHosting` for a rented server in the European Union. Both include server logs. If both are on, the rented server takes precedence. Set `privacyCloudflare` for a Cloudflare proxy with TLS to the server and `privacyHetznerMail` for a mail server you run at Hetzner. The chart sends `true` for each enabled setting and an empty string for each disabled one.
 
 ## Contact form
 
@@ -99,7 +99,7 @@ helm install ostendorf-dev oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev \
 | operator.street | string | `""` | Street and number. |
 | operator.vatId | string | `""` | VAT identification number. An empty value removes the section. |
 | privacyCloudflare | bool | `false` | Describe the Cloudflare proxy and its TLS connection to the server. |
-| privacyHetznerHosting | bool | `false` | Describe hosting on a rented Hetzner server in Germany or Finland and the server logs. |
+| privacyHetznerHosting | bool | `false` | Describe hosting on a rented server in the European Union and the server logs. |
 | privacyHetznerMail | bool | `false` | Describe email processing on a mail server you run at Hetzner. |
 | privacySelfHosting | bool | `false` | Describe hosting on your own hardware in Germany and the retention of server logs. |
 | privacyUrl | string | `""` | Full address of the privacy policy, for example https://example.com/privacy. Empty hides the footer link. |

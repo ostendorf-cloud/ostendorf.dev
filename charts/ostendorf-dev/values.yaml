@@ -22,7 +22,7 @@ imprintUrl: ""
 privacyUrl: ""
 # -- Describe hosting on your own hardware in Germany and the retention of server logs.
 privacySelfHosting: false
-# -- Describe hosting on a rented Hetzner server in Germany or Finland and the server logs.
+# -- Describe hosting on a rented server in the European Union and the server logs.
 privacyHetznerHosting: false
 # -- Describe the Cloudflare proxy and its TLS connection to the server.
 privacyCloudflare: false
