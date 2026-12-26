@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.4.0](https://github.com/ostendorf-cloud/ostendorf.dev/compare/v0.3.0...v0.4.0) (2026-12-26)
+
+### Features
+
+- **site:** take header, footer, language and legal pages from ui ([#13](https://github.com/ostendorf-cloud/ostendorf.dev/pull/13))
+
 ## [v0.3.0](https://github.com/ostendorf-cloud/ostendorf.dev/compare/v0.2.0...v0.3.0) (2026-12-26)
 
 ### Features
