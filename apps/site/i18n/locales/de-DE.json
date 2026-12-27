@@ -59,7 +59,7 @@
       },
       "magnum-kubernetes-poc": {
         "title": "Testcluster mit OpenStack Magnum aufgebaut",
-        "fact": "Das Kundenteam lernte die Einrichtung."
+        "fact": "Das Team lernte, Magnum zu installieren und zu konfigurieren."
       },
       "cluster-api-provider-openstack": {
         "title": "Cluster API für OpenStack erweitert",
@@ -127,7 +127,7 @@
         "alt": "Aufgabe in windkraft"
       },
       "wishlist": {
-        "line": "Gäste reservieren Geschenke untereinander.",
+        "line": "Gäste reservieren Geschenke, ohne dass die beschenkte Person es sieht.",
         "alt": "Wunschliste in My Wishes"
       },
       "solobill": {
@@ -140,7 +140,7 @@
       },
       "burnlink": {
         "line": "Verschlüsselte Nachricht zum einmaligen Abruf.",
-        "alt": "Nachricht in burnlink"
+        "alt": "Leeres Formular zum Teilen eines Geheimnisses in burnlink"
       },
       "static-server": {
         "line": "Statische Seiten aus einem Container ausliefern.",
@@ -176,7 +176,7 @@
       },
       "calbridge": {
         "line": "Kalender abgleichen, derzeit in Entwicklung.",
-        "alt": "Kalenderansicht in calbridge"
+        "alt": "Diagramm der Verbindungen zwischen Kalendern in calbridge"
       }
     }
   }

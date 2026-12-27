@@ -140,7 +140,7 @@
       },
       "burnlink": {
         "line": "Encrypted messages that open once.",
-        "alt": "Message in burnlink"
+        "alt": "Empty form for sharing a secret in burnlink"
       },
       "static-server": {
         "line": "Serve static sites from a container.",
@@ -176,7 +176,7 @@
       },
       "calbridge": {
         "line": "Calendar sync in development.",
-        "alt": "Calendar view in calbridge"
+        "alt": "Diagram showing connections between calendars in calbridge"
       }
     }
   }
