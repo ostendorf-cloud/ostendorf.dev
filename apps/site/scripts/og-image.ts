@@ -19,13 +19,13 @@ const localeDir = fileURLToPath(new URL('../i18n/locales', import.meta.url))
 
 // The colors of the hero of the page. This script is the only place besides the token file and the
 // brand colors of the tools.
-const background = '#1c2450'
+const background = '#05142b'
 const foreground = '#ffffff'
-const accent = '#dba283'
+const accent = '#83baff'
 
 const lines: Record<LocaleCode, string[]> = {
-  'en-US': ['I build cloud platforms,', 'automate them, and put', 'AI agents to work on both.'],
-  'de-DE': ['Ich baue Cloud-Plattformen,', 'automatisiere sie und setze', 'für beides KI-Agenten ein.'],
+  'en-US': ['Cloud infrastructure,', 'automation and AI agents'],
+  'de-DE': ['Cloud-Plattformen,', 'Automatisierung', 'und KI-Agenten'],
 }
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')

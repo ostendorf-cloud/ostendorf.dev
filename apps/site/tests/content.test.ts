@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import deCv from '../data/cv/cv.de.json'
 import enCv from '../data/cv/cv.en.json'
-import { byId, linkTypes, newestFirst, projectLinks, type Cv } from '../shared/cv'
-import { degrees, furtherProjects, layers, positions } from '../shared/layers'
+import { byId, displayProject, linkTypes, newestFirst, projectLinks, type Cv } from '../shared/cv'
+import { degrees, engagements, positions, projects as shownProjects } from '../shared/layers'
 import { employer, profiles } from '../shared/profile'
 import { locales } from '../shared/settings'
 import { toolRows } from '../shared/tools'
@@ -21,8 +21,6 @@ const copies: [string, Cv][] = [
   ['en', enCv],
 ]
 const tools = toolRows.flat()
-const shownProjects = [...layers.flatMap((layer) => [...layer.projects]), ...furtherProjects]
-
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
@@ -69,28 +67,47 @@ describe('the message files', () => {
 describe.each(copies)('the CV copy in %s', (language, cv) => {
   it('has every entry that the page shows', () => {
     expect(() => {
-      for (const layer of layers) {
-        for (const id of layer.engagements) byId(cv.engagements, id)
-        for (const id of layer.projects) byId(cv.projects, id)
-      }
-      for (const id of furtherProjects) byId(cv.projects, id)
+      for (const id of engagements) byId(cv.engagements, id)
+      for (const id of shownProjects) byId(cv.projects, id)
       for (const id of positions) byId(cv.experience, id)
       for (const id of degrees) byId(cv.education, id)
       for (const tool of tools) byId(cv.skills, tool.skill)
     }).not.toThrow()
   })
 
-  it('has every engagement in exactly one layer', () => {
-    const shown: string[] = layers.flatMap((layer) => [...layer.engagements])
-    expect([...shown].sort()).toEqual(cv.engagements.map((item) => item.id).sort())
+  it('shows every engagement and every project except this site once', () => {
+    expect([...engagements].sort()).toEqual(cv.engagements.map((item) => item.id).sort())
+    expect([...shownProjects].sort()).toEqual(cv.projects.map((item) => item.id).filter((id) => id !== 'ostendorf-dev').sort())
+    expect(shownProjects.slice(0, 3)).toEqual(['windkraft', 'wishlist', 'solobill'])
+    expect(shownProjects.at(-1)).toBe('calbridge')
   })
 
-  it('has a name, a summary and links for every own project that is shown large', () => {
-    for (const id of layers.flatMap((layer) => [...layer.projects])) {
-      const project = byId(cv.projects, id)
-      expect(project.name, id).toBeTruthy()
-      expect(project.summary, id).toBeTruthy()
-      expect(project.links?.length, id).toBeGreaterThan(0)
+  it('has localized copy and both preview sizes in each theme', () => {
+    for (const locale of locales) {
+      expect(Object.keys(messages(locale).work.results)).toEqual(engagements)
+      expect(Object.keys(messages(locale).products.items)).toEqual(shownProjects)
+      for (const id of shownProjects) {
+        const lang = ['ui', 'cv', 'gitcd'].includes(id) ? 'en-US' : locale
+        for (const theme of ['light', 'dark']) {
+          for (const size of [480, 960]) {
+            const file = join(site, 'public/products', `${id}-${lang}-${theme}-${size}.webp`)
+            expect(readFileSync(file).toString('ascii', 8, 12), file).toBe('WEBP')
+          }
+        }
+      }
+    }
+  })
+
+  it('adds public sites without changing the imported names or repository links', () => {
+    for (const id of shownProjects) {
+      const original = byId(cv.projects, id)
+      const project = displayProject(original)
+      expect(project.name).toBe(id === 'wishlist' ? 'My Wishes' : original.name)
+      const links = projectLinks(project)
+      expect(links[0]).toEqual(projectLinks(original)[0])
+      if (id === 'wishlist') expect(links[1]?.url).toBe('https://my-wishes.de')
+      else if (id === 'solobill') expect(links[1]?.url).toBe('https://solobill.de')
+      else expect(links).toEqual(projectLinks(original))
     }
   })
 

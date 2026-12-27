@@ -1,0 +1,38 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script setup lang="ts">
+import { byId, yearOf, type Engagement } from '../../shared/cv'
+import { engagements } from '../../shared/layers'
+
+const { t } = useI18n()
+const cv = useCv()
+const results = computed(() => engagements.map((id) => byId(cv.value.engagements, id)))
+
+// One year when it started and ended in the same year, "since" while it goes on. Intl.formatRange
+// is not used: Node and the browser write different spaces, so the page would not hydrate.
+function years({ start, end }: Engagement): string {
+  const from = yearOf(start)
+  if (end === null) return t('dates.since', { date: from })
+  return yearOf(end) === from ? String(from) : t('dates.range', { from, to: yearOf(end) })
+}
+</script>
+
+<template>
+  <section id="work" class="bg-muted">
+    <div class="frame section">
+      <h2>{{ t('work.heading') }}</h2>
+      <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <li v-for="item in results" :key="item.id" class="reveal rounded-2xl bg-card p-6">
+          <p class="text-sm font-medium text-muted-foreground">{{ item.industry }} · {{ years(item) }}</p>
+          <h3 class="mt-3 text-xl font-semibold">{{ t(`work.results.${item.id}.title`) }}</h3>
+          <details class="mt-3">
+            <summary class="w-fit cursor-pointer py-1 text-primary">
+              {{ t('work.details') }}<span class="sr-only"> {{ t(`work.results.${item.id}.title`) }}</span>
+            </summary>
+            <p class="mt-2">{{ t(`work.results.${item.id}.fact`) }}</p>
+          </details>
+        </li>
+      </ul>
+      <HomeTools />
+    </div>
+  </section>
+</template>

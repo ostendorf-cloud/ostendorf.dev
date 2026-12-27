@@ -3,42 +3,31 @@
 // What the page shows, as ids of the CV copy only. The texts come from the copy (useCv) and from
 // the message files.
 
-export const layers = [
-  { id: 'agents', engagements: [], projects: ['windkraft', 'skills'] },
-  {
-    id: 'software',
-    engagements: ['kubelet-credential-provider'],
-    projects: ['static-server', 'burnlink', 'qarr', 'cv'],
-  },
-  {
-    id: 'kubernetes',
-    engagements: ['magnum-kubernetes-poc', 'cluster-api-provider-openstack'],
-    projects: [],
-    /** The own platform is a text of this site and no project of the CV. */
-    ownPlatform: true,
-  },
-  {
-    id: 'cloud',
-    engagements: [
-      'openstack-private-cloud-platform',
-      'vmware-migration-public-sector',
-      'vmware-migration-sovereign-cloud',
-    ],
-    projects: [],
-  },
-  { id: 'automation', engagements: ['kubernetes-self-service-automation'], projects: ['release-me'] },
+export const engagements = [
+  'openstack-private-cloud-platform',
+  'kubernetes-self-service-automation',
+  'vmware-migration-public-sector',
+  'vmware-migration-sovereign-cloud',
+  'magnum-kubernetes-poc',
+  'cluster-api-provider-openstack',
+  'kubelet-credential-provider',
 ] as const
 
-export type LayerId = (typeof layers)[number]['id']
-
-/** The plain list below the layers. */
-export const furtherProjects = [
-  'ui',
-  'gitcd',
+export const projects = [
+  'windkraft',
   'wishlist',
-  'calbridge',
+  'solobill',
+  'qarr',
+  'burnlink',
+  'static-server',
+  'release-me',
+  'skills',
   'ostendorf-tech',
   'simon-ostendorf-de',
+  'ui',
+  'gitcd',
+  'cv',
+  'calbridge',
 ] as const
 
 export const positions = [

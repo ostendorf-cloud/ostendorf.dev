@@ -6,15 +6,11 @@ import { expect, test, type Page } from '@playwright/test'
 const locales = [
   {
     code: 'en-US',
-    headline: 'I build cloud platforms, automate them, and put AI agents to work on both.',
-    sections: ['I work on every layer of the stack', 'How I got here', 'What I work with', 'Contact'],
-    layers: ['Agents', 'Software', 'Kubernetes', 'Cloud', 'Automation'],
+    headline: 'Simon Ostendorf',
+    sections: ['Client work', 'Products', 'Career and education', 'Contact'],
     cta: 'Get in touch',
     docs: 'Documentation',
-    clientWork: 'End to end automation of self-service Kubernetes clusters',
     since: 'Public sector · since 2026',
-    pause: 'Stop the movement',
-    play: 'Start the movement',
     employer: 'I work at Stackmeister.',
     language: /^Language: English/,
     flagMark: '#3c3b6e',
@@ -29,15 +25,11 @@ const locales = [
   },
   {
     code: 'de-DE',
-    headline: 'Ich baue Cloud-Plattformen, automatisiere sie und setze für beides KI-Agenten ein.',
-    sections: ['Ich arbeite auf allen Ebenen des Stacks', 'Mein Werdegang', 'Womit ich arbeite', 'Kontakt'],
-    layers: ['Agenten', 'Software', 'Kubernetes', 'Cloud', 'Automatisierung'],
+    headline: 'Simon Ostendorf',
+    sections: ['Kundenprojekte', 'Produkte', 'Werdegang', 'Kontakt'],
     cta: 'Schreib mir',
     docs: 'Dokumentation',
-    clientWork: 'Durchgängige Automatisierung von Kubernetes-Clustern im Self-Service',
     since: 'Öffentlicher Sektor · seit 2026',
-    pause: 'Bewegung anhalten',
-    play: 'Bewegung fortsetzen',
     employer: 'Ich arbeite bei Stackmeister.',
     language: /^Sprache: Deutsch/,
     flagMark: '#dd0000',
@@ -68,33 +60,25 @@ async function choose(page: Page, control: string | RegExp, choice: string) {
   await page.getByRole('menuitemradio', { name: choice }).click()
 }
 
-const positions = (page: Page) =>
-  page.locator('.tool-track').evaluateAll((tracks) => tracks.map((track) => getComputedStyle(track).transform))
-
 for (const locale of locales) {
   test.describe(locale.code, () => {
     test.use({ locale: locale.code })
 
-    test('shows the headline, the sections, the layers and the projects', async ({ page }) => {
+    test('shows the headline, the sections, and the projects', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(locale.headline)
       await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(locale.sections)
-      for (const name of locale.layers) {
-        await expect(page.getByRole('heading', { level: 3, name, exact: true })).toBeVisible()
-      }
-      const work = page.locator('#work')
-      for (const name of ['windkraft', 'skills', 'static-server', 'burnlink', 'qarr', 'release-me']) {
-        await expect(work.getByText(name, { exact: true }).first()).toBeVisible()
-      }
-      await expect(work.getByText(locale.clientWork, { exact: true })).toBeVisible()
-      await expect(work.getByText(locale.since)).toBeVisible()
+      await expect(page.locator('#work details')).toHaveCount(7)
+      await expect(page.locator('#work').getByText(locale.since).first()).toBeVisible()
+      await expect(page.locator('#products .featured h3')).toHaveText(['windkraft', 'My Wishes', 'solobill'])
+      await expect(page.getByRole('link', { name: /Website *: My Wishes/ })).toHaveAttribute('href', 'https://my-wishes.de')
       await expect(page.getByRole('img', { name: /Simon Ostendorf/ })).toBeAttached()
       await expect(page.locator('#contact').getByText(locale.employer)).toBeVisible()
     })
 
     test('links each project in one order, under its name without a prefix', async ({ page }) => {
       await page.goto(`/${locale.code}`)
-      const work = page.locator('#work')
+      const work = page.locator('#products')
       await expect(work).not.toContainText('ostendorf-cloud/')
       const links = async (name: string) => {
         const entry = work.getByRole('listitem').filter({ has: page.getByText(name, { exact: true }) })
@@ -128,47 +112,49 @@ for (const locale of locales) {
       await expect(link).toHaveAttribute('href', 'mailto:me@example.com')
     })
 
-    test('leads to a section with its slab and marks the visible one', async ({ page }) => {
+    test('skips the header and opens client details by keyboard', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       await hydrated(page)
-      const slab = (id: string) => page.locator(`a[href="#layer-${id}"]`)
-      await expect(page.locator('a.layer-link[aria-current]')).toHaveCount(0)
-      await slab('cloud').click()
-      await expect(page).toHaveURL(/#layer-cloud$/)
-      await expect(page.locator('#layer-cloud h3')).toBeInViewport()
-      await expect(slab('cloud')).toHaveAttribute('aria-current', 'true')
-      await page.locator('#layer-software').evaluate((section) => section.scrollIntoView({ behavior: 'instant' }))
-      await expect(slab('software')).toHaveAttribute('aria-current', 'true')
-      await expect(page.locator('a.layer-link[aria-current]')).toHaveCount(1)
+      await page.keyboard.press('Tab')
+      await expect(page.locator('a[href="#main"]')).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(page.locator('main')).toBeFocused()
+      const summary = page.locator('summary').first()
+      await summary.focus()
+      await page.keyboard.press('Enter')
+      await expect(page.locator('details[open] p')).toBeVisible()
+      await page.keyboard.press('Space')
+      await expect(page.locator('details[open]')).toHaveCount(0)
     })
 
-    // A jump over all sections changes none of them between visible and hidden.
-    test('marks no layer after a jump from below the layers to the top', async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.goto(`/${locale.code}`)
-      await hydrated(page)
-      const marked = page.locator('a.layer-link[aria-current]')
-      await page.locator('a[href="#layer-automation"]').click()
-      await expect(marked).toHaveCount(1)
-      await page.getByRole('banner').locator('a[href$="#contact"]').click()
-      await expect(page.locator('#contact h2')).toBeInViewport()
-      await page.getByRole('banner').getByRole('link', { name: 'Simon Ostendorf' }).click()
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
-      await expect(marked).toHaveCount(0)
-    })
-
-    test('stops and starts the rows of tools with the button', async ({ page }) => {
-      await page.goto(`/${locale.code}`)
-      await hydrated(page)
-      await page.getByRole('button', { name: locale.pause }).click()
-      await page.mouse.move(0, 0)
-      const before = await positions(page)
-      await page.waitForTimeout(300)
-      expect(await positions(page)).toEqual(before)
-      await page.getByRole('button', { name: locale.play }).click()
-      await page.mouse.move(0, 0)
-      await expect.poll(() => positions(page)).not.toEqual(before)
-    })
+    for (const theme of themes) {
+      test(`loads only ${theme} previews and fits the viewport`, async ({ page }) => {
+        const requests: string[] = []
+        page.on('request', (request) => {
+          if (request.url().includes('/products/')) requests.push(request.url())
+        })
+        await page.addInitScript((value) => localStorage.setItem('ui-color-mode', value), theme)
+        await page.goto(`/${locale.code}`)
+        await hydrated(page)
+        const images = page.locator('#products img')
+        await expect(images).toHaveCount(14)
+        expect(requests).toEqual([])
+        for (const image of await images.all()) {
+          await image.scrollIntoViewIfNeeded()
+          await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('/products/')
+          await image.evaluate((img: HTMLImageElement) => img.decode())
+        }
+        expect(requests.length).toBeGreaterThanOrEqual(14)
+        expect(requests.every((url) => url.includes(`-${theme}-`))).toBe(true)
+        for (const width of [320, 390, 768, 1360]) {
+          await page.setViewportSize({ width, height: 844 })
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+          expect(await page.locator('main h1, main h3, main li').evaluateAll((items) =>
+            items.filter((item) => item.scrollWidth > item.clientWidth + 1).map((item) => item.textContent),
+          )).toEqual([])
+        }
+      })
+    }
 
     test('names each tool once to a screen reader', async ({ page }) => {
       await page.goto(`/${locale.code}`)
@@ -177,19 +163,20 @@ for (const locale of locales) {
 
     test('shows the logos, each on a link to its project', async ({ page }) => {
       await page.goto(`/${locale.code}`)
-      const logos = page.locator('#tools .tool-copy:not([aria-hidden]) a img')
+      const logos = page.locator('#tools a img')
       await expect(logos).toHaveCount(15)
+      await logos.last().scrollIntoViewIfNeeded()
       await expect
-        .poll(() => logos.evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0)))
+        .poll(() => logos.evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 1)))
         .toBe(true)
       await expect(page.locator('#tools').getByRole('link', { name: 'Kubernetes' })).toHaveAttribute(
         'href',
         'https://kubernetes.io',
       )
-      await expect(page.locator('#tools .tool-copy[aria-hidden="true"] a:not([tabindex="-1"])')).toHaveCount(0)
+      expect(await page.locator('#tools').evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0)
     })
 
-    test('stops a row and keeps the tile in view that has the focus', async ({ page }) => {
+    test('keeps the tile in view that has the focus', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       await hydrated(page)
       const link = page.locator('#tools').getByRole('link', { name: 'Harbor' })
@@ -204,13 +191,8 @@ for (const locale of locales) {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto(`/${locale.code}`)
       await hydrated(page)
-      await page.locator('a[href="#layer-kubernetes"]').click()
-      await expect(page.locator('a[href="#layer-kubernetes"]')).toHaveAttribute('aria-current', 'true')
-      const slab = page.locator('a[href="#layer-kubernetes"] .layer-slab')
-      expect(await slab.evaluate((element) => getComputedStyle(element).transform)).toBe('none')
+      await page.locator('#products').scrollIntoViewIfNeeded()
       expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
-      await expect(page.locator('.tool-copy[aria-hidden="true"]').first()).toBeHidden()
-      await expect(page.getByRole('button', { name: locale.pause })).toBeHidden()
     })
 
     test('links the imprint, the privacy policy and the source to the set addresses', async ({ page, baseURL }) => {
@@ -295,11 +277,13 @@ for (const locale of locales) {
         await page.goto(`/${locale.code}`)
         await hydrated(page)
         const header = page.getByRole('banner')
-        await header.locator('a[href$="#history"]').click()
-        const heading = page.getByRole('heading', { name: locale.sections[1], level: 2 })
-        await expect(heading).toBeInViewport({ ratio: 1 })
-        const bottom = await header.evaluate((element) => element.getBoundingClientRect().bottom)
-        expect(await heading.evaluate((element) => element.getBoundingClientRect().top)).toBeGreaterThan(bottom)
+        for (const id of ['work', 'products', 'history', 'contact']) {
+          await header.locator(`a[href$="#${id}"]`).click()
+          const heading = page.locator(`#${id} h2`)
+          await expect(heading).toBeInViewport({ ratio: 1 })
+          const bottom = await header.evaluate((element) => element.getBoundingClientRect().bottom)
+          expect(await heading.evaluate((element) => element.getBoundingClientRect().top)).toBeGreaterThan(bottom)
+        }
       })
     }
 
@@ -333,11 +317,27 @@ test.describe('without a choice', () => {
   })
 })
 
+test('keeps content and previews available without scripts', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  try {
+    await page.goto(`${baseURL}/en-US`)
+    await expect(page.locator('#work summary').first()).toBeVisible()
+    const preview = page.locator('#products img').first()
+    await preview.scrollIntoViewIfNeeded()
+    await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(1)
+  } finally {
+    await page.close()
+  }
+})
+
 test('the theme control switches to dark and keeps the choice after a reload', async ({ page }) => {
   await page.goto('/en-US')
   await expect(page.locator('html[data-theme-preference="system"]')).toHaveCount(1)
   await choose(page, 'Theme', 'Dark')
   await expect(page.locator('html.dark')).toHaveCount(1)
+  const preview = page.locator('#products img').first()
+  await preview.scrollIntoViewIfNeeded()
+  await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('en-US-dark-')
   await page.reload()
   await expect(page.locator('html.dark[data-theme-preference="dark"]')).toHaveCount(1)
 })

@@ -10,7 +10,7 @@ const links = computed(() => projectLinks(props.project))
 </script>
 
 <template>
-  <ul v-if="links.length > 0" class="mt-1 flex flex-wrap gap-x-5 text-sm">
+  <ul v-if="links.length > 0" class="mt-3 flex text-primary flex-wrap gap-x-5 text-sm">
     <li v-for="link in links" :key="`${link.type} ${link.url}`">
       <a
         class="inline-block rounded-sm py-1 font-medium underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"

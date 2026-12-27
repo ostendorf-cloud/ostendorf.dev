@@ -79,3 +79,15 @@ export function yearOf(date: string): number {
 export function monthOf(date: string): Date {
   return new Date(Date.UTC(yearOf(date), Number(date.slice(5, 7)) - 1, 1, 12))
 }
+
+// Landing pages published since the last CV import.
+export function displayProject(project: Project): Project {
+  const website = project.id === 'wishlist' ? 'https://my-wishes.de'
+    : project.id === 'solobill' ? 'https://solobill.de' : undefined
+  if (!website) return project
+  return {
+    ...project,
+    name: project.id === 'wishlist' ? 'My Wishes' : project.name,
+    links: [...(project.links ?? []).filter((link) => link.type !== 'website'), { type: 'website', url: website }],
+  }
+}
