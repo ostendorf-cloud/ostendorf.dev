@@ -70,7 +70,14 @@ for (const locale of locales) {
       await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(locale.sections)
       await expect(page.locator('#work details')).toHaveCount(7)
       await expect(page.locator('#work').getByText(locale.since).first()).toBeVisible()
-      await expect(page.locator('#products .featured h3')).toHaveText(['windkraft', 'My Wishes', 'solobill'])
+      const products = page.locator('#products')
+      const headings = products.getByRole('heading', { level: 3 })
+      const previews = products.getByRole('img')
+      const fourthWidth = await previews.nth(3).evaluate((image) => image.clientWidth)
+      for (const [index, name] of ['windkraft', 'My Wishes', 'solobill'].entries()) {
+        await expect(headings.nth(index)).toHaveText(name)
+        expect(await previews.nth(index).evaluate((image) => image.clientWidth)).toBeGreaterThan(fourthWidth)
+      }
       await expect(page.getByRole('link', { name: /Website *: My Wishes/ })).toHaveAttribute('href', 'https://my-wishes.de')
       await expect(page.getByRole('img', { name: /Simon Ostendorf/ })).toBeAttached()
       await expect(page.locator('#contact').getByText(locale.employer)).toBeVisible()
@@ -316,6 +323,40 @@ test.describe('without a choice', () => {
     expect(await context.cookies()).toEqual([])
   })
 })
+
+for (const width of [412, 1360]) {
+  test(`keeps tools and products in place while logos load at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const { promise: pending, resolve: release } = Promise.withResolvers<undefined>()
+    await page.route('**/logos/*', async (route) => {
+      await pending
+      await route.continue()
+    })
+    await page.goto('/en-US')
+    await hydrated(page)
+    await page.evaluate(() => document.fonts.ready)
+    const tools = page.locator('#tools')
+    const logos = tools.locator('img')
+    const layout = async () => ({
+      products: await page.locator('#products').evaluate((section: HTMLElement) => section.offsetTop),
+      tiles: await tools.getByRole('listitem').evaluateAll((tiles: HTMLElement[]) =>
+        tiles.map((tile) => [tile.offsetLeft, tile.offsetTop, tile.offsetWidth, tile.offsetHeight]),
+      ),
+    })
+    const requested = page.waitForRequest('**/logos/*')
+    await tools.scrollIntoViewIfNeeded()
+    await requested
+    const before = await layout()
+    release(undefined)
+    for (const logo of await logos.all()) {
+      await logo.scrollIntoViewIfNeeded()
+      await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('/logos/')
+      await logo.evaluate((img: HTMLImageElement) => img.decode())
+    }
+    expect(await layout()).toEqual(before)
+  })
+}
 
 test('keeps content and previews available without scripts', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ javaScriptEnabled: false })

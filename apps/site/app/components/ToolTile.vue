@@ -17,7 +17,7 @@ defineProps<{ tool: Tool }>()
   >
     <span v-if="tool.logo" class="tool-logo flex h-10 min-w-10 shrink-0 items-center justify-center rounded-md px-1">
       <DeferredPicture>
-        <img :src="base + tool.logo.src.slice(1)" loading="lazy" alt="" class="h-8 w-auto" />
+        <img :src="base + tool.logo.src.slice(1)" loading="lazy" alt="" class="size-8 object-contain" />
       </DeferredPicture>
     </span>
     <span class="flex h-10 items-center font-medium">{{ tool.name }}</span>

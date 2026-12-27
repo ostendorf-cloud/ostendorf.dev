@@ -6,7 +6,7 @@ permission or are unclear, the tile shows the name alone. The rules were read on
 not legal advice.
 
 - A logo is the official file in `public/logos`, unchanged. Never recolor, crop or redraw one.
-- A tile with a logo links to the home page of the project. The animation moves the whole tile.
+- A tile with a logo links to the home page of the project.
 - The logo stands on a white square in both themes.
 - Read the rules of the owner again before you add or replace a logo, and update this list. The test
   `tests/content.test.ts` compares the checksums.
