@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // `task site:pictures`: takes the pictures of the site that the README shows, from the built site in
-// English: the first view, the layers and the page on a phone, each in light and dark. The server
+// English: the first view, the products and the page on a phone, each in light and dark. The server
 // gets example values, never a real address. Run it again after the look or the CV copy changed.
 import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
@@ -45,14 +45,11 @@ async function ready() {
 const views: { name: string; width: number; height: number; prepare?: (page: Page) => Promise<void> }[] = [
   { name: 'first-view', width: 1360, height: 900 },
   {
-    name: 'layers',
+    name: 'products',
     width: 1360,
     height: 900,
     prepare: async (page) => {
-      await page.evaluate(() => document.getElementById('layer-kubernetes')!.scrollIntoView())
-      await page.locator('a[href="#layer-kubernetes"][aria-current="true"]').waitFor()
-      // The slab of the layer moves out: wait until it has arrived.
-      await page.waitForTimeout(500)
+      await page.locator('#products h2').evaluate((section) => section.scrollIntoView({ behavior: 'instant' }))
     },
   },
   { name: 'phone', width: 390, height: 844 },
@@ -64,13 +61,26 @@ try {
   const browser = await chromium.launch()
   for (const theme of ['light', 'dark']) {
     for (const view of views) {
-      // No picture shows the gliding tools, so none depends on the moment it is taken.
       const context = await browser.newContext({ viewport: { width: view.width, height: view.height } })
       await context.addInitScript((value) => window.localStorage.setItem('ui-color-mode', value), theme)
       const page = await context.newPage()
       await page.goto(`${origin}/en-US`, { waitUntil: 'networkidle' })
       await page.evaluate(() => document.fonts.ready)
       await view.prepare?.(page)
+      await page.waitForFunction(() => [...document.images].every((image) => {
+        const { top, bottom } = image.getBoundingClientRect()
+        return bottom < 0 || top >= innerHeight || !image.currentSrc.startsWith('data:')
+      }))
+      await page.evaluate(async () => {
+        await Promise.all([...document.images]
+          .filter((image) => {
+            const { top, bottom } = image.getBoundingClientRect()
+            return bottom >= 0 && top < innerHeight
+          })
+          .map((image) => image.decode()))
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        await Promise.all(document.getAnimations().map((animation) => animation.finished))
+      })
       const path = `${outDir}/${view.name}-${theme}.png`
       await page.screenshot({ path })
       console.log(`pictures: ${path}`)
