@@ -41,6 +41,10 @@ html {
   scroll-padding-top: 6rem;
 }
 
+.site-footer {
+  padding-inline: 0;
+}
+
 .frame {
   width: min(91%, 80rem);
   margin-inline: auto;

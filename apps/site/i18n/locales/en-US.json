@@ -162,21 +162,18 @@
         "line": "My work and résumé.",
         "alt": "Personal homepage"
       },
-      "ui": {
-        "line": "Shared components for Nuxt.",
-        "alt": "Nuxt configuration for ui"
-      },
-      "gitcd": {
-        "line": "Jump to a local repository.",
-        "alt": "Commands from the gitcd guide"
-      },
-      "cv": {
-        "line": "Résumé as JSON and PDF.",
-        "alt": "Commands from the cv guide"
-      },
       "calbridge": {
         "line": "Calendar sync in development.",
         "alt": "Diagram showing connections between calendars in calbridge"
+      },
+      "ui": {
+        "line": "Shared components for Nuxt."
+      },
+      "gitcd": {
+        "line": "Jump to a local repository."
+      },
+      "cv": {
+        "line": "Résumé as JSON and PDF."
       }
     }
   }

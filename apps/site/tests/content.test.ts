@@ -7,10 +7,10 @@ import { describe, expect, it } from 'vitest'
 import deCv from '../data/cv/cv.de.json'
 import enCv from '../data/cv/cv.en.json'
 import { byId, displayProject, linkTypes, newestFirst, projectLinks, type Cv } from '../shared/cv'
-import { degrees, engagements, positions, projects as shownProjects } from '../shared/layers'
+import { degrees, engagements, positions, previews, repositories } from '../shared/layers'
 import { employer, profiles } from '../shared/profile'
 import { locales } from '../shared/settings'
-import { toolRows } from '../shared/tools'
+import { tools } from '../shared/tools'
 
 // The content of the home page: the texts, the ids of what it shows, the CV copy and the profile.
 const site = new URL('..', import.meta.url).pathname
@@ -20,7 +20,7 @@ const copies: [string, Cv][] = [
   ['de', deCv],
   ['en', enCv],
 ]
-const tools = toolRows.flat()
+const shownProjects = [...previews, ...repositories]
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
@@ -79,18 +79,23 @@ describe.each(copies)('the CV copy in %s', (language, cv) => {
     expect([...engagements].sort()).toEqual(cv.engagements.map((item) => item.id).sort())
     expect([...shownProjects].sort()).toEqual(cv.projects.map((item) => item.id).filter((id) => id !== 'ostendorf-dev').sort())
     expect(shownProjects.slice(0, 3)).toEqual(['windkraft', 'wishlist', 'solobill'])
-    expect(shownProjects.at(-1)).toBe('calbridge')
+    expect(repositories).toEqual(['ui', 'gitcd', 'cv'])
+    expect(previews.at(-1)).toBe('calbridge')
   })
 
   it('has localized copy and both preview sizes in each theme', () => {
     for (const locale of locales) {
       expect(Object.keys(messages(locale).work.results)).toEqual(engagements)
       expect(Object.keys(messages(locale).products.items)).toEqual(shownProjects)
-      for (const id of shownProjects) {
-        const lang = ['ui', 'cv', 'gitcd'].includes(id) ? 'en-US' : locale
+      for (const id of repositories) {
+        expect(messages(locale).products.items[id].line).toBeTruthy()
+        expect(messages(locale).products.items[id].alt).toBeUndefined()
+      }
+      for (const id of previews) {
+        expect(messages(locale).products.items[id].alt).toBeTruthy()
         for (const theme of ['light', 'dark']) {
           for (const size of [480, 960]) {
-            const file = join(site, 'public/products', `${id}-${lang}-${theme}-${size}.webp`)
+            const file = join(site, 'public/products', `${id}-${locale}-${theme}-${size}.webp`)
             expect(readFileSync(file).toString('ascii', 8, 12), file).toBe('WEBP')
           }
         }
@@ -175,8 +180,8 @@ describe('the helpers of the CV copy', () => {
 })
 
 describe('the tools', () => {
-  it('have three rows of ten tiles, each tool once', () => {
-    expect(toolRows.map((row) => row.length)).toEqual([10, 10, 10])
+  it('include each tool once', () => {
+    expect(tools).toHaveLength(30)
     expect(new Set(tools.map((tool) => tool.skill)).size).toBe(30)
   })
 

@@ -20,8 +20,13 @@ function years({ start, end }: Engagement): string {
   <section id="work" class="bg-muted">
     <div class="frame section">
       <h2>{{ t('work.heading') }}</h2>
-      <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <li v-for="item in results" :key="item.id" class="reveal rounded-2xl bg-card p-6">
+      <ul class="grid gap-4 md:grid-cols-6 xl:grid-cols-12">
+        <li
+          v-for="(item, index) in results"
+          :key="item.id"
+          class="reveal rounded-2xl bg-card p-6"
+          :class="index < 3 ? 'md:col-span-2 xl:col-span-4' : 'md:col-span-3'"
+        >
           <p class="text-sm font-medium text-muted-foreground">{{ item.industry }} · {{ years(item) }}</p>
           <h3 class="mt-3 text-xl font-semibold">{{ t(`work.results.${item.id}.title`) }}</h3>
           <details class="mt-3">

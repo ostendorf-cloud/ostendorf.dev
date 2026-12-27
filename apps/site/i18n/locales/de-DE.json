@@ -162,21 +162,18 @@
         "line": "Meine Tätigkeiten und mein Lebenslauf.",
         "alt": "Persönliche Startseite"
       },
-      "ui": {
-        "line": "Gemeinsame Komponenten für Nuxt.",
-        "alt": "Nuxt-Konfiguration für ui"
-      },
-      "gitcd": {
-        "line": "Direkt zum lokalen Git-Repository wechseln.",
-        "alt": "Befehle aus der gitcd-Anleitung"
-      },
-      "cv": {
-        "line": "Lebenslauf als JSON und PDF.",
-        "alt": "Befehle aus der cv-Anleitung"
-      },
       "calbridge": {
         "line": "Kalender abgleichen, derzeit in Entwicklung.",
         "alt": "Diagramm der Verbindungen zwischen Kalendern in calbridge"
+      },
+      "ui": {
+        "line": "Gemeinsame Komponenten für Nuxt."
+      },
+      "gitcd": {
+        "line": "Direkt zum lokalen Git-Repository wechseln."
+      },
+      "cv": {
+        "line": "Lebenslauf als JSON und PDF."
       }
     }
   }

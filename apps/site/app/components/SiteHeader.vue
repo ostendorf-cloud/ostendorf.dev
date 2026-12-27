@@ -26,6 +26,7 @@ const languageLabel = computed(() =>
 <template>
   <CustomSiteHeader
     v-model="language"
+    container-class="frame px-0 sm:px-0"
     :home-to="localePath('/')"
     :home-label="t('nav.home')"
     :nav-label="t('nav.label')"

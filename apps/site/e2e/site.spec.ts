@@ -83,6 +83,43 @@ for (const locale of locales) {
       await expect(page.locator('#contact').getByText(locale.employer)).toBeVisible()
     })
 
+    test('aligns the page edges and fills each row of cards', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto(`/${locale.code}`)
+      await page.evaluate(() => document.fonts.ready)
+      for (const width of [390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 })
+        const edges = await page.locator('header > div, #work h2, #products h2, footer > div').evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const { left, right } = node.getBoundingClientRect()
+            const style = getComputedStyle(node)
+            return [Math.round(left + parseFloat(style.paddingLeft)), Math.round(right - parseFloat(style.paddingRight))]
+          }),
+        )
+        expect(edges).toEqual(Array(4).fill(edges[1]))
+        const rows = (selector: string) => page.locator(selector).evaluateAll((cards: HTMLElement[]) =>
+          Object.values(Object.groupBy(cards, (card) => card.offsetTop)).map((row) => row?.length),
+        )
+        expect(await rows('#work > div > ul > li')).toEqual(
+          width < 768 ? Array(7).fill(1) : width < 1280 ? [3, 2, 2] : [3, 4],
+        )
+        expect(await rows('#products > ul:first-of-type > li')).toEqual(
+          width < 640 ? Array(11).fill(1) : [1, 1, 1, ...(width < 1280 ? [2, 2, 2, 2] : [4, 4])],
+        )
+      }
+    })
+
+    test('lists the three repositories below the previews', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      const list = page.locator('#products > ul').last()
+      await expect(list.getByRole('heading')).toHaveText(['ui', 'gitcd', 'cv'])
+      await expect(list.getByRole('img')).toHaveCount(0)
+      for (const name of ['ui', 'gitcd', 'cv']) {
+        await expect(list.getByRole('link', { name: new RegExp(`^Repository *: ${name}$`) }))
+          .toHaveAttribute('href', `https://github.com/ostendorf-cloud/${name}`)
+      }
+    })
+
     test('links each project in one order, under its name without a prefix', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       const work = page.locator('#products')
@@ -144,15 +181,15 @@ for (const locale of locales) {
         await page.goto(`/${locale.code}`)
         await hydrated(page)
         const images = page.locator('#products img')
-        await expect(images).toHaveCount(14)
+        await expect(images).toHaveCount(11)
         expect(requests).toEqual([])
         for (const image of await images.all()) {
           await image.scrollIntoViewIfNeeded()
           await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('/products/')
           await image.evaluate((img: HTMLImageElement) => img.decode())
         }
-        expect(requests.length).toBeGreaterThanOrEqual(14)
-        expect(requests.every((url) => url.includes(`-${theme}-`))).toBe(true)
+        expect(requests.length).toBeGreaterThanOrEqual(11)
+        expect(requests.every((url) => url.includes(`-${locale.code}-${theme}-`))).toBe(true)
         for (const width of [320, 390, 768, 1360]) {
           await page.setViewportSize({ width, height: 844 })
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
@@ -165,7 +202,12 @@ for (const locale of locales) {
 
     test('names each tool once to a screen reader', async ({ page }) => {
       await page.goto(`/${locale.code}`)
-      await expect(page.locator('#tools').getByRole('listitem')).toHaveCount(30)
+      const lists = page.locator('#tools').getByRole('list')
+      await expect(lists).toHaveCount(2)
+      await expect(lists.first().getByRole('listitem')).toHaveCount(15)
+      await expect(lists.first().getByRole('link')).toHaveCount(15)
+      await expect(lists.last().getByRole('listitem')).toHaveCount(15)
+      await expect(lists.last().getByRole('link')).toHaveCount(0)
     })
 
     test('shows the logos, each on a link to its project', async ({ page }) => {

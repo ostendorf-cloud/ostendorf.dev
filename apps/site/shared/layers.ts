@@ -13,7 +13,7 @@ export const engagements = [
   'kubelet-credential-provider',
 ] as const
 
-export const projects = [
+export const previews = [
   'windkraft',
   'wishlist',
   'solobill',
@@ -24,11 +24,10 @@ export const projects = [
   'skills',
   'ostendorf-tech',
   'simon-ostendorf-de',
-  'ui',
-  'gitcd',
-  'cv',
   'calbridge',
 ] as const
+
+export const repositories = ['ui', 'gitcd', 'cv'] as const
 
 export const positions = [
   'stackmeister-devops-cloud-engineer',

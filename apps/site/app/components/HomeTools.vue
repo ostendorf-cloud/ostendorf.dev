@@ -1,16 +1,20 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-import { toolRows } from '../../shared/tools'
+import { tools } from '../../shared/tools'
 
 const { t } = useI18n()
-const tools = toolRows.flat()
+const linked = tools.filter((tool) => tool.logo)
+const names = tools.filter((tool) => !tool.logo)
 </script>
 
 <template>
   <section id="tools" class="pt-16">
     <h3 class="mb-6 text-2xl font-semibold">{{ t('tools.heading') }}</h3>
-    <ul class="flex flex-wrap gap-2">
-      <li v-for="tool in tools" :key="tool.skill"><ToolTile :tool="tool" /></li>
+    <ul class="grid gap-2 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+      <li v-for="tool in linked" :key="tool.skill"><ToolTile :tool="tool" /></li>
+    </ul>
+    <ul class="mt-6 grid grid-cols-2 gap-2 min-[390px]:grid-cols-3 lg:grid-cols-5">
+      <li v-for="tool in names" :key="tool.skill"><ToolTile :tool="tool" /></li>
     </ul>
     <p class="mt-5 text-sm text-muted-foreground">{{ t('tools.trademarks') }}</p>
   </section>
