@@ -16,14 +16,14 @@
 
 ## ✨ What it is
 
-The home page, imprint and privacy policy are available in two languages (`en-US` and `de-DE`) with a light, dark and system theme. The home page shows the work on each layer of the stack with client work and own projects, the positions and degrees, the tools and the ways to write. It has no tracking and no request to another origin. A tool shows its official logo only where the rules of its owner allow that without asking, and `apps/site/logos.md` lists source and rule for each.
+The home page, imprint and privacy policy are available in two languages (`en-US` and `de-DE`) with a light, dark and system theme. The home page shows client results, tools, product previews, career and education, and contact links. It has no tracking and no request to another origin. A tool shows its official logo only where the rules of its owner allow that without asking, and `apps/site/logos.md` lists source and rule for each.
 
 Nuxt prerenders the pages as static files. The image `ghcr.io/ostendorf-cloud/ostendorf-dev-site` serves them with [static-server](https://github.com/ostendorf-cloud/static-server) and the Helm chart `ostendorf-dev` runs the image in a cluster.
 
 | | Light | Dark |
 | --- | --- | --- |
 | First view | <img src=".github/assets/site/first-view-light.png" alt="First view, light theme" width="420"> | <img src=".github/assets/site/first-view-dark.png" alt="First view, dark theme" width="420"> |
-| Layers of the stack | <img src=".github/assets/site/layers-light.png" alt="Layers of the stack, light theme" width="420"> | <img src=".github/assets/site/layers-dark.png" alt="Layers of the stack, dark theme" width="420"> |
+| Products | <img src=".github/assets/site/products-light.png" alt="Products, light theme" width="420"> | <img src=".github/assets/site/products-dark.png" alt="Products, dark theme" width="420"> |
 | Page on a phone | <img src=".github/assets/site/phone-light.png" alt="Page on a phone, light theme" width="220"> | <img src=".github/assets/site/phone-dark.png" alt="Page on a phone, dark theme" width="220"> |
 
 ## 🚀 Quick start

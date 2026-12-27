@@ -3,7 +3,7 @@
 const { t, locale, locales, setLocale } = useI18n()
 const localePath = useLocalePath()
 
-const sections = ['work', 'history', 'tools', 'contact'] as const
+const sections = ['work', 'products', 'history', 'contact'] as const
 
 const links = computed(() =>
   sections.map((section) => ({ to: `${localePath('/')}#${section}`, label: t(`nav.${section}`) })),
@@ -26,7 +26,7 @@ const languageLabel = computed(() =>
 <template>
   <CustomSiteHeader
     v-model="language"
-    class="hero"
+    container-class="frame px-0 sm:px-0"
     :home-to="localePath('/')"
     :home-label="t('nav.home')"
     :nav-label="t('nav.label')"

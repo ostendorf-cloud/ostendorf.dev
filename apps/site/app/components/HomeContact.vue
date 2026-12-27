@@ -10,9 +10,9 @@ const linkClass =
 </script>
 
 <template>
-  <section id="contact" class="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
-    <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ t('contact.heading') }}</h2>
-    <p v-if="links.email && links.emailAddress" :data-ss-any="links.emailAddress" class="mt-8 text-2xl">
+  <section id="contact" class="frame section">
+    <h2>{{ t('contact.heading') }}</h2>
+    <p v-if="links.email && links.emailAddress" :data-ss-any="links.emailAddress" class="text-2xl text-primary sm:text-4xl">
       <a :class="linkClass" class="break-all" :href="links.email">{{ links.emailAddress }}</a>
     </p>
     <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-lg">
@@ -22,7 +22,7 @@ const linkClass =
         }}</a>
       </li>
     </ul>
-    <i18n-t keypath="contact.employer" tag="p" class="mt-8 text-muted-foreground">
+    <i18n-t keypath="contact.employer" tag="p" class="mt-3 text-muted-foreground">
       <template #employer>
         <a :class="linkClass" :href="employer.href" rel="noopener noreferrer">{{ employer.name }}</a>
       </template>

@@ -3,17 +3,17 @@
     "name": "Simon Ostendorf"
   },
   "meta": {
-    "title": "Simon Ostendorf: cloud platforms, automation and AI agents",
-    "description": "Simon Ostendorf builds cloud platforms with OpenStack and Kubernetes, automates them and puts AI agents to work on both. Client work, public projects and contact.",
-    "imageAlt": "The name Simon Ostendorf and the line: I build cloud platforms, automate them, and put AI agents to work on both."
+    "title": "Simon Ostendorf · Cloud infrastructure, automation and AI agents",
+    "description": "Simon Ostendorf builds software and runs OpenStack and Kubernetes. Client work, products and career.",
+    "imageAlt": "Simon Ostendorf · Cloud infrastructure, automation and AI agents"
   },
   "nav": {
     "label": "Main",
     "home": "Simon Ostendorf, to the top of the page",
     "work": "Work",
     "history": "History",
-    "tools": "Tools",
-    "contact": "Contact"
+    "contact": "Contact",
+    "products": "Products"
   },
   "preferences": {
     "languageCurrent": "Language: {name}",
@@ -28,59 +28,55 @@
     "skip": "Skip to the content"
   },
   "hero": {
-    "headline": "I build cloud platforms, automate them, and put AI agents to work on both.",
-    "lead": "I write software and build infrastructure, based in Aachen. My tools are public on GitHub.",
+    "headline": "Cloud infrastructure, automation and AI agents",
     "cta": "Get in touch"
   },
   "work": {
-    "heading": "I work on every layer of the stack",
-    "drawing": "Layers of the stack",
-    "client": "Client work",
-    "own": "Own projects",
-    "details": "About the project",
-    "more": "More projects",
+    "heading": "Client work",
+    "details": "Details",
     "links": {
       "repository": "Repository",
       "docs": "Documentation",
       "website": "Website",
       "demo": "Demo"
     },
-    "platform": {
-      "name": "My own platform",
-      "text": "Kubernetes on Talos Linux with Cilium and Longhorn. OpenTofu and Ansible describe it, and the secrets are in OpenBao."
-    },
-    "layer": {
-      "agents": {
-        "name": "Agents",
-        "text": "I build windkraft, where coding agents plan, build, review and merge changes, and I write the skills they follow."
+    "results": {
+      "openstack-private-cloud-platform": {
+        "title": "Private cloud for public services",
+        "fact": "Kolla-Ansible automates updates."
       },
-      "software": {
-        "name": "Software",
-        "text": "I write servers, web apps and command line tools in Go and TypeScript."
+      "kubernetes-self-service-automation": {
+        "title": "Self-service Kubernetes clusters",
+        "fact": "Each cluster includes monitoring and Grafana dashboards."
       },
-      "kubernetes": {
-        "name": "Kubernetes",
-        "text": "I run Kubernetes on Talos Linux and extended the Cluster API provider that creates clusters on OpenStack."
+      "vmware-migration-public-sector": {
+        "title": "Public services moved from VMware to OpenStack",
+        "fact": "Ansible deploys the applications."
       },
-      "cloud": {
-        "name": "Cloud",
-        "text": "I build and run OpenStack clouds and move VMware data centers into them."
+      "vmware-migration-sovereign-cloud": {
+        "title": "OpenStack replaced a VMware data center",
+        "fact": "Reusable OpenTofu modules provision networks and storage."
       },
-      "automation": {
-        "name": "Automation",
-        "text": "I automate the way from an order to a running cluster, and from a commit to a release."
+      "magnum-kubernetes-poc": {
+        "title": "Test cluster with OpenStack Magnum",
+        "fact": "Client training covered installation and configuration."
+      },
+      "cluster-api-provider-openstack": {
+        "title": "Extended Cluster API for OpenStack",
+        "fact": "Go tests cover load balancer changes."
+      },
+      "kubelet-credential-provider": {
+        "title": "Kubelet plugin for registry credentials",
+        "fact": "The test cluster connects to Vault and Harbor."
       }
     }
   },
   "history": {
-    "heading": "How I got here",
-    "portraitAlt": "Portrait of Simon Ostendorf",
-    "master": "Master of Science in computer science"
+    "heading": "Career and education",
+    "portraitAlt": "Portrait of Simon Ostendorf"
   },
   "tools": {
-    "heading": "What I work with",
-    "pause": "Stop the movement",
-    "play": "Start the movement",
+    "heading": "Tools",
     "trademarks": "Logos and names are trademarks of their owners."
   },
   "contact": {
@@ -122,5 +118,63 @@
     "title": "Page not found",
     "text": "The page you were looking for does not exist.",
     "home": "Back to the home page"
+  },
+  "products": {
+    "heading": "Products",
+    "items": {
+      "windkraft": {
+        "line": "Coding agents take tasks through merge.",
+        "alt": "Task in windkraft"
+      },
+      "wishlist": {
+        "line": "Guests reserve gifts in secret.",
+        "alt": "Gift list in My Wishes"
+      },
+      "solobill": {
+        "line": "Invoicing for German sole traders.",
+        "alt": "Invoice management in solobill"
+      },
+      "qarr": {
+        "line": "Create QR codes in your browser.",
+        "alt": "QR editor in qarr"
+      },
+      "burnlink": {
+        "line": "Encrypted messages that open once.",
+        "alt": "Empty form for sharing a secret in burnlink"
+      },
+      "static-server": {
+        "line": "Serve static sites from a container.",
+        "alt": "static-server homepage"
+      },
+      "release-me": {
+        "line": "Version and changelog from Git commits.",
+        "alt": "release-me homepage"
+      },
+      "skills": {
+        "line": "Project conventions for coding agents.",
+        "alt": "skills homepage"
+      },
+      "ostendorf-tech": {
+        "line": "My event production website.",
+        "alt": "Event production homepage"
+      },
+      "simon-ostendorf-de": {
+        "line": "My work and résumé.",
+        "alt": "Personal homepage"
+      },
+      "calbridge": {
+        "line": "Calendar sync in development.",
+        "alt": "Diagram showing connections between calendars in calbridge"
+      },
+      "ui": {
+        "line": "Shared components for Nuxt."
+      },
+      "gitcd": {
+        "line": "Jump to a local repository."
+      },
+      "cv": {
+        "line": "Résumé as JSON and PDF."
+      }
+    }
   }
 }

@@ -7,6 +7,8 @@ const year = useCopyrightYear()
 
 <template>
   <CustomSiteFooter
+    class="site-footer"
+    container-class="frame"
     :copyright="t('footer.copyright', { year })"
     :repository-url="settings.repositoryUrl"
     :imprint-url="settings.imprintUrl"

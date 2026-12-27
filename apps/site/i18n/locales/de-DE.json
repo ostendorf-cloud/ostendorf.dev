@@ -3,17 +3,17 @@
     "name": "Simon Ostendorf"
   },
   "meta": {
-    "title": "Simon Ostendorf: Cloud-Plattformen, Automatisierung und KI-Agenten",
-    "description": "Simon Ostendorf baut Cloud-Plattformen mit OpenStack und Kubernetes, automatisiert sie und setzt für beides KI-Agenten ein. Mit Kundenprojekten, öffentlichen Projekten und Kontakt.",
-    "imageAlt": "Der Name Simon Ostendorf und der Satz: Ich baue Cloud-Plattformen, automatisiere sie und setze für beides KI-Agenten ein."
+    "title": "Simon Ostendorf · Cloud-Plattformen, Automatisierung und KI-Agenten",
+    "description": "Simon Ostendorf entwickelt Software und betreibt OpenStack und Kubernetes. Kundenprojekte, eigene Produkte und Werdegang.",
+    "imageAlt": "Simon Ostendorf · Cloud-Plattformen, Automatisierung und KI-Agenten"
   },
   "nav": {
     "label": "Hauptnavigation",
     "home": "Simon Ostendorf, zum Seitenanfang",
     "work": "Projekte",
     "history": "Werdegang",
-    "tools": "Werkzeuge",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "products": "Produkte"
   },
   "preferences": {
     "languageCurrent": "Sprache: {name}",
@@ -28,59 +28,55 @@
     "skip": "Zum Inhalt springen"
   },
   "hero": {
-    "headline": "Ich baue Cloud-Plattformen, automatisiere sie und setze für beides KI-Agenten ein.",
-    "lead": "Ich entwickle Software und baue Infrastruktur, von Aachen aus. Meine Werkzeuge liegen offen auf GitHub.",
+    "headline": "Cloud-Plattformen, Automatisierung und KI-Agenten",
     "cta": "Schreib mir"
   },
   "work": {
-    "heading": "Ich arbeite auf allen Ebenen des Stacks",
-    "drawing": "Ebenen des Stacks",
-    "client": "Kundenprojekte",
-    "own": "Eigene Projekte",
-    "details": "Worum es ging",
-    "more": "Weitere Projekte",
+    "heading": "Kundenprojekte",
+    "details": "Details",
     "links": {
       "repository": "Repository",
       "docs": "Dokumentation",
       "website": "Website",
       "demo": "Demo"
     },
-    "platform": {
-      "name": "Meine eigene Plattform",
-      "text": "Kubernetes auf Talos Linux mit Cilium und Longhorn. Beschrieben ist sie in OpenTofu und Ansible, die Secrets liegen in OpenBao."
-    },
-    "layer": {
-      "agents": {
-        "name": "Agenten",
-        "text": "Ich entwickle windkraft. Damit planen, bauen, prüfen und mergen Coding-Agenten Änderungen. Die Regeln dafür schreibe ich als Skills."
+    "results": {
+      "openstack-private-cloud-platform": {
+        "title": "Private Cloud für die Verwaltung",
+        "fact": "Updates laufen über Kolla-Ansible."
       },
-      "software": {
-        "name": "Software",
-        "text": "Ich entwickle Server, Web-Apps und Kommandozeilenprogramme in Go und TypeScript."
+      "kubernetes-self-service-automation": {
+        "title": "Kubernetes per Portalbestellung",
+        "fact": "Jeder Cluster erhält Monitoring und Grafana-Dashboards."
       },
-      "kubernetes": {
-        "name": "Kubernetes",
-        "text": "Ich betreibe Kubernetes auf Talos Linux und habe den Cluster-API-Provider weiterentwickelt, der Cluster auf OpenStack anlegt."
+      "vmware-migration-public-sector": {
+        "title": "Fachanwendungen von VMware auf OpenStack umgezogen",
+        "fact": "Ansible verteilt die Software."
       },
-      "cloud": {
-        "name": "Cloud",
-        "text": "Ich baue und betreibe OpenStack-Clouds und migriere VMware-Rechenzentren dorthin."
+      "vmware-migration-sovereign-cloud": {
+        "title": "VMware-Rechenzentrum durch OpenStack ersetzt",
+        "fact": "OpenTofu-Module lassen sich wiederverwenden."
       },
-      "automation": {
-        "name": "Automatisierung",
-        "text": "Ich automatisiere den Weg von der Bestellung zum fertigen Cluster und vom Commit zum Release."
+      "magnum-kubernetes-poc": {
+        "title": "Testcluster mit OpenStack Magnum aufgebaut",
+        "fact": "Das Team lernte, Magnum zu installieren und zu konfigurieren."
+      },
+      "cluster-api-provider-openstack": {
+        "title": "Cluster API für OpenStack erweitert",
+        "fact": "Go-Tests prüfen die Änderungen am Load Balancer."
+      },
+      "kubelet-credential-provider": {
+        "title": "Kubelet-Plugin für Registry-Zugänge entwickelt",
+        "fact": "Die Testumgebung verbindet Kubernetes, Vault und Harbor."
       }
     }
   },
   "history": {
-    "heading": "Mein Werdegang",
-    "portraitAlt": "Porträt von Simon Ostendorf",
-    "master": "Master of Science in Informatik"
+    "heading": "Werdegang",
+    "portraitAlt": "Porträt von Simon Ostendorf"
   },
   "tools": {
-    "heading": "Womit ich arbeite",
-    "pause": "Bewegung anhalten",
-    "play": "Bewegung fortsetzen",
+    "heading": "Werkzeuge",
     "trademarks": "Logos und Namen sind Marken ihrer jeweiligen Inhaber."
   },
   "contact": {
@@ -122,5 +118,63 @@
     "title": "Seite nicht gefunden",
     "text": "Die gesuchte Seite existiert nicht.",
     "home": "Zurück zur Startseite"
+  },
+  "products": {
+    "heading": "Produkte",
+    "items": {
+      "windkraft": {
+        "line": "Coding-Agenten bearbeiten Aufgaben bis zum Merge.",
+        "alt": "Aufgabe in windkraft"
+      },
+      "wishlist": {
+        "line": "Gäste reservieren Geschenke, ohne dass die beschenkte Person es sieht.",
+        "alt": "Wunschliste in My Wishes"
+      },
+      "solobill": {
+        "line": "Rechnungen für Einzelunternehmen in Deutschland.",
+        "alt": "Rechnungsverwaltung in solobill"
+      },
+      "qarr": {
+        "line": "QR-Codes direkt im Browser erstellen.",
+        "alt": "QR-Editor von qarr"
+      },
+      "burnlink": {
+        "line": "Verschlüsselte Nachricht zum einmaligen Abruf.",
+        "alt": "Leeres Formular zum Teilen eines Geheimnisses in burnlink"
+      },
+      "static-server": {
+        "line": "Statische Seiten aus einem Container ausliefern.",
+        "alt": "Startseite von static-server"
+      },
+      "release-me": {
+        "line": "Version und Changelog aus Git-Commits.",
+        "alt": "Startseite von release-me"
+      },
+      "skills": {
+        "line": "Projektregeln für Coding-Agenten.",
+        "alt": "Startseite von skills"
+      },
+      "ostendorf-tech": {
+        "line": "Meine Website zur Veranstaltungstechnik.",
+        "alt": "Startseite der Veranstaltungstechnik"
+      },
+      "simon-ostendorf-de": {
+        "line": "Meine Tätigkeiten und mein Lebenslauf.",
+        "alt": "Persönliche Startseite"
+      },
+      "calbridge": {
+        "line": "Kalender abgleichen, derzeit in Entwicklung.",
+        "alt": "Diagramm der Verbindungen zwischen Kalendern in calbridge"
+      },
+      "ui": {
+        "line": "Gemeinsame Komponenten für Nuxt."
+      },
+      "gitcd": {
+        "line": "Direkt zum lokalen Git-Repository wechseln."
+      },
+      "cv": {
+        "line": "Lebenslauf als JSON und PDF."
+      }
+    }
   }
 }
