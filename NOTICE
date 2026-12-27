@@ -19,6 +19,7 @@ The content is not part of that license. All rights reserved. The content is:
 - apps/site/public/favicon.svg
 - apps/site/public/og/og-de-DE.png
 - apps/site/public/og/og-en-US.png
+- apps/site/public/products/
 - apps/site/shared/profile.ts
 
 The content stays reserved where another file, a test or a build of the site repeats it.
@@ -37,3 +38,8 @@ NOTICE of that package.
 
 The built site bundles the font Figtree (package @fontsource-variable/figtree), under the
 SIL Open Font License 1.1 (OFL-1.1).
+
+The product previews show demo screens from windkraft, My Wishes, solobill and calbridge,
+public pages of qarr, burnlink, static-server, release-me, skills, ostendorf.tech and
+simon-ostendorf.de, and Quick start examples from the ui, gitcd and cv READMEs.
+The rights to third-party marks and material in these captures stay with their owners.
