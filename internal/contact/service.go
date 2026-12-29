@@ -92,8 +92,6 @@ type Service struct {
 	lastWarn time.Time
 }
 
-var _ gen.StrictServerInterface = (*Service)(nil)
-
 // New validates cfg. A missing PoW or Sender is not an error: both routes
 // answer not_configured. A bad From or To is an error.
 func New(cfg Config) (*Service, error) {

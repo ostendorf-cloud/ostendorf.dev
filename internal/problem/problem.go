@@ -19,6 +19,7 @@ const (
 	InvalidRequest       = "invalid_request"
 	ValidationFailed     = "validation_failed"
 	NotConfigured        = "not_configured"
+	DataUnavailable      = "data_unavailable"
 	PowRequired          = "pow_required"
 	PowInvalid           = "pow_invalid"
 	PowExpired           = "pow_expired"
@@ -40,6 +41,7 @@ var StatusByCode = map[string]int{
 	InvalidRequest:       http.StatusBadRequest,
 	ValidationFailed:     http.StatusUnprocessableEntity,
 	NotConfigured:        http.StatusServiceUnavailable,
+	DataUnavailable:      http.StatusServiceUnavailable,
 	PowRequired:          http.StatusUnprocessableEntity,
 	PowInvalid:           http.StatusUnprocessableEntity,
 	PowExpired:           http.StatusUnprocessableEntity,

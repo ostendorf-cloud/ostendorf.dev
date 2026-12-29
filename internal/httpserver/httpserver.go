@@ -7,6 +7,7 @@
 package httpserver
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -19,6 +20,25 @@ import (
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/contact"
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/problem"
 )
+
+// contactStrict adapts contact.Service to gen.StrictServerInterface for the contact routes.
+type contactStrict struct{ *contact.Service }
+
+func (contactStrict) GetCv(context.Context, gen.GetCvRequestObject) (gen.GetCvResponseObject, error) {
+	return nil, problem.New(problem.NotConfigured, "Site data is not configured")
+}
+
+func (contactStrict) HeadCv(context.Context, gen.HeadCvRequestObject) (gen.HeadCvResponseObject, error) {
+	return nil, problem.New(problem.NotConfigured, "Site data is not configured")
+}
+
+func (contactStrict) GetProjects(context.Context, gen.GetProjectsRequestObject) (gen.GetProjectsResponseObject, error) {
+	return nil, problem.New(problem.NotConfigured, "Site data is not configured")
+}
+
+func (contactStrict) HeadProjects(context.Context, gen.HeadProjectsRequestObject) (gen.HeadProjectsResponseObject, error) {
+	return nil, problem.New(problem.NotConfigured, "Site data is not configured")
+}
 
 // Options configures [New].
 type Options struct {
@@ -46,7 +66,7 @@ func New(opts Options) (http.Handler, error) {
 	})
 
 	logger := opts.Logger
-	strict := gen.NewStrictHandlerWithOptions(opts.Contact, nil, gen.StrictHTTPServerOptions{
+	strict := gen.NewStrictHandlerWithOptions(contactStrict{opts.Contact}, nil, gen.StrictHTTPServerOptions{
 		RequestErrorHandlerFunc: func(w http.ResponseWriter, _ *http.Request, _ error) {
 			problem.Write(w, problem.New(problem.InvalidRequest, "The request body is not valid"))
 		},

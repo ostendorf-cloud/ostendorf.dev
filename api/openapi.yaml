@@ -4,10 +4,16 @@ info:
   title: ostendorf.dev API
   version: 1.0.0
   description: |
-    The API behind the contact form of ostendorf.dev. A visitor fetches a signed proof of
-    work challenge, solves it in the browser and posts the message with the solution. The
-    API sends the message as one plain text mail and keeps nothing: no message, no
-    address, no name. Both operations are stateless: no cookie, no session, no CSRF token.
+    The API of ostendorf.dev. It has two independent parts:
+
+    - Site data (`GET` and `HEAD` on `/v1/projects` and `/v1/cv`): reads the private `cvd`
+      service in the background with a server-side token and serves reduced public JSON
+      with strong `ETag` caching.
+    - Contact form (`POST` on `/v1/contact-challenges` and `/v1/contact-messages`): a
+      visitor fetches a signed proof of work challenge, solves it in the browser and posts
+      the message with the solution. The API sends the message as one plain text mail and
+      keeps nothing: no message, no address, no name. Both operations are stateless: no
+      cookie, no session, no CSRF token.
 
     The proof of work follows the ALTCHA scheme. The browser searches the number `n` from
     0 to `max_number` for which `hex(sha256(salt + decimal(n)))` equals `challenge`. The
@@ -21,9 +27,157 @@ servers:
   - url: /api
     description: The same origin as the site. The Ingress sends this prefix to the API.
 tags:
+  - name: data
+    description: Reduced public project and CV data from cvd.
   - name: contact
     description: The contact form.
 paths:
+  /v1/projects:
+    head:
+      operationId: headProjects
+      tags: [data]
+      summary: Check the headers of /v1/projects
+      description: Returns the same status and headers as GET without the body.
+      parameters:
+        - $ref: "#/components/parameters/Lang"
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "200":
+          description: The project list is available.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "503":
+          $ref: "#/components/responses/DataUnavailable"
+    get:
+      operationId: getProjects
+      tags: [data]
+      summary: Get the reduced project list
+      description: |
+        Returns the reduced project list in one language (`de` or `en`). The answer carries
+        a strong `ETag` over the reduced bytes and `Cache-Control: public, max-age=300`. A
+        request with a matching `If-None-Match` gets `304` without a body.
+      parameters:
+        - $ref: "#/components/parameters/Lang"
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "200":
+          description: The reduced project list.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectsResponse"
+              example:
+                refreshed_at: "2026-01-05T12:00:00Z"
+                items:
+                  - id: cv
+                    name: cv
+                    summary: A CLI and API for people who publish one CV in two languages as JSON and PDF.
+                    audience: People maintaining a bilingual CV
+                    category:
+                      id: tools
+                      name: Tools
+                    technologies: [Go, Typst]
+                    license: Apache-2.0
+                    license_kind: open_source
+                    state: active
+                    links:
+                      - type: repository
+                        url: https://github.com/ostendorf-cloud/cv
+                    latest_release:
+                      tag: v0.2.0
+                      published_at: "2026-12-28T23:00:00Z"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "503":
+          $ref: "#/components/responses/DataUnavailable"
+  /v1/cv:
+    head:
+      operationId: headCv
+      tags: [data]
+      summary: Check the headers of /v1/cv
+      description: Returns the same status and headers as GET without the body.
+      parameters:
+        - $ref: "#/components/parameters/Lang"
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "200":
+          description: The CV data is available.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "503":
+          $ref: "#/components/responses/DataUnavailable"
+    get:
+      operationId: getCv
+      tags: [data]
+      summary: Get the reduced CV data
+      description: |
+        Returns the reduced career, education, engagement and skill entries in one language
+        (`de` or `en`). The answer carries a strong `ETag` over the reduced bytes and
+        `Cache-Control: public, max-age=300`. A request with a matching `If-None-Match`
+        gets `304` without a body.
+      parameters:
+        - $ref: "#/components/parameters/Lang"
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "200":
+          description: The reduced CV data.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CvResponse"
+              example:
+                experience:
+                  - id: stackmeister-devops-cloud-engineer
+                    title: DevOps and Cloud Engineer
+                    employer: Stackmeister
+                    start: "2026-03"
+                    end: null
+                education:
+                  - id: fh-aachen-msc-computer-science
+                    degree: M.Sc. Computer Science (part-time)
+                    institution: Aachen University of Applied Sciences
+                    start: "2024-03"
+                    end: "2026-02"
+                engagements:
+                  - id: openstack-private-cloud-platform
+                    industry: Public sector
+                    start: "2026"
+                    end: null
+                skills:
+                  - id: kubernetes
+                    name: Kubernetes
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "503":
+          $ref: "#/components/responses/DataUnavailable"
   /v1/contact-challenges:
     post:
       operationId: createContactChallenge
@@ -106,7 +260,194 @@ paths:
         "503":
           $ref: "#/components/responses/Unavailable"
 components:
+  parameters:
+    Lang:
+      name: lang
+      in: query
+      required: true
+      description: Language of the response.
+      schema:
+        type: string
+        enum: [de, en]
+      example: en
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      description: Strong entity tag of a cached copy.
+      schema:
+        type: string
+      example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
   schemas:
+    ProjectsResponse:
+      type: object
+      additionalProperties: false
+      required: [items, refreshed_at]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Project"
+        refreshed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC time of the last upstream refresh, or null.
+    Project:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - summary
+        - audience
+        - category
+        - technologies
+        - license
+        - license_kind
+        - state
+        - links
+        - latest_release
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        summary:
+          type: string
+        audience:
+          type: string
+        category:
+          $ref: "#/components/schemas/ProjectCategory"
+        technologies:
+          type: array
+          items:
+            type: string
+        license:
+          type: string
+        license_kind:
+          type: string
+          description: License kind, kept as a plain string so new values do not break clients.
+        state:
+          type: string
+          description: Project state, kept as a plain string so new values do not break clients.
+        links:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectLink"
+        latest_release:
+          allOf:
+            - $ref: "#/components/schemas/ProjectRelease"
+          nullable: true
+    ProjectCategory:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    ProjectLink:
+      type: object
+      additionalProperties: false
+      required: [type, url]
+      properties:
+        type:
+          type: string
+          enum: [repository, docs, website]
+        url:
+          type: string
+          format: uri
+    ProjectRelease:
+      type: object
+      additionalProperties: false
+      required: [tag, published_at]
+      properties:
+        tag:
+          type: string
+        published_at:
+          type: string
+          nullable: true
+          description: RFC 3339 timestamp of the release, or null.
+    CvResponse:
+      type: object
+      additionalProperties: false
+      required: [experience, education, engagements, skills]
+      properties:
+        experience:
+          type: array
+          items:
+            $ref: "#/components/schemas/CvExperience"
+        education:
+          type: array
+          items:
+            $ref: "#/components/schemas/CvEducation"
+        engagements:
+          type: array
+          items:
+            $ref: "#/components/schemas/CvEngagement"
+        skills:
+          type: array
+          items:
+            $ref: "#/components/schemas/CvSkill"
+    CvExperience:
+      type: object
+      additionalProperties: false
+      required: [id, title, employer, start, end]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        employer:
+          type: string
+        start:
+          type: string
+        end:
+          type: string
+          nullable: true
+    CvEducation:
+      type: object
+      additionalProperties: false
+      required: [id, degree, institution, start, end]
+      properties:
+        id:
+          type: string
+        degree:
+          type: string
+        institution:
+          type: string
+        start:
+          type: string
+        end:
+          type: string
+          nullable: true
+    CvEngagement:
+      type: object
+      additionalProperties: false
+      required: [id, industry, start, end]
+      properties:
+        id:
+          type: string
+        industry:
+          type: string
+          nullable: true
+        start:
+          type: string
+          nullable: true
+        end:
+          type: string
+          nullable: true
+    CvSkill:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
     ContactChallenge:
       type: object
       additionalProperties: false
@@ -200,6 +541,7 @@ components:
         - invalid_request
         - validation_failed
         - not_configured
+        - data_unavailable
         - pow_required
         - pow_invalid
         - pow_expired
@@ -243,12 +585,44 @@ components:
           additionalProperties:
             $ref: "#/components/schemas/FieldCode"
   headers:
+    ETag:
+      description: Strong entity tag over the reduced JSON response.
+      required: true
+      schema:
+        type: string
+      example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+    CacheControl:
+      description: Public cache lifetime of the reduced response.
+      required: true
+      schema:
+        type: string
+      example: public, max-age=300
     RetryAfter:
       description: Seconds until a new request may succeed.
       schema:
         type: integer
         minimum: 1
   responses:
+    NotModified:
+      description: The cached copy is current. No body.
+      headers:
+        ETag:
+          $ref: "#/components/headers/ETag"
+        Cache-Control:
+          $ref: "#/components/headers/CacheControl"
+    DataUnavailable:
+      description: |
+        `cvd` is not configured (`not_configured`), or the service has not completed its
+        first refresh yet (`data_unavailable`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Site data is not available yet
+            status: 503
+            code: data_unavailable
     InvalidRequest:
       description: The body is not a valid message. The code is `invalid_request`.
       content:
