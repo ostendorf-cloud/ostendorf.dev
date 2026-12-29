@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page, type Route } from '@playwright/test'
 import type { Cv, ProjectsResponse } from '../shared/cv'
-import { hiddenEducation, hiddenExperience } from '../shared/layers'
 
 // The expectations come from the data of the build, so an update of cv does not break them.
 const read = (lang: string): ProjectsResponse =>
@@ -74,11 +73,7 @@ const having = (texts: Texts, ...technologies: string[]) =>
 
 for (const texts of locales) {
   const { items } = texts.data
-  const lang = texts.code.slice(0, 2)
-  const cv: Cv = JSON.parse(readFileSync(new URL(`../data/cv/cv.${lang}.json`, import.meta.url), 'utf8'))
-  const historyCount =
-    cv.experience.filter(({ id }) => !hiddenExperience.includes(id)).length +
-    cv.education.filter(({ id }) => !hiddenEducation.includes(id)).length
+  const cv: Cv = JSON.parse(readFileSync(new URL(`../data/cv/cv.${texts.code.slice(0, 2)}.json`, import.meta.url), 'utf8'))
   const url = `/${texts.code}/projects`
 
   test.describe(`projects in ${texts.code}`, () => {
@@ -246,9 +241,8 @@ for (const texts of locales) {
         await page.goto(url, { waitUntil: 'networkidle' })
         await expect(cards(page)).toHaveCount(items.length)
         await page.goto(`/${texts.code}`, { waitUntil: 'networkidle' })
-        await expect(page.locator('#products > ul > li')).toHaveCount(14)
-        await expect(page.locator('#history ol > li')).toHaveCount(historyCount)
-        await expect(page.locator('#tools li')).toHaveCount(30)
+        await expect(page.locator('#products').getByRole('heading', { level: 3 })).toHaveCount(3)
+        await expect(page.locator('#stack').getByRole('link')).toHaveCount(30)
         expect(new Set(asked)).toEqual(new Set(['/api/v1/projects', '/api/v1/cv']))
         expect(errors).toEqual([])
       })
@@ -341,10 +335,12 @@ test('the address without a language leads to the language of the visitor', asyn
   }
 })
 
-test('fresh stations of the CV appear on the home page', async ({ page }) => {
-  const cv = JSON.parse(readFileSync(new URL('../data/cv/cv.en.json', import.meta.url), 'utf8'))
-  cv.experience.unshift({ id: 'new-station', title: 'New title', employer: 'New employer', start: '2030-01', end: null })
+test('fresh CV skill names appear in the stack', async ({ page }) => {
+  const cv: Cv = JSON.parse(readFileSync(new URL('../data/cv/cv.en.json', import.meta.url), 'utf8'))
+  cv.skills = cv.skills.map((skill) => skill.id === 'kubernetes' ? { ...skill, name: 'K8s' } : skill)
   await page.route('**/api/v1/cv?*', json(cv))
   await page.goto('/en-US')
-  await expect(page.locator('#history ol > li').first()).toContainText('New employer')
+  const stack = page.locator('#stack')
+  await expect(stack.getByRole('link', { name: 'K8s', exact: true })).toHaveAttribute('href', 'https://kubernetes.io')
+  await expect(stack.getByRole('link')).toHaveCount(30)
 })

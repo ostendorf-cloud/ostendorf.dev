@@ -1,31 +1,21 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-// The ways to write: the mail address of the running site, GitHub and LinkedIn, and where he works.
+import { linkedin } from '../../shared/profile'
+
 const { t } = useI18n()
 const links = useSiteLinks()
-const { employer, profiles } = useProfile()
-
-const linkClass =
-  'rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring'
 </script>
 
 <template>
-  <section id="contact" class="frame section">
+  <section id="contact" class="frame section border-t">
     <h2>{{ t('contact.heading') }}</h2>
-    <p v-if="links.email && links.emailAddress" :data-ss-any="links.emailAddress" class="text-2xl text-primary sm:text-4xl">
-      <a :class="linkClass" class="break-all" :href="links.email">{{ links.emailAddress }}</a>
-    </p>
-    <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-lg">
-      <li v-for="profile in profiles" :key="profile.href">
-        <a :class="linkClass" class="inline-block py-1" :href="profile.href" rel="noopener noreferrer">{{
-          profile.label
-        }}</a>
+    <ul class="flex flex-wrap items-baseline gap-x-8 gap-y-3">
+      <li v-if="links.email && links.emailAddress" :data-ss-any="links.emailAddress">
+        <a class="home-text-link break-all text-xl sm:text-2xl" :href="links.email">{{ links.emailAddress }}</a>
+      </li>
+      <li>
+        <a class="home-text-link" :href="linkedin" rel="noopener noreferrer">{{ t('contact.linkedin') }}</a>
       </li>
     </ul>
-    <i18n-t keypath="contact.employer" tag="p" class="mt-3 text-muted-foreground">
-      <template #employer>
-        <a :class="linkClass" :href="employer.href" rel="noopener noreferrer">{{ employer.name }}</a>
-      </template>
-    </i18n-t>
   </section>
 </template>

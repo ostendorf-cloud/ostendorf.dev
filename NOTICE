@@ -11,7 +11,6 @@ The content is not part of that license. All rights reserved. The content is:
 - .github/assets/site/products-light.png
 - .github/assets/site/phone-dark.png
 - .github/assets/site/phone-light.png
-- apps/site/app/assets/portrait.jpg
 - apps/site/i18n/locales/de-DE.json
 - apps/site/i18n/locales/en-US.json
 - apps/site/public/apple-touch-icon.png
@@ -23,13 +22,12 @@ The content is not part of that license. All rights reserved. The content is:
 
 The content stays reserved where another file, a test or a build of the site repeats it.
 
-The tool logos in apps/site/public/logos/ are not claimed here. They are the official files of
-their owners, the marks belong to their owners, and apps/site/logos.md names the source and the
-rule of each. Two of them carry terms of their own:
+The tool marks in apps/site/shared/tool-marks.ts come from the first homepage draft. The
+marks belong to their owners. See apps/site/logos.md for the source and usage guidelines.
 
-- vue.svg: designed by Evan You, Creative Commons Attribution-NonCommercial-ShareAlike 4.0
-  International (CC BY-NC-SA 4.0), from https://github.com/vuejs/art.
-- linux.svg: Tux. Larry Ewing is the original artist, Garrett LeSage re-illustrated it in vector
+- Vue.js: designed by Evan You, Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+  International (CC BY-NC-SA 4.0), from https://github.com/vuejs/art. The draft uses a blue fill.
+- Tux: Larry Ewing created the original, Garrett LeSage re-illustrated it in vector
   and IFo Hancroft refined it, see https://kernel.org/doc/Documentation/images/COPYING-logo.
 
 The built site bundles the CV data of ostendorf-cloud/cv: stations, degrees, engagements, skills and
