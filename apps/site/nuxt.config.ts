@@ -26,6 +26,12 @@ export default defineNuxtConfig({
   runtimeConfig: { public: { ...settings } },
 
   nitro: {
+    devProxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8080',
+        changeOrigin: false,
+      },
+    },
     prerender: {
       // The footer addresses are set at run time, so the crawler cannot discover the legal pages.
       routes: [

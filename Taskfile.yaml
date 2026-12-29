@@ -295,13 +295,18 @@ tasks:
       - python scripts/site_build.py build site
 
   dev:
-    desc: Start the site with reload and the API on 127.0.0.1, and Mailpit through Compose. The site is on http://localhost:3000, the API on 127.0.0.1:8080 and Mailpit on http://127.0.0.1:8025
-    deps: [dev:mailpit, dev:site, dev:api]
+    desc: Start the site with reload and the API on 127.0.0.1, with cvd and Mailpit through Compose. The site is on http://localhost:3000, the API on 127.0.0.1:8080, cvd on 127.0.0.1:8081 and Mailpit on http://127.0.0.1:8025
+    deps: [dev:mailpit, dev:cvd, dev:site, dev:api]
 
   dev:mailpit:
     desc: Start Mailpit, the local mail server that takes the mail of the API
     cmds:
       - "{{.COMPOSE}} up --detach mailpit"
+
+  dev:cvd:
+    desc: Start cvd, the local CV service that the API reads with the development token
+    cmds:
+      - "{{.COMPOSE}} up --detach cvd"
 
   dev:site:
     desc: Start the site with reload on 127.0.0.1
@@ -312,7 +317,7 @@ tasks:
       - pnpm --filter @ostendorf-dev/site exec nuxt dev --host 127.0.0.1 --port {{.SITE_PORT}}
 
   dev:api:
-    desc: Run the API with go run on 127.0.0.1:8080, with Mailpit as its mail server and the development key of build/compose
+    desc: Run the API with go run on 127.0.0.1:8080, with cvd and Mailpit and the development credentials of build/compose
     vars:
       SITE_PORT: '{{.SITE_PORT | default "3000"}}'
     env:
@@ -323,6 +328,8 @@ tasks:
       OSTENDORF_DEV_API_SMTP_PORT: "1025"
       OSTENDORF_DEV_API_SMTP_INSECURE: "true"
       OSTENDORF_DEV_API_CHALLENGE_KEY_FILE: "{{.ROOT_DIR}}/build/compose/challenge-key"
+      OSTENDORF_DEV_API_CVD_URL: "http://127.0.0.1:8081"
+      OSTENDORF_DEV_API_CVD_TOKEN_FILE: "{{.ROOT_DIR}}/build/compose/cvd-token"
       OSTENDORF_DEV_API_LOG_LEVEL: debug
     cmds:
       - go run ./cmd/api serve

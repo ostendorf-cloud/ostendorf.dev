@@ -1,0 +1,2 @@
+# Development reader verifier for local Compose only. Never use outside local development.
+ostendorf-dev-local cv:read 2099-12-31T23:59:59Z 423dde86587d9a139319e6254d05c13e2535e9725ea7db6f79600f0a5f6f58c5
