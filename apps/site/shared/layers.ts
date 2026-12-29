@@ -13,31 +13,4 @@ export const engagements = [
   'kubelet-credential-provider',
 ] as const
 
-export const previews = [
-  'windkraft',
-  'wishlist',
-  'solobill',
-  'qarr',
-  'burnlink',
-  'static-server',
-  'release-me',
-  'skills',
-  'ostendorf-tech',
-  'simon-ostendorf-de',
-  'calbridge',
-] as const
-
-export const repositories = ['ui', 'gitcd', 'cv'] as const
-
-// Stations and degrees left out of the career section on ostendorf.dev. New entries in cv appear
-// automatically without a site release.
-export const hiddenExperience: readonly string[] = [
-  'self-employed-event-technician',
-  'fh-tutor-math-precourse-2022',
-  'fh-tutor-hoehere-mathematik-2',
-  'fh-tutor-informatik-grundlagen',
-  'fh-tutor-hoehere-mathematik-1',
-  'fh-tutor-math-precourse-2021',
-]
-
-export const hiddenEducation: readonly string[] = ['goethe-gymnasium-abitur']
+export const previews = ['windkraft', 'wishlist', 'solobill'] as const

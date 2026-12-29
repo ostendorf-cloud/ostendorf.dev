@@ -4,17 +4,16 @@
   },
   "meta": {
     "title": "Simon Ostendorf · Cloud-Plattformen, Automatisierung und KI-Agenten",
-    "description": "Simon Ostendorf entwickelt Software und betreibt OpenStack und Kubernetes. Kundenprojekte, eigene Produkte und Werdegang.",
+    "description": "Simon Ostendorf entwickelt Software und betreibt OpenStack und Kubernetes. Technologien, Kundenprojekte und eigene Produkte.",
     "imageAlt": "Simon Ostendorf · Cloud-Plattformen, Automatisierung und KI-Agenten"
   },
   "nav": {
     "label": "Hauptnavigation",
     "home": "Simon Ostendorf, zum Seitenanfang",
     "work": "Kundenprojekte",
-    "history": "Werdegang",
     "contact": "Kontakt",
-    "products": "Produkte",
-    "projects": "Projekte"
+    "projects": "Projekte",
+    "stack": "Stack"
   },
   "preferences": {
     "languageCurrent": "Sprache: {name}",
@@ -29,12 +28,11 @@
     "skip": "Zum Inhalt springen"
   },
   "hero": {
-    "headline": "Cloud-Plattformen, Automatisierung und KI-Agenten",
-    "cta": "Schreib mir"
+    "cta": "Schreib mir",
+    "intro": "Ich baue und betreibe Cloud-Plattformen mit OpenStack und Kubernetes und entwickle die Software, die darauf läuft."
   },
   "work": {
     "heading": "Kundenprojekte",
-    "details": "Details",
     "links": {
       "repository": "Repository",
       "docs": "Dokumentation",
@@ -71,17 +69,9 @@
       }
     }
   },
-  "history": {
-    "heading": "Werdegang",
-    "portraitAlt": "Porträt von Simon Ostendorf"
-  },
-  "tools": {
-    "heading": "Werkzeuge",
-    "trademarks": "Logos und Namen sind Marken ihrer jeweiligen Inhaber."
-  },
   "contact": {
     "heading": "Kontakt",
-    "employer": "Ich arbeite bei {employer}."
+    "linkedin": "LinkedIn"
   },
   "dates": {
     "since": "seit {date}",
@@ -106,7 +96,7 @@
     "metaDescription": "Welche Daten diese Website verarbeitet und welche Rechte Sie haben.",
     "links": {
       "title": "Links zu anderen Anbietern",
-      "providers": "Auf dieser Website verlinken wir auf unsere Profile bei GitHub und LinkedIn, auf die Website von Stackmeister, auf Repositorys, Dokumentationen und Websites von Projekten sowie auf die Websites der auf der Startseite gezeigten Werkzeuge. Die Anschriften der Anbieter finden Sie in den jeweiligen Datenschutzhinweisen.",
+      "providers": "Auf dieser Website verlinken wir auf unser Profil bei LinkedIn, auf Repositorys, Dokumentationen und Websites von Projekten sowie auf die Websites der auf der Startseite gezeigten Werkzeuge. Die Anschriften der Anbieter finden Sie in den jeweiligen Datenschutzhinweisen.",
       "navigation": "Es handelt sich um einfache Links. Plugins oder andere Elemente dieser Dienste sind auf unserer Website nicht eingebunden, sodass beim Besuch unserer Website keine Daten an diese Anbieter übermittelt werden. Erst wenn Sie einen Link anklicken, öffnet Ihr Browser die verlinkte Seite. Ab dann gelten deren Datenschutzbestimmungen.",
       "email": "Ein Link zu einer E-Mail-Adresse öffnet die Mailanwendung Ihres Geräts. Dabei werden von dieser Website keine Daten übermittelt."
     }
@@ -134,47 +124,6 @@
       "solobill": {
         "line": "Rechnungen für Einzelunternehmen in Deutschland.",
         "alt": "Rechnungsverwaltung in solobill"
-      },
-      "qarr": {
-        "line": "QR-Codes direkt im Browser erstellen.",
-        "alt": "QR-Editor von qarr"
-      },
-      "burnlink": {
-        "line": "Verschlüsselte Nachricht zum einmaligen Abruf.",
-        "alt": "Leeres Formular zum Teilen eines Geheimnisses in burnlink"
-      },
-      "static-server": {
-        "line": "Statische Seiten aus einem Container ausliefern.",
-        "alt": "Startseite von static-server"
-      },
-      "release-me": {
-        "line": "Version und Changelog aus Git-Commits.",
-        "alt": "Startseite von release-me"
-      },
-      "skills": {
-        "line": "Projektregeln für Coding-Agenten.",
-        "alt": "Startseite von skills"
-      },
-      "ostendorf-tech": {
-        "line": "Meine Website zur Veranstaltungstechnik.",
-        "alt": "Startseite der Veranstaltungstechnik"
-      },
-      "simon-ostendorf-de": {
-        "line": "Meine Tätigkeiten und mein Lebenslauf.",
-        "alt": "Persönliche Startseite"
-      },
-      "calbridge": {
-        "line": "Kalender abgleichen, derzeit in Entwicklung.",
-        "alt": "Diagramm der Verbindungen zwischen Kalendern in calbridge"
-      },
-      "ui": {
-        "line": "Gemeinsame Komponenten für Nuxt."
-      },
-      "gitcd": {
-        "line": "Direkt zum lokalen Git-Repository wechseln."
-      },
-      "cv": {
-        "line": "Lebenslauf als JSON und PDF."
       }
     }
   },
@@ -223,5 +172,27 @@
       "noRelease": "Noch kein Release",
       "technologies": "Technologien"
     }
+  },
+  "stack": {
+    "heading": "Mein Stack",
+    "layers": {
+      "infrastructure": {
+        "title": "Infrastruktur",
+        "description": "Mit OpenStack baue ich private Clouds. Netze und Speicher stelle ich mit OpenTofu bereit."
+      },
+      "kubernetes": {
+        "title": "Kubernetes",
+        "description": "Ich automatisiere die Bereitstellung von Clustern und richte das Monitoring gleich mit ein."
+      },
+      "software": {
+        "title": "Software",
+        "description": "Für Server und Werkzeuge setze ich Go ein, für Weboberflächen TypeScript und Vue."
+      },
+      "agents": {
+        "title": "KI-Agenten",
+        "description": "Mit Windkraft lasse ich Agenten Aufgaben planen und Code ändern. Die Änderungen gehen anschließend ins Review."
+      }
+    },
+    "trademarks": "Logos und Namen sind Marken ihrer jeweiligen Inhaber."
   }
 }

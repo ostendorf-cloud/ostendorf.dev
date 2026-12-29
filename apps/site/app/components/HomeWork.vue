@@ -23,27 +23,18 @@ function years({ start, end }: Engagement): string {
 </script>
 
 <template>
-  <section id="work" class="bg-muted">
-    <div class="frame section">
-      <h2>{{ t('work.heading') }}</h2>
-      <ul class="grid gap-4 md:grid-cols-6 xl:grid-cols-12">
-        <li
-          v-for="(item, index) in results"
-          :key="item.id"
-          class="reveal rounded-2xl bg-card p-6"
-          :class="index < 3 ? 'md:col-span-2 xl:col-span-4' : 'md:col-span-3'"
-        >
-          <p class="text-sm font-medium text-muted-foreground">{{ item.industry }} · {{ years(item) }}</p>
-          <h3 class="mt-3 text-xl font-semibold">{{ t(`work.results.${item.id}.title`) }}</h3>
-          <details class="mt-3">
-            <summary class="w-fit cursor-pointer py-1 text-primary">
-              {{ t('work.details') }}<span class="sr-only"> {{ t(`work.results.${item.id}.title`) }}</span>
-            </summary>
-            <p class="mt-2">{{ t(`work.results.${item.id}.fact`) }}</p>
-          </details>
-        </li>
-      </ul>
-      <HomeTools />
-    </div>
+  <section id="work" class="frame section border-t">
+    <h2>{{ t('work.heading') }}</h2>
+    <ul class="work-list divide-y border-y" role="list">
+      <li v-for="item in results" :key="item.id">
+        <p class="text-sm font-medium text-muted-foreground">
+          {{ item.industry }}<template v-if="item.start"> · {{ years(item) }}</template>
+        </p>
+        <div>
+          <h3 class="text-xl font-semibold">{{ t(`work.results.${item.id}.title`) }}</h3>
+          <p class="mt-1 text-muted-foreground">{{ t(`work.results.${item.id}.fact`) }}</p>
+        </div>
+      </li>
+    </ul>
   </section>
 </template>

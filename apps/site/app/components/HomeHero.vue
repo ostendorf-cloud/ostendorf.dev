@@ -1,16 +1,28 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 const { t } = useI18n()
+const racks = [6, 8, 7, 9, 11, 12, 14]
 </script>
 
 <template>
-  <section class="frame py-24 text-center sm:py-36">
-    <h1 class="identity font-semibold">{{ t('app.name') }}</h1>
-    <p class="mt-5 text-2xl tracking-tight text-balance text-muted-foreground sm:text-4xl">
-      {{ t('hero.headline') }}
-    </p>
-    <UiButton as-child size="lg" class="mt-8 rounded-full">
-      <a href="#contact">{{ t('hero.cta') }}</a>
-    </UiButton>
+  <section class="server-hero">
+    <div class="frame server-scene">
+      <div class="server-intro">
+        <h1>{{ t('app.name') }}</h1>
+        <p>{{ t('hero.intro') }}</p>
+        <UiButton as-child size="lg">
+          <a href="#contact">{{ t('hero.cta') }}</a>
+        </UiButton>
+      </div>
+      <div class="server-racks" aria-hidden="true">
+        <div v-for="(slots, index) in racks" :key="index" class="server-rack">
+          <div v-for="slot in slots" :key="slot" class="server-slot">
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 </template>

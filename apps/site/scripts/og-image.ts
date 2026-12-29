@@ -46,9 +46,9 @@ await mkdir(outDir, { recursive: true })
 for (const locale of locales) {
   const messages = JSON.parse(await readFile(join(localeDir, `${locale}.json`), 'utf8')) as {
     app: { name: string }
-    hero: { headline: string }
+    meta: { imageAlt: string }
   }
-  if (lines[locale].join(' ') !== messages.hero.headline) {
+  if (messages.meta.imageAlt !== `${messages.app.name} · ${lines[locale].join(' ')}`) {
     throw new Error(`og-image: the line breaks of ${locale} differ from the headline`)
   }
   const target = join(outDir, ogName(locale))

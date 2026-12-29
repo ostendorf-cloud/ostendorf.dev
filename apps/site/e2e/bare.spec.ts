@@ -26,8 +26,7 @@ for (const code of ['en-US', 'de-DE']) {
   test(`${code}: leaves out the links of the settings that are empty`, async ({ page }) => {
     await page.goto(`/${code}`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    // GitHub, LinkedIn and the employer stay.
-    await expect(page.locator('#contact').getByRole('link')).toHaveCount(3)
+    await expect(page.locator('#contact').getByRole('link')).toHaveText('LinkedIn')
     await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
     const footer = page.getByRole('contentinfo')
     await expect(footer.getByRole('link')).toHaveCount(0)
