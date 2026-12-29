@@ -161,6 +161,21 @@ for (const texts of locales) {
       await expect(group.getByRole('checkbox').last()).toBeFocused()
     })
 
+    test('keeps the last choice when a filter is toggled twice quickly', async ({ page }) => {
+      await page.goto(url)
+      await hydrated(page)
+      const first = (await ids(page))[0]!
+      const go = box(page, 'Go')
+      await go.focus()
+      await page.keyboard.press('Space')
+      await page.keyboard.press('Space')
+
+      await expect(page).toHaveURL(new RegExp(`${url}/?$`))
+      await expect(go).not.toBeChecked()
+      await expect(cards(page)).toHaveCount(items.length)
+      await expect(cards(page).first()).toHaveAttribute('data-project', first)
+    })
+
     test('sorts by name', async ({ page }) => {
       await page.goto(url)
       await hydrated(page)
