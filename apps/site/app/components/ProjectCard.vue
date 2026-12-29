@@ -43,7 +43,9 @@ const release = computed(() => {
       <dt class="text-muted-foreground">{{ t('projects.card.license') }}</dt>
       <dd>{{ project.license }} · {{ licenseKind }}</dd>
       <dt class="text-muted-foreground">{{ t('projects.card.release') }}</dt>
-      <dd class="min-h-5 tabular-nums">{{ release }}</dd>
+      <dd :title="release" class="h-5 overflow-x-auto whitespace-nowrap tabular-nums [scrollbar-width:none]">
+        {{ release }}
+      </dd>
     </dl>
     <div class="mt-auto">
       <ul class="flex flex-wrap gap-2" :aria-label="t('projects.card.technologies')">

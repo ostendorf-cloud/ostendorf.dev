@@ -193,35 +193,39 @@ for (const texts of locales) {
       await expect(cards(page)).toHaveCount(wanted.length)
     })
 
-    test('changes fresh values in place and moves no card until the next action', async ({ page }) => {
-      const { promise: pending, resolve: release } = Promise.withResolvers<undefined>()
-      const oldest = items.findLast((p) => p.latest_release === null) ?? items.at(-1)!
-      const fresh = {
-        refreshed_at: '2030-01-02T00:00:00Z',
-        items: items.map((p) =>
-          p.id === oldest.id ? { ...p, latest_release: { tag: 'v99.0.0', published_at: '2030-01-01T12:00:00Z' } } : p,
-        ),
-      }
-      await page.route('**/api/v1/projects?*', async (route) => {
-        await pending
-        await json(fresh)(route)
+    for (const device of ['desktop', 'phone']) {
+      test(`keeps cards in place on ${device} until the next action`, async ({ page }) => {
+        if (device === 'phone') await page.setViewportSize({ width: 360, height: 800 })
+        const tag = 'v1.0.0-rc.1+build.123'
+        const { promise: pending, resolve: release } = Promise.withResolvers<undefined>()
+        const oldest = items.findLast((p) => p.latest_release === null) ?? items.at(-1)!
+        const fresh = {
+          refreshed_at: '2030-01-02T00:00:00Z',
+          items: items.map((p) =>
+            p.id === oldest.id ? { ...p, latest_release: { tag, published_at: '2030-09-01T12:00:00Z' } } : p,
+          ),
+        }
+        await page.route('**/api/v1/projects?*', async (route) => {
+          await pending
+          await json(fresh)(route)
+        })
+        await page.goto(url)
+        await hydrated(page)
+        await page.evaluate(() => document.fonts.ready)
+        const places = () =>
+          cards(page).evaluateAll((all: HTMLElement[]) =>
+            all.map((card) => [card.dataset.project, card.offsetLeft, card.offsetTop, card.offsetHeight]),
+          )
+        const before = await places()
+        release(undefined)
+        const card = page.locator(`[data-project="${oldest.id}"]`)
+        await expect(card.getByTitle(tag)).toContainText(tag)
+        expect(await places()).toEqual(before)
+        await page.getByLabel(texts.sort).selectOption(texts.byName)
+        await page.getByLabel(texts.sort).selectOption('release')
+        await expect(cards(page).first()).toHaveAttribute('data-project', oldest.id)
       })
-      await page.goto(url)
-      await hydrated(page)
-      await page.evaluate(() => document.fonts.ready)
-      const places = () =>
-        cards(page).evaluateAll((all: HTMLElement[]) =>
-          all.map((card) => [card.dataset.project, card.offsetLeft, card.offsetTop, card.offsetHeight]),
-        )
-      const before = await places()
-      release(undefined)
-      const card = page.locator(`[data-project="${oldest.id}"]`)
-      await expect(card).toContainText('v99.0.0')
-      expect(await places()).toEqual(before)
-      await page.getByLabel(texts.sort).selectOption(texts.byName)
-      await page.getByLabel(texts.sort).selectOption('release')
-      await expect(cards(page).first()).toHaveAttribute('data-project', oldest.id)
-    })
+    }
 
     for (const [name, answer] of [
       ['503', (route: Route) => route.fulfill({ status: 503, json: { code: 'data_unavailable' } })],
