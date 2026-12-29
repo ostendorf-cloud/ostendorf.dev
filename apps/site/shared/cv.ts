@@ -171,14 +171,18 @@ export function isProjectsResponse(value: unknown): value is ProjectsResponse {
   return Array.isArray(value.items) && value.items.length > 0 && value.items.every(isProject)
 }
 
+function isYearMonth(value: unknown): value is string {
+  return isString(value) && /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
+}
+
 function isPosition(value: unknown): value is Position {
   return (
     isRecord(value) &&
     isString(value.id) &&
     isString(value.title) &&
     isString(value.employer) &&
-    isString(value.start) &&
-    isNullableString(value.end)
+    isYearMonth(value.start) &&
+    (value.end === null || isYearMonth(value.end))
   )
 }
 
@@ -188,8 +192,8 @@ function isDegree(value: unknown): value is Degree {
     isString(value.id) &&
     isString(value.degree) &&
     isString(value.institution) &&
-    isString(value.start) &&
-    isNullableString(value.end)
+    isYearMonth(value.start) &&
+    (value.end === null || isYearMonth(value.end))
   )
 }
 

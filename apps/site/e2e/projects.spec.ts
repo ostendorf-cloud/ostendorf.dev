@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page, type Route } from '@playwright/test'
-import type { ProjectsResponse } from '../shared/cv'
+import type { Cv, ProjectsResponse } from '../shared/cv'
+import { hiddenEducation, hiddenExperience } from '../shared/layers'
 
 // The expectations come from the data of the build, so an update of cv does not break them.
 const read = (lang: string): ProjectsResponse =>
@@ -73,6 +74,11 @@ const having = (texts: Texts, ...technologies: string[]) =>
 
 for (const texts of locales) {
   const { items } = texts.data
+  const lang = texts.code.slice(0, 2)
+  const cv: Cv = JSON.parse(readFileSync(new URL(`../data/cv/cv.${lang}.json`, import.meta.url), 'utf8'))
+  const historyCount =
+    cv.experience.filter(({ id }) => !hiddenExperience.includes(id)).length +
+    cv.education.filter(({ id }) => !hiddenEducation.includes(id)).length
   const url = `/${texts.code}/projects`
 
   test.describe(`projects in ${texts.code}`, () => {
@@ -221,6 +227,7 @@ for (const texts of locales) {
       ['503', (route: Route) => route.fulfill({ status: 503, json: { code: 'data_unavailable' } })],
       ['404 with HTML', (route: Route) => route.fulfill({ status: 404, contentType: 'text/html', body: '<p>no</p>' })],
       ['200 with HTML', (route: Route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<p>no</p>' })],
+      ['200 with an invalid month', json({ ...cv, experience: cv.experience.map((job) => ({ ...job, start: 'unknown' })) })],
       ['no project', json({ items: [], refreshed_at: null })],
       ['nothing', (route: Route) => route.abort()],
     ] as const) {
@@ -236,7 +243,7 @@ for (const texts of locales) {
         await expect(cards(page)).toHaveCount(items.length)
         await page.goto(`/${texts.code}`, { waitUntil: 'networkidle' })
         await expect(page.locator('#products > ul > li')).toHaveCount(14)
-        await expect(page.locator('#history ol > li')).toHaveCount(6)
+        await expect(page.locator('#history ol > li')).toHaveCount(historyCount)
         await expect(page.locator('#tools li')).toHaveCount(30)
         expect(new Set(asked)).toEqual(new Set(['/api/v1/projects', '/api/v1/cv']))
         expect(errors).toEqual([])

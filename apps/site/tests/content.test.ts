@@ -183,6 +183,15 @@ describe('the helpers of the CV feed', () => {
     expect(newestFirst(entries).map((item) => item.id)).toEqual(['b', 'a'])
   })
 
+  it.each(['unknown', '2026-00', '2026-13', '2026-1', '2026-01-01'])('rejects invalid history month %s', (date) => {
+    for (const section of ['experience', 'education'] as const) {
+      for (const field of ['start', 'end']) {
+        const entries = enCv[section].map((entry) => ({ ...entry, [field]: date }))
+        expect(isCvResponse({ ...enCv, [section]: entries })).toBe(false)
+      }
+    }
+  })
+
   it('rejects empty or malformed API payloads', () => {
     expect(isCvResponse(null)).toBe(false)
     expect(isCvResponse({ experience: [], education: [], engagements: [], skills: [] })).toBe(false)
