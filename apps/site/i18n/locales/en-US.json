@@ -13,7 +13,8 @@
     "work": "Work",
     "history": "History",
     "contact": "Contact",
-    "products": "Products"
+    "products": "Products",
+    "projects": "Projects"
   },
   "preferences": {
     "languageCurrent": "Language: {name}",
@@ -120,6 +121,7 @@
   },
   "products": {
     "heading": "Products",
+    "all": "All projects",
     "items": {
       "windkraft": {
         "line": "Coding agents take tasks through merge.",
@@ -174,6 +176,52 @@
       "cv": {
         "line": "Résumé as JSON and PDF."
       }
+    }
+  },
+  "projects": {
+    "title": "Projects",
+    "metaTitle": "Projects: Simon Ostendorf",
+    "metaDescription": "All projects by Simon Ostendorf. Search them and filter by status, category, technology and license.",
+    "results": "Results",
+    "count": "{count} project | {count} projects",
+    "search": "Search projects",
+    "sort": {
+      "label": "Sort by",
+      "release": "Latest release",
+      "name": "Name"
+    },
+    "filters": {
+      "title": "Filters",
+      "active": "Filters ({count})",
+      "status": "Status",
+      "category": "Category",
+      "technology": "Technology",
+      "license": "License",
+      "showAll": "Show all {count} technologies",
+      "showFewer": "Show fewer technologies",
+      "reset": "Reset search and filters",
+      "apply": "Show {count} project | Show {count} projects"
+    },
+    "empty": {
+      "title": "No matching projects",
+      "text": "Change the search text or remove a filter."
+    },
+    "states": {
+      "active": "Active",
+      "maintained": "Maintained",
+      "in_development": "In development",
+      "archived": "Archived"
+    },
+    "licenseKinds": {
+      "open_source": "Open source",
+      "source_available": "Source available"
+    },
+    "card": {
+      "audience": "For",
+      "license": "License",
+      "release": "Release",
+      "noRelease": "No release yet",
+      "technologies": "Technologies"
     }
   }
 }

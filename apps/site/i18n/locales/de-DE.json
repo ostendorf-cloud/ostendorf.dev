@@ -10,10 +10,11 @@
   "nav": {
     "label": "Hauptnavigation",
     "home": "Simon Ostendorf, zum Seitenanfang",
-    "work": "Projekte",
+    "work": "Kundenprojekte",
     "history": "Werdegang",
     "contact": "Kontakt",
-    "products": "Produkte"
+    "products": "Produkte",
+    "projects": "Projekte"
   },
   "preferences": {
     "languageCurrent": "Sprache: {name}",
@@ -120,6 +121,7 @@
   },
   "products": {
     "heading": "Produkte",
+    "all": "Alle Projekte",
     "items": {
       "windkraft": {
         "line": "Coding-Agenten bearbeiten Aufgaben bis zum Merge.",
@@ -174,6 +176,52 @@
       "cv": {
         "line": "Lebenslauf als JSON und PDF."
       }
+    }
+  },
+  "projects": {
+    "title": "Projekte",
+    "metaTitle": "Projekte: Simon Ostendorf",
+    "metaDescription": "Alle Projekte von Simon Ostendorf. Du kannst sie durchsuchen und nach Status, Kategorie, Technologie und Lizenz filtern.",
+    "results": "Ergebnisse",
+    "count": "{count} Projekt | {count} Projekte",
+    "search": "Projekte durchsuchen",
+    "sort": {
+      "label": "Sortieren nach",
+      "release": "Neuestes Release",
+      "name": "Name"
+    },
+    "filters": {
+      "title": "Filter",
+      "active": "Filter ({count})",
+      "status": "Status",
+      "category": "Kategorie",
+      "technology": "Technologie",
+      "license": "Lizenz",
+      "showAll": "Alle {count} Technologien anzeigen",
+      "showFewer": "Weniger Technologien anzeigen",
+      "reset": "Suche und Filter zurücksetzen",
+      "apply": "{count} Projekt anzeigen | {count} Projekte anzeigen"
+    },
+    "empty": {
+      "title": "Keine passenden Projekte",
+      "text": "Ändere den Suchtext oder entferne einen Filter."
+    },
+    "states": {
+      "active": "Aktiv",
+      "maintained": "Gepflegt",
+      "in_development": "In Entwicklung",
+      "archived": "Archiviert"
+    },
+    "licenseKinds": {
+      "open_source": "Open source",
+      "source_available": "Quellcode einsehbar"
+    },
+    "card": {
+      "audience": "Für",
+      "license": "Lizenz",
+      "release": "Release",
+      "noRelease": "Noch kein Release",
+      "technologies": "Technologien"
     }
   }
 }

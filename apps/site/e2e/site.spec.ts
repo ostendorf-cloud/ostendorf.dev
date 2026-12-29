@@ -442,6 +442,10 @@ test('no request leaves to another origin on load', async ({ page, baseURL }) =>
     // The portrait loads when it comes into view.
     await page.locator('#history img').scrollIntoViewIfNeeded()
     await page.waitForLoadState('networkidle')
+    await page.goto(`/${code}/projects`, { waitUntil: 'networkidle' })
+    await page.getByRole('checkbox', { name: /^Go / }).click()
+    await expect(page).toHaveURL(/technology=Go/)
+    await page.waitForLoadState('networkidle')
   }
   expect(foreign).toEqual([])
 })
@@ -452,12 +456,19 @@ test('the site stores only the choice of the theme and of the language', async (
   await choose(page, 'Theme', 'Dark')
   await choose(page, /^Language/, 'Deutsch')
   await expect(page).toHaveURL(/\/de-DE\/?$/)
+  // The project list stores nothing of its own. The privacy page names the key of the router.
+  await page.goto('/de-DE/projects')
+  await hydrated(page)
+  await page.getByRole('checkbox', { name: /^Go / }).click()
+  await page.getByRole('searchbox').fill('nuxt')
+  await expect(page).toHaveURL(/q=nuxt/)
+  expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual(['vue-router:scroll'])
   expect(await page.evaluate(() => ({ ...localStorage }))).toEqual({
     'ui-color-mode': 'dark',
     'ui-locale': 'de-DE',
   })
   expect(await context.cookies()).toEqual([])
-  for (const path of ['', '/imprint', '/privacy']) {
+  for (const path of ['', '/projects', '/imprint', '/privacy']) {
     await page.goto(path || '/')
     await expect(page).toHaveURL(new RegExp(`/de-DE${path}/?$`))
   }

@@ -4,6 +4,7 @@ import { byId, type Project } from '../../shared/cv'
 import { previews, repositories } from '../../shared/layers'
 
 const { t, locale } = useI18n()
+const localePath = useLocalePath()
 const { items: allProjects } = useProjects()
 const selectProjects = (ids: readonly string[]): Project[] =>
   ids.flatMap((id) => {
@@ -56,5 +57,8 @@ function preview(id: string) {
         <ProjectLinks class="sm:mt-0" :project="project" />
       </li>
     </ul>
+    <UiButton as-child variant="outline" size="lg" class="mt-8">
+      <NuxtLink :to="localePath('/projects')">{{ t('products.all') }}</NuxtLink>
+    </UiButton>
   </section>
 </template>

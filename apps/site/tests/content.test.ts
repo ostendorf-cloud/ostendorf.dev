@@ -51,9 +51,13 @@ describe('the message files', () => {
     expect(messages('de-DE').contact.employer).toBe('Ich arbeite bei {employer}.')
   })
 
-  it('do not call the tools as a whole open source: windkraft is not', () => {
+  it('say open source only in the label of that license kind: windkraft is source available', () => {
     for (const locale of locales) {
-      expect(JSON.stringify(messages(locale))).not.toMatch(/open[ -]source/i)
+      const all = messages(locale)
+      expect(all.projects.licenseKinds.open_source).toBe('Open source')
+      expect(all.projects.licenseKinds.source_available).not.toMatch(/open/i)
+      delete all.projects.licenseKinds.open_source
+      expect(JSON.stringify(all)).not.toMatch(/open[ -]source/i)
     }
   })
 
@@ -132,6 +136,24 @@ describe.each(copies)('the generated CV data in %s', (_language, cv, projects) =
       expect(linkTypes).toContain(type)
       for (const locale of locales) expect(messages(locale).work.links[type], `${locale} ${type}`).toBeTruthy()
     }
+  })
+})
+
+describe('the project list', () => {
+  it('has a label for every status and license kind in both languages', () => {
+    for (const locale of locales) {
+      const { states, licenseKinds } = messages(locale).projects
+      for (const project of enProjects.items) {
+        expect(states[project.state], `${locale} ${project.state}`).toBeTruthy()
+        expect(licenseKinds[project.license_kind], `${locale} ${project.license_kind}`).toBeTruthy()
+      }
+    }
+  })
+
+  it('has the same filter values in both languages, so a change of language keeps the selection', () => {
+    const values = ({ items }: ProjectsResponse) =>
+      items.map((p) => [p.id, p.state, p.category.id, p.technologies, p.license_kind])
+    expect(values(deProjects as ProjectsResponse)).toEqual(values(enProjects as ProjectsResponse))
   })
 })
 

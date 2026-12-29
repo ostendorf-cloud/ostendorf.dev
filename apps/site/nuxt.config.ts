@@ -27,10 +27,8 @@ export default defineNuxtConfig({
 
   nitro: {
     devProxy: {
-      '/api': {
-        target: 'http://127.0.0.1:8080',
-        changeOrigin: false,
-      },
+      // The API of `task dev`. It serves its routes with and without this prefix.
+      '/api': { target: 'http://127.0.0.1:8080/api' },
     },
     prerender: {
       // The footer addresses are set at run time, so the crawler cannot discover the legal pages.
@@ -38,8 +36,11 @@ export default defineNuxtConfig({
         '/index.html',
         '/en-US',
         '/de-DE',
+        '/projects/index.html',
         '/imprint/index.html',
         '/privacy/index.html',
+        '/en-US/projects',
+        '/de-DE/projects',
         '/en-US/imprint',
         '/de-DE/imprint',
         '/en-US/privacy',

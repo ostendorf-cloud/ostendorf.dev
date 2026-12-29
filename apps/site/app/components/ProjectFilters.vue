@@ -1,0 +1,92 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script setup lang="ts">
+import {
+  visibleTechnologies,
+  type FacetGroup,
+  type FacetOption,
+  type ProjectFacets,
+  type ProjectQuery,
+} from '../../shared/projects'
+
+// The filter groups of the project list. The page shows them beside the cards, the drawer on a phone.
+const props = defineProps<{ facets: ProjectFacets; query: ProjectQuery }>()
+const emit = defineEmits<{ toggle: [group: FacetGroup, value: string] }>()
+const { t, te } = useI18n()
+const id = useId()
+
+const expanded = ref(false)
+// A technology that was chosen stays in the short list, so clearing its box does not remove the box
+// that has the focus.
+const kept = ref<string[]>([])
+watch(
+  () => props.query.technology,
+  (chosen) => {
+    kept.value = [...new Set([...kept.value, ...chosen])]
+  },
+  { immediate: true },
+)
+const technologies = computed(() => visibleTechnologies(props.facets.technology, kept.value, expanded.value))
+
+// A value can hold a space, and a reference to an id ends at one.
+const boxId = (group: FacetGroup, value: string) => `${id}-${group}-${encodeURIComponent(value)}`
+
+const label = (key: string, value: string) => (te(key) ? t(key) : value.replaceAll('_', ' '))
+const groups = computed<{ name: FacetGroup; title: string; options: FacetOption[] }[]>(() => [
+  {
+    name: 'status',
+    title: t('projects.filters.status'),
+    options: props.facets.status.map((option) => ({
+      ...option,
+      label: label(`projects.states.${option.value}`, option.value),
+    })),
+  },
+  { name: 'category', title: t('projects.filters.category'), options: props.facets.category },
+  { name: 'technology', title: t('projects.filters.technology'), options: technologies.value.shown },
+  {
+    name: 'license',
+    title: t('projects.filters.license'),
+    options: props.facets.license.map((option) => ({
+      ...option,
+      label: label(`projects.licenseKinds.${option.value}`, option.value),
+    })),
+  },
+])
+</script>
+
+<template>
+  <div class="flex flex-col gap-8">
+    <fieldset v-for="group in groups" :key="group.name" class="min-w-0">
+      <legend class="mb-2 font-semibold">{{ group.title }}</legend>
+      <div v-for="option in group.options" :key="option.value" class="flex items-center gap-3">
+        <!-- The box reads its label once. The reference keeps the name true when the count changes. -->
+        <UiCheckbox
+          :id="boxId(group.name, option.value)"
+          :aria-labelledby="`${boxId(group.name, option.value)}-label`"
+          :model-value="query[group.name].includes(option.value)"
+          @update:model-value="emit('toggle', group.name, option.value)"
+        />
+        <UiLabel
+          :id="`${boxId(group.name, option.value)}-label`"
+          :for="boxId(group.name, option.value)"
+          class="min-h-11 min-w-0 flex-1 cursor-pointer justify-between font-normal lg:min-h-8"
+        >
+          <span class="min-w-0">{{ option.label }}</span>
+          <span class="text-muted-foreground tabular-nums">{{ option.count }}</span>
+        </UiLabel>
+      </div>
+      <UiButton
+        v-if="group.name === 'technology' && (expanded || technologies.hiddenCount > 0)"
+        variant="link"
+        class="h-11 px-0 lg:h-8"
+        :aria-expanded="expanded"
+        @click="expanded = !expanded"
+      >
+        {{
+          expanded
+            ? t('projects.filters.showFewer')
+            : t('projects.filters.showAll', { count: facets.technology.length })
+        }}
+      </UiButton>
+    </fieldset>
+  </div>
+</template>
