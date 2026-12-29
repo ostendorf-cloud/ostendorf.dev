@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Entwurf ostendorf.dev</title>
+<meta name="claude:search" content="Entwurf für die persönliche Website eines Cloud-Engineers. Beim Scrollen öffnet sich ein isometrischer Stapel aus Ebenen, die aktive Ebene leuchtet und wird erklärt. Dazu Produktkarten, eine filterbare Projektseite und ein Lebenslauf mit Kundenprojekten, dunkel und hell in Blau.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark light;--bg:light-dark(#fff,#05142b);--deep:light-dark(#e6f0ff,#071b38);--ink:light-dark(#071d40,#f1f7ff);--soft:light-dark(#39547a,#b7ceef);--line:light-dark(#bcd4f7,#23456d);--blue:light-dark(#005acb,#83baff);--on:light-dark(#fff,#05142b);--top:light-dark(#cfe2ff,#143763);--l:light-dark(#8fb8f3,#0d2747);--r:light-dark(#a9c9f8,#102f55);--mark:light-dark(#5a8fd8,#4d7fbe);--band:#0a4fb0}
+:root{color-scheme:dark}@media(prefers-color-scheme:light){:root{color-scheme:light}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}h1,h2,h3,p{margin:0}img{max-width:100%;display:block}
+h1{font-size:clamp(38px,5vw,64px);line-height:1.02;letter-spacing:-.045em;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,54px);line-height:1.06;letter-spacing:-.04em;font-weight:700;text-wrap:balance}
+h3{font-size:clamp(28px,3.4vw,42px);line-height:1.08;letter-spacing:-.035em;font-weight:700}
+.w{width:min(1200px,100% - 40px);margin-inline:auto}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px)}
+header .w{display:flex;align-items:center;gap:28px;height:64px}header a{text-decoration:none;font-size:15px;color:var(--soft)}header a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:12px;background:var(--blue);color:var(--on);font-weight:600;text-decoration:none}
+.btn.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+/* the stage: text on the left scrolls, the stack on the right stays */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px}
+.fig{position:sticky;top:64px;height:calc(100vh - 64px);display:grid;place-items:center}
+.fig svg{width:100%;height:min(86vh,760px);overflow:visible}
+.step{min-height:100vh;padding-block:40px;display:flex;flex-direction:column;justify-content:center;gap:20px;align-items:flex-start}
+.step.first{min-height:calc(100vh - 64px)}
+.step>p{color:var(--soft);font-size:20px;max-width:34em}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.nums{display:flex;flex-wrap:wrap;gap:16px 40px;margin-top:34px}.nums b{display:block;font-size:36px;letter-spacing:-.03em;line-height:1.1}.nums span{color:var(--soft);font-size:15px}
+.jobs{list-style:none;margin:6px 0 0;padding:0;width:100%}.jobs li{padding:14px 0;border-top:1px solid var(--line)}.jobs b{display:block;font-size:18px;line-height:1.3}.jobs span{color:var(--soft);font-size:15px}
+.tools{color:var(--soft);font-size:16px!important}.tools b{color:var(--ink);font-weight:600}
+.slab{transition:transform .7s cubic-bezier(.2,.8,.2,1)}.slab .t{fill:var(--top)}.slab .a{fill:var(--l)}.slab .b{fill:var(--r)}.slab .m{stroke:var(--mark);fill:none;stroke-width:2}.slab .f{fill:var(--mark)}
+.slab path,.slab circle{transition:fill .45s,stroke .45s}.slab text{fill:var(--soft);font:600 19px Figtree,sans-serif;transition:fill .45s}
+.slab.on .t{fill:var(--blue)}.slab.on .a{fill:color-mix(in srgb,var(--blue) 62%,#05142b)}.slab.on .b{fill:color-mix(in srgb,var(--blue) 78%,#05142b)}.slab.on .m{stroke:var(--on)}.slab.on .f{fill:var(--on)}.slab.on text{fill:var(--ink)}
+.pipe{stroke:var(--blue);stroke-width:4;stroke-linecap:round;fill:none;opacity:0;transition:opacity .5s;stroke-dasharray:4 14}.auto .pipe{opacity:1;animation:run 1s linear infinite}@keyframes run{to{stroke-dashoffset:-18}}
+.tech{padding-block:clamp(56px,8vw,110px) clamp(64px,9vw,120px);overflow:hidden}.belt{overflow:hidden;margin-top:18px;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}#band{margin-top:44px}.belt>div{display:flex;width:max-content;animation:belt 70s linear infinite}.belt:nth-child(2)>div{animation-direction:reverse}.belt:hover>div{animation-play-state:paused}@keyframes belt{to{transform:translateX(-50%)}}
+.belt ul{list-style:none;display:flex;margin:0;padding:0}.belt li{display:flex;align-items:center;gap:14px;margin-right:16px;padding:15px 24px;border-radius:14px;background:var(--deep);font-weight:600;font-size:18px;white-space:nowrap}.belt svg{width:30px;height:30px;fill:var(--blue);flex:none}.tm{color:var(--soft);font-size:14px;margin-top:26px}
+@media(max-width:560px){.nums{gap:16px 18px;justify-content:space-between}.nums b{font-size:30px}.nums span{font-size:14px}}
+.call .li{margin-top:18px;font-size:16px}.call .li a{color:inherit;font-weight:600;text-underline-offset:4px;display:inline-block;padding-block:10px}
+.sec{padding-block:clamp(72px,10vw,136px)}.sec>.w>p{color:var(--soft);font-size:20px;max-width:36em;margin-top:16px}
+.deep{background:var(--deep)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px}.cards.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+.p{border-radius:18px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px var(--line)}.two .p{background:var(--deep);box-shadow:none}
+.shot{aspect-ratio:16/10;width:100%;object-fit:cover;object-position:top left}.p>div{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.p small{color:var(--blue);font-size:14px;font-weight:600}.p h4{margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.2}.p p{color:var(--soft);font-size:16px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}.chips li{font-size:13px;padding:2px 9px;border-radius:7px;background:color-mix(in srgb,var(--blue) 13%,transparent);color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:auto;padding-top:6px}.links a{font-weight:600;font-size:15px;color:var(--blue);text-underline-offset:4px;padding-block:8px}
+.all{margin-top:32px}[hidden]{display:none!important}
+.lead2{color:var(--ink)!important;font-size:21px!important}.how{list-style:none;margin:0;padding:0;display:grid;gap:12px}.how li{color:var(--soft)}.how b{color:var(--ink)}
+.own{border-radius:14px;background:color-mix(in srgb,var(--blue) 11%,transparent);padding:16px 20px;color:var(--soft);font-size:16px;line-height:1.5}.own b{display:block;color:var(--ink)}
+.ex{width:100%}.ex>b{font-size:15px;color:var(--soft);font-weight:500}.ex a{font-weight:600;font-size:16px;color:var(--blue);text-underline-offset:4px;display:inline-block;padding-block:10px}
+.page{padding-block:clamp(48px,7vw,88px)}.lead{color:var(--soft);font-size:20px;margin-top:14px;max-width:36em}
+.split{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;margin-top:44px}.filter{align-self:start;position:sticky;top:88px;display:grid;gap:22px}.filter fieldset{border:0;padding:0;margin:0}.filter legend{font-weight:600;padding:0 0 6px}.filter label{display:flex;gap:10px;align-items:center;min-height:36px;color:var(--soft);cursor:pointer}.filter input{width:18px;height:18px;accent-color:var(--blue)}.filter span{margin-left:auto;font-size:14px}#count{color:var(--soft)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:40px;align-items:end;padding-bottom:36px;border-bottom:1px solid var(--line)}.top img{border-radius:16px}.top .row{margin-top:24px}
+.cvs{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:64px;margin-top:20px}.cvs h2{font-size:30px;margin:40px 0 6px}.cvs h2 small{font-size:18px;font-weight:400;color:var(--soft);letter-spacing:0}
+.it{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 20px;padding:20px 0;border-top:1px solid var(--line)}.it>span{color:var(--soft);font-size:15px;padding-top:2px}.it b{font-size:18px;line-height:1.35}.it i{font-style:normal;color:var(--soft)}.it p{color:var(--soft);font-size:16px;margin:6px 0 10px}
+aside h3{font-size:18px;letter-spacing:-.01em;margin:44px 0 8px}aside p{color:var(--soft);font-size:15px;line-height:1.8}
+header .name{margin-right:auto;font-weight:700;color:var(--ink);font-size:17px}
+.me{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}.me img{border-radius:20px;width:100%}
+.cv{list-style:none;margin:28px 0 0;padding:0}.cv li{display:grid;grid-template-columns:12em minmax(0,1fr);gap:4px 20px;padding:14px 0;border-top:1px solid var(--line)}.cv span{color:var(--soft)}
+.call{background:var(--band);color:#fff;text-align:center}.call p{color:#d8e8ff!important;margin-inline:auto}.call .btn{background:#fff;color:#0a4fb0;margin-top:32px}
+footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;padding-block:32px;color:var(--soft);font-size:15px}footer span{margin-right:auto}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media(max-width:860px){header a:not(.k){display:none}.stage{display:block}.fig{height:36vh;top:64px;z-index:2;background:var(--bg);box-shadow:0 18px 24px -12px var(--bg)}.fig svg{height:34vh}.step{min-height:74vh;justify-content:flex-start;padding-top:36px}.step.first{min-height:0;padding:44px 0 28px}.stage{display:flex;flex-direction:column}.stage .txt{display:contents}.step.first{order:-1}.fig{order:0}.step{order:1}.cards,.cards.two,.me,.split,.cvs,.it{grid-template-columns:minmax(0,1fr)}.filter{position:static}.top{grid-template-columns:minmax(0,1fr) 110px;gap:20px}.split,.cvs{gap:28px}header .w{gap:18px}.cv li{grid-template-columns:minmax(0,1fr)}.me img{max-width:260px}.step>p{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.belt>div{width:auto}.belt ul{flex-wrap:wrap;justify-content:center;gap:12px}.belt li{margin:0}.belt ul+ul{display:none}*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header><div class="w"><a class="k name" href="#start">Simon Ostendorf</a><a href="#cloud">Leistungen</a><a href="#technologien">Technologien</a><a class="k" href="#projekte">Projekte</a><a class="k" href="#lebenslauf">Lebenslauf</a><a href="#kontakt">Kontakt</a></div></header>
+<main>
+<div id="v-home">
+<div class="w stage" id="stack"><div class="txt">
+<section class="step first" data-s=""><h1>Vom Rechenzentrum bis zum KI‑Agenten</h1><p>Ich baue Cloud-Plattformen, betreibe sie und entwickle die Software, die darauf läuft.</p><div class="row"><a class="btn" href="#kontakt">Schreib mir</a><a class="btn o" href="#cloud">So arbeite ich</a></div>
+<div class="nums"><div><b>7</b><span>Kundenprojekte</span></div><div><b>29</b><span>eigene Projekte</span></div><div><b>2022</b><span>Start in der IT</span></div></div></section>
+</div><div class="fig" aria-hidden="true"><svg viewBox="-225 -20 580 640"></svg></div></div>
+<section class="tech" id="technologien"><div class="w"><h2>Womit ich arbeite</h2><p class="lead">Eine Auswahl der Technologien, die ich in Projekten und auf meiner eigenen Plattform einsetze.</p></div><div id="band"></div><p class="w tm">Logos und Namen sind Marken ihrer jeweiligen Inhaber.</p></section>
+<section class="sec deep" id="produkte"><div class="w"><h2>Was ich selbst baue</h2><p>Werkzeuge und Apps, die aus der täglichen Arbeit entstanden sind. Ich entwickle und betreibe sie selbst, den Quellcode kannst du ansehen.</p><div class="cards" id="prod"></div><a class="btn o all" href="#projekte">Alle Projekte ansehen</a></div></section>
+<section class="sec" id="ich"><div class="w me"><div><h2>Cloud-Engineer aus Aachen</h2><ul class="cv"><li><span>seit März 2026</span><b>DevOps- und Cloud-Engineer, Stackmeister</b></li><li><span>2024 bis 2026</span><b>M.Sc. Informatik (Teilzeit), Fachhochschule Aachen</b></li><li><span>2022 bis 2026</span><b>Werkstudent und Praxissemester, CANCOM</b></li><li><span>2020 bis 2024</span><b>B.Sc. Informatik, Fachhochschule Aachen</b></li></ul><a class="btn o all" href="#lebenslauf">Zum Lebenslauf</a></div></div></section>
+</div>
+<section class="w page" id="v-projekte" hidden><h1>Projekte</h1><p class="lead">Meine eigenen Produkte, Werkzeuge und Bibliotheken.</p><div class="split"><div class="filter" id="filter"></div><div><p id="count" aria-live="polite"></p><div class="cards two" id="all"></div></div></div></section>
+<section class="sec call" id="kontakt"><div class="w"><h2>Lass uns über deine Plattform sprechen</h2><p>Schreib mir, was du vorhast oder wo es gerade hakt.</p><a class="btn" href="mailto:simon.ostendorf@stackmeister.com">simon.ostendorf@stackmeister.com</a><p class="li"><a href="https://www.linkedin.com/in/simonostendorf">Oder schreib mir auf LinkedIn</a></p></div></section>
+</main><footer><div class="w"><span>© 2026 Simon Ostendorf</span><a href="https://github.com/simonostendorf">GitHub</a><a href="https://www.linkedin.com/in/simonostendorf">LinkedIn</a><a href="#kontakt">Impressum</a><a href="#kontakt">Datenschutz</a></div></footer>
+<script src="data.js"></script><script src="tech.js"></script><script>{
+const $=(s,e=document)=>e.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),chips=w=>`<ul class="chips">${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,span=j=>j.z?(j.z===j.a?j.a:`${j.a} bis ${j.z}`):`seit ${j.a}`,L=[
+{id:'cloud',n:'Cloud',h:'Rechenzentrum und Cloud',t:'Ich betreue Rechenzentren, baue Cloud-Umgebungen auf und halte sie am Laufen.',u:'Zum Beispiel mit OpenStack oder beim Umzug weg von VMware.',k:[['Planung','Netzwerk, Speicher und Mandanten, passend zu dem, was darauf laufen soll.'],['Umzug','Bestandsaufnahme, Testlauf und Umstellung im abgestimmten Wartungsfenster.'],['Betrieb','Updates, Monitoring, Härtung und Handbücher, mit denen auch andere arbeiten können.']],o:'Meine eigene Plattform läuft auf eigenen Servern und ist komplett als Code beschrieben.'},
+{id:'kubernetes',n:'Kubernetes',h:'Kubernetes als Plattform',t:'Ich baue Plattformen, auf denen neue Cluster automatisch entstehen und vom ersten Tag an überwacht werden.',u:'Zum Beispiel mit Cluster API, Rancher oder Talos Linux.',k:[['Bereitstellung','Nach der Bestellung entsteht der Cluster ohne Handarbeit.'],['Grundausstattung','Netzwerk, Zertifikate, Secrets und Monitoring sind in jedem Cluster gleich.'],['Weiterentwicklung','Fehlt etwas, baue ich es in Go und gebe es an das Open-Source-Projekt zurück.']],o:'Mein eigener Cluster läuft mit Talos Linux, Cilium und Longhorn.'},
+{id:'software',n:'Software',h:'Software, die darauf läuft',t:'Ich entwickle Server, Web-Apps und Werkzeuge, vom ersten Commit bis zum Betrieb.',u:'Meist in Go und TypeScript.',k:[['Server','Klare Schnittstellen, PostgreSQL und Anmeldung über Keycloak.'],['Oberfläche','Vue und Nuxt, barrierefrei, auf Deutsch und Englisch.'],['Auslieferung','Tests, signierte Images und Releases laufen automatisch.']],o:'Solobill, My Wishes und Burnlink sind so entstanden und laufen auf meiner eigenen Plattform.'},
+{id:'agenten',n:'KI-Agenten',h:'KI-Agenten, die mitarbeiten',t:'Agenten übernehmen klar beschriebene Aufgaben: Sie planen, programmieren und prüfen Änderungen.',u:'Gemergt wird nur, was Tests und Review besteht.',k:[['Regeln','Konventionen stehen als Skills im Repository, nicht im Kopf.'],['Prüfung','Ein anderes Modell prüft, was das erste geschrieben hat.'],['Kontrolle','Über Umfang, Kosten und Sicherheit entscheidet ein Mensch.']],o:'Dafür habe ich Windkraft gebaut. Damit arbeiten Agenten an meinen eigenen Projekten.'},
+{id:'auto',n:'',h:'Alles aus einer Hand',t:'Vom Server bis zum Release steht alles als Code im Repository.',u:'So lässt sich jede Ebene nachvollziehen, prüfen und neu aufbauen.',k:[['Infrastruktur','OpenTofu legt an, Ansible richtet ein.'],['Änderungen','Jede Änderung läuft durch Review und automatische Prüfungen.']],o:'Server, Cluster, Namen und Zugänge meiner Plattform liegen in einem einzigen Repository.'}];
+$('.txt').insertAdjacentHTML('beforeend',L.map(l=>{const j=D.jobs.filter(x=>x.l.includes(l.id)).slice(0,2);return `<section class="step" id="${l.id}" data-s="${l.id}"><h3>${l.h}</h3><p class="lead2">${l.t}</p><p>${l.u}</p><ul class="how">${l.k.map(k=>`<li><b>${k[0]}:</b> ${k[1]}</li>`).join('')}</ul><div class="own"><b>Bei mir selbst</b>${l.o}</div>${l.id!=='auto'&&j.length?`<div class="ex"><b>Zwei Beispiele aus Kundenprojekten</b><ul class="jobs">${j.map(x=>`<li><b>${esc(x.t)}</b><span>${esc(x.i)}, ${span(x)}</span></li>`).join('')}</ul><a href="#lebenslauf">Weitere Projekte</a></div>`:''}</section>`}).join(''));
+// isometric drawing: x to the right, y to the left, z up
+const P=(x,y,z=0)=>[((x-y)*.866).toFixed(1),((x+y)*.5-z).toFixed(1)].join(),F=(c,...p)=>`<path class="${c}" d="M${p.join('L')}Z"/>`,
+box=(x,y,w,d,h,c=['t','a','b'])=>F(c[1],P(x,y+d,h),P(x+w,y+d,h),P(x+w,y+d),P(x,y+d))+F(c[2],P(x+w,y,h),P(x+w,y+d,h),P(x+w,y+d),P(x+w,y))+F(c[0],P(x,y,h),P(x+w,y,h),P(x+w,y+d,h),P(x,y+d,h)),
+line=(...p)=>`<path class="m" d="M${p.join('L')}"/>`,S=240,H=22,g=[0,1,2];
+const deco={
+cloud:g.map(i=>g.map(k=>{const x=26+k*70,y=26+i*70;return box(x,y,48,48,34).replaceAll('d="','transform="translate(0 -22)" d="')+[10,20].map(z=>`<g transform="translate(0 -22)">${line(P(x+6,y+48,z),P(x+30,y+48,z))}</g>`).join('')}).join('')).join(''),
+kubernetes:g.map(i=>g.map(k=>{const x=62+k*58,y=62+i*58,r=24,h=[...Array(6)].map((_,a)=>P(x+r*Math.cos(a*Math.PI/3),y+r*Math.sin(a*Math.PI/3),H));return `<path class="m" d="M${h.join('L')}Z"/>`+((i+k)%2?'':`<path class="f" d="M${[...Array(6)].map((_,a)=>P(x+11*Math.cos(a*Math.PI/3),y+11*Math.sin(a*Math.PI/3),H)).join('L')}Z"/>`)}).join('')).join(''),
+software:line(P(34,34,H),P(206,34,H),P(206,206,H),P(34,206,H),P(34,34,H))+line(P(34,64,H),P(206,64,H))+[[92,120],[116,160],[140,96],[164,140]].map(([y,w])=>line(P(56,y,H),P(56+w,y,H))).join(''),
+agenten:(()=>{const n=[[120,120],[50,70],[190,60],[60,190],[185,185]];return n.slice(1).map(q=>line(P(120,120,H),P(...q,H))).join('')+line(P(50,70,H),P(190,60,H))+line(P(60,190,H),P(185,185,H))+n.map((q,i)=>{const r=i?17:30;return box(q[0]-r/2,q[1]-r/2,r,r,r*.8,['f','a','b']).replaceAll('d="','transform="translate(0 -22)" d="')}).join('')})()};
+const svg=$('.fig svg'),O=['cloud','kubernetes','software','agenten'];
+svg.innerHTML=`<path class="pipe" d="M0 -60V520"/>`+O.map(k=>`<g class="slab" data-k="${k}">${box(0,0,S,S,H)}${deco[k]}<text x="218" y="128">${L.find(l=>l.id===k).n}</text></g>`).join('')+['M-208 100V470','M208 100V470'].map(d=>`<path class="pipe" d="${d}"/>`).join('');
+const slabs=[...svg.querySelectorAll('.slab')];
+const show=s=>{const a=O.indexOf(s),closed=s==='',gap=closed?74:s==='auto'?118:104;svg.classList.toggle('auto',s==='auto');
+slabs.forEach((e,i)=>{let y=(closed?330:352)-i*gap;if(a>=0){if(i>a)y-=34;if(i<a)y+=14}e.style.transform=`translate(0px,${y}px)`;e.classList.toggle('on',i===a||s==='auto');e.querySelector('text').style.opacity=closed?0:1})};
+show('');const steps=[...document.querySelectorAll('.step')];
+const pick=()=>{const m=innerHeight*(innerWidth>860?.55:.72);let c='';for(const e of steps)if(e.getBoundingClientRect().top<m)c=e.dataset.s;show(c)};
+addEventListener('scroll',()=>requestAnimationFrame(pick),{passive:true});addEventListener('resize',pick);pick();
+const img=(p,a)=>`<picture><img class="shot" data-p="${p}" src="${p}-dark.webp" alt="${a}" loading="lazy"></picture>`;
+$('#band').innerHTML=T.map(r=>{const u=h=>`<ul${h?' aria-hidden="true"':''}>${r.map(x=>`<li><svg viewBox="${x[1]}" aria-hidden="true">${x[2].map(d=>`<path d="${d}"/>`).join('')}</svg>${x[0]}</li>`).join('')}</ul>`;return `<div class="belt"><div>${u()}${u(1)}</div></div>`}).join('');
+const names={repository:'GitHub',docs:'Doku',website:'Website',demo:'Demo'},card=(p,pic)=>`<article class="p">${pic?img(p.id,'Bildschirmfoto von '+esc(p.n)):''}<div><small>${esc(p.c)}</small><h4>${esc(p.n)}</h4><p>${esc(p.d)}</p>${chips(p.w.slice(0,5))}<div class="links">${p.k.map(k=>`<a href="${esc(k[1])}">${names[k[0]]||esc(k[0])}</a>`).join('')}</div></div></article>`;
+$('#prod').innerHTML=['windkraft','solobill','wishlist','burnlink','release-me','calbridge'].map(i=>card(D.prj.find(p=>p.id===i),1)).join('');
+const group=(k,t,f)=>{const c={};D.prj.forEach(p=>c[f(p)]=(c[f(p)]||0)+1);return `<fieldset><legend>${t}</legend>${Object.keys(c).sort().map((n,i)=>`<label><input type="checkbox" id="f-${k}-${i}" data-k="${k}" value="${esc(n)}">${esc(n)}<span>${c[n]}</span></label>`).join('')}</fieldset>`},kind=p=>p.o?'Open Source':'Quellcode einsehbar';
+$('#filter').innerHTML=group('c','Kategorie',p=>p.c)+group('o','Lizenz',kind);
+const list=()=>{const on=k=>[...document.querySelectorAll(`#filter input[data-k=${k}]:checked`)].map(e=>e.value),c=on('c'),o=on('o'),r=D.prj.filter(p=>(!c.length||c.includes(p.c))&&(!o.length||o.includes(kind(p))));$('#count').textContent=`${r.length} Projekte`;$('#all').innerHTML=r.map(p=>card(p)).join('')};
+$('#filter').addEventListener('change',list);list();
+const mon=s=>s?s.split('-').reverse().join('/'):'heute',it=(d,t,e,s,w)=>`<div class="it"><span>${d}</span><div><b>${esc(t)}</b> <i>${esc(e)}</i>${s?`<p>${esc(s)}</p>`:''}${w?chips(w):''}</div></div>`;
+const route=()=>{const h=location.hash.slice(1),v=['projekte','lebenslauf'].includes(h)?h:'home';if(h==='kontakt'){$('#kontakt').scrollIntoView();return}for(const n of['home','projekte','lebenslauf'])$('#v-'+n).hidden=n!==v;if(v!=='home'||h==='start'||!h)scrollTo({top:0,behavior:'instant'});else document.getElementById(h)?.scrollIntoView();pick()};
+addEventListener('hashchange',route);route();
+const theme=()=>{const l=getComputedStyle(document.documentElement).colorScheme==='light';document.querySelectorAll('[data-p]').forEach(i=>i.src=`${i.dataset.p}-${l?'light':'dark'}.webp`)};
+theme();matchMedia('(prefers-color-scheme:light)').addEventListener('change',theme);const themeWatch=new MutationObserver(theme);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}</script></body></html>
