@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Minimum contrast on white and pale blue, then on the dark surfaces:
- * foreground > 13:1, muted text > 6:1, primary > 5:1, input and focus > 3:1. */
+/* Contrast against the page in light / dark mode:
+ * foreground 16.68 / 17.07, muted-foreground 7.71 / 11.47, primary 6.32 / 9.14,
+ * input 4.94 / 6.40, border 1.37 / 1.88 (decorative). */
 :root {
   --radius: 0.5rem;
   --ui-font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
@@ -22,13 +23,11 @@
   --border: #ccdef8;
   --input: #54729a;
   --ring: var(--foreground);
-  --logo-tile: #ffffff;
 }
 
 .dark {
   --background: #05142b;
   --foreground: #f1f7ff;
-  --card: #10294b;
   --primary: #83baff;
   --muted: #091f3d;
   --muted-foreground: #b7ceef;
@@ -51,13 +50,18 @@ html {
   overflow-wrap: anywhere;
 }
 
-.identity {
-  font-size: clamp(2.25rem, 11vw, 9rem);
-  line-height: 1;
-  letter-spacing: -0.065em;
+.hero {
+  min-height: min(52rem, 100svh - 3.25rem - 1px);
+}
+
+.hero h1 {
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
 }
 
 .section {
+  border-top: 1px solid var(--border);
   padding-block: clamp(4rem, 7vw, 7rem);
 }
 
@@ -69,8 +73,23 @@ html {
   letter-spacing: -0.05em;
 }
 
-.tool-logo {
-  background: var(--logo-tile);
+.tool-icon {
+  mask: var(--icon) center / contain no-repeat;
+  background-color: currentColor;
+}
+
+@media (scripting: enabled) {
+  #tools:not(.tools-near) .tool-icon {
+    visibility: hidden;
+    mask-image: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tool-icon {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
 }
 
 a.tool-tile:hover {
@@ -81,37 +100,6 @@ a.tool-tile:focus-visible,
 summary:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 2px;
-}
-
-.screen {
-  aspect-ratio: 1080 / 690;
-}
-
-@media (min-width: 48rem) {
-  .featured {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: 5%;
-    align-items: center;
-    background: var(--muted);
-    padding: 3%;
-    border-radius: 1.5rem;
-  }
-
-  .featured .screen {
-    padding: 0;
-    aspect-ratio: 8 / 5;
-  }
-
-  .featured h3 {
-    font-size: clamp(2rem, 4vw, 3.5rem);
-    line-height: 1.1;
-    letter-spacing: -0.05em;
-  }
-
-  .featured p {
-    font-size: 1.25rem;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

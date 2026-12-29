@@ -2,59 +2,49 @@
 
 import type { Skill } from './cv'
 
-// The tiles of the tools. `skill` is the id of the skill in the CV feed. A tile appears when its
-// skill is in the CV data and takes its name from there, unless `nameOverride` gives a shorter
-// label. A tile has a logo only when the rules of its owner allow this use without asking: see
-// logos.md, which names source and rule of every tool.
-
-export interface ToolLogo {
-  src: string
-  home: string
-}
-
+// The skill id and default name come from the CV feed. See logos.md for icon sources.
 export interface ToolEntry {
   skill: string
   nameOverride?: string
-  logo?: ToolLogo
+  home: string
+  icon?: string
 }
 
-export interface Tool {
-  skill: string
+export interface Tool extends ToolEntry {
   name: string
-  logo?: ToolLogo
 }
 
 export const tools: ToolEntry[] = [
-  { skill: 'openstack', logo: { src: '/logos/openstack.svg', home: 'https://www.openstack.org' } },
-  { skill: 'kubernetes', logo: { src: '/logos/kubernetes.svg', home: 'https://kubernetes.io' } },
-  { skill: 'talos-linux' },
-  { skill: 'cilium', logo: { src: '/logos/cilium.svg', home: 'https://cilium.io' } },
-  { skill: 'ceph', logo: { src: '/logos/ceph.png', home: 'https://ceph.io' } },
-  { skill: 'helm-charts', logo: { src: '/logos/helm.svg', home: 'https://helm.sh' } },
-  { skill: 'flux', logo: { src: '/logos/flux.svg', home: 'https://fluxcd.io' } },
-  { skill: 'rancher' },
-  { skill: 'proxmox' },
-  { skill: 'vmware', nameOverride: 'VMware' },
-  { skill: 'opentofu', nameOverride: 'OpenTofu', logo: { src: '/logos/opentofu.svg', home: 'https://opentofu.org' } },
-  { skill: 'ansible' },
-  { skill: 'gitlab' },
-  { skill: 'github-actions' },
-  { skill: 'renovate' },
-  { skill: 'prometheus', logo: { src: '/logos/prometheus.svg', home: 'https://prometheus.io' } },
-  { skill: 'grafana' },
-  { skill: 'openbao', logo: { src: '/logos/openbao.svg', home: 'https://openbao.org' } },
-  { skill: 'keycloak', logo: { src: '/logos/keycloak.svg', home: 'https://www.keycloak.org' } },
-  { skill: 'harbor', logo: { src: '/logos/harbor.svg', home: 'https://goharbor.io' } },
-  { skill: 'go' },
-  { skill: 'typescript', logo: { src: '/logos/typescript.svg', home: 'https://www.typescriptlang.org' } },
-  { skill: 'vue-js', logo: { src: '/logos/vue.svg', home: 'https://vuejs.org' } },
-  { skill: 'nuxt' },
-  { skill: 'python', logo: { src: '/logos/python.svg', home: 'https://www.python.org' } },
-  { skill: 'postgresql' },
-  { skill: 'docker' },
-  { skill: 'linux', logo: { src: '/logos/linux.svg', home: 'https://www.kernel.org' } },
-  { skill: 'cloudflare' },
-  { skill: 'ai-coding-agents', nameOverride: 'Claude' },
+  { skill: 'openstack', home: 'https://www.openstack.org', icon: 'openstack.svg' },
+  { skill: 'kubernetes', home: 'https://kubernetes.io', icon: 'kubernetes.svg' },
+  { skill: 'talos-linux', home: 'https://www.talos.dev', icon: 'talos.svg' },
+  { skill: 'cilium', home: 'https://cilium.io', icon: 'cilium.svg' },
+  { skill: 'ceph', home: 'https://ceph.io', icon: 'ceph.svg' },
+  { skill: 'helm-charts', home: 'https://helm.sh', icon: 'helm.svg' },
+  { skill: 'flux', home: 'https://fluxcd.io', icon: 'flux.svg' },
+  { skill: 'rancher', home: 'https://www.rancher.com', icon: 'rancher.svg' },
+  { skill: 'proxmox', home: 'https://www.proxmox.com', icon: 'proxmox.svg' },
+  { skill: 'vmware', nameOverride: 'VMware', home: 'https://www.vmware.com', icon: 'vmware.svg' },
+  { skill: 'opentofu', nameOverride: 'OpenTofu', home: 'https://opentofu.org', icon: 'opentofu.svg' },
+  { skill: 'ansible', home: 'https://www.ansible.com', icon: 'ansible.svg' },
+  { skill: 'gitlab', home: 'https://about.gitlab.com', icon: 'gitlab.svg' },
+  { skill: 'github-actions', home: 'https://github.com/features/actions', icon: 'githubactions.svg' },
+  { skill: 'renovate', home: 'https://docs.renovatebot.com', icon: 'renovate.svg' },
+  { skill: 'prometheus', home: 'https://prometheus.io', icon: 'prometheus.svg' },
+  { skill: 'grafana', home: 'https://grafana.com', icon: 'grafana.svg' },
+  { skill: 'openbao', home: 'https://openbao.org', icon: 'openbao.svg' },
+  { skill: 'keycloak', home: 'https://www.keycloak.org', icon: 'keycloak.svg' },
+  { skill: 'harbor', home: 'https://goharbor.io', icon: 'harbor.svg' },
+  { skill: 'go', home: 'https://go.dev', icon: 'go.svg' },
+  { skill: 'typescript', home: 'https://www.typescriptlang.org', icon: 'typescript.svg' },
+  { skill: 'vue-js', home: 'https://vuejs.org', icon: 'vuedotjs.svg' },
+  { skill: 'nuxt', home: 'https://nuxt.com', icon: 'nuxt.svg' },
+  { skill: 'python', home: 'https://www.python.org', icon: 'python.svg' },
+  { skill: 'postgresql', home: 'https://www.postgresql.org', icon: 'postgresql.svg' },
+  { skill: 'docker', home: 'https://www.docker.com', icon: 'docker.svg' },
+  { skill: 'linux', home: 'https://www.kernel.org', icon: 'linux.svg' },
+  { skill: 'cloudflare', home: 'https://www.cloudflare.com', icon: 'cloudflare.svg' },
+  { skill: 'ai-coding-agents', nameOverride: 'Claude', home: 'https://claude.com', icon: 'claude.svg' },
 ]
 
 /** Resolves tool tiles against the available CV skills, skipping any skill missing from the feed. */
@@ -65,9 +55,8 @@ export function resolveTools(skills: readonly Skill[]): Tool[] {
     const skillName = bySkill.get(entry.skill)
     if (skillName === undefined) continue
     resolved.push({
-      skill: entry.skill,
+      ...entry,
       name: entry.nameOverride ?? skillName,
-      logo: entry.logo,
     })
   }
   return resolved

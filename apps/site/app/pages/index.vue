@@ -23,6 +23,7 @@ onUnmounted(() => observer?.disconnect())
     <HomeHero />
     <HomeWork />
     <HomeProducts />
+    <HomeTools />
     <HomeHistory />
     <HomeContact />
   </div>

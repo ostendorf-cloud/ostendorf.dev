@@ -23,11 +23,12 @@ The content is not part of that license. All rights reserved. The content is:
 
 The content stays reserved where another file, a test or a build of the site repeats it.
 
-The tool logos in apps/site/public/logos/ are not claimed here. They are the official files of
-their owners, the marks belong to their owners, and apps/site/logos.md names the source and the
-rule of each. Two of them carry terms of their own:
+The icons in apps/site/public/logos/ come from Simple Icons 16.42.0 (CC0).
+The site draws them in one color. The marks belong to their owners. See apps/site/logos.md
+for the sources and the rules of the owners.
 
-- vue.svg: designed by Evan You, Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+- openbao.svg is under CC BY-SA 4.0, see https://openbao.org/docs/policies/brand/.
+- vuedotjs.svg: designed by Evan You, Creative Commons Attribution-NonCommercial-ShareAlike 4.0
   International (CC BY-NC-SA 4.0), from https://github.com/vuejs/art.
 - linux.svg: Tux. Larry Ewing is the original artist, Garrett LeSage re-illustrated it in vector
   and IFo Hancroft refined it, see https://kernel.org/doc/Documentation/images/COPYING-logo.
@@ -41,7 +42,5 @@ NOTICE of that package.
 The built site bundles the font Figtree (package @fontsource-variable/figtree), under the
 SIL Open Font License 1.1 (OFL-1.1).
 
-The product previews show demo screens from windkraft, My Wishes, solobill and calbridge,
-and public pages of qarr, burnlink, static-server, release-me, skills, ostendorf.tech and
-simon-ostendorf.de.
+The product previews show demo screens from Windkraft, My Wishes and Solobill.
 The rights to third-party marks and material in these captures stay with their owners.

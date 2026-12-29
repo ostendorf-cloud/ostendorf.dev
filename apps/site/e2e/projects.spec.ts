@@ -16,7 +16,7 @@ const locales = [
     data: read('en'),
     title: 'Projects',
     nav: 'Projects',
-    all: 'All projects',
+    all: (n: number) => `All ${n} projects`,
     search: 'Search projects',
     sort: 'Sort by',
     byName: 'Name',
@@ -39,7 +39,7 @@ const locales = [
     data: read('de'),
     title: 'Projekte',
     nav: 'Projekte',
-    all: 'Alle Projekte',
+    all: (n: number) => `Alle ${n} Projekte`,
     search: 'Projekte durchsuchen',
     sort: 'Sortieren nach',
     byName: 'Name',
@@ -86,11 +86,15 @@ for (const texts of locales) {
 
     test('is linked from the header and below the products', async ({ page }) => {
       await page.goto(`/${texts.code}`)
-      await page.locator('#products').getByRole('link', { name: texts.all }).click()
+      await page.locator('#products').getByRole('link', { name: texts.all(items.length) }).click()
       await expect(page).toHaveURL(new RegExp(`${url}/?$`))
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(texts.title)
       await expect(page.getByRole('banner').getByRole('link', { name: texts.nav, exact: true })).toHaveAttribute('href', url)
       await expect(cards(page)).toHaveCount(items.length)
+      await expect(cards(page).locator('img')).toHaveCount(3)
+      for (const id of ['windkraft', 'wishlist', 'solobill']) {
+        await expect(page.locator(`[data-project="${id}"] img`)).toHaveCount(1)
+      }
     })
 
     test('shows the newest release first and projects without one last', async ({ page }) => {
@@ -155,6 +159,21 @@ for (const texts of locales) {
       await expect(group.getByRole('checkbox').last()).toBeChecked()
       await group.getByRole('checkbox').last().press('Space')
       await expect(group.getByRole('checkbox').last()).toBeFocused()
+    })
+
+    test('keeps the last choice when a filter is toggled twice quickly', async ({ page }) => {
+      await page.goto(url)
+      await hydrated(page)
+      const first = (await ids(page))[0]!
+      const go = box(page, 'Go')
+      await go.focus()
+      await page.keyboard.press('Space')
+      await page.keyboard.press('Space')
+
+      await expect(page).toHaveURL(new RegExp(`${url}/?$`))
+      await expect(go).not.toBeChecked()
+      await expect(cards(page)).toHaveCount(items.length)
+      await expect(cards(page).first()).toHaveAttribute('data-project', first)
     })
 
     test('sorts by name', async ({ page }) => {
@@ -222,7 +241,9 @@ for (const texts of locales) {
         await expect(card.getByTitle(tag)).toContainText(tag)
         expect(await places()).toEqual(before)
         await page.getByLabel(texts.sort).selectOption(texts.byName)
+        await expect(page).toHaveURL(/\?sort=name$/)
         await page.getByLabel(texts.sort).selectOption('release')
+        await expect(page).toHaveURL(new RegExp(`${url}/?$`))
         await expect(cards(page).first()).toHaveAttribute('data-project', oldest.id)
       })
     }
@@ -246,7 +267,7 @@ for (const texts of locales) {
         await page.goto(url, { waitUntil: 'networkidle' })
         await expect(cards(page)).toHaveCount(items.length)
         await page.goto(`/${texts.code}`, { waitUntil: 'networkidle' })
-        await expect(page.locator('#products > ul > li')).toHaveCount(14)
+        await expect(page.locator('#products > ul > li')).toHaveCount(3)
         await expect(page.locator('#history ol > li')).toHaveCount(historyCount)
         await expect(page.locator('#tools li')).toHaveCount(30)
         expect(new Set(asked)).toEqual(new Set(['/api/v1/projects', '/api/v1/cv']))

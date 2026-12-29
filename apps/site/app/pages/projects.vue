@@ -96,7 +96,7 @@ async function clear() {
           </UiButton>
         </div>
 
-        <ul v-if="projects.length > 0" class="mt-4 grid gap-4 md:grid-cols-2">
+        <ul v-if="projects.length > 0" class="mt-4 grid items-start gap-4 md:grid-cols-2">
           <li v-for="project in projects" :key="project.id" class="min-w-0">
             <ProjectCard :project="project" :releases-known="releasesKnown" />
           </li>

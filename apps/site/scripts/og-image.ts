@@ -17,22 +17,21 @@ import { ogHeight, ogName, ogWidth } from '../shared/og.ts'
 const outDir = fileURLToPath(new URL('../public/og', import.meta.url))
 const localeDir = fileURLToPath(new URL('../i18n/locales', import.meta.url))
 
-// The colors of the hero of the page. This script is the only place besides the token file and the
-// brand colors of the tools.
+// The colors of the hero of the page. This script is the only place besides the token file.
 const background = '#05142b'
 const foreground = '#ffffff'
 const accent = '#83baff'
 
 const lines: Record<LocaleCode, string[]> = {
-  'en-US': ['Cloud infrastructure,', 'automation and AI agents'],
-  'de-DE': ['Cloud-Plattformen,', 'Automatisierung', 'und KI-Agenten'],
+  'en-US': ['I build and run cloud', 'platforms for public services', 'and IT companies'],
+  'de-DE': ['Ich baue und betreibe', 'Cloud-Plattformen für', 'Verwaltungen und', 'IT-Unternehmen'],
 }
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 function svg(name: string, headline: string[]): string {
   const rows = headline
-    .map((line, index) => `<text x="96" y="${300 + index * 92}" font-size="72" font-weight="600">${escape(line)}</text>`)
+    .map((line, index) => `<text x="96" y="${270 + index * 88}" font-size="66" font-weight="600">${escape(line)}</text>`)
     .join('\n')
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${ogWidth}" height="${ogHeight}" viewBox="0 0 ${ogWidth} ${ogHeight}" font-family="Figtree, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="${foreground}">
 <rect width="${ogWidth}" height="${ogHeight}" fill="${background}"/>

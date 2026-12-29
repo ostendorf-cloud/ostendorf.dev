@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import deCv from '../data/cv/cv.de.json'
@@ -10,6 +10,7 @@ import deProjects from '../data/cv/projects.de.json'
 import enProjects from '../data/cv/projects.en.json'
 import {
   byId,
+  heroFacts,
   isCvResponse,
   isProjectsResponse,
   linkTypes,
@@ -18,7 +19,7 @@ import {
   type Cv,
   type ProjectsResponse,
 } from '../shared/cv'
-import { engagements, hiddenEducation, hiddenExperience, previews, repositories } from '../shared/layers'
+import { engagements, hiddenEducation, hiddenExperience, previews } from '../shared/layers'
 import { employer, profiles } from '../shared/profile'
 import { locales } from '../shared/settings'
 import { resolveTools, tools } from '../shared/tools'
@@ -31,7 +32,6 @@ const copies: [string, Cv, ProjectsResponse][] = [
   ['de', deCv as Cv, deProjects as ProjectsResponse],
   ['en', enCv as Cv, enProjects as ProjectsResponse],
 ]
-const shownProjects = [...previews, ...repositories]
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
@@ -91,23 +91,18 @@ describe.each(copies)('the generated CV data in %s', (_language, cv, projects) =
 
   it('has every entry that the home page references, while allowing new cv entries', () => {
     for (const id of engagements) expect(byId(cv.engagements, id), id).toBeDefined()
-    for (const id of shownProjects) expect(byId(projects.items, id), id).toBeDefined()
+    for (const id of previews) expect(byId(projects.items, id), id).toBeDefined()
     for (const id of hiddenExperience) expect(byId(cv.experience, id), id).toBeDefined()
     for (const id of hiddenEducation) expect(byId(cv.education, id), id).toBeDefined()
     for (const tool of tools) expect(byId(cv.skills, tool.skill), tool.skill).toBeDefined()
-    expect(shownProjects.slice(0, 3)).toEqual(['windkraft', 'wishlist', 'solobill'])
-    expect(repositories).toEqual(['ui', 'gitcd', 'cv'])
-    expect(previews.at(-1)).toBe('calbridge')
+    expect(previews).toEqual(['windkraft', 'wishlist', 'solobill'])
   })
 
   it('has localized copy and both preview sizes in each theme', () => {
+    expect(readdirSync(join(site, 'public/products'))).toHaveLength(previews.length * locales.length * 4)
     for (const locale of locales) {
       expect(Object.keys(messages(locale).work.results)).toEqual(engagements)
-      expect(Object.keys(messages(locale).products.items)).toEqual(shownProjects)
-      for (const id of repositories) {
-        expect(messages(locale).products.items[id].line).toBeTruthy()
-        expect(messages(locale).products.items[id].alt).toBeUndefined()
-      }
+      expect(Object.keys(messages(locale).products.items)).toEqual(previews)
       for (const id of previews) {
         expect(messages(locale).products.items[id].alt).toBeTruthy()
         for (const theme of ['light', 'dark']) {
@@ -121,9 +116,11 @@ describe.each(copies)('the generated CV data in %s', (_language, cv, projects) =
   })
 
   it('has a name without a prefix for every shown project, and shows no archived one', () => {
-    for (const id of shownProjects) {
+    for (const id of previews) {
       const project = byId(projects.items, id)!
       expect(project.name, id).toBeTruthy()
+      expect(project.summary.trim(), id).toBeTruthy()
+      expect(project.audience.trim(), id).toBeTruthy()
       expect(project.name, id).not.toContain('/')
       expect(project.state, id).not.toBe('archived')
     }
@@ -136,6 +133,26 @@ describe.each(copies)('the generated CV data in %s', (_language, cv, projects) =
       expect(linkTypes).toContain(type)
       for (const locale of locales) expect(messages(locale).work.links[type], `${locale} ${type}`).toBeTruthy()
     }
+  })
+})
+
+describe('hero facts', () => {
+  it('uses the earliest visible start and counts both feeds', () => {
+    const job = enCv.experience[0]!
+    const experience = [
+      { ...job, id: 'later', start: '2025-01' },
+      { ...job, id: hiddenExperience[0]!, start: '2010-01' },
+      { ...job, id: 'earlier', start: '2021-12' },
+    ]
+    expect(heroFacts({ ...enCv, experience }, (enProjects as ProjectsResponse).items)).toEqual([
+      { key: 'since', value: 2021 },
+      { key: 'clients', value: enCv.engagements.length },
+      { key: 'projects', value: enProjects.items.length },
+    ])
+  })
+
+  it('omits missing facts', () => {
+    expect(heroFacts({ ...enCv, experience: [], engagements: [] }, [])).toEqual([])
   })
 })
 
@@ -213,43 +230,20 @@ describe('the tools', () => {
     expect(resolveTools([{ id: 'kubernetes', name: 'K8s' }]).map((t) => t.name)).toEqual(['K8s'])
   })
 
-  // Another logo is added only after the rules of its owner were read, see logos.md.
-  it('draw a logo only where the rules of its owner allow it', () => {
-    expect(resolved.filter((tool) => tool.logo).map((tool) => tool.name)).toEqual([
-      'OpenStack',
-      'Kubernetes',
-      'Cilium',
-      'Ceph',
-      'Helm',
-      'Flux',
-      'OpenTofu',
-      'Prometheus',
-      'OpenBao',
-      'Keycloak',
-      'Harbor',
-      'TypeScript',
-      'Vue.js',
-      'Python',
-      'Linux',
-    ])
-  })
-
-  it('have a file for every logo and no file that no tile shows', () => {
-    const used = tools.flatMap((tool) => (tool.logo ? [tool.logo.src] : []))
-    for (const src of used) expect(existsSync(join(site, 'public', src)), src).toBe(true)
-    expect(readdirSync(join(site, 'public/logos')).sort()).toEqual(used.map((src) => src.slice('/logos/'.length)).sort())
-  })
-
-  // The files are the official ones, byte for byte: no logo is recolored.
-  it('list every logo file with its checksum, and every tool, in logos.md', () => {
+  it('links every tile and records the exact files in use', () => {
     const list = readFileSync(join(site, 'logos.md'), 'utf8')
-    for (const { name, logo } of resolved) {
-      expect(list, name).toContain(`| ${name} |`)
-      if (logo) {
-        const sum = createHash('sha256').update(readFileSync(join(site, 'public', logo.src))).digest('hex')
-        expect(list, name).toContain(sum)
-      }
+    const dir = join(site, 'public/logos')
+    const used: string[] = []
+    for (const { name, icon, home } of resolved) {
+      expect(new URL(home).protocol).toBe('https:')
+      if (!icon) continue
+      used.push(icon)
+      const sum = createHash('sha256').update(readFileSync(join(dir, icon))).digest('hex')
+      const row = list.split('\n').find((line) => line.startsWith(`| ${name} |`))
+      expect(row, name).toContain(icon)
+      expect(row, name).toContain(sum)
     }
+    expect(readdirSync(dir).sort()).toEqual(used.sort())
   })
 })
 

@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { hiddenExperience } from '../shared/layers'
+import type { Cv, ProjectsResponse } from '../shared/cv'
+import { tools } from '../shared/tools'
 
+const iconCount = tools.filter((tool) => tool.icon).length
 const locales = [
   {
     code: 'en-US',
-    headline: 'Simon Ostendorf',
-    sections: ['Client work', 'Products', 'Career and education', 'Contact'],
+    headline: 'I build and run cloud platforms for public services and IT companies',
+    sections: ['Client work', 'Products', 'Tools', 'Career and education', 'Contact'],
     cta: 'Get in touch',
     docs: 'Documentation',
     since: 'Public sector · since 2026',
@@ -25,8 +30,8 @@ const locales = [
   },
   {
     code: 'de-DE',
-    headline: 'Simon Ostendorf',
-    sections: ['Kundenprojekte', 'Produkte', 'Werdegang', 'Kontakt'],
+    headline: 'Ich baue und betreibe Cloud-Plattformen für Verwaltungen und IT-Unternehmen',
+    sections: ['Kundenprojekte', 'Produkte', 'Werkzeuge', 'Werdegang', 'Kontakt'],
     cta: 'Schreib mir',
     docs: 'Dokumentation',
     since: 'Öffentlicher Sektor · seit 2026',
@@ -63,6 +68,11 @@ async function choose(page: Page, control: string | RegExp, choice: string) {
 for (const locale of locales) {
   test.describe(locale.code, () => {
     test.use({ locale: locale.code })
+    const lang = locale.code.slice(0, 2)
+    const cv: Cv = JSON.parse(readFileSync(new URL(`../data/cv/cv.${lang}.json`, import.meta.url), 'utf8'))
+    const { items }: ProjectsResponse = JSON.parse(
+      readFileSync(new URL(`../data/cv/projects.${lang}.json`, import.meta.url), 'utf8'),
+    )
 
     test('shows the headline, the sections, and the projects', async ({ page }) => {
       await page.goto(`/${locale.code}`)
@@ -72,22 +82,42 @@ for (const locale of locales) {
       await expect(page.locator('#work').getByText(locale.since).first()).toBeVisible()
       const products = page.locator('#products')
       const headings = products.getByRole('heading', { level: 3 })
-      const previews = products.getByRole('img')
-      const fourthWidth = await previews.nth(3).evaluate((image) => image.clientWidth)
-      for (const [index, name] of ['Windkraft', 'My Wishes', 'Solobill'].entries()) {
-        await expect(headings.nth(index)).toHaveText(name)
-        expect(await previews.nth(index).evaluate((image) => image.clientWidth)).toBeGreaterThan(fourthWidth)
+      await expect(headings).toHaveText(['Windkraft', 'My Wishes', 'Solobill'])
+      for (const id of ['windkraft', 'wishlist', 'solobill']) {
+        const project = items.find((item) => item.id === id)!
+        const card = products.locator(`[data-project="${id}"]`)
+        await expect(card).toContainText(project.summary)
+        await expect(card).toContainText(project.audience)
       }
+      const hero = page.locator('section:has(h1)')
+      await expect(hero.getByText('Simon Ostendorf', { exact: true })).toBeVisible()
+      const starts = cv.experience.filter((job) => !hiddenExperience.includes(job.id)).map((job) => job.start)
+      await expect(hero.locator('dd')).toHaveText([
+        starts.sort()[0]!.slice(0, 4), String(cv.engagements.length), String(items.length),
+      ])
+      await hero.locator('a[href="#work"]').click()
+      await expect(page).toHaveURL(/#work$/)
       await expect(page.getByRole('link', { name: /Website *: My Wishes/ })).toHaveAttribute('href', 'https://my-wishes.de')
       await expect(page.getByRole('img', { name: /Simon Ostendorf/ })).toBeAttached()
       await expect(page.locator('#contact').getByText(locale.employer)).toBeVisible()
+    })
+
+    test('updates the facts and project link from the latest feeds', async ({ page }) => {
+      const fresh = [...items, { ...items[0]!, id: 'new-project' }]
+      await page.route('**/api/v1/projects?*', (route) => route.fulfill({ json: { items: fresh, refreshed_at: null } }))
+      await page.route('**/api/v1/cv?*', (route) => route.fulfill({
+        json: { ...cv, experience: [{ ...cv.experience[0], id: 'first', start: '2018-01' }], engagements: cv.engagements.slice(0, 2) },
+      }))
+      await page.goto(`/${locale.code}`)
+      await expect(page.locator('section:has(h1) dd')).toHaveText(['2018', '2', String(fresh.length)])
+      await expect(page.locator('#products > a')).toContainText(String(fresh.length))
     })
 
     test('aligns the page edges and fills each row of cards', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto(`/${locale.code}`)
       await page.evaluate(() => document.fonts.ready)
-      for (const width of [390, 768, 1024, 1440]) {
+      for (const width of [360, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 })
         const edges = await page.locator('header > div, #work h2, #products h2, footer > div').evaluateAll((nodes) =>
           nodes.map((node) => {
@@ -97,30 +127,27 @@ for (const locale of locales) {
           }),
         )
         expect(edges).toEqual(Array(4).fill(edges[1]))
+        const bounds = await page.locator('main h1, main dd, main li').evaluateAll((nodes) =>
+          nodes.map((node) => node.getBoundingClientRect()).map(({ left, right }) => [Math.round(left), Math.round(right)]),
+        )
+        for (const [left, right] of bounds) {
+          expect(left).toBeGreaterThanOrEqual(edges[1]![0]!)
+          expect(right).toBeLessThanOrEqual(edges[1]![1]!)
+        }
         const rows = (selector: string) => page.locator(selector).evaluateAll((cards: HTMLElement[]) =>
           Object.values(Object.groupBy(cards, (card) => card.offsetTop)).map((row) => row?.length),
         )
         expect(await rows('#work > div > ul > li')).toEqual(
           width < 768 ? Array(7).fill(1) : width < 1280 ? [3, 2, 2] : [3, 4],
         )
-        expect(await rows('#products > ul:first-of-type > li')).toEqual(
-          width < 640 ? Array(11).fill(1) : [1, 1, 1, ...(width < 1280 ? [2, 2, 2, 2] : [4, 4])],
-        )
+        expect(await rows('#products > ul > li')).toEqual(width < 768 ? [1, 1, 1] : [3])
+        expect(await page.locator('h1').evaluate((h) => parseFloat(getComputedStyle(h).fontSize))).toBeLessThanOrEqual(72)
       }
-    })
-
-    test('lists the three repositories below the previews', async ({ page }) => {
-      await page.goto(`/${locale.code}`)
-      const list = page.locator('#products > ul').last()
-      await expect(list.getByRole('heading')).toHaveText(['ui', 'GitCD', 'cv'])
-      await expect(list.getByRole('img')).toHaveCount(0)
-      for (const [name, repo] of [
-        ['ui', 'ui'],
-        ['GitCD', 'gitcd'],
-        ['cv', 'cv'],
-      ] as const) {
-        await expect(list.getByRole('link', { name: new RegExp(`^Repository *: ${name}$`) }))
-          .toHaveAttribute('href', `https://github.com/ostendorf-cloud/${repo}`)
+      for (const width of [768, 1280]) {
+        await page.setViewportSize({ width, height: 900 })
+        const tops = await page.locator('footer a').evaluateAll((links) => links.map((a) => a.getBoundingClientRect().top))
+        expect(tops.length).toBeGreaterThanOrEqual(3)
+        expect(new Set(tops).size).toBe(1)
       }
     })
 
@@ -134,15 +161,10 @@ for (const locale of locales) {
           .getByRole('link')
           .evaluateAll((anchors) => anchors.map((a) => [a.textContent?.trim(), a.getAttribute('href')]))
       }
-      // Burnlink links its repository and documentation without a demo link.
-      expect(await links('Burnlink')).toEqual([
-        ['Repository: Burnlink', 'https://github.com/ostendorf-cloud/burnlink'],
-        [`${locale.docs}: Burnlink`, 'https://docs.burnlink.de'],
-      ])
-      // One of the further projects.
-      expect(await links('ostendorf.tech')).toEqual([
-        ['Repository: ostendorf.tech', 'https://github.com/ostendorf-cloud/ostendorf.tech'],
-        ['Website: ostendorf.tech', 'https://ostendorf.tech'],
+      expect(await links('My Wishes')).toEqual([
+        ['Repository: My Wishes', 'https://github.com/ostendorf-cloud/my-wishes'],
+        [`${locale.docs}: My Wishes`, 'https://docs.my-wishes.de'],
+        ['Website: My Wishes', 'https://my-wishes.de'],
       ])
     })
 
@@ -184,16 +206,45 @@ for (const locale of locales) {
         await page.goto(`/${locale.code}`)
         await hydrated(page)
         const images = page.locator('#products img')
-        await expect(images).toHaveCount(11)
+        await expect(images).toHaveCount(3)
         expect(requests).toEqual([])
-        for (const image of await images.all()) {
+        for (const card of await page.locator('#products [data-project]').all()) {
+          await card.scrollIntoViewIfNeeded()
+          await expect(card.getByRole('button')).toBeEnabled()
+          const image = card.locator('img')
           await image.scrollIntoViewIfNeeded()
           await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('/products/')
           await image.evaluate((img: HTMLImageElement) => img.decode())
         }
-        expect(requests.length).toBeGreaterThanOrEqual(11)
+        expect(requests).toHaveLength(3)
+        expect(requests.every((url) => url.endsWith('-480.webp'))).toBe(true)
+        const buttons = page.locator('#products button')
+        for (const index of [0, 1]) {
+          const button = buttons.nth(index)
+          if (index === 0) await button.click()
+          else await button.press('Enter')
+          const full = page.getByRole('dialog').getByRole('img')
+          await expect(full).toBeVisible()
+          await expect(full).toHaveAttribute('src', /-960.webp$/)
+          await full.evaluate((img: HTMLImageElement) => img.decode())
+          expect(requests.filter((url) => url.endsWith('-960.webp'))).toHaveLength(index + 1)
+          await page.keyboard.press('Escape')
+          await expect(button).toBeFocused()
+        }
+        const styles = await page.locator('#work [data-slot="card"], #products [data-project], #tools a').evaluateAll(
+          (elements) => elements.map((el) => {
+            const style = getComputedStyle(el)
+            return [style.backgroundColor, style.borderColor, style.borderRadius]
+          }),
+        )
+        expect(styles).toHaveLength(40)
+        expect(styles).toEqual(Array(40).fill(styles[0]))
+        expect(styles[0]![0]).toBe(await page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor))
+        for (const section of await page.locator('main section').all()) {
+          await expect(section).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+        }
         expect(requests.every((url) => url.includes(`-${locale.code}-${theme}-`))).toBe(true)
-        for (const width of [320, 390, 768, 1360]) {
+        for (const width of [320, 360, 390, 768, 1360]) {
           await page.setViewportSize({ width, height: 844 })
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
           expect(await page.locator('main h1, main h3, main li').evaluateAll((items) =>
@@ -206,21 +257,19 @@ for (const locale of locales) {
     test('names each tool once to a screen reader', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       const lists = page.locator('#tools').getByRole('list')
-      await expect(lists).toHaveCount(2)
-      await expect(lists.first().getByRole('listitem')).toHaveCount(15)
-      await expect(lists.first().getByRole('link')).toHaveCount(15)
-      await expect(lists.last().getByRole('listitem')).toHaveCount(15)
-      await expect(lists.last().getByRole('link')).toHaveCount(0)
+      await expect(lists).toHaveCount(1)
+      await expect(lists.getByRole('listitem')).toHaveCount(30)
+      await expect(lists.getByRole('link')).toHaveCount(30)
     })
 
-    test('shows the logos, each on a link to its project', async ({ page }) => {
+    test('shows an icon beside each tool name', async ({ page }) => {
       await page.goto(`/${locale.code}`)
-      const logos = page.locator('#tools a img')
-      await expect(logos).toHaveCount(15)
-      await logos.last().scrollIntoViewIfNeeded()
-      await expect
-        .poll(() => logos.evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 1)))
-        .toBe(true)
+      const icons = page.locator('#tools a [aria-hidden="true"]')
+      await expect(icons).toHaveCount(iconCount)
+      await icons.first().scrollIntoViewIfNeeded()
+      await expect.poll(() => icons.evaluateAll((all) => all.every((icon) =>
+        getComputedStyle(icon).maskImage.includes('/logos/'),
+      ))).toBe(true)
       await expect(page.locator('#tools').getByRole('link', { name: 'Kubernetes' })).toHaveAttribute(
         'href',
         'https://kubernetes.io',
@@ -382,7 +431,9 @@ for (const width of [412, 1360]) {
     await hydrated(page)
     await page.evaluate(() => document.fonts.ready)
     const tools = page.locator('#tools')
-    const logos = tools.locator('img')
+    const loaded = () => page.evaluate(() =>
+      performance.getEntriesByType('resource').filter((entry) => entry.name.includes('/logos/')).length,
+    )
     const layout = async () => ({
       products: await page.locator('#products').evaluate((section: HTMLElement) => section.offsetTop),
       tiles: await tools.getByRole('listitem').evaluateAll((tiles: HTMLElement[]) =>
@@ -394,11 +445,7 @@ for (const width of [412, 1360]) {
     await requested
     const before = await layout()
     release(undefined)
-    for (const logo of await logos.all()) {
-      await logo.scrollIntoViewIfNeeded()
-      await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('/logos/')
-      await logo.evaluate((img: HTMLImageElement) => img.decode())
-    }
+    await expect.poll(loaded).toBe(iconCount)
     expect(await layout()).toEqual(before)
   })
 }
@@ -422,7 +469,7 @@ test('the theme control switches to dark and keeps the choice after a reload', a
   await choose(page, 'Theme', 'Dark')
   await expect(page.locator('html.dark')).toHaveCount(1)
   const preview = page.locator('#products img').first()
-  await preview.scrollIntoViewIfNeeded()
+  await page.locator('#products [data-project]').first().scrollIntoViewIfNeeded()
   await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('en-US-dark-')
   await page.reload()
   await expect(page.locator('html.dark[data-theme-preference="dark"]')).toHaveCount(1)
@@ -440,7 +487,12 @@ test('no request leaves to another origin on load', async ({ page, baseURL }) =>
   for (const code of ['en-US', 'de-DE']) {
     await page.goto(`/${code}`, { waitUntil: 'networkidle' })
     // The portrait loads when it comes into view.
+    await page.locator('#products').scrollIntoViewIfNeeded()
+    await expect(page.locator('#products button').first()).toBeEnabled()
+    await page.locator('#tools').scrollIntoViewIfNeeded()
+    await expect(page.locator('#tools a span').first()).toBeVisible()
     await page.locator('#history img').scrollIntoViewIfNeeded()
+    await expect(page.locator('#history img')).toHaveJSProperty('naturalWidth', 600)
     await page.waitForLoadState('networkidle')
     await page.goto(`/${code}/projects`, { waitUntil: 'networkidle' })
     await page.getByRole('checkbox', { name: /^Go / }).click()

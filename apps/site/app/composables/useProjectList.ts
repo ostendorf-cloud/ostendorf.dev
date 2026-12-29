@@ -90,8 +90,8 @@ export function useProjectList() {
   if (import.meta.client) {
     const { path } = route
     // The back button, the forward button and a link to this page with another selection.
-    const stop = router.afterEach((to) => {
-      if (writing || to.path !== path) return
+    const stop = router.afterEach((to, _from, failure) => {
+      if (failure || writing || to.path !== path) return
       clearTimeout(typing)
       typing = undefined
       ordered.value = items.value
