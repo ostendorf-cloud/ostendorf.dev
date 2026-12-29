@@ -16,7 +16,7 @@
 
 ## ✨ What it is
 
-The home page, the project list, imprint and privacy policy are available in two languages (`en-US` and `de-DE`) with a light, dark and system theme. The home page shows client results, tools, product previews, career and education, and contact links. The project list at `/en-US/projects` and `/de-DE/projects` has a search, filters by status, category, technology and license, and a sort by release or name. The address holds the selection, so you can share it. The site has no tracking and no request to another origin. A tool shows its official logo only where the rules of its owner allow that without asking, and `apps/site/logos.md` lists source and rule for each.
+The home page, the project list, imprint and privacy policy are available in two languages (`en-US` and `de-DE`) with a light, dark and system theme. The home page shows client results, three products with a link to all projects, tools, career and education, and contact links. The project list at `/en-US/projects` and `/de-DE/projects` has a search, filters by status, category, technology and license, and a sort by release or name. The address holds the selection, so you can share it. The site has no tracking and no request to another origin. Each tool links to its project and has a monochrome icon from Simple Icons. See [the icon sources and checksums](apps/site/logos.md).
 
 The projects, stations, degrees and skills come from [cv](https://github.com/ostendorf-cloud/cv). The build takes them from a pinned version, so the pages are complete without the API. When the API runs, the browser asks it for fresh data after loading.
 
