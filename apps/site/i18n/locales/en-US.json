@@ -5,7 +5,7 @@
   "meta": {
     "title": "Simon Ostendorf · Cloud infrastructure, automation and AI agents",
     "description": "Simon Ostendorf builds software and runs OpenStack and Kubernetes. Client work, products and career.",
-    "imageAlt": "Simon Ostendorf · Cloud infrastructure, automation and AI agents"
+    "imageAlt": "Simon Ostendorf · I build and run cloud platforms for public services and IT companies"
   },
   "nav": {
     "label": "Main",
@@ -29,8 +29,15 @@
     "skip": "Skip to the content"
   },
   "hero": {
-    "headline": "Cloud infrastructure, automation and AI agents",
-    "cta": "Get in touch"
+    "headline": "I build and run cloud platforms for public services and IT companies",
+    "cta": "Get in touch",
+    "topics": "Cloud infrastructure, automation and AI agents",
+    "next": "See client work",
+    "facts": {
+      "since": "Started in IT",
+      "clients": "Client projects",
+      "projects": "Published projects"
+    }
   },
   "work": {
     "heading": "Client work",
@@ -121,62 +128,20 @@
   },
   "products": {
     "heading": "Products",
-    "all": "All projects",
+    "all": "All {count} projects",
     "items": {
       "windkraft": {
-        "line": "Coding agents take tasks through merge.",
-        "alt": "Task in windkraft"
+        "alt": "Task in Windkraft"
       },
       "wishlist": {
-        "line": "Guests reserve gifts in secret.",
         "alt": "Gift list in My Wishes"
       },
       "solobill": {
-        "line": "Invoicing for German sole traders.",
-        "alt": "Invoice management in solobill"
-      },
-      "qarr": {
-        "line": "Create QR codes in your browser.",
-        "alt": "QR editor in qarr"
-      },
-      "burnlink": {
-        "line": "Encrypted messages that open once.",
-        "alt": "Empty form for sharing a secret in burnlink"
-      },
-      "static-server": {
-        "line": "Serve static sites from a container.",
-        "alt": "static-server homepage"
-      },
-      "release-me": {
-        "line": "Version and changelog from Git commits.",
-        "alt": "release-me homepage"
-      },
-      "skills": {
-        "line": "Project conventions for coding agents.",
-        "alt": "skills homepage"
-      },
-      "ostendorf-tech": {
-        "line": "My event production website.",
-        "alt": "Event production homepage"
-      },
-      "simon-ostendorf-de": {
-        "line": "My work and résumé.",
-        "alt": "Personal homepage"
-      },
-      "calbridge": {
-        "line": "Calendar sync in development.",
-        "alt": "Diagram showing connections between calendars in calbridge"
-      },
-      "ui": {
-        "line": "Shared components for Nuxt."
-      },
-      "gitcd": {
-        "line": "Jump to a local repository."
-      },
-      "cv": {
-        "line": "Résumé as JSON and PDF."
+        "alt": "Invoice management in Solobill"
       }
-    }
+    },
+    "open": "Enlarge screenshot of {name}",
+    "close": "Close picture"
   },
   "projects": {
     "title": "Projects",

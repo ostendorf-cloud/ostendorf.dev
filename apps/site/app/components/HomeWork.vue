@@ -23,27 +23,28 @@ function years({ start, end }: Engagement): string {
 </script>
 
 <template>
-  <section id="work" class="bg-muted">
+  <section id="work">
     <div class="frame section">
       <h2>{{ t('work.heading') }}</h2>
       <ul class="grid gap-4 md:grid-cols-6 xl:grid-cols-12">
         <li
           v-for="(item, index) in results"
           :key="item.id"
-          class="reveal rounded-2xl bg-card p-6"
+          class="reveal min-w-0"
           :class="index < 3 ? 'md:col-span-2 xl:col-span-4' : 'md:col-span-3'"
         >
-          <p class="text-sm font-medium text-muted-foreground">{{ item.industry }} · {{ years(item) }}</p>
-          <h3 class="mt-3 text-xl font-semibold">{{ t(`work.results.${item.id}.title`) }}</h3>
-          <details class="mt-3">
-            <summary class="w-fit cursor-pointer py-1 text-primary">
-              {{ t('work.details') }}<span class="sr-only"> {{ t(`work.results.${item.id}.title`) }}</span>
-            </summary>
-            <p class="mt-2">{{ t(`work.results.${item.id}.fact`) }}</p>
-          </details>
+          <UiCard class="h-full gap-3 p-6 shadow-none">
+            <p class="text-sm font-medium text-muted-foreground">{{ item.industry }} · {{ years(item) }}</p>
+            <h3 class="text-xl leading-tight font-semibold">{{ t(`work.results.${item.id}.title`) }}</h3>
+            <details>
+              <summary class="w-fit cursor-pointer py-1 text-primary">
+                {{ t('work.details') }}<span class="sr-only"> {{ t(`work.results.${item.id}.title`) }}</span>
+              </summary>
+              <p class="mt-2">{{ t(`work.results.${item.id}.fact`) }}</p>
+            </details>
+          </UiCard>
         </li>
       </ul>
-      <HomeTools />
     </div>
   </section>
 </template>

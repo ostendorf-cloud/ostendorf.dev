@@ -1,65 +1,49 @@
-# Tool logos
+# Tool icons
 
-Which tool of the home page has a logo, and why. Rule of the site: a logo is shown in its original
-colors only where the rules of its owner allow this use without asking. Where they need a
-permission or are unclear, the tile shows the name alone. The rules were read on 2026-12-25. This is
-not legal advice.
+Each tile links to the project and shows its name beside a Simple Icons SVG. The site uses the
+unchanged file as a mask in the text color. Simple Icons releases the collection under CC0.
+The marks belong to their owners. CC0 grants no trademark rights. This list claims no permission
+from any owner.
 
-- A logo is the official file in `public/logos`, unchanged. Never recolor, crop or redraw one.
-- A tile with a logo links to the home page of the project.
-- The logo stands on a white square in both themes.
-- Read the rules of the owner again before you add or replace a logo, and update this list. The test
-  `tests/content.test.ts` compares the checksums.
+To remove an icon, delete its file in `public/logos`, the `icon` field in `shared/tools.ts` and
+the row below. The link keeps its name.
 
-| Tool | Logo | Rule | What the rule says |
-|---|---|---|---|
-| OpenStack | shown | https://openinfra.org/legal/trademark-policy/ | The standard logos need no license for nominative use and to show support, less prominent than the own brand, not for a commercial product. |
-| Kubernetes | shown | https://www.linuxfoundation.org/legal/trademark-usage | A logo may link to the home page of the project, in its official version and colors. No color variations. |
-| Talos Linux | name only | https://www.siderolabs.com/ | Unclear: no brand or trademark rules found (brand pages answer 404). |
-| Cilium | shown | https://www.linuxfoundation.org/legal/trademark-usage | A logo may link to the home page of the project, in its official version and colors. No color variations. |
-| Ceph | shown | https://ceph.io/assets/pdfs/ceph-trademark-policy-march-2026.pdf | No permission needed to link to the Ceph website with the official logo, not more prominent than the own brand. |
-| Helm | shown | https://www.linuxfoundation.org/legal/trademark-usage | A logo may link to the home page of the project, in its official version and colors. No color variations. |
-| Flux | shown | https://www.linuxfoundation.org/legal/trademark-usage | A logo may link to the home page of the project, in its official version and colors. No color variations. |
-| Rancher | name only | https://www.rancher.com/brand-guidelines | Unclear: the page says how the logos look, not who may use them without asking. |
-| Proxmox | name only | https://www.proxmox.com/en/about/company-details/media-kit | Linking with the logo is allowed, but the brand guideline of 2026 (page 10) sets a minimum width on screens of 400 px for the logos of the pack, which a tile cannot meet. The pack has no symbol alone. |
-| VMware | name only | https://www.broadcom.com/company/logo-request | Needs a request and accepted terms. |
-| OpenTofu | shown | https://github.com/opentofu/brand-artifacts/blob/main/LICENSE | Its marks fall under the Linux Foundation policy: a logo may link to the home page of the project. No color variations. |
-| Ansible | name only | https://www.redhat.com/en/about/trademark-guidelines-and-policies | Logos need a written agreement. |
-| GitLab | name only | https://about.gitlab.com/handbook/marketing/brand-and-product-marketing/brand/brand-activation/trademark-guidelines/ | Use of the logos is not permitted. |
-| GitHub Actions | name only | https://brand.github.com/foundations/logo | Unclear: Actions has no logo there, and GitHub asks for permission for its artwork. |
-| Renovate | name only | https://docs.renovatebot.com/logo-brand-guidelines/ | Only the uses the page lists. |
-| Prometheus | shown | https://www.linuxfoundation.org/legal/trademark-usage | A logo may link to the home page of the project, in its official version and colors. No color variations. |
-| Grafana | name only | https://grafana.com/trademark-policy/ | Websites need written permission. |
-| OpenBao | shown | https://lfprojects.org/policies/trademark-policy/ | A logo may link to the home page of the project, in its official version and colors. No color variations. |
-| Keycloak | shown | https://www.linuxfoundation.org/legal/trademark-usage | A logo may link to the home page of the project, in its official version and colors. No color variations. |
-| Harbor | shown | https://www.linuxfoundation.org/legal/trademark-usage | A logo may link to the home page of the project, in its official version and colors. No color variations. |
-| Go | name only | https://go.dev/brand | The logo needs permission. |
-| TypeScript | shown | https://www.typescriptlang.org/branding/ | The blue mark is for general marketing for yourself. Its shape is not changed. |
-| Vue.js | shown | https://github.com/vuejs/art#readme | Allowed to illustrate professional expertise on portfolios and personal websites. CC BY-NC-SA 4.0, designed by Evan You. |
-| Nuxt | name only | https://nuxt.com/design-kit | Unclear: the page offers the files for Nuxt surfaces and does not say who else may use them. |
-| Python | shown | https://www.python.org/psf/trademarks/ | The unaltered logo may say that software is written in Python, without approval. |
-| PostgreSQL | name only | https://www.postgresql.org/about/policies/trademarks/ | The uses without approval cover the name, not the logo. |
-| Docker | name only | https://www.docker.com/legal/trademark-guidelines/ | The logo needs authorization. |
-| Linux | shown | https://kernel.org/doc/Documentation/images/COPYING-logo | Freely usable with acknowledgment of Larry Ewing, Garrett LeSage and IFo Hancroft. |
-| Cloudflare | name only | https://www.cloudflare.com/trademark/ | The logos need written permission. |
-| Claude | name only | https://www.anthropic.com/legal/trademark-guidelines | Only in materials approved beforehand. |
+To update the set, choose a version of [Simple Icons](https://www.npmjs.com/package/simple-icons),
+check the owners' rules and verify the npm archive against its published SHA-512 integrity value.
+Copy the files from `icons/` and update the version, integrity value, sources from
+`data/simple-icons.json` and SHA-256 checksums below. Run `task check:site-test`.
 
-## Files
+Version `16.42.0` has integrity `sha512-GhPr3w9sJV0Wi8zf/AKqy3or4MD1JB5V1q3EppENndNs642JYj04eqGXTFDziFTGmcJUVNQ/ylszEjbjceFn5w==`.
 
-| File | Source | SHA-256 |
-|---|---|---|
-| `openstack.svg` | https://www.openstack.org/brand/openstack-logo/ (Logo Mark) | `6cb72c01d77f4df5093e5fce09901bc5e92ecde651f4ee253820e06d0e3c48ed` |
-| `kubernetes.svg` | https://github.com/cncf/artwork (`61532d8`) | `ff5427cfeeff39e82834ab1b4fe3ed61fc08596225a17eed56adc04f7cc1f712` |
-| `cilium.svg` | https://github.com/cncf/artwork (`61532d8`) | `b36a549db4a7b2a00a916b080cee8cee2f6ab59f76b91d8146ac9870e623cc67` |
-| `ceph.png` | https://ceph.io/en/logos/ | `9bb056900fb6f29ed56eddb94a64c2ff29ab1a0f4aefb12331b8f90f92096a78` |
-| `helm.svg` | https://github.com/cncf/artwork (`61532d8`) | `ad04fbc7841a55023ad7806aa133a86ebd0aab21c2179be97f9048617138e7b1` |
-| `flux.svg` | https://github.com/cncf/artwork (`61532d8`) | `510f51528a81ae0e317ce0634af369dad864667162707618712f2c1ad92d3165` |
-| `opentofu.svg` | https://github.com/cncf/artwork (`61532d8`) | `8bbde074dfc2b0e31461a10a7a08ad6c43b3273f5fc3fc334459ee4c54570ec8` |
-| `prometheus.svg` | https://github.com/cncf/artwork (`61532d8`) | `a96d48cc7f1c91de940dacbf30581850fd2c0ed4afaf1b0b94fb86eb1d0aef6e` |
-| `openbao.svg` | https://github.com/openbao/artwork (`2387118`) | `f7cef8efbaa5b5b2243c8725070eb70622e9e1e97b4b4b1444d272a9f72b8941` |
-| `keycloak.svg` | https://github.com/cncf/artwork (`61532d8`) | `488472bcd75c7cfe6442c8f2248cf0d7cb57d3faed00be9b59e1744a8cbd2ad2` |
-| `harbor.svg` | https://github.com/cncf/artwork (`61532d8`) | `874d9348f306fddadc620f3029ab62545ac1054c53f7acf41e4b862a123d8391` |
-| `typescript.svg` | https://www.typescriptlang.org/branding/typescript-design-assets.zip (`ts-logo-128.svg`) | `25e995fa85ae9ff6b5749f4ffeb21b2fe71d74e9b8d8db8eac4b9732cd9ef287` |
-| `vue.svg` | https://github.com/vuejs/art (`366e8fa`, `logo.svg`) | `2367ae20c4a1fe95fea9b03def3b11097bcebaf60ebb744eb96667990599153a` |
-| `python.svg` | https://www.python.org/community/logos/ (`python-logo-only.svg`) | `baec8662a1461c2cacc326b54d2727cb2f1ce07ba02d00f5b826d035104f649f` |
-| `linux.svg` | https://github.com/torvalds/linux/blob/master/Documentation/images/logo.svg | `a31038faddfc457ada7948ab18c5cd8bad68863f5520144d5cbed5acb84f7b33` |
+| Tool | File | Simple Icons source | License or guidelines | Owner rules | SHA-256 |
+|---|---|---|---|---|---|
+| OpenStack | `openstack.svg` | https://www.openstack.org/brand/openstack-logo/ | https://www.openstack.org/brand/openstack-logo/ | https://openinfra.org/legal/trademark-policy/ | `084d1f3441a385845b587d78bb21f432724ab95382b56a82ef7240a3bf146a23` |
+| Kubernetes | `kubernetes.svg` | https://github.com/kubernetes/kubernetes/tree/cac53883f4714452f3084a22e4be20d042a9df33/logo | None listed | https://www.linuxfoundation.org/legal/trademark-usage | `ceee2f4e87fa1533600672190c156194039f744fa9b5da10e83f002178e84b47` |
+| Talos Linux | `talos.svg` | https://github.com/siderolabs/talos/blob/e3fda049fee62f3c5cef4ae08eaf848826a6dbed/website/assets/icons/logo.svg | None listed | https://www.siderolabs.com/ | `8a92856a1d610ff7fdf095dd6498ab4b6288123c546dd9d6eb5a04a0aedac933` |
+| Cilium | `cilium.svg` | https://github.com/cilium/cilium/blob/774a91f0e7497d9c9085234005ec81f1065c3783/Documentation/images/logo-solo.svg | None listed | https://www.linuxfoundation.org/legal/trademark-usage | `884174c128a1b8b63a143f5316e231e56159d69dfa3910f376834216cfcc3869` |
+| Ceph | `ceph.svg` | https://github.com/ceph/ceph/blob/b106a03dcddaee80493825e85bc5e399ab4d8746/src/pybind/mgr/dashboard/frontend/src/assets/Ceph_Logo.svg | None listed | https://ceph.io/assets/pdfs/ceph-trademark-policy-march-2026.pdf | `d86e5a80df62b084b473f06a5d5b10f87e96931c049c94862b02de7443a22f44` |
+| Helm | `helm.svg` | https://helm.sh | None listed | https://www.linuxfoundation.org/legal/trademark-usage | `966f1f065a68819418daf146f4ef1acf20f96c3d33ea9ec8bb92ecdb553dac4e` |
+| Flux | `flux.svg` | https://github.com/cncf/artwork/blob/c2e619cdf85e8bac090ceca7c0834c5cfedf9426/projects/flux/icon/black/flux-icon-black.svg | custom https://www.linuxfoundation.org/legal/trademark-usage https://www.cncf.io/brand-guidelines/ | https://www.linuxfoundation.org/legal/trademark-usage | `7a2f30a7c7638f48f62a6410051680ad64b0e9d9ce41b0fb5ccad4f8821d77dc` |
+| Rancher | `rancher.svg` | https://rancher.com/brand-guidelines/ | https://rancher.com/brand-guidelines/ | https://www.rancher.com/brand-guidelines | `36fce41b3111d94ad87bbf3d8585d229a44ab72ac2e815b7a5e603dd2b9ec845` |
+| Proxmox | `proxmox.svg` | https://www.proxmox.com/en/news/media-kit | https://www.proxmox.com/en/news/media-kit | https://www.proxmox.com/en/about/company-details/media-kit | `95b5f2bce5447030acfc03c326c396c6b768b5c95b64e53c17f8a6910e6b3df7` |
+| VMware | `vmware.svg` | https://myvmware.workspaceair.com | None listed | https://www.broadcom.com/company/logo-request | `4c3970bf3955a3e95c7d9eef7f4f45528c487dffa92092ce9273913f8271029a` |
+| OpenTofu | `opentofu.svg` | https://github.com/opentofu/brand-artifacts/blob/0d4d0d6050ca0ff06471400bc3249a64c145f659/symbol-only/transparent/SVG/on-light-mono.svg | None listed | https://github.com/opentofu/brand-artifacts/blob/main/LICENSE | `c706d33b7cbd4183105edac0f63a45932dce3b9b6aeaff53b90cd90d4f84bd92` |
+| Ansible | `ansible.svg` | https://www.ansible.com/logos | None listed | https://www.redhat.com/en/about/trademark-guidelines-and-policies | `dde263ada8ced6d3ce092f9046fba6224eac3afae87274d912cef45210f8fff6` |
+| GitLab | `gitlab.svg` | https://about.gitlab.com/press/press-kit/ | https://about.gitlab.com/handbook/marketing/corporate-marketing/brand-activation/trademark-guidelines/ | https://about.gitlab.com/handbook/marketing/brand-and-product-marketing/brand/brand-activation/trademark-guidelines/ | `c7c39058bd1b6f9f40334383bd5136bb8c5ba5e6a24200f2d1f18365e2526e28` |
+| GitHub Actions | `githubactions.svg` | https://github.com/features/actions | None listed | https://brand.github.com/foundations/logo | `e8b23379b4d89e96731ae354ea9cd3d8ceddf67f411bde39853f215138843777` |
+| Renovate | `renovate.svg` | https://github.com/user-attachments/assets/8533178e-b2c4-4e15-bb3d-8df9e19e3760 | https://docs.renovatebot.com/logo-brand-guidelines | https://docs.renovatebot.com/logo-brand-guidelines/ | `36f3b68578233fc3b9c78f8e0f26ba1902e120e2cd46c77ab5c395d92c739c45` |
+| Prometheus | `prometheus.svg` | https://prometheus.io | None listed | https://www.linuxfoundation.org/legal/trademark-usage | `6dd2480e57936b879f7626b7c71dcd51163da700d8510843516a66316bf8f379` |
+| Grafana | `grafana.svg` | https://grafana.com | None listed | https://grafana.com/trademark-policy/ | `e6da4ab998d25d509e27ce8a1f1afcb2d549907569b6fb1e4065890877cffefa` |
+| OpenBao | `openbao.svg` | https://github.com/openbao/artwork/blob/8f75904040f9ca4fcba2b7a46581ecee536315b5/black/openbao-single-black.svg | CC-BY-SA-4.0 https://openbao.org/docs/policies/brand/ | https://lfprojects.org/policies/trademark-policy/ | `725e83076e3fbb461f90356ea50c721c80aa052a4185b34905340fadea09b2c8` |
+| Keycloak | `keycloak.svg` | https://github.com/keycloak/keycloak-misc/blob/dee033f2d6d6b5c3a6ce8eb84e285f7e5626dbf6/logo/icon-black.svg | custom https://www.linuxfoundation.org/legal/trademark-usage | https://www.linuxfoundation.org/legal/trademark-usage | `19b76099675af10174406154a5c215f864ab6d30da39445ba8626ed0246470b1` |
+| Harbor | `harbor.svg` | https://github.com/cncf/artwork/blob/ff2b2b5216e22f001ddd444ca580c484dd10302e/projects/harbor/icon/black/harbor-icon-black.svg | custom https://www.linuxfoundation.org/legal/trademark-usage https://github.com/cncf/artwork/blob/ff2b2b5216e22f001ddd444ca580c484dd10302e/README.md | https://www.linuxfoundation.org/legal/trademark-usage | `a671a26678a77b1d2015c918c4000bbf570dc8cc38be0425cd0320ceaab64112` |
+| Go | `go.svg` | https://blog.golang.org/go-brand | https://blog.golang.org/go-brand | https://go.dev/brand | `36a745fe15584bf138d02ae6abcbdd155bc1cd4f4976634ad34861b2059db559` |
+| TypeScript | `typescript.svg` | https://www.typescriptlang.org/branding | https://www.typescriptlang.org/branding | https://www.typescriptlang.org/branding/ | `7f023e8d1e767370306ec9437d2de5d5af97491d6208dd7799a3808a7c10a36a` |
+| Vue.js | `vuedotjs.svg` | https://github.com/vuejs/art/blob/a1c78b74569b70a25300925b4eacfefcc143b8f6/logo.svg | CC-BY-NC-SA-4.0 https://github.com/vuejs/art/blob/a1c78b74569b70a25300925b4eacfefcc143b8f6/README.md | https://github.com/vuejs/art#readme | `2a57b59bd3ff2880f971f7f6cce2378d20bdfb1a54150a0a7ca9fd2fe1bfa781` |
+| Nuxt | `nuxt.svg` | https://nuxt.com/design-kit | https://nuxt.com/design-kit | https://nuxt.com/design-kit | `7058584a5afd4eb2a71938f0401d02ab0f4b993919471c4f2ce588a9cc854e50` |
+| Python | `python.svg` | https://www.python.org/community/logos/ | https://www.python.org/community/logos/ | https://www.python.org/psf/trademarks/ | `a90c00fd441482b4867ad5d7fa68db56aab4891f1b1e6879fe1ea3b355cf378f` |
+| PostgreSQL | `postgresql.svg` | https://wiki.postgresql.org/wiki/Logo | https://www.postgresql.org/about/policies/trademarks/ | https://www.postgresql.org/about/policies/trademarks/ | `c8ccadbd88c9312c2ad3734c4861b31d3485ce179ee91d64793143f83cfa745c` |
+| Docker | `docker.svg` | https://www.docker.com/company/newsroom/media-resources/ | https://www.docker.com/company/newsroom/media-resources/ | https://www.docker.com/legal/trademark-guidelines/ | `e91474e8e2ee0af54cb42104a0616625f678479a91c4a2bcbd2284352d78b57d` |
+| Linux | `linux.svg` | https://www.linuxfoundation.org/the-linux-mark/ | None listed | https://kernel.org/doc/Documentation/images/COPYING-logo | `7e55f2779ae11a83c9dad2d0414a65d8ca7867d0716ce58bfe41ed299ae1447f` |
+| Cloudflare | `cloudflare.svg` | https://www.cloudflare.com/logo/ | https://www.cloudflare.com/trademark/ | https://www.cloudflare.com/trademark/ | `408096d99907fd99e0863cb5d73f77a72537c6a85fd8d5e2704178a83a891f08` |
+| Claude | `claude.svg` | https://claude.ai | None listed | https://www.anthropic.com/legal/trademark-guidelines | `2d6fda79eb18ddccca35b799eeb3cece0dfabc22520ce3b10abd25668df9fa93` |

@@ -5,7 +5,7 @@
   "meta": {
     "title": "Simon Ostendorf · Cloud-Plattformen, Automatisierung und KI-Agenten",
     "description": "Simon Ostendorf entwickelt Software und betreibt OpenStack und Kubernetes. Kundenprojekte, eigene Produkte und Werdegang.",
-    "imageAlt": "Simon Ostendorf · Cloud-Plattformen, Automatisierung und KI-Agenten"
+    "imageAlt": "Simon Ostendorf · Ich baue und betreibe Cloud-Plattformen für Verwaltungen und IT-Unternehmen"
   },
   "nav": {
     "label": "Hauptnavigation",
@@ -29,8 +29,15 @@
     "skip": "Zum Inhalt springen"
   },
   "hero": {
-    "headline": "Cloud-Plattformen, Automatisierung und KI-Agenten",
-    "cta": "Schreib mir"
+    "headline": "Ich baue und betreibe Cloud-Plattformen für Verwaltungen und IT-Unternehmen",
+    "cta": "Schreib mir",
+    "topics": "Cloud-Plattformen, Automatisierung und KI-Agenten",
+    "next": "Zu den Kundenprojekten",
+    "facts": {
+      "since": "Start in der IT",
+      "clients": "Kundenprojekte",
+      "projects": "Veröffentlichte Projekte"
+    }
   },
   "work": {
     "heading": "Kundenprojekte",
@@ -121,62 +128,20 @@
   },
   "products": {
     "heading": "Produkte",
-    "all": "Alle Projekte",
+    "all": "Alle {count} Projekte",
     "items": {
       "windkraft": {
-        "line": "Coding-Agenten bearbeiten Aufgaben bis zum Merge.",
-        "alt": "Aufgabe in windkraft"
+        "alt": "Aufgabe in Windkraft"
       },
       "wishlist": {
-        "line": "Gäste reservieren Geschenke, ohne dass die beschenkte Person es sieht.",
         "alt": "Wunschliste in My Wishes"
       },
       "solobill": {
-        "line": "Rechnungen für Einzelunternehmen in Deutschland.",
-        "alt": "Rechnungsverwaltung in solobill"
-      },
-      "qarr": {
-        "line": "QR-Codes direkt im Browser erstellen.",
-        "alt": "QR-Editor von qarr"
-      },
-      "burnlink": {
-        "line": "Verschlüsselte Nachricht zum einmaligen Abruf.",
-        "alt": "Leeres Formular zum Teilen eines Geheimnisses in burnlink"
-      },
-      "static-server": {
-        "line": "Statische Seiten aus einem Container ausliefern.",
-        "alt": "Startseite von static-server"
-      },
-      "release-me": {
-        "line": "Version und Changelog aus Git-Commits.",
-        "alt": "Startseite von release-me"
-      },
-      "skills": {
-        "line": "Projektregeln für Coding-Agenten.",
-        "alt": "Startseite von skills"
-      },
-      "ostendorf-tech": {
-        "line": "Meine Website zur Veranstaltungstechnik.",
-        "alt": "Startseite der Veranstaltungstechnik"
-      },
-      "simon-ostendorf-de": {
-        "line": "Meine Tätigkeiten und mein Lebenslauf.",
-        "alt": "Persönliche Startseite"
-      },
-      "calbridge": {
-        "line": "Kalender abgleichen, derzeit in Entwicklung.",
-        "alt": "Diagramm der Verbindungen zwischen Kalendern in calbridge"
-      },
-      "ui": {
-        "line": "Gemeinsame Komponenten für Nuxt."
-      },
-      "gitcd": {
-        "line": "Direkt zum lokalen Git-Repository wechseln."
-      },
-      "cv": {
-        "line": "Lebenslauf als JSON und PDF."
+        "alt": "Rechnungsverwaltung in Solobill"
       }
-    }
+    },
+    "open": "Bild von {name} vergrößern",
+    "close": "Bild schließen"
   },
   "projects": {
     "title": "Projekte",

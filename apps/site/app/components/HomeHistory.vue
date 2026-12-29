@@ -34,7 +34,7 @@ function dates({ start, end }: Period): string {
 </script>
 
 <template>
-  <section id="history" class="border-t bg-muted">
+  <section id="history">
     <div class="frame section">
       <h2>{{ t('history.heading') }}</h2>
 
@@ -47,7 +47,7 @@ function dates({ start, end }: Period): string {
           </li>
         </ol>
 
-        <div class="w-full max-w-[18.75rem] md:order-none">
+        <DeferredPicture class="w-full max-w-[18.75rem] md:order-none">
           <img
             :src="portrait"
             :alt="t('history.portraitAlt')"
@@ -56,7 +56,7 @@ function dates({ start, end }: Period): string {
             loading="lazy"
             class="aspect-[4/5] h-auto w-full rounded-lg object-cover"
           />
-        </div>
+        </DeferredPicture>
       </div>
     </div>
   </section>
