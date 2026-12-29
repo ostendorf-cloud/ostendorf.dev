@@ -226,7 +226,9 @@ for (const texts of locales) {
         await expect(card.getByTitle(tag)).toContainText(tag)
         expect(await places()).toEqual(before)
         await page.getByLabel(texts.sort).selectOption(texts.byName)
+        await expect(page).toHaveURL(/\?sort=name$/)
         await page.getByLabel(texts.sort).selectOption('release')
+        await expect(page).toHaveURL(new RegExp(`${url}/?$`))
         await expect(cards(page).first()).toHaveAttribute('data-project', oldest.id)
       })
     }
