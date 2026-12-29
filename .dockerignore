@@ -13,6 +13,7 @@
 **/.nitro
 **/test-results
 **/playwright-report
+apps/site/data/cv
 !go.mod
 !go.sum
 !api

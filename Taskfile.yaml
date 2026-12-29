@@ -131,7 +131,7 @@ tasks:
 
   check:site-i18n:
     desc: Both languages of the site have the same keys, no key is unused and no template holds fixed text
-    deps: [install:web]
+    deps: [install:web, generate:cv]
     cmds:
       - pnpm --filter @ostendorf-dev/site exec node scripts/check-i18n.ts
 
@@ -143,7 +143,7 @@ tasks:
 
   check:site-test:
     desc: Vitest tests of the settings, the head and the content of the site
-    deps: [install:web]
+    deps: [install:web, generate:cv]
     cmds:
       - pnpm --filter @ostendorf-dev/site exec vitest run
 
@@ -245,6 +245,18 @@ tasks:
     cmds:
       - go tool oapi-codegen -config api/oapi-codegen.yaml api/openapi.yaml
 
+  generate:cv:
+    desc: Write reduced CV and project JSON into apps/site/data/cv from the pinned cv Go module
+    run: once
+    cmds:
+      - |
+        go mod download
+        dir=$(go list -m -f '{{`{{.Dir}}`}}' github.com/ostendorf-cloud/cv)
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        go tool cv render json --dir "$dir/data" --out "$tmp"
+        go run ./cmd/site-data --in "$tmp" --out apps/site/data/cv
+
   clean:
     desc: Remove build output
     cmds:
@@ -274,7 +286,7 @@ tasks:
   prepare:site:
     desc: Generate the types and the ESLint config of the site
     run: once
-    deps: [install:web]
+    deps: [install:web, generate:cv]
     cmds:
       - pnpm --filter @ostendorf-dev/site exec nuxt prepare
 
@@ -290,7 +302,7 @@ tasks:
   build:site:
     desc: Build the site as static files in apps/site/.output/public, with the placeholders of its image
     run: once
-    deps: [install:web]
+    deps: [install:web, generate:cv]
     cmds:
       - python scripts/site_build.py build site
 
@@ -310,7 +322,7 @@ tasks:
 
   dev:site:
     desc: Start the site with reload on 127.0.0.1
-    deps: [install:web]
+    deps: [install:web, generate:cv]
     vars:
       SITE_PORT: '{{.SITE_PORT | default "3000"}}'
     cmds:
@@ -335,14 +347,9 @@ tasks:
       - go run ./cmd/api serve
 
   up:
-    desc: Build the images and run the site, the API, Mailpit and the gateway from them through Compose. The site is on http://localhost:3000
+    desc: Build the images and run the site, the API, cvd, Mailpit and the gateway from them through Compose. The site is on http://localhost:3000
     cmds:
       - "{{.COMPOSE}} --profile app up --build --detach"
-
-  cv:import:
-    desc: Copy the website data of the CV into apps/site/data/cv. Pass the folder that `cv render json` wrote, as in `task cv:import -- <dir>`
-    cmds:
-      - python scripts/cv_import.py {{.CLI_ARGS}}
 
   down:
     desc: Stop the Compose services

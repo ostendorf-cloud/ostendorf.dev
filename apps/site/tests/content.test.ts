@@ -6,19 +6,30 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import deCv from '../data/cv/cv.de.json'
 import enCv from '../data/cv/cv.en.json'
-import { byId, displayProject, linkTypes, newestFirst, projectLinks, type Cv } from '../shared/cv'
-import { degrees, engagements, positions, previews, repositories } from '../shared/layers'
+import deProjects from '../data/cv/projects.de.json'
+import enProjects from '../data/cv/projects.en.json'
+import {
+  byId,
+  isCvResponse,
+  isProjectsResponse,
+  linkTypes,
+  newestFirst,
+  projectLinks,
+  type Cv,
+  type ProjectsResponse,
+} from '../shared/cv'
+import { engagements, hiddenEducation, hiddenExperience, previews, repositories } from '../shared/layers'
 import { employer, profiles } from '../shared/profile'
 import { locales } from '../shared/settings'
-import { tools } from '../shared/tools'
+import { resolveTools, tools } from '../shared/tools'
 
-// The content of the home page: the texts, the ids of what it shows, the CV copy and the profile.
+// The content of the site: the texts, the ids of what it shows, the generated CV data and the profile.
 const site = new URL('..', import.meta.url).pathname
 const localeDir = join(site, 'i18n/locales')
 const messages = (locale: string) => JSON.parse(readFileSync(join(localeDir, `${locale}.json`), 'utf8'))
-const copies: [string, Cv][] = [
-  ['de', deCv],
-  ['en', enCv],
+const copies: [string, Cv, ProjectsResponse][] = [
+  ['de', deCv as Cv, deProjects as ProjectsResponse],
+  ['en', enCv as Cv, enProjects as ProjectsResponse],
 ]
 const shownProjects = [...previews, ...repositories]
 const files = (dir: string): string[] =>
@@ -64,20 +75,22 @@ describe('the message files', () => {
   })
 })
 
-describe.each(copies)('the CV copy in %s', (language, cv) => {
-  it('has every entry that the page shows', () => {
-    expect(() => {
-      for (const id of engagements) byId(cv.engagements, id)
-      for (const id of shownProjects) byId(cv.projects, id)
-      for (const id of positions) byId(cv.experience, id)
-      for (const id of degrees) byId(cv.education, id)
-      for (const tool of tools) byId(cv.skills, tool.skill)
-    }).not.toThrow()
+describe.each(copies)('the generated CV data in %s', (_language, cv, projects) => {
+  it('passes runtime validation and keeps only the reduced public fields', () => {
+    expect(isCvResponse(cv)).toBe(true)
+    expect(isProjectsResponse(projects)).toBe(true)
+    expect(Object.keys(cv).sort()).toEqual(['education', 'engagements', 'experience', 'skills'])
+    expect(Object.keys(projects).sort()).toEqual(['items', 'refreshed_at'])
+    expect(JSON.stringify(cv)).not.toContain('"street"')
+    expect(JSON.stringify(cv)).not.toContain('"email"')
   })
 
-  it('shows every engagement and every project except this site once', () => {
-    expect([...engagements].sort()).toEqual(cv.engagements.map((item) => item.id).sort())
-    expect([...shownProjects].sort()).toEqual(cv.projects.map((item) => item.id).filter((id) => id !== 'ostendorf-dev').sort())
+  it('has every entry that the home page references, while allowing new cv entries', () => {
+    for (const id of engagements) expect(byId(cv.engagements, id), id).toBeDefined()
+    for (const id of shownProjects) expect(byId(projects.items, id), id).toBeDefined()
+    for (const id of hiddenExperience) expect(byId(cv.experience, id), id).toBeDefined()
+    for (const id of hiddenEducation) expect(byId(cv.education, id), id).toBeDefined()
+    for (const tool of tools) expect(byId(cv.skills, tool.skill), tool.skill).toBeDefined()
     expect(shownProjects.slice(0, 3)).toEqual(['windkraft', 'wishlist', 'solobill'])
     expect(repositories).toEqual(['ui', 'gitcd', 'cv'])
     expect(previews.at(-1)).toBe('calbridge')
@@ -103,22 +116,9 @@ describe.each(copies)('the CV copy in %s', (language, cv) => {
     }
   })
 
-  it('adds public sites without changing the imported names or repository links', () => {
-    for (const id of shownProjects) {
-      const original = byId(cv.projects, id)
-      const project = displayProject(original)
-      expect(project.name).toBe(id === 'wishlist' ? 'My Wishes' : original.name)
-      const links = projectLinks(project)
-      expect(links[0]).toEqual(projectLinks(original)[0])
-      if (id === 'wishlist') expect(links[1]?.url).toBe('https://my-wishes.de')
-      else if (id === 'solobill') expect(links[1]?.url).toBe('https://solobill.de')
-      else expect(links).toEqual(projectLinks(original))
-    }
-  })
-
   it('has a name without a prefix for every shown project, and shows no archived one', () => {
     for (const id of shownProjects) {
-      const project = byId(cv.projects, id)
+      const project = byId(projects.items, id)!
       expect(project.name, id).toBeTruthy()
       expect(project.name, id).not.toContain('/')
       expect(project.state, id).not.toBe('archived')
@@ -126,48 +126,31 @@ describe.each(copies)('the CV copy in %s', (language, cv) => {
   })
 
   // A type that the page does not know would disappear from it without notice.
-  it('gives the shown projects only link types that are known and have a label', () => {
-    const types = new Set(shownProjects.flatMap((id) => byId(cv.projects, id).links ?? []).map((link) => link.type))
+  it('gives the projects only link types that are known and have a label', () => {
+    const types = new Set(projects.items.flatMap((project) => project.links).map((link) => link.type))
     for (const type of types) {
       expect(linkTypes).toContain(type)
       for (const locale of locales) expect(messages(locale).work.links[type], `${locale} ${type}`).toBeTruthy()
     }
   })
-
-  it('keeps only the sections that the site reads, and of the contact data only the city', () => {
-    expect(Object.keys(cv).sort()).toEqual(
-      [
-        'contact',
-        'education',
-        'engagements',
-        'experience',
-        'language',
-        'languages',
-        'projects',
-        'schema_version',
-        'skill_categories',
-        'skills',
-      ].sort(),
-    )
-    expect(cv.language).toBe(language)
-    expect(cv.contact).toEqual({ address: { city: 'Aachen' } })
-    expect(JSON.stringify(cv)).not.toContain('"street"')
-  })
 })
 
-describe('the helpers of the CV copy', () => {
-  it('sorts the links of a project and leaves out what it does not know', () => {
-    const link = (type: string) => ({ type, url: `https://example.com/${type}` })
-    const links = [link('demo'), link('website'), link('other'), link('repository'), link('docs')]
-    expect(projectLinks({ links })).toEqual(['repository', 'docs', 'website', 'demo'].map(link))
-    expect(projectLinks({ links: [link('website'), link('repository')] })).toEqual(
-      ['repository', 'website'].map(link),
-    )
+describe('the helpers of the CV feed', () => {
+  it('returns undefined when an id is missing instead of throwing', () => {
+    expect(byId([{ id: 'a' }], 'missing')).toBeUndefined()
+    expect(byId([{ id: 'a' }], 'a')).toEqual({ id: 'a' })
   })
 
-  it('has no links for a project without them', () => {
-    expect(projectLinks({})).toEqual([])
-    expect(projectLinks({ links: null })).toEqual([])
+  it('sorts the links of a project and leaves out what it does not know', () => {
+    const link = (type: string) => ({ type, url: `https://example.com/${type}` })
+    const links = [link('website'), link('other'), link('repository'), link('docs')] as unknown as {
+      type: (typeof linkTypes)[number]
+      url: string
+    }[]
+    expect(projectLinks({ links })).toEqual(['repository', 'docs', 'website'].map(link))
+    expect(projectLinks({ links: [link('website'), link('repository')] as typeof links })).toEqual(
+      ['repository', 'website'].map(link),
+    )
   })
 
   it('sorts by the start, the newest first', () => {
@@ -177,17 +160,31 @@ describe('the helpers of the CV copy', () => {
     ]
     expect(newestFirst(entries).map((item) => item.id)).toEqual(['b', 'a'])
   })
+
+  it('rejects empty or malformed API payloads', () => {
+    expect(isCvResponse(null)).toBe(false)
+    expect(isCvResponse({ experience: [], education: [], engagements: [], skills: [] })).toBe(false)
+    expect(isProjectsResponse({ items: [], refreshed_at: null })).toBe(false)
+    expect(isProjectsResponse('<html>404</html>')).toBe(false)
+  })
 })
 
 describe('the tools', () => {
-  it('include each tool once', () => {
+  const resolved = resolveTools((enCv as Cv).skills)
+
+  it('include each tool once and resolve names from CV data with overrides', () => {
     expect(tools).toHaveLength(30)
     expect(new Set(tools.map((tool) => tool.skill)).size).toBe(30)
+    expect(resolved).toHaveLength(30)
+    expect(resolved.find((tool) => tool.skill === 'vmware')?.name).toBe('VMware')
+    expect(resolved.find((tool) => tool.skill === 'opentofu')?.name).toBe('OpenTofu')
+    expect(resolved.find((tool) => tool.skill === 'ai-coding-agents')?.name).toBe('Claude')
+    expect(resolveTools([{ id: 'kubernetes', name: 'K8s' }]).map((t) => t.name)).toEqual(['K8s'])
   })
 
   // Another logo is added only after the rules of its owner were read, see logos.md.
   it('draw a logo only where the rules of its owner allow it', () => {
-    expect(tools.filter((tool) => tool.logo).map((tool) => tool.name)).toEqual([
+    expect(resolved.filter((tool) => tool.logo).map((tool) => tool.name)).toEqual([
       'OpenStack',
       'Kubernetes',
       'Cilium',
@@ -215,7 +212,7 @@ describe('the tools', () => {
   // The files are the official ones, byte for byte: no logo is recolored.
   it('list every logo file with its checksum, and every tool, in logos.md', () => {
     const list = readFileSync(join(site, 'logos.md'), 'utf8')
-    for (const { name, logo } of tools) {
+    for (const { name, logo } of resolved) {
       expect(list, name).toContain(`| ${name} |`)
       if (logo) {
         const sum = createHash('sha256').update(readFileSync(join(site, 'public', logo.src))).digest('hex')

@@ -1,13 +1,17 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-import { byId, displayProject } from '../../shared/cv'
+import { byId, type Project } from '../../shared/cv'
 import { previews, repositories } from '../../shared/layers'
 
 const { t, locale } = useI18n()
-const cv = useCv()
-const projectById = (id: string) => displayProject(byId(cv.value.projects, id))
-const items = computed(() => previews.map(projectById))
-const textProjects = computed(() => repositories.map(projectById))
+const { items: allProjects } = useProjects()
+const selectProjects = (ids: readonly string[]): Project[] =>
+  ids.flatMap((id) => {
+    const project = byId(allProjects.value, id)
+    return project ? [project] : []
+  })
+const items = computed(() => selectProjects(previews))
+const textProjects = computed(() => selectProjects(repositories))
 const base = useRuntimeConfig().app.baseURL
 const mode = useColorMode()
 

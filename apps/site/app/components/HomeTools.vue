@@ -1,10 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-import { tools } from '../../shared/tools'
+import { resolveTools } from '../../shared/tools'
 
 const { t } = useI18n()
-const linked = tools.filter((tool) => tool.logo)
-const names = tools.filter((tool) => !tool.logo)
+const cv = useCv()
+const resolved = computed(() => resolveTools(cv.value.skills))
+const linked = computed(() => resolved.value.filter((tool) => tool.logo))
+const names = computed(() => resolved.value.filter((tool) => !tool.logo))
 </script>
 
 <template>
