@@ -3,11 +3,11 @@
 
 It builds the site image and the API image, starts k3s in a privileged container with its
 NetworkPolicy controller on, imports the images, and installs the chart once for each layout of its
-values (the site at the root of a host, the site below a path, and the site with the contact API
-on), with the NetworkPolicy of the chart on. The API layout runs on a Secret with generated test
-values. It waits until
+values (the site at the root of a host, the site below a path, the API with cvd only, and the API
+with cvd and the contact form), with the NetworkPolicy of the chart on. The API layouts run on
+Secrets with generated test values, and no cvd is reachable. It waits until
 the pods and jobs are ready, runs `helm test`, and requests the pages of the site through its
-Service from a pod of an allowed namespace; the API layout also requests the health path of the
+Service from a pod of an allowed namespace; the API layouts also request the health paths of the
 API Service. The cluster has no ingress controller, so a request
 goes to the Service with the path that the host would send. The pages must carry the public
 address of the layout and the settings of the values. A pod of another namespace must be refused.
@@ -57,7 +57,7 @@ class Expectation:
 
     path: str
     contains: str
-    # The Service that answers: the site, or the contact API.
+    # The Service that answers: the site, or the API.
     target: str = "site"
 
 

@@ -14,9 +14,19 @@ All fields under `operator` are optional. The built-in pages show their text onl
 
 Enable only the sections that apply to the deployment. Set `privacySelfHosting` for your own hardware or `privacyHetznerHosting` for a rented server in the European Union. Both include server logs. If both are on, the rented server takes precedence. Set `privacyCloudflare` for a Cloudflare proxy with TLS to the server and `privacyHetznerMail` for a mail server you run at Hetzner. The chart sends `true` for each enabled setting and an empty string for each disabled one.
 
+## Project and CV data
+
+The pages hold the projects and the CV data of their build. For data that is newer than the image, the API reads the CV service `cvd` and the browser asks the API. Turn it on with `api.enabled` and these values:
+
+- `api.cvdUrl`: the `https` address of `cvd`. It can be an address inside a private network.
+- `api.cvdTokenSecretName`: an existing Secret with the reader token under the key `token`. Name another key in `api.cvdTokenSecretKey`. The chart mounts the Secret read-only at `/run/secrets/cvd/`.
+- `site.publicUrl` or `site.ingressHost`: the address of the site.
+
+With `networkPolicyEnabled` the API may only resolve names and connect to the port of `api.cvdUrl`. Pin the address of `cvd` in `api.networkPolicyCvdTo`, for example `[{ipBlock: {cidr: 192.0.2.20/32}}]`. Empty allows any address on that port.
+
 ## Contact form
 
-The contact form needs the contact API, which is off by default. Without it the form page says that the form is not available and offers the email link. Turn it on with `api.enabled` and these values:
+The API can also take the messages of a contact form, with or without `cvd`. Turn it on with `api.enabled` and these values:
 
 - `api.contactTo`: the address that receives every message.
 - `api.smtpHost`, `api.smtpPort` and `api.smtpTls`: the mail server. Port 587 with `starttls` is the default, port 465 goes with `tls`.
@@ -27,7 +37,7 @@ The Ingress and the HTTPRoute send `{site.ingressPath}/api` on the host of the s
 
 The API sees the address of the ingress controller, not the one of the visitor, unless it trusts the proxy header. Put the pod range of your ingress controller in `api.trustedProxies`. Without it all visitors share one rate limit.
 
-With `networkPolicyEnabled` the API may only resolve names and connect to `api.smtpPort`. A network policy cannot match a host name. Pin the address of your mail server in `api.networkPolicySmtpTo`, for example `[{ipBlock: {cidr: 192.0.2.10/32}}]`. Empty allows any address on that port.
+With `networkPolicyEnabled` the contact form adds a rule for `api.smtpPort`. A network policy cannot match a host name. Pin the address of your mail server in `api.networkPolicySmtpTo`, for example `[{ipBlock: {cidr: 192.0.2.10/32}}]`. Empty allows any address on that port.
 
 ```sh
 helm install ostendorf-dev oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev \

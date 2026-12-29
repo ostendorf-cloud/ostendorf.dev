@@ -16,7 +16,9 @@
 
 ## ✨ What it is
 
-The home page, imprint and privacy policy are available in two languages (`en-US` and `de-DE`) with a light, dark and system theme. The home page shows client results, tools, product previews, career and education, and contact links. It has no tracking and no request to another origin. A tool shows its official logo only where the rules of its owner allow that without asking, and `apps/site/logos.md` lists source and rule for each.
+The home page, the project list, imprint and privacy policy are available in two languages (`en-US` and `de-DE`) with a light, dark and system theme. The home page shows client results, tools, product previews, career and education, and contact links. The project list at `/en-US/projects` and `/de-DE/projects` has a search, filters by status, category, technology and license, and a sort by release or name. The address holds the selection, so you can share it. The site has no tracking and no request to another origin. A tool shows its official logo only where the rules of its owner allow that without asking, and `apps/site/logos.md` lists source and rule for each.
+
+The projects, stations, degrees and skills come from [cv](https://github.com/ostendorf-cloud/cv). The build takes them from a pinned version, so the pages are complete without the API. When the API runs, the browser asks it for fresh data after loading.
 
 Nuxt prerenders the pages as static files. The image `ghcr.io/ostendorf-cloud/ostendorf-dev-site` serves them with [static-server](https://github.com/ostendorf-cloud/static-server) and the Helm chart `ostendorf-dev` runs the image in a cluster.
 
@@ -33,9 +35,9 @@ mise install
 task dev
 ```
 
-The site answers on <http://127.0.0.1:3000>. `task dev` also runs the API of the contact form on `127.0.0.1:8080` and Mailpit, a local mail server, on <http://127.0.0.1:8025>.
+The site answers on <http://127.0.0.1:3000>. `task dev` also runs the API on `127.0.0.1:8080`, the CV service `cvd` on `127.0.0.1:8081` and Mailpit, a local mail server, on <http://127.0.0.1:8025>.
 
-To run the built images as they run in the cluster, use `task up` and `task down`. A gateway on <http://localhost:3000> sends `/api` to the API and everything else to the site, so the browser sees one origin as it does in the cluster. The challenge key of this setup is a fixed development value in `build/compose/challenge-key`. Never use it elsewhere.
+To run the built images as they run in the cluster, use `task up` and `task down`. A gateway on <http://localhost:3000> sends `/api` to the API and everything else to the site, so the browser sees one origin as it does in the cluster. The challenge key and the `cvd` token of this setup are fixed development values in `build/compose`. Never use them elsewhere.
 
 ## ⚙️ Settings
 
@@ -71,22 +73,18 @@ Leave a privacy variable empty to omit its section. Any nonempty value, even `fa
 
 The [chart](charts/ostendorf-dev/README.md) takes the addresses from `site.repositoryUrl`, `imprintUrl`, `privacyUrl` and `contactEmail`. Set the operator fields under `operator`. The chart takes booleans for `privacySelfHosting`, `privacyHetznerHosting`, `privacyCloudflare` and `privacyHetznerMail` and sends an empty string for each disabled option.
 
-## 📬 Contact form
+## 🔌 API
 
-The site has no contact form at present. The API in `cmd/api`, described in [api/openapi.yaml](api/openapi.yaml), and the chart still support one, so it can return. The API sends each message as one plain text mail through your SMTP server, with the address of the sender in the `Reply-To` header. It stores no message, no address and no name.
-
-The chart runs the API when `api.enabled` is `true`, and routes `/api` of the site host to it. The API runs as one replica: the limits and the record of used challenges live in its memory.
-
-1. Create a Secret in the namespace of the release. It needs the key `challenge-key`, and `smtp-password` when the SMTP server needs a login. The challenge key is at least 32 random bytes. `challenge-key-previous` is optional and holds the former key while you rotate it.
-2. Set `api.enabled`, `api.secretName`, `api.contactTo`, `api.smtpHost`, `api.smtpPort`, `api.smtpTls` (`starttls` on port 587 or `tls` on port 465) and `api.smtpUsername`. The repository holds no address, so `api.contactTo` has no default.
-3. Name the proxies in front of the API in `api.trustedProxies`, as CIDR ranges. The pod range of your ingress controller belongs there. Without it every visitor shares the address of the proxy and one rate limit.
-4. Pin the address of the mail server in `api.networkPolicySmtpTo`. A network policy cannot match a host name, so an empty list allows any address on the SMTP port.
+The API in `cmd/api`, described in [api/openapi.yaml](api/openapi.yaml), has two parts. Each one works without the other, and the chart runs the API when `api.enabled` is `true` and at least one part has its settings. The chart routes `/api` of the site host to it.
 
 The API reads its secrets only from files. The settings carry the prefix `OSTENDORF_DEV_API_`:
 
 | Variable | What it does |
 | --- | --- |
 | `SITE_URL` | The public address of the site, which may have a path. Only its origin counts. The API accepts a message only with this `Origin`. Required. |
+| `CVD_URL` | The address of `cvd`. It needs `https`, except on a loopback address. |
+| `CVD_TOKEN_FILE` | The file with the token for `cvd`. It belongs to `CVD_URL`: one without the other is an error. A plain `CVD_TOKEN` is refused. |
+| `CVD_REFRESH_INTERVAL` | The time between two refreshes, from `1m` to `24h`. The default is `10m`. |
 | `CONTACT_TO` | The address that receives every message. |
 | `CONTACT_FROM` | The sender of the mails. The default is `ostendorf.dev <no-reply@ostendorf.cloud>`. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS`, `SMTP_USERNAME` | The mail server. A connection without TLS is refused unless the host is a loopback address or `SMTP_INSECURE` is `true`. |
@@ -95,7 +93,26 @@ The API reads its secrets only from files. The settings carry the prefix `OSTEND
 | `TRUSTED_PROXIES` | CIDR ranges of the proxies whose `X-Forwarded-For` header counts. |
 | `LISTEN_ADDR`, `METRICS_ADDR`, `LOG_LEVEL` | The address of the API, the address of the Prometheus endpoint (empty turns it off) and the log level. |
 
-Without `CONTACT_TO`, `SMTP_HOST` or a challenge key the API still starts and answers `503 not_configured`. Its logs hold no name, address, message or client address. The [chart README](charts/ostendorf-dev/README.md) lists every value.
+The API starts without the settings of a part, and the routes of that part answer `503 not_configured`. Its logs hold no token, name, address, message or client address. The [chart README](charts/ostendorf-dev/README.md) lists every value.
+
+### Project and CV data
+
+`GET /api/v1/projects` and `GET /api/v1/cv` answer in the language of the query `lang` (`de` or `en`). The API reads `cvd` in the background and keeps the last good answer when `cvd` fails. Before the first good answer it says `503 data_unavailable`. `cvd` itself can stay in a private network, and its token never reaches the browser.
+
+1. Create a Secret in the namespace of the release with the key `token`.
+2. Set `api.enabled`, `api.cvdUrl` and `api.cvdTokenSecretName`.
+3. With `networkPolicyEnabled`, pin the address of `cvd` in `api.networkPolicyCvdTo`. An empty list allows any address on the port of `api.cvdUrl`.
+
+### Contact form
+
+The site has no contact form at present. The API and the chart still support one, so it can return. The API sends each message as one plain text mail through your SMTP server, with the address of the sender in the `Reply-To` header. It stores no message, no address and no name.
+
+The API runs as one replica: the limits and the record of used challenges live in its memory.
+
+1. Create a Secret in the namespace of the release. It needs the key `challenge-key`, and `smtp-password` when the SMTP server needs a login. The challenge key is at least 32 random bytes. `challenge-key-previous` is optional and holds the former key while you rotate it.
+2. Set `api.enabled`, `api.secretName`, `api.contactTo`, `api.smtpHost`, `api.smtpPort`, `api.smtpTls` (`starttls` on port 587 or `tls` on port 465) and `api.smtpUsername`. The repository holds no address, so `api.contactTo` has no default.
+3. Name the proxies in front of the API in `api.trustedProxies`, as CIDR ranges. The pod range of your ingress controller belongs there. Without it every visitor shares the address of the proxy and one rate limit.
+4. Pin the address of the mail server in `api.networkPolicySmtpTo`. A network policy cannot match a host name, so an empty list allows any address on the SMTP port.
 
 ## 🛠️ Development
 

@@ -2,7 +2,7 @@
 
 // `task site:pictures`: takes the pictures of the site that the README shows, from the built site in
 // English: the first view, the products and the page on a phone, each in light and dark. The server
-// gets example values, never a real address. Run it again after the look or the CV copy changed.
+// gets example values, never a real address. Run it again after the look or the CV data changed.
 import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
