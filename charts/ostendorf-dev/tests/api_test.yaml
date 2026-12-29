@@ -13,6 +13,14 @@ tests:
     asserts:
       - hasDocuments:
           count: 0
+  - it: allows partial contact settings while the API is disabled
+    template: deployment-api.yaml
+    set:
+      api.enabled: false
+      api.smtpHost: mail.example.com
+    asserts:
+      - hasDocuments:
+          count: 0
   - it: creates no API Service by default
     template: service-api.yaml
     asserts:

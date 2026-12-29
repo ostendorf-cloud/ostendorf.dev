@@ -526,6 +526,14 @@
         },
         {
           "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "enabled"
+            ],
             "anyOf": [
               {
                 "properties": {
