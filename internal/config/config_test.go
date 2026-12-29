@@ -81,6 +81,12 @@ func TestLoadDefaults(t *testing.T) {
 	if c.SMTP.Port != 587 || c.SMTP.Security != mail.StartTLS || c.SMTP.AllowPlain {
 		t.Errorf("smtp = %+v", c.SMTP)
 	}
+	if c.CVDEnabled() || c.CVDRefreshInterval != config.DefaultCVDRefreshInterval {
+		t.Errorf("cvd = enabled:%v interval:%v", c.CVDEnabled(), c.CVDRefreshInterval)
+	}
+	if c.ContactPartial() {
+		t.Error("ContactPartial = true with no contact settings")
+	}
 }
 
 func TestLoadEverySetting(t *testing.T) {
@@ -255,5 +261,66 @@ func TestSiteURLWithAPathKeepsTheOrigin(t *testing.T) {
 	}
 	if c.Origin() != "https://example.org" {
 		t.Fatalf("origin = %q", c.Origin())
+	}
+}
+
+func TestCVDConfig(t *testing.T) {
+	t.Parallel()
+	p := config.Prefix
+	dir := t.TempDir()
+	const token = "cvd-reader-secret-token-value" //nolint:gosec // A test value, not a credential.
+	tokenFile := writeFile(t, dir, "cvd-token", token+"\n")
+	wsTokenFile := writeFile(t, dir, "ws-token", "bad token\n")
+
+	t.Run("valid https and loopback http", func(t *testing.T) {
+		t.Parallel()
+		for _, u := range []string{"https://cvd.ostendorf.cloud/", "http://127.0.0.1:8081"} {
+			c, err := config.Load(env(map[string]string{
+				p + "SITE_URL":             "https://ostendorf.example",
+				p + "CVD_URL":              u,
+				p + "CVD_TOKEN_FILE":       tokenFile,
+				p + "CVD_REFRESH_INTERVAL": "5m",
+			}))
+			if err != nil {
+				t.Fatalf("%s: %v", u, err)
+			}
+			if !c.CVDEnabled() || c.CVDRefreshInterval != 5*time.Minute || c.CVDTokenFile != tokenFile {
+				t.Fatalf("cvd = %+v", c)
+			}
+			if strings.HasSuffix(c.CVDURL, "/") {
+				t.Errorf("trailing slash not trimmed: %q", c.CVDURL)
+			}
+		}
+	})
+
+	refused := []struct {
+		name string
+		vars map[string]string
+		want string
+	}{
+		{"plain cvd token", map[string]string{p + "CVD_TOKEN": token}, "CVD_TOKEN_FILE"},
+		{"url without token file", map[string]string{p + "CVD_URL": "https://cvd.example"}, "CVD_TOKEN_FILE"},
+		{"token file without url", map[string]string{p + "CVD_TOKEN_FILE": tokenFile}, "CVD_URL"},
+		{"non-loopback http", map[string]string{p + "CVD_URL": "http://cvd.example", p + "CVD_TOKEN_FILE": tokenFile}, "CVD_URL"},
+		{"interval too short", map[string]string{p + "CVD_REFRESH_INTERVAL": "30s"}, "CVD_REFRESH_INTERVAL"},
+		{"interval too long", map[string]string{p + "CVD_REFRESH_INTERVAL": "25h"}, "CVD_REFRESH_INTERVAL"},
+		{"token with whitespace", map[string]string{p + "CVD_URL": "https://cvd.example", p + "CVD_TOKEN_FILE": wsTokenFile}, "CVD_TOKEN_FILE"},
+		{"missing token file", map[string]string{p + "CVD_URL": "https://cvd.example", p + "CVD_TOKEN_FILE": "/nonexistent/cvd-token"}, "CVD_TOKEN_FILE"},
+	}
+	for _, tc := range refused {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			vars := map[string]string{p + "SITE_URL": "https://ostendorf.example"}
+			for k, v := range tc.vars {
+				vars[k] = v
+			}
+			_, err := config.Load(env(vars))
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("Load = %v, want %q", err, tc.want)
+			}
+			if strings.Contains(err.Error(), token) {
+				t.Fatalf("error leaked token: %v", err)
+			}
+		})
 	}
 }

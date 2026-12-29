@@ -15,13 +15,15 @@ import (
 // Metrics holds the Prometheus metrics of the API. Labels are fixed sets: the
 // route template, the method, the status and the result codes of the form.
 type Metrics struct {
-	registry    *prometheus.Registry
-	requests    *prometheus.CounterVec
-	duration    *prometheus.HistogramVec
-	challenges  prometheus.Counter
-	submissions *prometheus.CounterVec
-	mails       *prometheus.CounterVec
-	honeypot    prometheus.Counter
+	registry       *prometheus.Registry
+	requests       *prometheus.CounterVec
+	duration       *prometheus.HistogramVec
+	challenges     prometheus.Counter
+	submissions    *prometheus.CounterVec
+	mails          *prometheus.CounterVec
+	honeypot       prometheus.Counter
+	cvdRefreshes   *prometheus.CounterVec
+	cvdLastSuccess prometheus.Gauge
 }
 
 // NewMetrics registers the metrics in a new registry.
@@ -48,9 +50,15 @@ func NewMetrics() *Metrics {
 		honeypot: prometheus.NewCounter(prometheus.CounterOpts{
 			Name: "ostendorf_dev_api_contact_honeypot_hits_total", Help: "Submissions with a filled honeypot.",
 		}),
+		cvdRefreshes: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Name: "ostendorf_dev_api_cvd_refreshes_total", Help: "Background refreshes from cvd by result: ok or error.",
+		}, []string{"result"}),
+		cvdLastSuccess: prometheus.NewGauge(prometheus.GaugeOpts{
+			Name: "ostendorf_dev_api_cvd_last_success_timestamp_seconds", Help: "Unix timestamp of the last successful cvd refresh, 0 before the first success.",
+		}),
 	}
 	reg.MustRegister(collectors.NewGoCollector(), collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
-		m.requests, m.duration, m.challenges, m.submissions, m.mails, m.honeypot)
+		m.requests, m.duration, m.challenges, m.submissions, m.mails, m.honeypot, m.cvdRefreshes, m.cvdLastSuccess)
 	return m
 }
 
@@ -76,6 +84,20 @@ func (m *Metrics) MailSent(ok bool) {
 
 // Honeypot implements contact.Metrics.
 func (m *Metrics) Honeypot() { m.honeypot.Inc() }
+
+// CVDRefresh implements sitedata.Metrics.
+func (m *Metrics) CVDRefresh(ok bool) {
+	result := "ok"
+	if !ok {
+		result = "error"
+	}
+	m.cvdRefreshes.WithLabelValues(result).Inc()
+}
+
+// CVDLastSuccess implements sitedata.Metrics.
+func (m *Metrics) CVDLastSuccess(at time.Time) {
+	m.cvdLastSuccess.Set(float64(at.Unix()))
+}
 
 func (m *Metrics) observe(route, method string, status int, took time.Duration) {
 	m.requests.WithLabelValues(route, method, strconv.Itoa(status)).Inc()

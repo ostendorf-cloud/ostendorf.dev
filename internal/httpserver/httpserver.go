@@ -11,6 +11,9 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/getkin/kin-openapi/openapi3filter"
@@ -19,7 +22,16 @@ import (
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/api/gen"
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/contact"
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/problem"
+	"github.com/ostendorf-cloud/ostendorf.dev/internal/sitedata"
 )
+
+const dataCacheControl = "public, max-age=300"
+
+// DataProvider serves reduced site data snapshots.
+type DataProvider interface {
+	Projects(lang string) (sitedata.Resource, bool)
+	CV(lang string) (sitedata.Resource, bool)
+}
 
 // contactStrict adapts contact.Service to gen.StrictServerInterface for the contact routes.
 type contactStrict struct{ *contact.Service }
@@ -43,7 +55,9 @@ func (contactStrict) HeadProjects(context.Context, gen.HeadProjectsRequestObject
 // Options configures [New].
 type Options struct {
 	Contact *contact.Service
-	Logger  *slog.Logger
+	// Data is optional; nil answers 503 not_configured on /v1/projects and /v1/cv.
+	Data   DataProvider
+	Logger *slog.Logger
 	// Metrics is optional.
 	Metrics *Metrics
 }
@@ -92,6 +106,12 @@ func New(opts Options) (http.Handler, error) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", ok)
 	mux.HandleFunc("GET /readyz", ok)
+	mux.HandleFunc("GET /v1/projects", serveData(opts.Data, func(d DataProvider, lang string) (sitedata.Resource, bool) {
+		return d.Projects(lang)
+	}))
+	mux.HandleFunc("GET /v1/cv", serveData(opts.Data, func(d DataProvider, lang string) (sitedata.Resource, bool) {
+		return d.CV(lang)
+	}))
 	mux.Handle("POST /v1/contact-challenges", api)
 	mux.Handle("POST /v1/contact-messages", api)
 
@@ -100,6 +120,71 @@ func New(opts Options) (http.Handler, error) {
 	h = recoverPanic(logger, h)
 	h = requestID(h)
 	return stripAPIPrefix(h), nil
+}
+
+func serveData(provider DataProvider, lookup func(DataProvider, string) (sitedata.Resource, bool)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		lang, valid := parseLangQuery(r.URL.RawQuery)
+		if !valid {
+			writeProblem(w, r, problem.New(problem.InvalidRequest, "lang must be de or en"))
+			return
+		}
+		if provider == nil {
+			writeProblem(w, r, problem.New(problem.NotConfigured, "Site data is not configured"))
+			return
+		}
+		res, ready := lookup(provider, lang)
+		if !ready {
+			writeProblem(w, r, problem.New(problem.DataUnavailable, "Site data is not available yet"))
+			return
+		}
+		h := w.Header()
+		h.Set("ETag", res.ETag)
+		h.Set("Cache-Control", dataCacheControl)
+		if etagMatches(r.Header.Values("If-None-Match"), res.ETag) {
+			w.WriteHeader(http.StatusNotModified)
+			return
+		}
+		h.Set("Content-Type", "application/json")
+		h.Set("Content-Length", strconv.Itoa(len(res.Body)))
+		w.WriteHeader(http.StatusOK)
+		if r.Method != http.MethodHead {
+			_, _ = w.Write(res.Body)
+		}
+	}
+}
+
+func writeProblem(w http.ResponseWriter, r *http.Request, e *problem.Error) {
+	if r.Method == http.MethodHead {
+		w.Header().Set("Content-Type", "application/problem+json")
+		w.WriteHeader(e.Status)
+		return
+	}
+	problem.Write(w, e)
+}
+
+func parseLangQuery(rawQuery string) (string, bool) {
+	q, err := url.ParseQuery(rawQuery)
+	if err != nil || len(q) != 1 || len(q["lang"]) != 1 {
+		return "", false
+	}
+	lang := q.Get("lang")
+	if lang != "de" && lang != "en" {
+		return "", false
+	}
+	return lang, true
+}
+
+func etagMatches(headers []string, etag string) bool {
+	for _, line := range headers {
+		for tag := range strings.SplitSeq(line, ",") {
+			tag = strings.TrimSpace(tag)
+			if tag == "*" || strings.TrimPrefix(tag, "W/") == etag {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func ok(w http.ResponseWriter, _ *http.Request) {

@@ -14,6 +14,7 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -32,9 +33,12 @@ type Secret = secret.Secret
 
 // Defaults.
 const (
-	DefaultListenAddr  = ":8080"
-	DefaultContactFrom = "ostendorf.dev <no-reply@ostendorf.cloud>"
-	DefaultLogLevel    = "info"
+	DefaultListenAddr         = ":8080"
+	DefaultContactFrom        = "ostendorf.dev <no-reply@ostendorf.cloud>"
+	DefaultLogLevel           = "info"
+	DefaultCVDRefreshInterval = 10 * time.Minute
+	MinCVDRefreshInterval     = time.Minute
+	MaxCVDRefreshInterval     = 24 * time.Hour
 )
 
 // Limit is a token bucket: Burst requests at once, one more every Per/Burst.
@@ -75,6 +79,11 @@ type Config struct {
 	ChallengeKey         Secret
 	ChallengeKeyPrevious Secret
 
+	// CVDURL and CVDTokenFile configure background reading from cvd.
+	CVDURL             string
+	CVDTokenFile       string
+	CVDRefreshInterval time.Duration
+
 	Limits Limits
 }
 
@@ -100,6 +109,19 @@ func (c Config) Missing() []string {
 // ContactEnabled reports whether the contact form has every setting it needs.
 func (c Config) ContactEnabled() bool { return len(c.Missing()) == 0 }
 
+// ContactPartial reports whether some contact form settings are present while
+// required ones are missing.
+func (c Config) ContactPartial() bool {
+	if c.ContactEnabled() {
+		return false
+	}
+	return c.ContactTo != "" || c.SMTP.Host != "" || !c.ChallengeKey.Empty() ||
+		!c.ChallengeKeyPrevious.Empty() || c.SMTP.Username != "" || !c.SMTP.Password.Empty()
+}
+
+// CVDEnabled reports whether cvd reading is configured.
+func (c Config) CVDEnabled() bool { return c.CVDURL != "" && c.CVDTokenFile != "" }
+
 // Keys returns the challenge keys, the signing key first.
 func (c Config) Keys() [][]byte {
 	if c.ChallengeKey.Empty() {
@@ -114,10 +136,11 @@ func (c Config) Keys() [][]byte {
 
 // plainSecrets are settings that would hold a secret in the environment. They
 // are refused, with the name of the file setting to use.
-var plainSecrets = map[string]string{
+var plainSecrets = map[string]string{ //nolint:gosec // Names of refused environment variables, not credentials.
 	"SMTP_PASSWORD":          "SMTP_PASSWORD_FILE",
 	"CHALLENGE_KEY":          "CHALLENGE_KEY_FILE",
 	"CHALLENGE_KEY_PREVIOUS": "CHALLENGE_KEY_PREVIOUS_FILE",
+	"CVD_TOKEN":              "CVD_TOKEN_FILE",
 }
 
 type loader struct {
@@ -241,6 +264,8 @@ func Load(getenv func(string) string) (Config, error) {
 		l.fail("CHALLENGE_KEY_PREVIOUS_FILE", "needs %sCHALLENGE_KEY_FILE", Prefix)
 	}
 
+	l.cvd(&c)
+
 	c.Limits = Limits{
 		Challenge: l.limit("CHALLENGE", 10, 20*time.Second, time.Hour),
 		Submit:    l.limit("SUBMIT", 5, 10*time.Minute, 24*time.Hour),
@@ -319,5 +344,37 @@ func (l *loader) smtp(c *Config) {
 		Username:   user,
 		Password:   password,
 		HeloName:   "ostendorf.dev",
+	}
+}
+
+func (l *loader) cvd(c *Config) {
+	rawURL := l.str("CVD_URL", "")
+	tokenFile := l.str("CVD_TOKEN_FILE", "")
+	c.CVDRefreshInterval = l.duration("CVD_REFRESH_INTERVAL", DefaultCVDRefreshInterval, MinCVDRefreshInterval, MaxCVDRefreshInterval)
+
+	if rawURL != "" && tokenFile == "" {
+		l.fail("CVD_TOKEN_FILE", "is required when %sCVD_URL is set", Prefix)
+	}
+	if tokenFile != "" && rawURL == "" {
+		l.fail("CVD_URL", "is required when %sCVD_TOKEN_FILE is set", Prefix)
+	}
+	if rawURL != "" {
+		u, err := url.Parse(rawURL)
+		local := err == nil && u.Scheme == "http" && slices.Contains([]string{"localhost", "127.0.0.1", "::1"}, u.Hostname())
+		if err != nil || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.ForceQuery || (u.Scheme != "https" && !local) {
+			l.fail("CVD_URL", "must be an https address, or http on loopback, without credentials or query")
+		} else {
+			c.CVDURL = strings.TrimRight(u.String(), "/")
+		}
+	}
+	if tokenFile != "" {
+		tok := l.file("CVD_TOKEN", 1)
+		if !tok.Empty() {
+			if strings.ContainsAny(tok.Reveal(), " \t\r\n") {
+				l.fail("CVD_TOKEN_FILE", "the token must not contain whitespace")
+			} else {
+				c.CVDTokenFile = tokenFile
+			}
+		}
 	}
 }

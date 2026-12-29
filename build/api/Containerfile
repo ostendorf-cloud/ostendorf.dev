@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# The contact API: one static Go binary in an image from scratch.
+# The API of ostendorf.dev: one static Go binary in an image from scratch.
 
 # The build runs on the build platform and compiles for the target platform, so an arm64 image
 # is not built under QEMU. The Go version matches mise.toml.
@@ -31,13 +31,13 @@ ARG VERSION=dev
 ARG REVISION=unknown
 
 LABEL org.opencontainers.image.title="ostendorf.dev API" \
-      org.opencontainers.image.description="The contact API of ostendorf.dev" \
+      org.opencontainers.image.description="The API of ostendorf.dev: site data from cvd and the contact form" \
       org.opencontainers.image.source="https://github.com/ostendorf-cloud/ostendorf.dev" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 
-# The API sends mail over TLS and needs the root certificates.
+# The API reads cvd over HTTPS and sends mail over TLS, so it needs the root certificates.
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=build /out/api /api
 
