@@ -58,6 +58,8 @@ services:
       args:
         VERSION: ${VERSION:-dev}
         REVISION: ${REVISION:-unknown}
+    # Share cvd's network so cv.NewReader can use loopback HTTP without TLS in local Compose.
+    network_mode: "service:cvd"
     read_only: true
     cap_drop: [ALL]
     environment:
@@ -72,16 +74,44 @@ services:
       # Mailpit speaks no TLS, so the API may send in plain text to this host.
       OSTENDORF_DEV_API_SMTP_INSECURE: "true"
       OSTENDORF_DEV_API_CHALLENGE_KEY_FILE: /run/secrets/api/challenge-key
+      OSTENDORF_DEV_API_CVD_URL: http://127.0.0.1:8081
+      OSTENDORF_DEV_API_CVD_TOKEN_FILE: /run/secrets/cvd/token
     volumes:
       - ./build/compose/challenge-key:/run/secrets/api/challenge-key:ro
+      - ./build/compose/cvd-token:/run/secrets/cvd/token:ro
     depends_on:
       mailpit:
+        condition: service_healthy
+      cvd:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "/api", "healthcheck"]
       interval: 10s
       timeout: 3s
       retries: 3
+
+  cvd:
+    image: ghcr.io/ostendorf-cloud/cv-api:0.2.0@sha256:ed7d585e51ec6c07f06c6a943f292c7d8a016b56d30764aadb46d5c602c6a8e9
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      CVD_LISTEN_ADDR: ":8081"
+      CVD_METRICS_ADDR: ":9090"
+      CVD_DATA_DIR: /data
+      CVD_PDF_DIR: /pdf
+      # Local runs stay offline.
+      CVD_GITHUB_ENABLED: "false"
+      CVD_API_TOKENS_FILE: /run/secrets/cvd/readers
+      CVD_LOG_LEVEL: info
+    volumes:
+      - ./build/compose/cvd-readers:/run/secrets/cvd/readers:ro
+    ports:
+      - "127.0.0.1:8081:8081"
+    healthcheck:
+      test: ["CMD", "/cvd", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   gateway:
     profiles: [app]

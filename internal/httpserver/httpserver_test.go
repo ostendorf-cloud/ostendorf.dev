@@ -24,6 +24,7 @@ import (
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/mail"
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/pow"
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/ratelimit"
+	"github.com/ostendorf-cloud/ostendorf.dev/internal/sitedata"
 )
 
 const origin = "https://ostendorf.example"
@@ -621,6 +622,9 @@ func TestMetrics(t *testing.T) {
 	m.MailSent(true)
 	m.MailSent(false)
 	m.Honeypot()
+	m.CVDRefresh(true)
+	m.CVDRefresh(false)
+	m.CVDLastSuccess(time.Unix(1_700_000_000, 0))
 	rec := httptest.NewRecorder()
 	m.Handler().ServeHTTP(rec, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/metrics", nil))
 	body, _ := io.ReadAll(rec.Body)
@@ -629,9 +633,140 @@ func TestMetrics(t *testing.T) {
 		`ostendorf_dev_api_contact_submissions_total{result="honeypot"} 1`,
 		`ostendorf_dev_api_contact_mails_total{result="failed"} 1`,
 		"ostendorf_dev_api_contact_honeypot_hits_total 1",
+		`ostendorf_dev_api_cvd_refreshes_total{result="ok"} 1`,
+		`ostendorf_dev_api_cvd_refreshes_total{result="error"} 1`,
+		"ostendorf_dev_api_cvd_last_success_timestamp_seconds 1.7e+09",
 	} {
 		if !strings.Contains(string(body), want) {
-			t.Errorf("metrics lack %q", want)
+			t.Errorf("metrics lack %q in:\n%s", want, string(body))
 		}
 	}
+}
+
+type fakeData struct {
+	projects map[string]sitedata.Resource
+	cv       map[string]sitedata.Resource
+}
+
+func (f *fakeData) Projects(lang string) (sitedata.Resource, bool) {
+	r, ok := f.projects[lang]
+	return r, ok
+}
+
+func (f *fakeData) CV(lang string) (sitedata.Resource, bool) {
+	r, ok := f.cv[lang]
+	return r, ok
+}
+
+func TestSiteDataRoutes(t *testing.T) {
+	t.Parallel()
+
+	newHandler := func(t *testing.T, data httpserver.DataProvider) http.Handler {
+		t.Helper()
+		svc, err := contact.New(contact.Config{
+			From: "ostendorf.dev <no-reply@example.org>", Origin: origin,
+			ChallengeLimiter: ratelimit.New(10, time.Minute, 10),
+			SubmitLimiter:    ratelimit.New(10, time.Minute, 10),
+			MailLimiter:      ratelimit.New(10, time.Minute, 1),
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		h, err := httpserver.New(httpserver.Options{Contact: svc, Data: data, Logger: slog.New(slog.DiscardHandler)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return h
+	}
+
+	t.Run("not configured", func(t *testing.T) {
+		t.Parallel()
+		h := newHandler(t, nil)
+		for _, path := range []string{"/v1/projects?lang=en", "/api/v1/cv?lang=de"} {
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, httptest.NewRequestWithContext(context.Background(), http.MethodGet, path, nil))
+			if rec.Code != http.StatusServiceUnavailable || decodeProblem(t, rec).Code != gen.ProblemCodeNotConfigured {
+				t.Fatalf("%s: %d %s", path, rec.Code, rec.Body)
+			}
+		}
+	})
+
+	t.Run("before first refresh", func(t *testing.T) {
+		t.Parallel()
+		h := newHandler(t, &fakeData{})
+		for _, path := range []string{"/v1/projects?lang=en", "/v1/cv?lang=de"} {
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, httptest.NewRequestWithContext(context.Background(), http.MethodGet, path, nil))
+			if rec.Code != http.StatusServiceUnavailable || decodeProblem(t, rec).Code != gen.ProblemCodeDataUnavailable {
+				t.Fatalf("%s: %d %s", path, rec.Code, rec.Body)
+			}
+		}
+	})
+
+	t.Run("get head etag 304 invalid lang and 405", func(t *testing.T) {
+		t.Parallel()
+		data := &fakeData{
+			projects: map[string]sitedata.Resource{
+				"en": {Body: []byte(`{"items":[],"refreshed_at":null}`), ETag: `"proj-en"`},
+				"de": {Body: []byte(`{"items":[],"refreshed_at":null}`), ETag: `"proj-de"`},
+			},
+			cv: map[string]sitedata.Resource{
+				"en": {Body: []byte(`{"experience":[],"education":[],"engagements":[],"skills":[]}`), ETag: `"cv-en"`},
+				"de": {Body: []byte(`{"experience":[],"education":[],"engagements":[],"skills":[]}`), ETag: `"cv-de"`},
+			},
+		}
+		h := newHandler(t, data)
+
+		// GET 200
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/projects?lang=en", nil))
+		if rec.Code != http.StatusOK || rec.Header().Get("ETag") != `"proj-en"` ||
+			rec.Header().Get("Cache-Control") != "public, max-age=300" ||
+			rec.Header().Get("Content-Type") != "application/json" ||
+			rec.Body.String() != `{"items":[],"refreshed_at":null}` {
+			t.Fatalf("GET = %d %v %s", rec.Code, rec.Header(), rec.Body)
+		}
+
+		// HEAD 200 with no body
+		rec = httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequestWithContext(context.Background(), http.MethodHead, "/v1/cv?lang=de", nil))
+		if rec.Code != http.StatusOK || rec.Header().Get("ETag") != `"cv-de"` || rec.Body.Len() != 0 {
+			t.Fatalf("HEAD = %d %v %q", rec.Code, rec.Header(), rec.Body.String())
+		}
+
+		// 304 on matching If-None-Match (exact, weak, and list)
+		for _, inm := range []string{`"proj-en"`, `W/"proj-en"`, `"other", "proj-en"`, `*`} {
+			req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/v1/projects?lang=en", nil)
+			req.Header.Set("If-None-Match", inm)
+			rec = httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+			if rec.Code != http.StatusNotModified || rec.Header().Get("ETag") != `"proj-en"` || rec.Body.Len() != 0 {
+				t.Fatalf("If-None-Match %s: %d %v %q", inm, rec.Code, rec.Header(), rec.Body.String())
+			}
+		}
+
+		// Wrong or missing lang -> 400 invalid_request
+		for _, path := range []string{
+			"/v1/projects",
+			"/v1/projects?lang=fr",
+			"/v1/projects?lang=en&lang=de",
+			"/v1/projects?lang=en&extra=1",
+			"/v1/cv?lang=",
+		} {
+			rec = httptest.NewRecorder()
+			h.ServeHTTP(rec, httptest.NewRequestWithContext(context.Background(), http.MethodGet, path, nil))
+			if rec.Code != http.StatusBadRequest || decodeProblem(t, rec).Code != gen.ProblemCodeInvalidRequest {
+				t.Fatalf("%s: %d %s", path, rec.Code, rec.Body)
+			}
+		}
+
+		// POST -> 405
+		for _, path := range []string{"/v1/projects?lang=en", "/v1/cv?lang=en"} {
+			rec = httptest.NewRecorder()
+			h.ServeHTTP(rec, httptest.NewRequestWithContext(context.Background(), http.MethodPost, path, nil))
+			if rec.Code != http.StatusMethodNotAllowed {
+				t.Fatalf("POST %s: %d", path, rec.Code)
+			}
+		}
+	})
 }

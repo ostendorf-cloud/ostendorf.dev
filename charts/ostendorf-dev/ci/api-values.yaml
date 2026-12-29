@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-# The contact API on, below a path on a host, with every setting, metrics and the network policy.
-# The addresses are examples. The Secret `ostendorf-dev-api` exists only in the install test.
+# The API on with both cvd and the contact form, below a path on a host, with metrics and the network policy.
+# The addresses are examples. The Secrets `ostendorf-dev-api` and `ostendorf-dev-cvd` exist only in the install test.
 ingressEnabled: true
 ingressClassName: nginx
 httpRouteEnabled: true
@@ -20,6 +20,12 @@ site:
   ingressTlsSecret: example-tls
 api:
   enabled: true
+  cvdUrl: https://cvd.example.com
+  cvdTokenSecretName: ostendorf-dev-cvd
+  cvdRefreshInterval: 15m
+  networkPolicyCvdTo:
+    - ipBlock:
+        cidr: 192.0.2.20/32
   contactTo: owner@example.com
   contactFrom: "ostendorf.dev <no-reply@example.com>"
   smtpHost: mail.example.com

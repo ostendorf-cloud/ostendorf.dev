@@ -53,6 +53,18 @@ class ImageFindings(unittest.TestCase):
         self.assertEqual(findings, ["the label org.opencontainers.image.licenses is missing"])
 
 
+class ProjectFindings(unittest.TestCase):
+    def test_a_page_with_a_card_has_none(self) -> None:
+        body = '<li data-project="windkraft"></li>'
+        self.assertEqual(image_check.project_findings(200, body), [])
+
+    def test_a_missing_page_and_a_page_without_cards_are_found(self) -> None:
+        self.assertEqual(image_check.project_findings(404, ""), ["/en-US/projects answers 404"])
+        self.assertEqual(
+            image_check.project_findings(200, "<ul></ul>"), ["/en-US/projects has no project card"]
+        )
+
+
 class ContainerFindings(unittest.TestCase):
     def test_a_hardened_container_has_none(self) -> None:
         self.assertEqual(image_check.container_findings(GOOD_CONTAINER, True), [])
@@ -156,6 +168,12 @@ class ApiFindings(unittest.TestCase):
     def test_a_wrong_status_and_a_missing_code_are_found(self) -> None:
         findings = image_check.api_findings(200, {"X-Content-Type-Options": "nosniff"}, "{}")
         self.assertEqual(len(findings), 2)
+
+    def test_the_finding_names_the_request(self) -> None:
+        findings = image_check.api_findings(200, GOOD_HEADERS, "{}", "the project list")
+        self.assertEqual(len(findings), 2)
+        for finding in findings:
+            self.assertIn("the project list", finding)
 
     def test_the_entrypoint_of_the_api_is_its_program(self) -> None:
         config = {**GOOD_CONFIG, "Entrypoint": ["/api"]}

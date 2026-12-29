@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Command api is the API of ostendorf.dev: the contact form.
+// Command api is the API of ostendorf.dev: site data from cvd and the contact form.
 package main
 
 import (

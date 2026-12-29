@@ -2,10 +2,11 @@
 
 import de from '../../data/cv/cv.de.json'
 import en from '../../data/cv/cv.en.json'
-import type { Cv } from '../../shared/cv'
+import { isCvResponse, type Cv } from '../../shared/cv'
 
-// The one place where components get CV texts, in the current language.
+const useCvFeed = defineSiteFeed<Cv>('cv', { de, en }, isCvResponse)
+
+/** The stations, degrees, engagements and skills in the current language. */
 export function useCv() {
-  const { locale } = useI18n()
-  return computed<Cv>(() => (locale.value === 'de-DE' ? de : en))
+  return useCvFeed().data
 }

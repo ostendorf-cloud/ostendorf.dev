@@ -74,7 +74,7 @@ for (const locale of locales) {
       const headings = products.getByRole('heading', { level: 3 })
       const previews = products.getByRole('img')
       const fourthWidth = await previews.nth(3).evaluate((image) => image.clientWidth)
-      for (const [index, name] of ['windkraft', 'My Wishes', 'solobill'].entries()) {
+      for (const [index, name] of ['Windkraft', 'My Wishes', 'Solobill'].entries()) {
         await expect(headings.nth(index)).toHaveText(name)
         expect(await previews.nth(index).evaluate((image) => image.clientWidth)).toBeGreaterThan(fourthWidth)
       }
@@ -112,11 +112,15 @@ for (const locale of locales) {
     test('lists the three repositories below the previews', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       const list = page.locator('#products > ul').last()
-      await expect(list.getByRole('heading')).toHaveText(['ui', 'gitcd', 'cv'])
+      await expect(list.getByRole('heading')).toHaveText(['ui', 'GitCD', 'cv'])
       await expect(list.getByRole('img')).toHaveCount(0)
-      for (const name of ['ui', 'gitcd', 'cv']) {
+      for (const [name, repo] of [
+        ['ui', 'ui'],
+        ['GitCD', 'gitcd'],
+        ['cv', 'cv'],
+      ] as const) {
         await expect(list.getByRole('link', { name: new RegExp(`^Repository *: ${name}$`) }))
-          .toHaveAttribute('href', `https://github.com/ostendorf-cloud/${name}`)
+          .toHaveAttribute('href', `https://github.com/ostendorf-cloud/${repo}`)
       }
     })
 
@@ -130,11 +134,10 @@ for (const locale of locales) {
           .getByRole('link')
           .evaluateAll((anchors) => anchors.map((a) => [a.textContent?.trim(), a.getAttribute('href')]))
       }
-      // The data has the demo of burnlink before its documentation.
-      expect(await links('burnlink')).toEqual([
-        ['Repository: burnlink', 'https://github.com/ostendorf-cloud/burnlink'],
-        [`${locale.docs}: burnlink`, 'https://docs.burnlink.de'],
-        ['Demo: burnlink', 'https://burnlink.de'],
+      // Burnlink links its repository and documentation without a demo link.
+      expect(await links('Burnlink')).toEqual([
+        ['Repository: Burnlink', 'https://github.com/ostendorf-cloud/burnlink'],
+        [`${locale.docs}: Burnlink`, 'https://docs.burnlink.de'],
       ])
       // One of the further projects.
       expect(await links('ostendorf.tech')).toEqual([
@@ -439,6 +442,10 @@ test('no request leaves to another origin on load', async ({ page, baseURL }) =>
     // The portrait loads when it comes into view.
     await page.locator('#history img').scrollIntoViewIfNeeded()
     await page.waitForLoadState('networkidle')
+    await page.goto(`/${code}/projects`, { waitUntil: 'networkidle' })
+    await page.getByRole('checkbox', { name: /^Go / }).click()
+    await expect(page).toHaveURL(/technology=Go/)
+    await page.waitForLoadState('networkidle')
   }
   expect(foreign).toEqual([])
 })
@@ -449,12 +456,19 @@ test('the site stores only the choice of the theme and of the language', async (
   await choose(page, 'Theme', 'Dark')
   await choose(page, /^Language/, 'Deutsch')
   await expect(page).toHaveURL(/\/de-DE\/?$/)
+  // The project list stores nothing of its own. The privacy page names the key of the router.
+  await page.goto('/de-DE/projects')
+  await hydrated(page)
+  await page.getByRole('checkbox', { name: /^Go / }).click()
+  await page.getByRole('searchbox').fill('nuxt')
+  await expect(page).toHaveURL(/q=nuxt/)
+  expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual(['vue-router:scroll'])
   expect(await page.evaluate(() => ({ ...localStorage }))).toEqual({
     'ui-color-mode': 'dark',
     'ui-locale': 'de-DE',
   })
   expect(await context.cookies()).toEqual([])
-  for (const path of ['', '/imprint', '/privacy']) {
+  for (const path of ['', '/projects', '/imprint', '/privacy']) {
     await page.goto(path || '/')
     await expect(page).toHaveURL(new RegExp(`/de-DE${path}/?$`))
   }

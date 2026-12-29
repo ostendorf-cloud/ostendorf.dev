@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Package app wires the configuration, the contact form and the HTTP servers
-// into a process.
+// Package app wires the configuration, the site data reader, the contact form
+// and the HTTP servers into a process.
 package app
 
 import (
@@ -12,7 +12,10 @@ import (
 	"net"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
+
+	"github.com/ostendorf-cloud/cv"
 
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/clientip"
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/config"
@@ -21,6 +24,7 @@ import (
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/mail"
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/pow"
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/ratelimit"
+	"github.com/ostendorf-cloud/ostendorf.dev/internal/sitedata"
 )
 
 // ShutdownTimeout is how long running requests get after SIGTERM.
@@ -35,10 +39,11 @@ type App struct {
 	logger  *slog.Logger
 	handler http.Handler
 	metrics *httpserver.Metrics
+	data    *sitedata.Store
 }
 
-// New builds the handler from cfg. Missing contact settings are not an error:
-// the form answers not_configured and the log names the settings.
+// New builds the handler from cfg. Missing contact or cvd settings are not an
+// error: unconfigured routes answer not_configured and the log notes what is off.
 func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 	var powService *pow.Service
 	if keys := cfg.Keys(); keys != nil {
@@ -57,6 +62,18 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 		sender = smtp
 	}
 	metrics := httpserver.NewMetrics()
+	var dataStore *sitedata.Store
+	if cfg.CVDEnabled() {
+		reader, err := cv.NewReader(cv.Config{
+			BaseURL:         cfg.CVDURL,
+			TokenFile:       cfg.CVDTokenFile,
+			RefreshInterval: cfg.CVDRefreshInterval,
+		})
+		if err != nil {
+			return nil, fmt.Errorf("cvd reader: %w", err)
+		}
+		dataStore = sitedata.NewStore(reader, cfg.CVDRefreshInterval, logger, metrics)
+	}
 	svc, err := contact.New(contact.Config{
 		PoW: powService, Sender: sender, From: cfg.ContactFrom, To: cfg.ContactTo, Origin: cfg.Origin(),
 		ChallengeLimiter: ratelimit.New(cfg.Limits.Challenge.Burst, cfg.Limits.Challenge.Per, maxLimiterKeys),
@@ -70,13 +87,21 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 		return nil, err
 	}
 	if missing := cfg.Missing(); len(missing) > 0 {
-		logger.Warn("contact form is off: both routes answer not_configured", "missing", strings.Join(missing, ","))
+		if cfg.ContactPartial() {
+			logger.Warn("contact form is off: both routes answer not_configured", "missing", strings.Join(missing, ","))
+		} else {
+			logger.Info("contact form is off: both routes answer not_configured", "missing", strings.Join(missing, ","))
+		}
 	}
-	handler, err := httpserver.New(httpserver.Options{Contact: svc, Logger: logger, Metrics: metrics})
+	var dataProvider httpserver.DataProvider
+	if dataStore != nil {
+		dataProvider = dataStore
+	}
+	handler, err := httpserver.New(httpserver.Options{Contact: svc, Data: dataProvider, Logger: logger, Metrics: metrics})
 	if err != nil {
 		return nil, err
 	}
-	return &App{cfg: cfg, logger: logger, handler: handler, metrics: metrics}, nil
+	return &App{cfg: cfg, logger: logger, handler: handler, metrics: metrics, data: dataStore}, nil
 }
 
 // Handler returns the handler of the API.
@@ -121,7 +146,14 @@ func (a *App) Serve(ctx context.Context, ln, metricsLn net.Listener) error {
 			errs <- nil
 		}()
 	}
-	a.logger.InfoContext(ctx, "listening", "addr", ln.Addr().String(), "contact", a.cfg.ContactEnabled())
+	refreshCtx, stopRefresh := context.WithCancel(ctx)
+	defer stopRefresh()
+	var refreshWG sync.WaitGroup
+	if a.data != nil {
+		refreshWG.Go(func() { a.data.Run(refreshCtx) })
+	}
+
+	a.logger.InfoContext(ctx, "listening", "addr", ln.Addr().String(), "contact", a.cfg.ContactEnabled(), "cvd", a.cfg.CVDEnabled())
 
 	var failure error
 	select {
@@ -129,6 +161,7 @@ func (a *App) Serve(ctx context.Context, ln, metricsLn net.Listener) error {
 	case failure = <-errs:
 	}
 	a.logger.InfoContext(context.WithoutCancel(ctx), "shutting down")
+	stopRefresh()
 	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), ShutdownTimeout)
 	defer cancel()
 	for _, srv := range servers {
@@ -136,5 +169,6 @@ func (a *App) Serve(ctx context.Context, ln, metricsLn net.Listener) error {
 			failure = err
 		}
 	}
+	refreshWG.Wait()
 	return failure
 }

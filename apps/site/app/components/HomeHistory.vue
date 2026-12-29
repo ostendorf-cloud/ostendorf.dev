@@ -1,22 +1,23 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-import { byId, monthOf, newestFirst, type Period } from '../../shared/cv'
-import { degrees, positions } from '../../shared/layers'
+import { monthOf, newestFirst, type Period } from '../../shared/cv'
+import { hiddenEducation, hiddenExperience } from '../../shared/layers'
 import portrait from '~/assets/portrait.jpg'
 
 const { t, locale } = useI18n()
 const cv = useCv()
 
+const hiddenExperienceSet = new Set(hiddenExperience)
+const hiddenEducationSet = new Set(hiddenEducation)
+
 const entries = computed(() =>
   newestFirst([
-    ...positions.map((id) => {
-      const { title, employer, ...position } = byId(cv.value.experience, id)
-      return { ...position, title, place: employer }
-    }),
-    ...degrees.map((id) => {
-      const { degree, institution, ...education } = byId(cv.value.education, id)
-      return { ...education, title: degree, place: institution }
-    }),
+    ...cv.value.experience
+      .filter((position) => !hiddenExperienceSet.has(position.id))
+      .map(({ title, employer, ...position }) => ({ ...position, title, place: employer })),
+    ...cv.value.education
+      .filter((education) => !hiddenEducationSet.has(education.id))
+      .map(({ degree, institution, ...education }) => ({ ...education, title: degree, place: institution })),
   ]),
 )
 

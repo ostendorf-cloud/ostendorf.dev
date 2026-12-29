@@ -9,8 +9,8 @@ environment of the container sets, the security headers and `/healthz`.
 
 The API image is checked the same way, with its own program: it runs as user 65532 from an image
 that holds only the program, `version` prints the version that the build set, the health command
-of the program passes, `/healthz` and `/readyz` answer 200, and a route answers 503
-`not_configured` while no mail setting is there.
+of the program passes, `/healthz` and `/readyz` answer 200, and the contact form and the project
+data answer 503 `not_configured` while their settings are missing.
 
 The images start from the base image that their Containerfiles pin. The check builds from the
 root of the repository.
@@ -246,6 +246,15 @@ def legal_page_findings(prefix: str, operator: str) -> list[str]:
     return findings
 
 
+def project_findings(status: int, body: str) -> list[str]:
+    """Findings when the project page lacks the cards that the build renders from the data of cv."""
+    if status != 200:
+        return [f"/en-US/projects answers {status}"]
+    if 'data-project="windkraft"' not in body:
+        return ["/en-US/projects has no project card"]
+    return []
+
+
 def check_published(engine: str, name: str, container: str) -> list[str]:
     """Reads real answers from an image that publishes its port."""
     base = f"http://{published_address(engine, container)}"
@@ -271,6 +280,8 @@ def check_published(engine: str, name: str, container: str) -> list[str]:
     findings += asset_findings(name, body, PREFIXES[name], base)
     operator = EXAMPLE_ENV[name]["STATIC_SERVER_VAR_OPERATOR_NAME"]
     findings += [f"{name}: {item}" for item in legal_page_findings(prefix, operator)]
+    status, _, body = fetch(prefix + "/en-US/projects")
+    findings += [f"{name}: {item}" for item in project_findings(status, body)]
     if fetch(prefix + "/healthz")[0] != 200:
         findings.append(f"{name}: /healthz does not answer 200")
     if fetch(prefix + "/.env")[0] != 404:
@@ -280,13 +291,15 @@ def check_published(engine: str, name: str, container: str) -> list[str]:
     return findings
 
 
-def api_findings(status: int, headers: Mapping[str, str], body: str) -> list[str]:
-    """Findings in the answer of the API to a submission while no mail setting is there."""
+def api_findings(
+    status: int, headers: Mapping[str, str], body: str, request: str = "a submission"
+) -> list[str]:
+    """Findings in the answer of the API to a request while the settings it needs are missing."""
     findings = []
     if status != 503:
-        findings.append(f"api: a submission without settings answers {status}, want 503")
+        findings.append(f"api: {request} without settings answers {status}, want 503")
     if "not_configured" not in body:
-        findings.append("api: the answer to a submission without settings lacks not_configured")
+        findings.append(f"api: the answer to {request} without settings lacks not_configured")
     lowered = {key.lower(): value for key, value in headers.items()}
     if lowered.get("x-content-type-options") != "nosniff":
         findings.append("api: x-content-type-options is not nosniff")
@@ -310,6 +323,7 @@ def check_api_published(engine: str, container: str) -> list[str]:
     except urllib.error.HTTPError as error:
         answer = (error.code, dict(error.headers), error.read().decode())
     findings += api_findings(*answer)
+    findings += api_findings(*fetch(base + "/v1/projects?lang=en"), "the project list")
     return findings
 
 

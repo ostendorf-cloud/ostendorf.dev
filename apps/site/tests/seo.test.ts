@@ -124,8 +124,8 @@ describe('robotsTxt and sitemapXml', () => {
 
   it('lists each page once with the alternates', () => {
     const xml = sitemapXml(settings)
-    expect(xml.match(/<url>/g)).toHaveLength(6)
-    for (const path of ['', '/imprint', '/privacy']) {
+    expect(xml.match(/<url>/g)).toHaveLength(8)
+    for (const path of ['', '/projects', '/imprint', '/privacy']) {
       for (const code of ['en-US', 'de-DE']) {
         expect(xml).toContain(`<loc>https://example.com/${code}${path}</loc>`)
       }

@@ -14,9 +14,19 @@ All fields under `operator` are optional. The built-in pages show their text onl
 
 Enable only the sections that apply to the deployment. Set `privacySelfHosting` for your own hardware or `privacyHetznerHosting` for a rented server in the European Union. Both include server logs. If both are on, the rented server takes precedence. Set `privacyCloudflare` for a Cloudflare proxy with TLS to the server and `privacyHetznerMail` for a mail server you run at Hetzner. The chart sends `true` for each enabled setting and an empty string for each disabled one.
 
+## Project and CV data
+
+The pages hold the projects and the CV data of their build. For data that is newer than the image, the API reads the CV service `cvd` and the browser asks the API. Turn it on with `api.enabled` and these values:
+
+- `api.cvdUrl`: the `https` address of `cvd`. It can be an address inside a private network.
+- `api.cvdTokenSecretName`: an existing Secret with the reader token under the key `token`. Name another key in `api.cvdTokenSecretKey`. The chart mounts the Secret read-only at `/run/secrets/cvd/`.
+- `site.publicUrl` or `site.ingressHost`: the address of the site.
+
+With `networkPolicyEnabled` the API may only resolve names and connect to the port of `api.cvdUrl`. Pin the address of `cvd` in `api.networkPolicyCvdTo`, for example `[{ipBlock: {cidr: 192.0.2.20/32}}]`. Empty allows any address on that port.
+
 ## Contact form
 
-The contact form needs the contact API, which is off by default. Without it the form page says that the form is not available and offers the email link. Turn it on with `api.enabled` and these values:
+The API can also take the messages of a contact form, with or without `cvd`. Turn it on with `api.enabled` and these values:
 
 - `api.contactTo`: the address that receives every message.
 - `api.smtpHost`, `api.smtpPort` and `api.smtpTls`: the mail server. Port 587 with `starttls` is the default, port 465 goes with `tls`.
@@ -27,7 +37,7 @@ The Ingress and the HTTPRoute send `{site.ingressPath}/api` on the host of the s
 
 The API sees the address of the ingress controller, not the one of the visitor, unless it trusts the proxy header. Put the pod range of your ingress controller in `api.trustedProxies`. Without it all visitors share one rate limit.
 
-With `networkPolicyEnabled` the API may only resolve names and connect to `api.smtpPort`. A network policy cannot match a host name. Pin the address of your mail server in `api.networkPolicySmtpTo`, for example `[{ipBlock: {cidr: 192.0.2.10/32}}]`. Empty allows any address on that port.
+With `networkPolicyEnabled` the contact form adds a rule for `api.smtpPort`. A network policy cannot match a host name. Pin the address of your mail server in `api.networkPolicySmtpTo`, for example `[{ipBlock: {cidr: 192.0.2.10/32}}]`. Empty allows any address on that port.
 
 ```sh
 helm install ostendorf-dev oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev \
@@ -43,8 +53,12 @@ helm install ostendorf-dev oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev \
 | api.challengeKeyPreviousEnabled | bool | `false` | The Secret holds the key `challenge-key-previous`, a former challenge key that only verifies. Use it to rotate the key without refusing the challenges that are in flight. |
 | api.challengePeriod | string | `""` | Period in which the challenge limit refills one token, for example `10s`. Empty means the default of the API. |
 | api.contactFrom | string | `""` | Sender address of the mails, for example `ostendorf.dev <no-reply@example.com>`. Empty means the default of the API. |
-| api.contactTo | string | `""` | Address that receives every message. Required when the API is enabled. The repository holds no address. |
-| api.enabled | bool | `false` | Run the contact API and route `/api` of the site host to it. Off by default: the form then shows that it is not available. |
+| api.contactTo | string | `""` | Address that receives every message. Required when the contact form is configured. The repository holds no address. |
+| api.cvdRefreshInterval | string | `""` | Interval between cvd refreshes, for example `10m` (`1m` to `24h`). Empty means the default of the API (`10m`). |
+| api.cvdTokenSecretKey | string | `"token"` | Key in `api.cvdTokenSecretName` holding the cvd reader token. |
+| api.cvdTokenSecretName | string | `""` | Name of an existing Secret with the cvd reader token under `api.cvdTokenSecretKey`. Mounted read-only at `/run/secrets/cvd/`. |
+| api.cvdUrl | string | `""` | Base HTTPS address of the private cvd service, for example `https://cvd.ostendorf.cloud`. Requires `api.cvdTokenSecretName`. |
+| api.enabled | bool | `false` | Run the API (site data from cvd, the contact form, or both) and route `/api` of the site host to it. Off by default. |
 | api.extraEnv | list | `[]` | Extra environment variables of the container, as a list of Kubernetes `env` entries. A name that the chart sets itself, a name of a secret setting and `GODEBUG` fail the install. Use the values of the chart for these settings. |
 | api.hardeningEnabled | bool | `true` | Container hardening: user 65532 that is not root, read-only root file system, no capabilities, no privilege escalation and seccomp `RuntimeDefault`. With it off the chart sets no security context of its own and `podSecurityContext` and `securityContext` apply. With it on they must be empty, and the schema rejects any other value. |
 | api.imageDigest | string | `""` | Image digest, for example `sha256:...`. It wins over the tag. |
@@ -55,6 +69,7 @@ helm install ostendorf-dev oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev \
 | api.mailBurst | string | `""` | Burst of the ceiling of mails for all clients. Empty means the default of the API. |
 | api.mailPeriod | string | `""` | Period in which the mail ceiling refills one token. Empty means the default of the API. |
 | api.metricsEnabled | bool | `false` | Turn on the Prometheus endpoint of the API, with a Service of its own. With `networkPolicyEnabled` only the sources in `networkPolicyMetricsFrom` may reach it. |
+| api.networkPolicyCvdTo | list | `[]` | `to` entries for the cvd egress rule of the network policy. Empty allows any address on the cvd port. |
 | api.networkPolicySmtpTo | list | `[]` | `to` entries for the SMTP port of the egress rule of the network policy, for example an `ipBlock` with the address of your mail server. A network policy cannot match a host name, so pin the address here. Empty allows any address on the SMTP port. |
 | api.nodeSelector | object | `{}` | Node selector. |
 | api.podAnnotations | object | `{}` | Annotations of the pod. |
@@ -64,7 +79,7 @@ helm install ostendorf-dev oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev \
 | api.resources | object | `{}` | Resources of the container. Empty means none are set. For example `{requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 64Mi}}`. |
 | api.secretName | string | `""` | Name of an existing Secret with the keys `challenge-key`, `smtp-password` (only when `smtpUsername` is set) and, when `challengeKeyPreviousEnabled` is on, `challenge-key-previous`. The chart mounts it read-only as files at `/run/secrets/api/`. A secret never goes into an environment variable. |
 | api.securityContext | object | `{}` | Security context of the container. It applies only when `hardeningEnabled` is `false`. |
-| api.smtpHost | string | `""` | Host name of the SMTP server. Required when the API is enabled. |
+| api.smtpHost | string | `""` | Host name of the SMTP server. Required when the contact form is configured. |
 | api.smtpPort | int | `587` | Port of the SMTP server: 587 for `starttls`, 465 for `tls`. |
 | api.smtpTls | string | `"starttls"` | Transport security of the SMTP connection: `starttls` or `tls`. |
 | api.smtpUsername | string | `""` | User name of the SMTP login. Empty means no login. |

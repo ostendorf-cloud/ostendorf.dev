@@ -75,3 +75,5 @@ mise.*.local.lock
 .tmp/
 # Work area of the tasks, with the helm-unittest plugin.
 .task/
+# Generated at build time from the pinned cv Go module by `task generate:cv`.
+apps/site/data/cv/

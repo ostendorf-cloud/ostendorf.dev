@@ -97,13 +97,20 @@ class Commands(unittest.TestCase):
         self.assertTrue(all(value not in out.getvalue() for value in values))
 
     def test_the_api_layout_asks_the_api_service_for_its_health_paths(self) -> None:
-        _, expectations = chart_install.LAYOUTS["api"]
-        paths = {e.path for e in expectations if e.target == "api"}
-        self.assertEqual(paths, {"/healthz", "/readyz"})
+        for layout in ("api", "cvd"):
+            _, expectations = chart_install.LAYOUTS[layout]
+            paths = {e.path for e in expectations if e.target == "api"}
+            self.assertEqual(paths, {"/healthz", "/readyz"}, layout)
         self.assertIn(":8080/healthz", chart_install.service_url("/healthz", "api"))
         self.assertTrue(
             chart_install.service_url("/", "api").startswith("http://site-ostendorf-dev-api.")
         )
+
+    def test_the_cvd_secret_has_the_token_key(self) -> None:
+        manifest = json.loads(chart_install.cvd_secret_manifest())
+        self.assertEqual(manifest["metadata"]["name"], chart_install.CVD_OBJECT)
+        self.assertEqual(list(manifest["stringData"]), ["token"])
+        self.assertGreaterEqual(len(manifest["stringData"]["token"]), 32)
 
     def test_the_images_are_built_on_the_base_of_their_containerfiles(self) -> None:
         commands = chart_install.build_commands("podman")

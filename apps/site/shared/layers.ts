@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What the page shows, as ids of the CV copy only. The texts come from the copy (useCv) and from
-// the message files.
+// What the home page shows and hides, as ids of the CV data only. Texts come from the CV feeds
+// (useCv, useProjects) and from the message files.
 
 export const engagements = [
   'openstack-private-cloud-platform',
@@ -29,11 +29,15 @@ export const previews = [
 
 export const repositories = ['ui', 'gitcd', 'cv'] as const
 
-export const positions = [
-  'stackmeister-devops-cloud-engineer',
-  'cancom-working-student',
-  'cancom-internship-semester',
-  'cancom-working-student-2022',
-] as const
+// Stations and degrees left out of the career section on ostendorf.dev. New entries in cv appear
+// automatically without a site release.
+export const hiddenExperience: readonly string[] = [
+  'self-employed-event-technician',
+  'fh-tutor-math-precourse-2022',
+  'fh-tutor-hoehere-mathematik-2',
+  'fh-tutor-informatik-grundlagen',
+  'fh-tutor-hoehere-mathematik-1',
+  'fh-tutor-math-precourse-2021',
+]
 
-export const degrees = ['fh-aachen-msc-computer-science', 'fh-aachen-bsc-computer-science'] as const
+export const hiddenEducation: readonly string[] = ['goethe-gymnasium-abitur']

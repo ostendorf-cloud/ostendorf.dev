@@ -10,11 +10,13 @@ import (
 	"compress/flate"
 	"context"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
 	"path"
 	"strings"
+	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oapi-codegen/runtime"
@@ -37,16 +39,16 @@ func (e ContactChallengeAlgorithm) Valid() bool {
 
 // Defines values for ContactMessageLanguage.
 const (
-	De ContactMessageLanguage = "de"
-	En ContactMessageLanguage = "en"
+	ContactMessageLanguageDe ContactMessageLanguage = "de"
+	ContactMessageLanguageEn ContactMessageLanguage = "en"
 )
 
 // Valid indicates whether the value is a known member of the ContactMessageLanguage enum.
 func (e ContactMessageLanguage) Valid() bool {
 	switch e {
-	case De:
+	case ContactMessageLanguageDe:
 		return true
-	case En:
+	case ContactMessageLanguageEn:
 		return true
 	default:
 		return false
@@ -115,6 +117,7 @@ func (e FieldCode) Valid() bool {
 
 // Defines values for ProblemCode.
 const (
+	ProblemCodeDataUnavailable      ProblemCode = "data_unavailable"
 	ProblemCodeInternalError        ProblemCode = "internal_error"
 	ProblemCodeInvalidRequest       ProblemCode = "invalid_request"
 	ProblemCodeMailLimit            ProblemCode = "mail_limit"
@@ -136,6 +139,8 @@ const (
 // Valid indicates whether the value is a known member of the ProblemCode enum.
 func (e ProblemCode) Valid() bool {
 	switch e {
+	case ProblemCodeDataUnavailable:
+		return true
 	case ProblemCodeInternalError:
 		return true
 	case ProblemCodeInvalidRequest:
@@ -167,6 +172,117 @@ func (e ProblemCode) Valid() bool {
 	case ProblemCodeUnsupportedMediaType:
 		return true
 	case ProblemCodeValidationFailed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProjectLinkType.
+const (
+	Docs       ProjectLinkType = "docs"
+	Repository ProjectLinkType = "repository"
+	Website    ProjectLinkType = "website"
+)
+
+// Valid indicates whether the value is a known member of the ProjectLinkType enum.
+func (e ProjectLinkType) Valid() bool {
+	switch e {
+	case Docs:
+		return true
+	case Repository:
+		return true
+	case Website:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for Lang.
+const (
+	LangDe Lang = "de"
+	LangEn Lang = "en"
+)
+
+// Valid indicates whether the value is a known member of the Lang enum.
+func (e Lang) Valid() bool {
+	switch e {
+	case LangDe:
+		return true
+	case LangEn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetCvParamsLang.
+const (
+	GetCvParamsLangDe GetCvParamsLang = "de"
+	GetCvParamsLangEn GetCvParamsLang = "en"
+)
+
+// Valid indicates whether the value is a known member of the GetCvParamsLang enum.
+func (e GetCvParamsLang) Valid() bool {
+	switch e {
+	case GetCvParamsLangDe:
+		return true
+	case GetCvParamsLangEn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HeadCvParamsLang.
+const (
+	HeadCvParamsLangDe HeadCvParamsLang = "de"
+	HeadCvParamsLangEn HeadCvParamsLang = "en"
+)
+
+// Valid indicates whether the value is a known member of the HeadCvParamsLang enum.
+func (e HeadCvParamsLang) Valid() bool {
+	switch e {
+	case HeadCvParamsLangDe:
+		return true
+	case HeadCvParamsLangEn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetProjectsParamsLang.
+const (
+	GetProjectsParamsLangDe GetProjectsParamsLang = "de"
+	GetProjectsParamsLangEn GetProjectsParamsLang = "en"
+)
+
+// Valid indicates whether the value is a known member of the GetProjectsParamsLang enum.
+func (e GetProjectsParamsLang) Valid() bool {
+	switch e {
+	case GetProjectsParamsLangDe:
+		return true
+	case GetProjectsParamsLangEn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HeadProjectsParamsLang.
+const (
+	HeadProjectsParamsLangDe HeadProjectsParamsLang = "de"
+	HeadProjectsParamsLangEn HeadProjectsParamsLang = "en"
+)
+
+// Valid indicates whether the value is a known member of the HeadProjectsParamsLang enum.
+func (e HeadProjectsParamsLang) Valid() bool {
+	switch e {
+	case HeadProjectsParamsLangDe:
+		return true
+	case HeadProjectsParamsLangEn:
 		return true
 	default:
 		return false
@@ -241,6 +357,46 @@ type ContactReceipt struct {
 // ContactReceiptStatus defines model for ContactReceipt.Status.
 type ContactReceiptStatus string
 
+// CvEducation defines model for CvEducation.
+type CvEducation struct {
+	Degree      string  `json:"degree"`
+	End         *string `json:"end"`
+	Id          string  `json:"id"`
+	Institution string  `json:"institution"`
+	Start       string  `json:"start"`
+}
+
+// CvEngagement defines model for CvEngagement.
+type CvEngagement struct {
+	End      *string `json:"end"`
+	Id       string  `json:"id"`
+	Industry *string `json:"industry"`
+	Start    *string `json:"start"`
+}
+
+// CvExperience defines model for CvExperience.
+type CvExperience struct {
+	Employer string  `json:"employer"`
+	End      *string `json:"end"`
+	Id       string  `json:"id"`
+	Start    string  `json:"start"`
+	Title    string  `json:"title"`
+}
+
+// CvResponse defines model for CvResponse.
+type CvResponse struct {
+	Education   []CvEducation  `json:"education"`
+	Engagements []CvEngagement `json:"engagements"`
+	Experience  []CvExperience `json:"experience"`
+	Skills      []CvSkill      `json:"skills"`
+}
+
+// CvSkill defines model for CvSkill.
+type CvSkill struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+}
+
 // FieldCode defines model for FieldCode.
 type FieldCode string
 
@@ -261,6 +417,64 @@ type Problem struct {
 
 // ProblemCode A stable code. The status of each code is fixed.
 type ProblemCode string
+
+// Project defines model for Project.
+type Project struct {
+	Audience      string          `json:"audience"`
+	Category      ProjectCategory `json:"category"`
+	Id            string          `json:"id"`
+	LatestRelease *ProjectRelease `json:"latest_release"`
+	License       string          `json:"license"`
+
+	// LicenseKind License kind, kept as a plain string so new values do not break clients.
+	LicenseKind string        `json:"license_kind"`
+	Links       []ProjectLink `json:"links"`
+	Name        string        `json:"name"`
+
+	// State Project state, kept as a plain string so new values do not break clients.
+	State        string   `json:"state"`
+	Summary      string   `json:"summary"`
+	Technologies []string `json:"technologies"`
+}
+
+// ProjectCategory defines model for ProjectCategory.
+type ProjectCategory struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// ProjectLink defines model for ProjectLink.
+type ProjectLink struct {
+	Type ProjectLinkType `json:"type"`
+	Url  string          `json:"url"`
+}
+
+// ProjectLinkType defines model for ProjectLink.Type.
+type ProjectLinkType string
+
+// ProjectRelease defines model for ProjectRelease.
+type ProjectRelease struct {
+	// PublishedAt RFC 3339 timestamp of the release, or null.
+	PublishedAt *string `json:"published_at"`
+	Tag         string  `json:"tag"`
+}
+
+// ProjectsResponse defines model for ProjectsResponse.
+type ProjectsResponse struct {
+	Items []Project `json:"items"`
+
+	// RefreshedAt UTC time of the last upstream refresh, or null.
+	RefreshedAt *time.Time `json:"refreshed_at"`
+}
+
+// IfNoneMatch defines model for IfNoneMatch.
+type IfNoneMatch = string
+
+// Lang defines model for Lang.
+type Lang string
+
+// DataUnavailable defines model for DataUnavailable.
+type DataUnavailable = Problem
 
 // InvalidRequest defines model for InvalidRequest.
 type InvalidRequest = Problem
@@ -289,6 +503,54 @@ type Unprocessable = Problem
 // UnsupportedMediaType defines model for UnsupportedMediaType.
 type UnsupportedMediaType = Problem
 
+// GetCvParams defines parameters for GetCv.
+type GetCvParams struct {
+	// Lang Language of the response.
+	Lang GetCvParamsLang `form:"lang" json:"lang"`
+
+	// IfNoneMatch Strong entity tag of a cached copy.
+	IfNoneMatch *IfNoneMatch `json:"If-None-Match,omitempty"`
+}
+
+// GetCvParamsLang defines parameters for GetCv.
+type GetCvParamsLang string
+
+// HeadCvParams defines parameters for HeadCv.
+type HeadCvParams struct {
+	// Lang Language of the response.
+	Lang HeadCvParamsLang `form:"lang" json:"lang"`
+
+	// IfNoneMatch Strong entity tag of a cached copy.
+	IfNoneMatch *IfNoneMatch `json:"If-None-Match,omitempty"`
+}
+
+// HeadCvParamsLang defines parameters for HeadCv.
+type HeadCvParamsLang string
+
+// GetProjectsParams defines parameters for GetProjects.
+type GetProjectsParams struct {
+	// Lang Language of the response.
+	Lang GetProjectsParamsLang `form:"lang" json:"lang"`
+
+	// IfNoneMatch Strong entity tag of a cached copy.
+	IfNoneMatch *IfNoneMatch `json:"If-None-Match,omitempty"`
+}
+
+// GetProjectsParamsLang defines parameters for GetProjects.
+type GetProjectsParamsLang string
+
+// HeadProjectsParams defines parameters for HeadProjects.
+type HeadProjectsParams struct {
+	// Lang Language of the response.
+	Lang HeadProjectsParamsLang `form:"lang" json:"lang"`
+
+	// IfNoneMatch Strong entity tag of a cached copy.
+	IfNoneMatch *IfNoneMatch `json:"If-None-Match,omitempty"`
+}
+
+// HeadProjectsParamsLang defines parameters for HeadProjects.
+type HeadProjectsParamsLang string
+
 // CreateContactMessageJSONRequestBody defines body for CreateContactMessage for application/json ContentType.
 type CreateContactMessageJSONRequestBody = ContactMessage
 
@@ -300,6 +562,18 @@ type ServerInterface interface {
 	// CreateContactMessage Send a contact message
 	// (POST /v1/contact-messages)
 	CreateContactMessage(w http.ResponseWriter, r *http.Request)
+	// GetCv Get the reduced CV data
+	// (GET /v1/cv)
+	GetCv(w http.ResponseWriter, r *http.Request, params GetCvParams)
+	// HeadCv Check the headers of /v1/cv
+	// (HEAD /v1/cv)
+	HeadCv(w http.ResponseWriter, r *http.Request, params HeadCvParams)
+	// GetProjects Get the reduced project list
+	// (GET /v1/projects)
+	GetProjects(w http.ResponseWriter, r *http.Request, params GetProjectsParams)
+	// HeadProjects Check the headers of /v1/projects
+	// (HEAD /v1/projects)
+	HeadProjects(w http.ResponseWriter, r *http.Request, params HeadProjectsParams)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -330,6 +604,222 @@ func (siw *ServerInterfaceWrapper) CreateContactMessage(w http.ResponseWriter, r
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateContactMessage(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetCv operation middleware
+func (siw *ServerInterfaceWrapper) GetCv(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetCvParams
+
+	// ------------- Required query parameter "lang" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "lang", r.URL.Query(), &params.Lang, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lang"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lang", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch IfNoneMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-None-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-None-Match", Err: err})
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetCv(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// HeadCv operation middleware
+func (siw *ServerInterfaceWrapper) HeadCv(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params HeadCvParams
+
+	// ------------- Required query parameter "lang" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "lang", r.URL.Query(), &params.Lang, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lang"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lang", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch IfNoneMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-None-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-None-Match", Err: err})
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.HeadCv(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetProjects operation middleware
+func (siw *ServerInterfaceWrapper) GetProjects(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetProjectsParams
+
+	// ------------- Required query parameter "lang" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "lang", r.URL.Query(), &params.Lang, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lang"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lang", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch IfNoneMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-None-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-None-Match", Err: err})
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetProjects(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// HeadProjects operation middleware
+func (siw *ServerInterfaceWrapper) HeadProjects(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params HeadProjectsParams
+
+	// ------------- Required query parameter "lang" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "lang", r.URL.Query(), &params.Lang, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lang"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lang", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch IfNoneMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-None-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-None-Match", Err: err})
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.HeadProjects(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -459,15 +949,29 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 		ErrorHandlerFunc:   options.ErrorHandlerFunc,
 	}
 
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/projects", wrapper.GetProjects)
+	m.HandleFunc(http.MethodHead+" "+options.BaseURL+"/v1/projects", wrapper.HeadProjects)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/cv", wrapper.GetCv)
+	m.HandleFunc(http.MethodHead+" "+options.BaseURL+"/v1/cv", wrapper.HeadCv)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/contact-challenges", wrapper.CreateContactChallenge)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/contact-messages", wrapper.CreateContactMessage)
 
 	return m
 }
 
+type DataUnavailableApplicationProblemPlusJSONResponse Problem
+
 type InvalidRequestApplicationProblemPlusJSONResponse Problem
 
 type NotConfiguredApplicationProblemPlusJSONResponse Problem
+
+type NotModifiedResponseHeaders struct {
+	CacheControl string
+	ETag         string
+}
+type NotModifiedResponse struct {
+	Headers NotModifiedResponseHeaders
+}
 
 type OriginRefusedApplicationProblemPlusJSONResponse Problem
 
@@ -727,6 +1231,378 @@ func (response CreateContactMessage503ApplicationProblemPlusJSONResponse) VisitC
 	return err
 }
 
+type GetCvRequestObject struct {
+	Params GetCvParams
+}
+
+type GetCvResponseObject interface {
+	VisitGetCvResponse(w http.ResponseWriter) error
+}
+
+type GetCv200ResponseHeaders struct {
+	CacheControl string
+	ETag         string
+}
+
+type GetCv200JSONResponse struct {
+	Body    CvResponse
+	Headers GetCv200ResponseHeaders
+}
+
+func (response GetCv200JSONResponse) VisitGetCvResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCv304Response = NotModifiedResponse
+
+func (response GetCv304Response) VisitGetCvResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(304)
+	return nil
+}
+
+type GetCv400ApplicationProblemPlusJSONResponse struct {
+	InvalidRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetCv400ApplicationProblemPlusJSONResponse) VisitGetCvResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCv503ApplicationProblemPlusJSONResponse struct {
+	DataUnavailableApplicationProblemPlusJSONResponse
+}
+
+func (response GetCv503ApplicationProblemPlusJSONResponse) VisitGetCvResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.DataUnavailableApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadCvRequestObject struct {
+	Params HeadCvParams
+}
+
+type HeadCvResponseObject interface {
+	VisitHeadCvResponse(w http.ResponseWriter) error
+}
+
+type HeadCv200ResponseHeaders struct {
+	CacheControl string
+	ETag         string
+}
+
+type HeadCv200Response struct {
+	Headers HeadCv200ResponseHeaders
+}
+
+func (response HeadCv200Response) VisitHeadCvResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(200)
+	return nil
+}
+
+type HeadCv304Response = NotModifiedResponse
+
+func (response HeadCv304Response) VisitHeadCvResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(304)
+	return nil
+}
+
+type HeadCv400ApplicationProblemPlusJSONResponse struct {
+	InvalidRequestApplicationProblemPlusJSONResponse
+}
+
+func (response HeadCv400ApplicationProblemPlusJSONResponse) VisitHeadCvResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadCv503ApplicationProblemPlusJSONResponse struct {
+	DataUnavailableApplicationProblemPlusJSONResponse
+}
+
+func (response HeadCv503ApplicationProblemPlusJSONResponse) VisitHeadCvResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.DataUnavailableApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetProjectsRequestObject struct {
+	Params GetProjectsParams
+}
+
+type GetProjectsResponseObject interface {
+	VisitGetProjectsResponse(w http.ResponseWriter) error
+}
+
+type GetProjects200ResponseHeaders struct {
+	CacheControl string
+	ETag         string
+}
+
+type GetProjects200JSONResponse struct {
+	Body    ProjectsResponse
+	Headers GetProjects200ResponseHeaders
+}
+
+func (response GetProjects200JSONResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetProjects304Response = NotModifiedResponse
+
+func (response GetProjects304Response) VisitGetProjectsResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(304)
+	return nil
+}
+
+type GetProjects400ApplicationProblemPlusJSONResponse struct {
+	InvalidRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetProjects400ApplicationProblemPlusJSONResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetProjects503ApplicationProblemPlusJSONResponse struct {
+	DataUnavailableApplicationProblemPlusJSONResponse
+}
+
+func (response GetProjects503ApplicationProblemPlusJSONResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.DataUnavailableApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadProjectsRequestObject struct {
+	Params HeadProjectsParams
+}
+
+type HeadProjectsResponseObject interface {
+	VisitHeadProjectsResponse(w http.ResponseWriter) error
+}
+
+type HeadProjects200ResponseHeaders struct {
+	CacheControl string
+	ETag         string
+}
+
+type HeadProjects200Response struct {
+	Headers HeadProjects200ResponseHeaders
+}
+
+func (response HeadProjects200Response) VisitHeadProjectsResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(200)
+	return nil
+}
+
+type HeadProjects304Response = NotModifiedResponse
+
+func (response HeadProjects304Response) VisitHeadProjectsResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(304)
+	return nil
+}
+
+type HeadProjects400ApplicationProblemPlusJSONResponse struct {
+	InvalidRequestApplicationProblemPlusJSONResponse
+}
+
+func (response HeadProjects400ApplicationProblemPlusJSONResponse) VisitHeadProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadProjects503ApplicationProblemPlusJSONResponse struct {
+	DataUnavailableApplicationProblemPlusJSONResponse
+}
+
+func (response HeadProjects503ApplicationProblemPlusJSONResponse) VisitHeadProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.DataUnavailableApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 	// CreateContactChallenge Issue a proof of work challenge
@@ -735,6 +1611,18 @@ type StrictServerInterface interface {
 	// CreateContactMessage Send a contact message
 	// (POST /v1/contact-messages)
 	CreateContactMessage(ctx context.Context, request CreateContactMessageRequestObject) (CreateContactMessageResponseObject, error)
+	// GetCv Get the reduced CV data
+	// (GET /v1/cv)
+	GetCv(ctx context.Context, request GetCvRequestObject) (GetCvResponseObject, error)
+	// HeadCv Check the headers of /v1/cv
+	// (HEAD /v1/cv)
+	HeadCv(ctx context.Context, request HeadCvRequestObject) (HeadCvResponseObject, error)
+	// GetProjects Get the reduced project list
+	// (GET /v1/projects)
+	GetProjects(ctx context.Context, request GetProjectsRequestObject) (GetProjectsResponseObject, error)
+	// HeadProjects Check the headers of /v1/projects
+	// (HEAD /v1/projects)
+	HeadProjects(ctx context.Context, request HeadProjectsRequestObject) (HeadProjectsResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -834,63 +1722,197 @@ func (sh *strictHandler) CreateContactMessage(w http.ResponseWriter, r *http.Req
 	}
 }
 
+// GetCv operation middleware
+func (sh *strictHandler) GetCv(w http.ResponseWriter, r *http.Request, params GetCvParams) {
+	var request GetCvRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetCv(ctx, request.(GetCvRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCv")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetCvResponseObject); ok {
+		if err := validResponse.VisitGetCvResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// HeadCv operation middleware
+func (sh *strictHandler) HeadCv(w http.ResponseWriter, r *http.Request, params HeadCvParams) {
+	var request HeadCvRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.HeadCv(ctx, request.(HeadCvRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "HeadCv")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(HeadCvResponseObject); ok {
+		if err := validResponse.VisitHeadCvResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetProjects operation middleware
+func (sh *strictHandler) GetProjects(w http.ResponseWriter, r *http.Request, params GetProjectsParams) {
+	var request GetProjectsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetProjects(ctx, request.(GetProjectsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetProjects")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetProjectsResponseObject); ok {
+		if err := validResponse.VisitGetProjectsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// HeadProjects operation middleware
+func (sh *strictHandler) HeadProjects(w http.ResponseWriter, r *http.Request, params HeadProjectsParams) {
+	var request HeadProjectsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.HeadProjects(ctx, request.(HeadProjectsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "HeadProjects")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(HeadProjectsResponseObject); ok {
+		if err := validResponse.VisitHeadProjectsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
-	"XwMA",
+	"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",
+	"Z0TLuFH0xOdGKbs/2ywh78YM9xgvQf8/AA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

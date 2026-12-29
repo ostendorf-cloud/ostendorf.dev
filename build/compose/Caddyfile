@@ -10,7 +10,8 @@
 
 :3000 {
 	handle_path /api/* {
-		reverse_proxy api:8080
+		# api shares the network of cvd so it can reach cvd on loopback 127.0.0.1:8081.
+		reverse_proxy cvd:8080
 	}
 
 	handle {

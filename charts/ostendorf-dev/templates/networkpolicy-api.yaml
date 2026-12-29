@@ -39,8 +39,8 @@ spec:
               app.kubernetes.io/name: {{ include "ostendorf-dev.name" . }}
               app.kubernetes.io/instance: {{ .Release.Name }}
               ostendorf-dev-role: test
-  # The API resolves the name of the mail server and sends the mail. Nothing else leaves the pod.
-  # A network policy cannot match a host name, so api.networkPolicySmtpTo pins the address.
+  # The API resolves upstream names and connects only to configured upstreams (SMTP and/or cvd).
+  # A network policy cannot match a host name, so api.networkPolicySmtpTo and api.networkPolicyCvdTo pin targets.
   egress:
     - ports:
         - port: 53
@@ -49,6 +49,7 @@ spec:
           protocol: TCP
       to:
         - namespaceSelector: {}
+    {{- if include "ostendorf-dev.apiHasContact" . }}
     - ports:
         - port: {{ .Values.api.smtpPort }}
           protocol: TCP
@@ -56,4 +57,14 @@ spec:
       to:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+    {{- end }}
+    {{- if .Values.api.cvdUrl }}
+    - ports:
+        - port: {{ include "ostendorf-dev.cvdPort" .Values.api.cvdUrl }}
+          protocol: TCP
+      {{- with .Values.api.networkPolicyCvdTo }}
+      to:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- end }}
 {{- end }}

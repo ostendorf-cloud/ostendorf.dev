@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-suite: the contact API
+suite: the API
 templates:
   - deployment-api.yaml
   - service-api.yaml
@@ -10,6 +10,14 @@ templates:
 tests:
   - it: creates no API object by default
     template: deployment-api.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: allows partial contact settings while the API is disabled
+    template: deployment-api.yaml
+    set:
+      api.enabled: false
+      api.smtpHost: mail.example.com
     asserts:
       - hasDocuments:
           count: 0
@@ -250,7 +258,7 @@ tests:
       - hasDocuments:
           count: 0
 
-  - it: lets the API reach DNS and the SMTP port and nothing else
+  - it: lets the API reach DNS, SMTP and cvd and nothing else
     template: networkpolicy-api.yaml
     values:
       - ../ci/api-values.yaml
@@ -260,7 +268,7 @@ tests:
           value: [Ingress, Egress]
       - lengthEqual:
           path: spec.egress
-          count: 2
+          count: 3
       - equal:
           path: spec.egress[0].ports[0].port
           value: 53
@@ -272,6 +280,14 @@ tests:
       - equal:
           path: spec.egress[1].to[0].ipBlock.cidr
           value: 192.0.2.10/32
+      - equal:
+          path: spec.egress[2].ports
+          value:
+            - port: 443
+              protocol: TCP
+      - equal:
+          path: spec.egress[2].to[0].ipBlock.cidr
+          value: 192.0.2.20/32
   - it: lets the SMTP port reach any address when no target is pinned
     template: networkpolicy-api.yaml
     values:
@@ -392,3 +408,153 @@ tests:
           content:
             name: OSTENDORF_DEV_API_SMTP_USERNAME
             value: ""
+
+  - it: runs with cvd only, without contact env or contact secret mount
+    template: deployment-api.yaml
+    values:
+      - ../ci/cvd-values.yaml
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.volumes
+          count: 1
+      - equal:
+          path: spec.template.spec.volumes[0].secret.secretName
+          value: ostendorf-dev-cvd
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts[0]
+          value:
+            name: cvd-secrets
+            mountPath: /run/secrets/cvd
+            readOnly: true
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OSTENDORF_DEV_API_CVD_URL
+            value: https://cvd.example.com
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OSTENDORF_DEV_API_CVD_TOKEN_FILE
+            value: /run/secrets/cvd/token
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OSTENDORF_DEV_API_CVD_REFRESH_INTERVAL
+            value: 10m
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: OSTENDORF_DEV_API_CONTACT_TO
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: OSTENDORF_DEV_API_SMTP_HOST
+
+  - it: runs with contact only, without cvd env or cvd secret mount
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.cvdUrl: ""
+      api.cvdTokenSecretName: ""
+      api.cvdRefreshInterval: ""
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.volumes
+          count: 1
+      - equal:
+          path: spec.template.spec.volumes[0].name
+          value: secrets
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: OSTENDORF_DEV_API_CVD_URL
+
+  - it: mounts both secrets when cvd and contact are both configured
+    template: deployment-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.volumes
+          count: 2
+      - equal:
+          path: spec.template.spec.volumes[0].secret.secretName
+          value: ostendorf-dev-api
+      - equal:
+          path: spec.template.spec.volumes[1].secret.secretName
+          value: ostendorf-dev-cvd
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts[1]
+          value:
+            name: cvd-secrets
+            mountPath: /run/secrets/cvd
+            readOnly: true
+
+  - it: rejects an enabled API with neither cvd nor contact configured
+    template: deployment-api.yaml
+    set:
+      site.ingressHost: example.com
+      api.enabled: true
+    asserts:
+      - failedTemplate: {}
+
+  - it: rejects cvdUrl without cvdTokenSecretName
+    template: deployment-api.yaml
+    values:
+      - ../ci/cvd-values.yaml
+    set:
+      api.cvdTokenSecretName: ""
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses extraEnv with plain CVD_TOKEN
+    template: deployment-api.yaml
+    values:
+      - ../ci/cvd-values.yaml
+    set:
+      api.extraEnv:
+        - name: OSTENDORF_DEV_API_CVD_TOKEN
+          value: x
+    asserts:
+      - failedTemplate: {}
+
+  - it: allows DNS and cvd egress only when running with cvd only, using the URL port
+    template: networkpolicy-api.yaml
+    values:
+      - ../ci/cvd-values.yaml
+    set:
+      api.cvdUrl: https://cvd.example.com:8443
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 2
+      - equal:
+          path: spec.egress[0].ports[0].port
+          value: 53
+      - equal:
+          path: spec.egress[1].ports
+          value:
+            - port: 8443
+              protocol: TCP
+      - equal:
+          path: spec.egress[1].to[0].ipBlock.cidr
+          value: 192.0.2.20/32
+
+  - it: allows DNS and SMTP egress only when running with contact only
+    template: networkpolicy-api.yaml
+    values:
+      - ../ci/api-values.yaml
+    set:
+      api.cvdUrl: ""
+      api.cvdTokenSecretName: ""
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 2
+      - equal:
+          path: spec.egress[1].ports[0].port
+          value: 587

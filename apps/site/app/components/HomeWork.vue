@@ -5,11 +5,17 @@ import { engagements } from '../../shared/layers'
 
 const { t } = useI18n()
 const cv = useCv()
-const results = computed(() => engagements.map((id) => byId(cv.value.engagements, id)))
+const results = computed(() =>
+  engagements.flatMap((id) => {
+    const entry = byId(cv.value.engagements, id)
+    return entry ? [entry] : []
+  }),
+)
 
 // One year when it started and ended in the same year, "since" while it goes on. Intl.formatRange
 // is not used: Node and the browser write different spaces, so the page would not hydrate.
 function years({ start, end }: Engagement): string {
+  if (start === null) return ''
   const from = yearOf(start)
   if (end === null) return t('dates.since', { date: from })
   return yearOf(end) === from ? String(from) : t('dates.range', { from, to: yearOf(end) })
