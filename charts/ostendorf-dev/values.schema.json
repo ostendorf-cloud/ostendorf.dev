@@ -289,6 +289,25 @@
             "Never"
           ]
         },
+        "cvdUrl": {
+          "type": "string",
+          "pattern": "^$|^https://[^/\\s?#]+(:[0-9]+)?(/[^\\s?#]*)?$"
+        },
+        "cvdTokenSecretName": {
+          "type": "string"
+        },
+        "cvdTokenSecretKey": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "cvdRefreshInterval": {
+          "type": "string",
+          "pattern": "^$|^[0-9]+(ns|us|ms|s|m|h)$"
+        },
+        "networkPolicyCvdTo": {
+          "type": "array"
+        },
         "contactTo": {
           "type": "string",
           "pattern": "^$|^[^\\s@,;<>]+@[^\\s@,;<>]+$"
@@ -439,6 +458,105 @@
             },
             "required": [
               "enabled"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "cvdUrl": {
+                    "minLength": 1
+                  },
+                  "cvdTokenSecretName": {
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "contactTo": {
+                    "minLength": 1
+                  },
+                  "smtpHost": {
+                    "minLength": 1
+                  },
+                  "secretName": {
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "cvdUrl": {
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "cvdUrl"
+                ]
+              },
+              {
+                "properties": {
+                  "cvdTokenSecretName": {
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "cvdTokenSecretName"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "cvdUrl": {
+                "minLength": 1
+              },
+              "cvdTokenSecretName": {
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "contactTo": {
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "contactTo"
+                ]
+              },
+              {
+                "properties": {
+                  "smtpHost": {
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "smtpHost"
+                ]
+              },
+              {
+                "properties": {
+                  "secretName": {
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "secretName"
+                ]
+              }
             ]
           },
           "then": {

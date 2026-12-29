@@ -1,6 +1,8 @@
 {{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
 {{- if .Values.api.enabled }}
 {{- $values := .Values.api }}
+{{- $hasContact := include "ostendorf-dev.apiHasContact" . }}
+{{- $hasCvd := include "ostendorf-dev.apiHasCvd" . }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -74,14 +76,29 @@ spec:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           volumeMounts:
+            {{- if $hasContact }}
             - name: secrets
               mountPath: /run/secrets/api
               readOnly: true
+            {{- end }}
+            {{- if $hasCvd }}
+            - name: cvd-secrets
+              mountPath: /run/secrets/cvd
+              readOnly: true
+            {{- end }}
       volumes:
+        {{- if $hasContact }}
         - name: secrets
           secret:
-            secretName: {{ required "api.secretName is required when the API is enabled" $values.secretName }}
+            secretName: {{ required "api.secretName is required when the contact form is configured" $values.secretName }}
             defaultMode: 0440
+        {{- end }}
+        {{- if $hasCvd }}
+        - name: cvd-secrets
+          secret:
+            secretName: {{ required "api.cvdTokenSecretName is required when api.cvdUrl is set" $values.cvdTokenSecretName }}
+            defaultMode: 0440
+        {{- end }}
       {{- with $values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

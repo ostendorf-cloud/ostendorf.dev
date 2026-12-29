@@ -310,6 +310,7 @@ def check_api_published(engine: str, container: str) -> list[str]:
     except urllib.error.HTTPError as error:
         answer = (error.code, dict(error.headers), error.read().decode())
     findings += api_findings(*answer)
+    findings += api_findings(*fetch(base + "/v1/projects?lang=en"))
     return findings
 
 

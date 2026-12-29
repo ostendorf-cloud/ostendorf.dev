@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# The API with cvd only, with resources and the network policy.
+# The addresses are examples. The Secret `ostendorf-dev-cvd` exists only in the install test.
+ingressEnabled: true
+ingressClassName: nginx
+httpRouteEnabled: true
+httpRouteParentRefs:
+  - name: gateway
+    namespace: infra
+networkPolicyEnabled: true
+site:
+  ingressHost: example.com
+  ingressTlsSecret: example-tls
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      memory: 64Mi
+api:
+  enabled: true
+  cvdUrl: https://cvd.example.com
+  cvdTokenSecretName: ostendorf-dev-cvd
+  cvdRefreshInterval: 10m
+  networkPolicyCvdTo:
+    - ipBlock:
+        cidr: 192.0.2.20/32
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      memory: 64Mi

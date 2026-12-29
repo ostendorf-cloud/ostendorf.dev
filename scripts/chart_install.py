@@ -41,8 +41,9 @@ NAMESPACE = "ostendorf-dev"
 RELEASE = "site"
 SITE = "localhost/ostendorf-dev-site:local"
 API = "localhost/ostendorf-dev-api:local"
-# The name of the Secret of the API in ci/api-values.yaml, with the keys the chart documents.
+# The names of the Secrets of the API in ci/api-values.yaml and ci/cvd-values.yaml.
 API_OBJECT = "ostendorf-dev-api"
+CVD_OBJECT = "ostendorf-dev-cvd"
 API_PORT = 8080
 K3S_IMAGE = "docker.io/rancher/k3s:v1.37.3-k3s1@sha256:80bfd663457d6bab8f12c97a6023bd681ceca2a3e9de8279e995665a33a2b956"  # noqa: E501
 # The namespace of the allowed client, and the namespace of a pod that the policy must refuse.
@@ -82,6 +83,16 @@ LAYOUTS: dict[str, tuple[str, list[Expectation]]] = {
             Expectation("/site/en-US/imprint/", "Example Person"),
             Expectation("/site/de-DE/privacy/", "Example Person"),
             Expectation("/site/robots.txt", "Sitemap: https://example.com/site/sitemap.xml"),
+        ],
+    ),
+    # The API with cvd only and no reachable cvd: /readyz stays 200 and the site answers.
+    "cvd": (
+        "cvd-values.yaml",
+        [
+            Expectation("/en-US/", "https://example.com/en-US"),
+            Expectation("/robots.txt", "Sitemap: https://example.com/sitemap.xml"),
+            Expectation("/healthz", "", "api"),
+            Expectation("/readyz", "", "api"),
         ],
     ),
     # The API answers its health paths on its own Service. `--fail` of the request makes any
@@ -186,10 +197,10 @@ def run(command: Sequence[str], check: bool = True) -> str:
     return result.stdout
 
 
-def apply_secret(manifest: str) -> None:
+def apply_secret(name: str, manifest: str) -> None:
     """Applies the manifest of a Secret from standard input. Neither the manifest nor an output
     is printed."""
-    print("+ kubectl apply", API_OBJECT, flush=True)
+    print("+ kubectl apply", name, flush=True)
     result = subprocess.run(  # noqa: S603, S607
         ["kubectl", "apply", "--filename", "-"],
         cwd=ROOT,
@@ -372,12 +383,33 @@ def secret_manifest() -> str:
     )
 
 
-def create_api_secret() -> None:
-    """Creates the namespace and the Secret that the pod of the API mounts, before the install."""
+def cvd_secret_manifest() -> str:
+    """The Secret of the cvd reader token as JSON, with a generated value for this cluster only."""
+    return json.dumps(
+        {
+            "apiVersion": "v1",
+            "kind": "Secret",
+            "metadata": {"name": CVD_OBJECT, "namespace": NAMESPACE},
+            "stringData": {"token": secrets.token_hex(32)},
+        }
+    )
+
+
+def create_secret(name: str, manifest: str) -> None:
+    """Creates the namespace and one Secret before the install."""
     run(["kubectl", "create", "namespace", NAMESPACE], check=False)
-    run(["kubectl", "--namespace", NAMESPACE, "delete", "secret", API_OBJECT,
-         "--ignore-not-found"])  # fmt: skip
-    apply_secret(secret_manifest())
+    run(["kubectl", "--namespace", NAMESPACE, "delete", "secret", name, "--ignore-not-found"])
+    apply_secret(name, manifest)
+
+
+def create_api_secret() -> None:
+    """Creates the contact Secret that the pod of the API mounts, before the install."""
+    create_secret(API_OBJECT, secret_manifest())
+
+
+def create_cvd_secret() -> None:
+    """Creates the cvd reader token Secret before the install."""
+    create_secret(CVD_OBJECT, cvd_secret_manifest())
 
 
 def install(values: str) -> None:
@@ -401,6 +433,9 @@ def check_layout(name: str) -> list[str]:
     values, expectations = LAYOUTS[name]
     if name == "api":
         create_api_secret()
+        create_cvd_secret()
+    elif name == "cvd":
+        create_cvd_secret()
     install(values)
     helm_test()
     answers: dict[Expectation, str] = {}
@@ -408,7 +443,7 @@ def check_layout(name: str) -> list[str]:
         answers[expectation] = fetch(CLIENT_NAMESPACE, expectation.path, expectation.target)
     findings = [f"{name}: {finding}" for finding in missing(expectations, answers)]
     findings += check_policy(name)
-    if name == "api":
+    if name in ("api", "cvd"):
         findings += check_policy(name, "api")
     install(values)  # the upgrade
     helm_test()
