@@ -88,7 +88,7 @@ func TestServeStartsAndStopsCleanlyWithoutContactSettings(t *testing.T) {
 	}
 }
 
-func fakeCVDHandler(t *testing.T, wantToken string, fail *atomic.Bool, sawAuth *atomic.Int64) http.Handler {
+func fakeCVDHandler(t *testing.T, wantToken string, fail *atomic.Bool, failed chan<- struct{}) http.Handler {
 	t.Helper()
 	makeCV := func(lang string) string {
 		cat := "Tools"
@@ -158,10 +158,13 @@ func fakeCVDHandler(t *testing.T, wantToken string, fail *atomic.Bool, sawAuth *
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		sawAuth.Add(1)
 		if fail.Load() {
 			w.WriteHeader(http.StatusInternalServerError)
 			_, _ = w.Write([]byte("secret-upstream-error-body"))
+			select {
+			case failed <- struct{}{}:
+			default:
+			}
 			return
 		}
 		lang := r.URL.Query().Get("lang")
@@ -199,10 +202,10 @@ func TestCVDIsReadWithTheTokenAfterAFailedStart(t *testing.T) {
 	t.Parallel()
 	const token = "super-secret-cvd-reader-token"
 	var fail atomic.Bool
-	var sawAuth atomic.Int64
+	failed := make(chan struct{}, 1)
 	fail.Store(true)
 
-	upstream := httptest.NewServer(fakeCVDHandler(t, token, &fail, &sawAuth))
+	upstream := httptest.NewServer(fakeCVDHandler(t, token, &fail, failed))
 	defer upstream.Close()
 
 	tokenPath := filepath.Join(t.TempDir(), "token")
@@ -234,6 +237,7 @@ func TestCVDIsReadWithTheTokenAfterAFailedStart(t *testing.T) {
 
 	ln, metricsLn := listen(t), listen(t)
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	done := make(chan error, 1)
 	go func() { done <- a.Serve(ctx, ln, metricsLn) }()
 	base := "http://" + ln.Addr().String()
@@ -246,7 +250,13 @@ func TestCVDIsReadWithTheTokenAfterAFailedStart(t *testing.T) {
 		t.Fatalf("before first refresh: %d %s", code, body)
 	}
 
-	// Let cvd succeed and wait for the retry (1s backoff).
+	// A cold cache can answer 503 before the first authenticated refresh starts.
+	select {
+	case <-failed:
+	case <-time.After(5 * time.Second):
+		t.Fatal("no authenticated refresh failed")
+	}
+
 	fail.Store(false)
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {
@@ -275,9 +285,6 @@ func TestCVDIsReadWithTheTokenAfterAFailedStart(t *testing.T) {
 				t.Fatalf("%s leaked %q: %s", tc.path, leaked, body)
 			}
 		}
-	}
-	if sawAuth.Load() == 0 {
-		t.Fatal("fake cvd never saw bearer auth")
 	}
 
 	// Verify metrics expose cvd counters and last success timestamp.
