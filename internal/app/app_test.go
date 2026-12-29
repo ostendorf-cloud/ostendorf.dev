@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -194,7 +195,7 @@ func getBody(t *testing.T, url string) (int, http.Header, string) {
 	return resp.StatusCode, resp.Header, string(b)
 }
 
-func TestCVDIntegrationAndRetentionOnFailure(t *testing.T) {
+func TestCVDIsReadWithTheTokenAfterAFailedStart(t *testing.T) {
 	t.Parallel()
 	const token = "super-secret-cvd-reader-token"
 	var fail atomic.Bool
@@ -318,27 +319,20 @@ func TestCVDIntegrationAndRetentionOnFailure(t *testing.T) {
 	}
 }
 
+// syncBuffer is a log target that a test reads while the server writes.
 type syncBuffer struct {
+	mu  sync.Mutex
 	buf bytes.Buffer
-	ch  chan struct{}
-}
-
-func (s *syncBuffer) init() {
-	if s.ch == nil {
-		s.ch = make(chan struct{}, 1)
-	}
 }
 
 func (s *syncBuffer) Write(p []byte) (int, error) {
-	s.init()
-	s.ch <- struct{}{}
-	defer func() { <-s.ch }()
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return s.buf.Write(p)
 }
 
 func (s *syncBuffer) String() string {
-	s.init()
-	s.ch <- struct{}{}
-	defer func() { <-s.ch }()
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return s.buf.String()
 }

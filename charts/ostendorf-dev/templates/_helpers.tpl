@@ -232,17 +232,9 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- if or .Values.api.cvdUrl .Values.api.cvdTokenSecretName }}true{{- end }}
 {{- end }}
 
-{{/* TCP port of cvdUrl: explicit port, 443 for https, or 80 for http. */}}
+{{/* TCP port of cvdUrl, which is always https: the port of the address, or 443. */}}
 {{- define "ostendorf-dev.cvdPort" -}}
-{{- $u := urlParse . -}}
-{{- $host := $u.host -}}
-{{- if contains ":" $host -}}
-{{- last (splitList ":" $host) -}}
-{{- else if eq $u.scheme "http" -}}
-80
-{{- else -}}
-443
-{{- end -}}
+{{- default "443" (trimPrefix ":" (regexFind ":[0-9]+$" (urlParse .).host)) -}}
 {{- end }}
 
 {{/* The variables the chart sets itself in the API. extraEnv may not name one of them. */}}
