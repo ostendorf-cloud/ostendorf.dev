@@ -1,18 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-import { Cloud, CodeXml, Container, FolderSync, KeyRound, Server, Wrench } from '@lucide/vue'
 import { byId } from '../../shared/cv'
 import { engagements, engagementTechnologies } from '../../shared/layers'
-
-const icons = {
-  'openstack-private-cloud-platform': Cloud,
-  'kubernetes-self-service-automation': Container,
-  'vmware-migration-sovereign-cloud': FolderSync,
-  'vmware-migration-public-sector': Server,
-  'magnum-kubernetes-poc': Wrench,
-  'cluster-api-provider-openstack': CodeXml,
-  'kubelet-credential-provider': KeyRound,
-}
 
 const { t } = useI18n()
 const cv = useCv()
@@ -20,7 +9,7 @@ const period = usePeriodLabel('year')
 const results = computed(() =>
   engagements.flatMap((id) => {
     const entry = byId(cv.value.engagements, id)
-    return entry ? [{ ...entry, icon: icons[id], technologies: engagementTechnologies[id] }] : []
+    return entry ? [{ ...entry, icon: engagementIcons[id], technologies: engagementTechnologies[id] }] : []
   }),
 )
 </script>

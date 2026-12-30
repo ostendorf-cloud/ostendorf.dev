@@ -80,7 +80,7 @@ async function clear() {
                   {{ t('projects.filters.reset') }}
                 </UiButton>
                 <UiDrawerClose as-child>
-                  <UiButton ref="apply" class="h-11">
+                  <UiButton ref="apply" class="site-primary-action h-11">
                     {{ t('projects.filters.apply', { count: projects.length }, projects.length) }}
                   </UiButton>
                 </UiDrawerClose>

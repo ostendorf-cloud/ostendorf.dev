@@ -1,14 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
+import { Receipt, Wallet, Workflow } from '@lucide/vue'
 import { byId } from '../../shared/cv'
 import { previews } from '../../shared/layers'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const { items: allProjects } = useProjects()
+const productIcons = { windkraft: Workflow, cashflut: Wallet, solobill: Receipt }
 const items = computed(() => previews.flatMap((id) => {
   const project = byId(allProjects.value, id)
-  return project ? [project] : []
+  return project ? [{ ...project, icon: productIcons[id] }] : []
 }))
 const base = useRuntimeConfig().app.baseURL
 const mode = useColorMode()
@@ -24,9 +26,9 @@ function preview(id: string) {
       <p class="section-label">{{ t('products.label') }}</p>
       <h2>{{ t('products.heading') }}</h2>
       <ul class="home-products" role="list">
-        <li v-for="project in items" :key="project.id" class="home-product home-panel">
+        <li v-for="project in items" :key="project.id" class="home-product home-panel" :data-product="project.id">
           <div class="home-product-copy">
-            <h3>{{ project.name }}</h3>
+            <h3><component :is="project.icon" aria-hidden="true" />{{ project.name }}</h3>
             <p>{{ t(`products.items.${project.id}.line`) }}</p>
             <ProjectLinks :project="project" />
           </div>

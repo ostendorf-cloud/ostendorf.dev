@@ -74,7 +74,10 @@ try {
       }))
       await page.evaluate(async () => {
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-        await Promise.all(document.getAnimations().map((animation) => animation.finished))
+        const finiteAnimations = document.getAnimations().filter((animation) => {
+          return animation.effect?.getComputedTiming().endTime !== Infinity
+        })
+        await Promise.all(finiteAnimations.map((animation) => animation.finished))
       })
       const path = `${outDir}/${view.name}-${theme}.png`
       await page.screenshot({ path })

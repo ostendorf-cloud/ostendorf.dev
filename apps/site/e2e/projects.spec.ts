@@ -263,6 +263,8 @@ for (const texts of locales) {
       await expect(go).toBeChecked()
       const found = having(texts, 'Go').length
       await expect(drawer.getByRole('button', { name: texts.apply })).toContainText(String(found))
+      await expect(drawer.getByRole('button', { name: texts.apply })).toHaveCSS('background-color', 'rgb(35, 96, 224)')
+      await expect(drawer.getByRole('button', { name: texts.apply })).toHaveCSS('color', 'rgb(255, 255, 255)')
       await drawer.getByRole('button', { name: texts.reset }).press('Enter')
       await expect(drawer.getByRole('button', { name: texts.apply })).toBeFocused()
       await go.press('Space')

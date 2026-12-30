@@ -30,6 +30,7 @@
     "skip": "Skip to the content"
   },
   "hero": {
+    "tagline": "DevOps, cloud, platforms, and AI",
     "cta": "Get in touch",
     "intro": "I design, build and run cloud platforms and develop the software that runs on them.",
     "heading": "Cloud platforms, automation and AI agents",
@@ -185,6 +186,7 @@
     "intro": "My products, tools and libraries. Most have publicly available source code."
   },
   "stack": {
+    "goDescription": "programming language",
     "heading": "From servers to AI agents",
     "layers": {
       "infrastructure": {

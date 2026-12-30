@@ -113,7 +113,7 @@ onUnmounted(() => {
               <li v-for="tool in layer.tiles" :key="tool.name">
                 <a :href="tool.home" rel="noopener noreferrer">
                   <img v-if="tool.logo" :src="`${base}logos/${tool.logo}`" alt="" width="24" height="24" loading="lazy" />
-                  {{ tool.name }}
+                  {{ tool.name }}<span v-if="tool.name === 'Go'" class="sr-only">, {{ t('stack.goDescription') }}</span>
                 </a>
               </li>
             </ul>

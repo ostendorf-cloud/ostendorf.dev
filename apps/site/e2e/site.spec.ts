@@ -59,6 +59,31 @@ async function choose(page: Page, control: string | RegExp, choice: string) {
   await page.getByRole('menuitemradio', { name: choice }).click()
 }
 
+test('moves the rack lights only with scripts and motion enabled', async ({ page, browser, baseURL }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/en-US')
+  const rack = page.locator('[data-rack="wide"]')
+  await expect(rack).toBeVisible()
+  const light = rack.locator('circle').first()
+  await expect(light).toHaveCSS('animation-name', 'rack-light')
+  const opacity = await light.evaluate((node) => getComputedStyle(node).opacity)
+  await expect.poll(() => light.evaluate((node) => getComputedStyle(node).opacity)).not.toBe(opacity)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(rack).toBeHidden()
+
+  const withoutScripts = await browser.newPage({ javaScriptEnabled: false, reducedMotion: 'no-preference' })
+  try {
+    await withoutScripts.goto(`${baseURL}/en-US`)
+    await expect(withoutScripts.locator('[data-rack="wide"]')).toBeHidden()
+    const still = withoutScripts.locator('img[src$="/server-room-1600.webp"]')
+    await expect(still).toBeVisible()
+    await still.evaluate((img: HTMLImageElement) => img.decode())
+  } finally {
+    await withoutScripts.close()
+  }
+})
+
 for (const locale of locales) {
   test.describe(locale.code, () => {
     test.use({ locale: locale.code })

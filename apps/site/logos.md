@@ -68,7 +68,7 @@ not legal advice.
 
 | Tool | Logo | Rule or source |
 |---|---|---|
-| Cluster API | shown | CNCF artwork under the [Linux Foundation trademark policy](https://www.linuxfoundation.org/legal/trademark-usage). The tile links to the project. |
+| Cluster API | shown | The official Kubernetes project artwork under the [Linux Foundation trademark policy](https://www.linuxfoundation.org/legal/trademark-usage). The tile links to the project. |
 | Argo CD | shown | CNCF artwork under the same policy. The tile links to the project. |
 | Windows, macOS, Terraform, k3s, Vault, Tailwind CSS and Playwright | name only | The available artwork or brand rules did not establish permission for this use. |
 | Claude Code, OpenAI Codex, Antigravity, MCP, Gemini and Qwen | name only | The accepted logo files or permission for these portfolio tiles could not be established. |
@@ -78,5 +78,5 @@ not legal advice.
 
 | File | Source | SHA-256 |
 |---|---|---|
-| `cluster-api.svg` | [Cappy in CNCF artwork](https://github.com/cncf/artwork/blob/61532d8121546117e3383c3c1654a22c9eec49a7/other/phippy-and-friends/cappy_full.svg) | `7107610b5302abdea109ebf3a7591efcbf5bc86c30ce19077e2b2cb2c9f7355f` |
+| `cluster-api.svg` | [Cluster API artwork from Kubernetes](https://kubernetes.io/images/blog/2020-04-21-Cluster-API-v1alpha3-Delivers-New-Features-and-an-Improved-User-Experience/kubernetes-cluster-logos_final-02.svg) | `065b47ee2083739ab467ba50ef7a262e5aacb994946a2c07eb0f332df29b43dd` |
 | `argo.svg` | [Argo icon in CNCF artwork](https://github.com/cncf/artwork/blob/61532d8121546117e3383c3c1654a22c9eec49a7/projects/argo/icon/color/argo-icon-color.svg) | `e926e477a7912364ea2f582f9cb08b04c3adf92a7b67c39693095960ed50b46a` |

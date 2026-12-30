@@ -42,10 +42,13 @@ const experience = computed(() => positions.value.map((position) => ({
               </div>
               <p>{{ period(position) }}</p>
             </div>
-            <ul v-if="position.projects.length" class="cv-projects">
+            <ul v-if="position.projects.length" class="cv-projects" role="list">
               <li v-for="project in position.projects" :key="project">
-                <p class="font-semibold">{{ t(`work.results.${project}.title`) }}</p>
-                <p>{{ t(`work.results.${project}.fact`) }}</p>
+                <component :is="engagementIcons[project]" class="service-icon" aria-hidden="true" />
+                <div>
+                  <p class="font-semibold">{{ t(`work.results.${project}.title`) }}</p>
+                  <p>{{ t(`work.results.${project}.fact`) }}</p>
+                </div>
               </li>
             </ul>
           </li>
@@ -70,7 +73,7 @@ const experience = computed(() => positions.value.map((position) => ({
             <li v-for="tool in tools[layer].tiles" :key="tool.name">
               <a :href="tool.home" rel="noopener noreferrer">
                 <img v-if="tool.logo" :src="`${base}logos/${tool.logo}`" alt="" width="24" height="24" loading="lazy" />
-                {{ tool.name }}
+                {{ tool.name }}<span v-if="tool.name === 'Go'" class="sr-only">, {{ t('stack.goDescription') }}</span>
               </a>
             </li>
           </ul>

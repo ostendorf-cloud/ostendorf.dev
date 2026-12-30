@@ -49,7 +49,6 @@ const groups = computed<{ name: FacetGroup; title: string; options: FacetOption[
       label: label(`projects.licenseKinds.${option.value}`, option.value),
     })),
   },
-  { name: 'technology', title: t('projects.filters.technology'), options: technologies.value.shown },
 ])
 </script>
 
@@ -70,12 +69,29 @@ const groups = computed<{ name: FacetGroup; title: string; options: FacetOption[
           :for="boxId(group.name, option.value)"
           class="min-h-11 min-w-0 flex-1 cursor-pointer justify-between font-normal lg:min-h-8"
         >
-          <span class="min-w-0">{{ option.label }}</span>
+          <span
+            class="min-w-0"
+            :class="{ 'project-category': group.name === 'category' }"
+            :data-category="group.name === 'category' ? option.value : undefined"
+          >{{ option.label }}</span>
           <span class="text-muted-foreground tabular-nums">{{ option.count }}</span>
         </UiLabel>
       </div>
+    </fieldset>
+    <fieldset class="min-w-0">
+      <legend class="mb-2 font-semibold">{{ t('projects.filters.technology') }}</legend>
+      <div class="project-technology-options">
+        <label v-for="option in technologies.shown" :key="option.value" class="project-technology-option">
+          <input
+            type="checkbox"
+            :checked="query.technology.includes(option.value)"
+            @change="emit('toggle', 'technology', option.value)"
+          />
+          <span>{{ option.label }} <small>{{ option.count }}</small></span>
+        </label>
+      </div>
       <UiButton
-        v-if="group.name === 'technology' && (expanded || technologies.hiddenCount > 0)"
+        v-if="expanded || technologies.hiddenCount > 0"
         variant="link"
         class="h-11 px-0 lg:h-8"
         :aria-expanded="expanded"

@@ -24,6 +24,7 @@ export default defineNuxtConfig({
   runtimeConfig: { public: { ...settings } },
 
   nitro: {
+    compressPublicAssets: { gzip: true, brotli: true },
     devProxy: {
       // The API of `task dev`. It serves its routes with and without this prefix.
       '/api': { target: 'http://127.0.0.1:8080/api' },

@@ -32,9 +32,11 @@ const release = computed(() => {
     <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
       <div class="min-w-0">
         <UiCardTitle class="text-xl leading-tight">{{ project.name }}</UiCardTitle>
-        <p class="mt-1 text-sm text-muted-foreground">{{ project.category.name }}</p>
+        <p class="project-category mt-1 text-sm text-muted-foreground" :data-category="project.category.id">
+          {{ project.category.name }}
+        </p>
       </div>
-      <UiBadge variant="secondary">{{ state }}</UiBadge>
+      <UiBadge variant="secondary" class="project-state" :data-project-state="project.state">{{ state }}</UiBadge>
     </div>
     <p>{{ project.summary }}</p>
     <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">

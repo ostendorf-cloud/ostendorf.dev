@@ -46,9 +46,10 @@ onUnmounted(() => {
       <source media="(max-width: 40rem)" :srcset="`${base}server-room-600.webp`" />
       <img :src="`${base}server-room-1600.webp`" width="1600" height="936" alt="" fetchpriority="high" />
     </picture>
+    <ServerRackLights />
     <div class="frame server-scene">
       <div class="server-intro">
-        <p class="server-name">{{ t('app.name') }}</p>
+        <p class="server-tagline">{{ t('hero.tagline') }}</p>
         <h1>{{ t('hero.heading') }}</h1>
         <p class="server-lead">{{ t('hero.intro') }}</p>
         <div class="home-actions">

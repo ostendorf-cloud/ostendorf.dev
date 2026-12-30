@@ -30,6 +30,7 @@
     "skip": "Zum Inhalt springen"
   },
   "hero": {
+    "tagline": "DevOps, Cloud, Plattform und KI",
     "cta": "Schreib mir",
     "intro": "Ich plane, baue und betreibe Cloud-Plattformen und entwickle die Software, die darauf läuft.",
     "heading": "Cloud-Plattformen, Automatisierung und KI-Agenten",
@@ -185,6 +186,7 @@
     "intro": "Eigene Produkte, Werkzeuge und Bibliotheken. Die meisten sind offen einsehbar."
   },
   "stack": {
+    "goDescription": "Programmiersprache",
     "heading": "Vom Server bis zum KI-Agenten",
     "layers": {
       "infrastructure": {
