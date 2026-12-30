@@ -408,3 +408,27 @@ test('expands a tools line that exceeds three desktop rows', async ({ page }) =>
   await expect(toggle).toBeFocused()
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
 })
+
+test('keeps the CV layout stable when the font arrives late', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.route('**/*.woff2', async (route) => {
+    const response = await route.fetch()
+    await new Promise((resolve) => setTimeout(resolve, 450))
+    await route.fulfill({ response })
+  })
+  await page.goto('/de-DE/cv', { waitUntil: 'domcontentloaded' })
+  const shifts = await page.evaluate(async () => {
+    const entries: PerformanceEntry[] = []
+    const observer = new PerformanceObserver((list) => entries.push(...list.getEntries()))
+    observer.observe({ type: 'layout-shift', buffered: true })
+    await document.fonts.ready
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    entries.push(...observer.takeRecords())
+    observer.disconnect()
+    return entries.reduce((sum, entry) => {
+      const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean }
+      return shift.hadRecentInput ? sum : sum + shift.value
+    }, 0)
+  })
+  expect(shifts).toBeLessThan(0.001)
+})
