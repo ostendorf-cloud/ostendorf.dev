@@ -183,6 +183,20 @@ class CheckSite(unittest.TestCase):
                     ],
                 )
 
+    def test_home_images_share_the_preview_request(self) -> None:
+        preview = "https://example.com/site/og.png"
+        self.types[preview] = "text/html"
+        image = '<img src="/site/og.png">'
+        result = self.homes("/site", image, image)
+        self.assertEqual(self.requests.count(preview), 1)
+        self.assertIn(f"s: the preview picture {preview} answers 200", result)
+        for path in ("/en-US", "/de-DE/"):
+            self.assertIn(
+                f"s: https://example.com/site{path}: image {preview} answers 200 "
+                "with Content-Type text/html",
+                result,
+            )
+
     def test_missing_base_reaches_the_server(self) -> None:
         logo = "/logos/kubernetes.svg"
         self.types["https://example.com/site" + logo] = "image/svg+xml"

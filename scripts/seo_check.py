@@ -26,6 +26,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import cache
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -336,9 +337,10 @@ def check_site(
     for home in sorted(expected):
         if home not in homes and home + "/" not in homes:
             findings.append(f"{prefix}missing home page {home}")
-    findings += [f"{prefix}{f}" for f in check_home_images(origin, homes, get)]
+    get_image = cache(get)
+    findings += [f"{prefix}{f}" for f in check_home_images(origin, homes, get_image)]
     if preview:
-        status, headers, data = get(preview)
+        status, headers, data = get_image(preview)
         size = png_size(data)
         if status != 200 or not headers.get("Content-Type", "").startswith("image/"):
             findings.append(f"{prefix}the preview picture {preview} answers {status}")
