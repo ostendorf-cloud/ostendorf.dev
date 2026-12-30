@@ -7,12 +7,6 @@ The site is built as the image builds it (placeholders in the files). This scrip
 - the site at the root of a host;
 - the site below a path, as it runs behind an ingress that keeps the path.
 
-In each layout every page that the sitemap lists must answer 200 and have one h1, a unique title, a
-description, one absolute canonical link that names the page, alternate links for every language
-and x-default, Open Graph and Twitter card data, and no placeholder. The picture of the link
-preview must exist at 1200 by 630 pixels on the origin of the page. robots.txt must name the
-sitemap, and a page that is not listed is not checked.
-
 Usage:
     python scripts/seo_check.py
 """
@@ -32,9 +26,10 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import cache
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SERVER = ROOT / "scripts" / "site_server.py"
@@ -57,12 +52,28 @@ class Page:
     canonicals: list[str] = field(default_factory=list)
     alternates: dict[str, str] = field(default_factory=dict)
     jsonld: list[str] = field(default_factory=list)
+    images: list[str] = field(default_factory=list)
+
+
+def srcset_urls(value: str) -> list[str]:
+    # Commas inside a URL belong to it, including the comma in a data URL.
+    urls = []
+    remaining = value.strip()
+    while remaining:
+        parts = remaining.split(maxsplit=1)
+        token = parts[0]
+        urls.append(token.rstrip(","))
+        remaining = parts[1] if len(parts) > 1 else ""
+        if not token.endswith(","):
+            remaining = remaining.partition(",")[2].strip()
+    return urls
 
 
 class _Reader(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.page = Page()
+        self._in_picture = False
         self._in_title = False
         self._in_jsonld = False
         self._buffer = ""
@@ -75,6 +86,12 @@ class _Reader(HTMLParser):
             self._in_title = True
         elif tag == "h1":
             self.page.h1 += 1
+        elif tag == "picture":
+            self._in_picture = True
+        elif tag == "img" or (tag == "source" and self._in_picture):
+            if tag == "img" and a.get("src"):
+                self.page.images.append(a["src"])
+            self.page.images.extend(srcset_urls(a.get("srcset", "")))
         elif tag == "meta":
             key = a.get("name") or a.get("property")
             if key:
@@ -92,6 +109,8 @@ class _Reader(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
             self._in_title = False
+        elif tag == "picture":
+            self._in_picture = False
         elif tag == "script" and self._in_jsonld:
             self._in_jsonld = False
             self.page.jsonld.append(self._buffer)
@@ -205,6 +224,35 @@ def fetch(url: str) -> tuple[int, dict[str, str], bytes]:
         return error.code, dict(error.headers), error.read()
 
 
+def check_home_images(origin: str, homes: Mapping[str, Page], get: Fetch) -> list[str]:
+    findings = []
+    referrers: dict[str, set[str]] = {}
+    for url, page in homes.items():
+        found = False
+        for candidate in page.images:
+            src = candidate.strip()
+            if not src or src.lower().startswith("data:"):
+                continue
+            image = urljoin(url, src)
+            if not image.startswith(origin + "/"):
+                findings.append(f"{url}: external image {image}")
+                continue
+            found = True
+            referrers.setdefault(image, set()).add(url)
+        if not found:
+            findings.append(f"{url}: no requestable images")
+
+    for image, urls in referrers.items():
+        status, headers, _ = get(image)
+        content_type = headers.get("Content-Type", "missing")
+        if status != 200 or not content_type.lower().startswith("image/"):
+            findings.extend(
+                f"{url}: image {image} answers {status} with Content-Type {content_type}"
+                for url in sorted(urls)
+            )
+    return findings
+
+
 def check_site(
     name: str,
     origin: str,
@@ -253,6 +301,9 @@ def check_site(
     if not pages:
         findings.append(f"{prefix}the sitemap lists no page")
     titles: dict[str, str] = {}
+    expected = {f"{root}/{locale}" for locale in LOCALES}
+    homes: dict[str, Page] = {}
+    preview = ""
     for url in pages:
         if MARKER in url:
             findings.append(f"{prefix}{url}: the sitemap holds a placeholder")
@@ -274,25 +325,30 @@ def check_site(
         ):
             findings.append(f"{prefix}{url}: an indexable page says noindex")
         page = parse_page(text)
+        if url == pages[0]:
+            preview = page.meta.get("og:image", "")
+        if url.removesuffix("/") in expected:
+            homes[url] = page
         titles[url] = page.title
         findings += [f"{prefix}{url}: {f}" for f in check_page(page, url, base, LOCALES)]
         if page.lang != locale_of(url, base):
             findings.append(f"{prefix}{url}: lang is {page.lang}, want {locale_of(url, base)}")
     findings += [f"{prefix}{f}" for f in check_unique_titles(titles)]
-    # The picture of the link preview of the first page.
-    if pages:
-        first = parse_page(get(pages[0])[2].decode("utf-8", "replace"))
-        image = first.meta.get("og:image", "")
-        if image:
-            status, headers, data = get(image)
-            size = png_size(data)
-            if status != 200 or not headers.get("Content-Type", "").startswith("image/"):
-                findings.append(f"{prefix}the preview picture {image} answers {status}")
-            elif size is not None and size != OG_SIZE:
-                findings.append(
-                    f"{prefix}the preview picture is {size[0]}x{size[1]}, "
-                    f"want {OG_SIZE[0]}x{OG_SIZE[1]}"
-                )
+    for home in sorted(expected):
+        if home not in homes and home + "/" not in homes:
+            findings.append(f"{prefix}missing home page {home}")
+    get_image = cache(get)
+    findings += [f"{prefix}{f}" for f in check_home_images(origin, homes, get_image)]
+    if preview:
+        status, headers, data = get_image(preview)
+        size = png_size(data)
+        if status != 200 or not headers.get("Content-Type", "").startswith("image/"):
+            findings.append(f"{prefix}the preview picture {preview} answers {status}")
+        elif size is not None and size != OG_SIZE:
+            findings.append(
+                f"{prefix}the preview picture is {size[0]}x{size[1]}, "
+                f"want {OG_SIZE[0]}x{OG_SIZE[1]}"
+            )
     return findings
 
 
