@@ -4,12 +4,21 @@ import { byId } from '../../shared/cv'
 import { experienceEngagements } from '../../shared/layers'
 import { stackLayers, tools } from '../../shared/tools'
 
-const { t } = useI18n()
+const { t, n } = useI18n()
 const localePath = useLocalePath()
 const cv = useCv()
 const { positions, education } = useCareer()
+const pinnedEducation = usePinnedEducation()
+const degrees = computed(() => education.value.map((entry) => {
+  const pinned = byId(pinnedEducation.value, entry.id)
+  const grade = Number(pinned?.grade?.replace(',', '.') ?? Number.NaN)
+  return {
+    ...entry,
+    grade: Number.isFinite(grade) ? grade : undefined,
+    thesis: pinned?.thesis,
+  }
+}))
 const period = usePeriodLabel('month')
-const base = useRuntimeConfig().app.baseURL
 usePageHead('/cv', 'career.metaTitle', 'career.intro')
 
 const experience = computed(() => positions.value.map((position) => ({
@@ -58,10 +67,14 @@ const experience = computed(() => positions.value.map((position) => ({
         <section>
           <h2>{{ t('career.education') }}</h2>
           <ol class="cv-education" role="list">
-            <li v-for="entry in education" :key="entry.id">
+            <li v-for="entry in degrees" :key="entry.id">
               <div>
                 <p class="font-semibold">{{ entry.degree }}</p>
                 <p>{{ entry.institution }}</p>
+                <p v-if="entry.grade !== undefined">{{ t('career.grade', {
+                  grade: n(entry.grade, { minimumFractionDigits: 1 }),
+                }) }}</p>
+                <p v-if="entry.thesis" lang="de">{{ entry.thesis }}</p>
               </div>
               <p>{{ period(entry) }}</p>
             </li>
@@ -72,7 +85,7 @@ const experience = computed(() => positions.value.map((position) => ({
           <ul class="stack-tools" role="list">
             <li v-for="tool in tools[layer].tiles" :key="tool.name">
               <a :href="tool.home" rel="noopener noreferrer">
-                <img v-if="tool.logo" :src="`${base}logos/${tool.logo}`" alt="" width="24" height="24" loading="lazy" />
+                <StackToolLogo :tool="tool" />
                 {{ tool.name }}<span v-if="tool.name === 'Go'" class="sr-only">, {{ t('stack.goDescription') }}</span>
               </a>
             </li>

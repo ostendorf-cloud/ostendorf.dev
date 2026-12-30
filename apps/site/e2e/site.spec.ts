@@ -2,6 +2,7 @@
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import englishCv from '../data/cv/cv.en.json' with { type: 'json' }
 import { hosting, stackLayers, tools } from '../shared/tools'
 
 const tiles = [...stackLayers.flatMap((layer) => tools[layer].tiles), ...hosting]
@@ -128,6 +129,8 @@ for (const locale of locales) {
       await page.goto(`/${locale.code}`)
       const link = page.locator('#contact').getByRole('link', { name: 'me@example.com' })
       await expect(link).toHaveAttribute('href', 'mailto:me@example.com')
+      await expect(link).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+      await expect(link).toHaveCSS('color', 'rgb(21, 73, 160)')
     })
 
     test('skips the header by keyboard', async ({ page }) => {
@@ -173,7 +176,7 @@ for (const locale of locales) {
       const stack = page.locator('#stack')
       await expect(stack.getByRole('heading', { level: 3 })).toHaveCount(4)
       await expect(stack.getByRole('link')).toHaveCount(tiles.length)
-      await expect(stack.locator('a img[alt=""]')).toHaveCount(tiles.filter((tool) => tool.logo).length)
+      await expect(stack.locator('a img[alt=""]:visible')).toHaveCount(tiles.filter((tool) => tool.logo).length)
       await expect(stack.getByRole('link', { name: 'Kubernetes', exact: true })).toHaveAttribute(
         'href', 'https://kubernetes.io/',
       )
@@ -417,6 +420,25 @@ test('opens the CV from the localized career entry', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Ausbildung' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Werkstudent und Praxissemester' })).toBeVisible()
   await expect(page.getByText('Rechenzentrumsmigration von VMware in eine private Cloud')).toBeVisible()
+})
+
+test('keeps pinned final grades and thesis titles after a live CV refresh', async ({ page }) => {
+  await page.route('**/api/v1/cv?lang=en', (route) => route.fulfill({
+    json: {
+      ...englishCv,
+      education: englishCv.education.map(({ id, degree, start, end }) => ({
+        id, degree, start, end, institution: 'Example University',
+      })),
+    },
+  }))
+  await page.goto('/en-US/cv')
+  const education = page.locator('.cv-education')
+  await expect(education.getByText('Example University')).toHaveCount(3)
+  await expect(education.getByText(/Final grade 1\.[367] \(German scale, 1\.0 is best\)/)).toHaveCount(3)
+  await expect(education.locator('[lang="de"]')).toHaveText([
+    /^Strategien aus Provider-Sicht/,
+    /^Konzeption und Realisierung von Workload Identity/,
+  ])
 })
 
 test('expands a tools line that exceeds three desktop rows', async ({ page }) => {

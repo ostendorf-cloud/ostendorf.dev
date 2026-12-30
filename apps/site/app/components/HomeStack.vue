@@ -5,7 +5,6 @@ import { langOf } from '../../shared/cv'
 import { hosting, stackLayers, tools } from '../../shared/tools'
 
 const { t, locale } = useI18n()
-const base = useRuntimeConfig().app.baseURL
 const layers = computed(() => stackLayers.map((id) => ({
   id,
   tiles: tools[id].tiles,
@@ -112,7 +111,7 @@ onUnmounted(() => {
             <ul class="stack-tools" role="list">
               <li v-for="tool in layer.tiles" :key="tool.name">
                 <a :href="tool.home" rel="noopener noreferrer">
-                  <img v-if="tool.logo" :src="`${base}logos/${tool.logo}`" alt="" width="24" height="24" loading="lazy" />
+                  <StackToolLogo :tool="tool" />
                   {{ tool.name }}<span v-if="tool.name === 'Go'" class="sr-only">, {{ t('stack.goDescription') }}</span>
                 </a>
               </li>
@@ -129,7 +128,7 @@ onUnmounted(() => {
         <ul class="stack-tools" role="list">
           <li v-for="host in hosting" :key="host.name">
             <a :href="host.home" rel="noopener noreferrer">
-              <img v-if="host.logo" :src="`${base}logos/${host.logo}`" alt="" width="24" height="24" loading="lazy" />
+              <StackToolLogo :tool="host" />
               {{ host.name }}
             </a>
           </li>

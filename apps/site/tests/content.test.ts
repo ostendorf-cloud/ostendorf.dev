@@ -193,11 +193,14 @@ describe('the tools', () => {
     const logoSources = readFileSync(join(site, 'logos.md'), 'utf8').split('\n')
     for (const tool of [...tiles, ...hosting]) {
       expect(new URL(tool.home).protocol, tool.name).toBe('https:')
-      if (!tool.logo) continue
-      const artwork = readFileSync(join(site, 'public/logos', tool.logo))
-      const sha256 = createHash('sha256').update(artwork).digest('hex')
-      const row = logoSources.find((line) => line.startsWith(`| \`${tool.logo}\` |`))
-      expect(row, tool.logo).toContain(`\`${sha256}\``)
+      expect(tool.logo, tool.name).toBeTruthy()
+      for (const file of [tool.logo, tool.darkLogo]) {
+        if (!file) continue
+        const artwork = readFileSync(join(site, 'public/logos', file))
+        const sha256 = createHash('sha256').update(artwork).digest('hex')
+        const row = logoSources.find((line) => line.startsWith(`| \`${file}\` |`))
+        expect(row, file).toContain(`\`${sha256}\``)
+      }
     }
   })
 })

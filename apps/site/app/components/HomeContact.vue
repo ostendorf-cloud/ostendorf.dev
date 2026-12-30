@@ -12,7 +12,7 @@ const links = useSiteLinks()
       <h2>{{ t('contact.heading') }}</h2>
       <p class="text-lg">{{ t('contact.intro') }}</p>
       <div class="home-actions">
-        <UiButton v-if="links.email && links.emailAddress" as-child size="lg">
+        <UiButton v-if="links.email && links.emailAddress" class="contact-email" as-child size="lg">
           <a :href="links.email" :data-ss-any="links.emailAddress" class="break-all">{{ links.emailAddress }}</a>
         </UiButton>
         <UiButton as-child variant="outline" size="lg">

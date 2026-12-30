@@ -80,6 +80,42 @@ func ReduceCV(doc cv.CV) gen.CvResponse {
 	}
 }
 
+type buildEducation struct {
+	gen.CvEducation
+	Grade  *string `json:"grade,omitempty"`
+	Thesis string  `json:"thesis,omitempty"`
+}
+
+// BuildCV is the prerender input. The public API uses gen.CvResponse.
+type BuildCV struct {
+	gen.CvResponse
+	Education []buildEducation `json:"education"`
+}
+
+// ReduceBuildCV adds the education details requested for the static CV page.
+func ReduceBuildCV(doc cv.CV, german cv.CV) BuildCV {
+	reduced := ReduceCV(doc)
+	theses := make(map[string]string, 2)
+	for _, result := range german.ExamResults {
+		_, title, _ := strings.Cut(result.Name, ":")
+		theses[result.Id] = strings.TrimSpace(title)
+	}
+
+	education := make([]buildEducation, 0, len(reduced.Education))
+	for i, entry := range reduced.Education {
+		detail := buildEducation{CvEducation: entry, Grade: doc.Education[i].Grade}
+		switch entry.Id {
+		case "fh-aachen-msc-computer-science":
+			detail.Thesis = theses["master-thesis"]
+		case "fh-aachen-bsc-computer-science":
+			detail.Thesis = theses["bachelor-thesis"]
+		}
+		education = append(education, detail)
+	}
+
+	return BuildCV{CvResponse: reduced, Education: education}
+}
+
 // ReduceProjects copies only the public project fields from a cvd project snapshot.
 func ReduceProjects(snap cv.Projects) gen.ProjectsResponse {
 	return reduceProjectList(snap.Items, snap.RefreshedAt)

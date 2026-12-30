@@ -65,7 +65,6 @@
   --room-accent: #83baff;
   --panel-radius: 1.25rem;
   --tile-radius: 0.65rem;
-  --logo-background: #fff;
   --facts-background: #101f3b;
   --facts-border: #45618c;
   --contact-background: #1549a0;
@@ -480,10 +479,22 @@ html {
 
 .stack-tools img {
   flex: none;
-  padding: 0.125rem;
-  border-radius: 0.2rem;
-  background: var(--logo-background);
+  width: 24px;
+  height: 24px;
   object-fit: contain;
+}
+
+.stack-tools .stack-logo-dark,
+.dark .stack-tools .stack-logo-light {
+  display: none;
+}
+
+.dark .stack-tools .stack-logo-dark {
+  display: block;
+}
+
+.dark .stack-tools .stack-logo-monochrome {
+  filter: invert(1);
 }
 
 .stack-tools a:hover {
@@ -627,6 +638,16 @@ html {
   --accent-foreground: var(--contact-foreground);
   --input: var(--contact-outline);
   --ring: var(--contact-foreground);
+}
+
+/* White and pale blue against #1549a0 give 8.4:1 and 4.8:1 contrast. */
+.home-contact .contact-email {
+  background: var(--contact-foreground);
+  color: var(--contact-background);
+}
+
+.home-contact .contact-email:hover {
+  background: var(--contact-outline);
 }
 
 .home-contact h2 {
