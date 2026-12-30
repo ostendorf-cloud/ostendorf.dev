@@ -16,6 +16,9 @@ const degrees = computed(() => education.value.map((entry) => {
     ...entry,
     grade: Number.isFinite(grade) ? grade : undefined,
     thesis: pinned?.thesis,
+    thesisLabel: entry.id === 'fh-aachen-msc-computer-science'
+      ? t('career.masterThesis')
+      : entry.id === 'fh-aachen-bsc-computer-science' ? t('career.bachelorThesis') : undefined,
   }
 }))
 const period = usePeriodLabel('month')
@@ -68,15 +71,18 @@ const experience = computed(() => positions.value.map((position) => ({
           <h2>{{ t('career.education') }}</h2>
           <ol class="cv-education" role="list">
             <li v-for="entry in degrees" :key="entry.id">
-              <div>
+              <div class="cv-degree">
                 <p class="font-semibold">{{ entry.degree }}</p>
-                <p>{{ entry.institution }}</p>
-                <p v-if="entry.grade !== undefined">{{ t('career.grade', {
-                  grade: n(entry.grade, { minimumFractionDigits: 1 }),
-                }) }}</p>
-                <p v-if="entry.thesis" lang="de">{{ entry.thesis }}</p>
+                <p class="cv-degree-period">{{ period(entry) }}</p>
               </div>
-              <p>{{ period(entry) }}</p>
+              <p class="cv-degree-meta">{{ entry.grade === undefined ? entry.institution : t('career.grade', {
+                institution: entry.institution,
+                grade: n(entry.grade, { minimumFractionDigits: 1 }),
+              }) }}</p>
+              <div v-if="entry.thesis" class="cv-thesis">
+                <p v-if="entry.thesisLabel" class="cv-thesis-label">{{ entry.thesisLabel }}</p>
+                <p lang="de">{{ entry.thesis }}</p>
+              </div>
             </li>
           </ol>
         </section>

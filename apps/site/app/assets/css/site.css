@@ -777,7 +777,6 @@ html {
 
 .cv-heading,
 .cv-position,
-.cv-education li,
 .career-timeline li {
   display: flex;
   flex-wrap: wrap;
@@ -842,9 +841,45 @@ html {
   color: var(--foreground);
 }
 
+.cv-education {
+  container-type: inline-size;
+}
+
 .cv-education li {
   border-top: 1px solid var(--border);
-  padding-block: 0.8rem;
+  padding-block: 1.25rem;
+}
+
+.cv-degree {
+  display: grid;
+  gap: 0.25rem 1rem;
+}
+
+.cv-degree-period,
+.cv-degree-meta,
+.cv-thesis-label {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.cv-degree-meta {
+  margin-bottom: 0;
+  padding-top: 0.25rem;
+}
+
+.cv-thesis {
+  padding-top: 0.875rem;
+}
+
+.cv-thesis-label {
+  margin-bottom: 0.125rem;
+}
+
+@container (min-width: 27rem) {
+  .cv-degree {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
 }
 
 @media (min-width: 42rem) {

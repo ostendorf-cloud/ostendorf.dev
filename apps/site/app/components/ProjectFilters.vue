@@ -31,25 +31,30 @@ const technologies = computed(() => visibleTechnologies(props.facets.technology,
 const boxId = (group: FacetGroup, value: string) => `${id}-${group}-${encodeURIComponent(value)}`
 
 const label = (key: string, value: string) => (te(key) ? t(key) : value.replaceAll('_', ' '))
-const groups = computed<{ name: FacetGroup; title: string; options: FacetOption[] }[]>(() => [
-  { name: 'category', title: t('projects.filters.category'), options: props.facets.category },
-  {
-    name: 'status',
-    title: t('projects.filters.status'),
-    options: props.facets.status.map((option) => ({
-      ...option,
-      label: label(`projects.states.${option.value}`, option.value),
-    })),
-  },
-  {
-    name: 'license',
-    title: t('projects.filters.license'),
-    options: props.facets.license.map((option) => ({
-      ...option,
-      label: label(`projects.licenseKinds.${option.value}`, option.value),
-    })),
-  },
-])
+const groups = computed(() => {
+  const groups: { name: FacetGroup; title: string; options: FacetOption[] }[] = [
+    { name: 'category', title: t('projects.filters.category'), options: props.facets.category },
+    {
+      name: 'status',
+      title: t('projects.filters.status'),
+      options: props.facets.status.map((option) => ({
+        ...option,
+        label: label(`projects.states.${option.value}`, option.value),
+      })),
+    },
+    {
+      name: 'license',
+      title: t('projects.filters.license'),
+      options: props.facets.license.map((option) => ({
+        ...option,
+        label: label(`projects.licenseKinds.${option.value}`, option.value),
+      })),
+    },
+  ]
+  return groups.filter((group) => group.name !== 'status'
+    || props.query.status.length > 0
+    || group.options.filter((option) => option.count > 0).length > 1)
+})
 </script>
 
 <template>

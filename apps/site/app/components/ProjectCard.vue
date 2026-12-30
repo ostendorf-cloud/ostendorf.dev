@@ -36,7 +36,9 @@ const release = computed(() => {
           {{ project.category.name }}
         </p>
       </div>
-      <UiBadge variant="secondary" class="project-state" :data-project-state="project.state">{{ state }}</UiBadge>
+      <UiBadge v-if="project.state !== 'active'" variant="secondary" class="project-state" :data-project-state="project.state">
+        {{ state }}
+      </UiBadge>
     </div>
     <p>{{ project.summary }}</p>
     <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">

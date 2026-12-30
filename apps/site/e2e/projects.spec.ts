@@ -101,6 +101,31 @@ for (const texts of locales) {
       await expect(windkraft.getByRole('link')).toHaveCount(3)
     })
 
+    test('shows status controls only when the project list needs them', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 })
+      const { promise: pending, resolve: release } = Promise.withResolvers<undefined>()
+      await page.route('**/api/v1/projects?*', async (route) => {
+        await pending
+        await json({
+          ...texts.data,
+          items: items.map((project) => project.id === 'solobill' ? { ...project, state: 'archived' } : project),
+        })(route)
+      })
+      await page.goto(url)
+      const group = page.getByRole('group', { name: 'Status', exact: true })
+      await expect(cards(page)).toHaveCount(items.length)
+      await expect(group).toHaveCount(0)
+      await expect(page.locator('[data-project-state]')).toHaveCount(0)
+
+      release(undefined)
+      await expect(group).toBeVisible()
+      await expect(page.locator('[data-project-state]')).toHaveCount(1)
+      await expect(page.locator('[data-project="solobill"] [data-project-state]')).toHaveAttribute('data-project-state', 'archived')
+      await page.getByLabel(texts.search).fill('Solobill')
+      await expect(cards(page)).toHaveCount(1)
+      await expect(group).toHaveCount(0)
+    })
+
     test('widens within a group, narrows across groups and counts', async ({ page }) => {
       await page.goto(url)
       await hydrated(page)

@@ -248,7 +248,7 @@ export function parseProjectQuery(raw: RawQuery, projects: readonly Project[]): 
 
   return {
     q: querySingle(raw.q).trim(),
-    status: queryList(raw.status, validStatus),
+    status: validStatus.size > 1 ? queryList(raw.status, validStatus) : [],
     category: queryList(raw.category, validCategory),
     technology: queryList(raw.technology, validTech),
     license: queryList(raw.license, validLicense),
