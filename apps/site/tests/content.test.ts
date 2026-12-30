@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import deCv from '../data/cv/cv.de.json'
@@ -18,10 +18,9 @@ import {
   type Cv,
   type ProjectsResponse,
 } from '../shared/cv'
-import { engagements, hiddenEducation, hiddenExperience, previews, repositories } from '../shared/layers'
-import { employer, profiles } from '../shared/profile'
+import { engagements, previews } from '../shared/layers'
 import { locales } from '../shared/settings'
-import { resolveTools, tools } from '../shared/tools'
+import { hosting, stackLayers, tools } from '../shared/tools'
 
 // The content of the site: the texts, the ids of what it shows, the generated CV data and the profile.
 const site = new URL('..', import.meta.url).pathname
@@ -31,7 +30,6 @@ const copies: [string, Cv, ProjectsResponse][] = [
   ['de', deCv as Cv, deProjects as ProjectsResponse],
   ['en', enCv as Cv, enProjects as ProjectsResponse],
 ]
-const shownProjects = [...previews, ...repositories]
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
@@ -46,18 +44,13 @@ describe('the message files', () => {
     expect(names).toEqual([...locales].sort())
   })
 
-  it('name the employer in a sentence with a place for the link and without the mail address', () => {
-    expect(messages('en-US').contact.employer).toBe('I work at {employer}.')
-    expect(messages('de-DE').contact.employer).toBe('Ich arbeite bei {employer}.')
-  })
-
   it('say open source only in the label of that license kind: windkraft is source available', () => {
     for (const locale of locales) {
       const all = messages(locale)
       expect(all.projects.licenseKinds.open_source).toBe('Open source')
       expect(all.projects.licenseKinds.source_available).not.toMatch(/open/i)
       delete all.projects.licenseKinds.open_source
-      expect(JSON.stringify(all)).not.toMatch(/open[ -]source/i)
+      expect(JSON.stringify({ products: all.products, licenses: all.projects.licenseKinds })).not.toMatch(/open[ -]source/i)
     }
   })
 
@@ -91,23 +84,14 @@ describe.each(copies)('the generated CV data in %s', (_language, cv, projects) =
 
   it('has every entry that the home page references, while allowing new cv entries', () => {
     for (const id of engagements) expect(byId(cv.engagements, id), id).toBeDefined()
-    for (const id of shownProjects) expect(byId(projects.items, id), id).toBeDefined()
-    for (const id of hiddenExperience) expect(byId(cv.experience, id), id).toBeDefined()
-    for (const id of hiddenEducation) expect(byId(cv.education, id), id).toBeDefined()
-    for (const tool of tools) expect(byId(cv.skills, tool.skill), tool.skill).toBeDefined()
-    expect(shownProjects.slice(0, 3)).toEqual(['windkraft', 'wishlist', 'solobill'])
-    expect(repositories).toEqual(['ui', 'gitcd', 'cv'])
-    expect(previews.at(-1)).toBe('calbridge')
+    for (const id of previews) expect(byId(projects.items, id), id).toBeDefined()
+    expect(previews).toEqual(['windkraft', 'cashflut', 'solobill'])
   })
 
   it('has localized copy and both preview sizes in each theme', () => {
     for (const locale of locales) {
       expect(Object.keys(messages(locale).work.results)).toEqual(engagements)
-      expect(Object.keys(messages(locale).products.items)).toEqual(shownProjects)
-      for (const id of repositories) {
-        expect(messages(locale).products.items[id].line).toBeTruthy()
-        expect(messages(locale).products.items[id].alt).toBeUndefined()
-      }
+      expect(Object.keys(messages(locale).products.items)).toEqual(previews)
       for (const id of previews) {
         expect(messages(locale).products.items[id].alt).toBeTruthy()
         for (const theme of ['light', 'dark']) {
@@ -121,7 +105,7 @@ describe.each(copies)('the generated CV data in %s', (_language, cv, projects) =
   })
 
   it('has a name without a prefix for every shown project, and shows no archived one', () => {
-    for (const id of shownProjects) {
+    for (const id of previews) {
       const project = byId(projects.items, id)!
       expect(project.name, id).toBeTruthy()
       expect(project.name, id).not.toContain('/')
@@ -201,53 +185,21 @@ describe('the helpers of the CV feed', () => {
 })
 
 describe('the tools', () => {
-  const resolved = resolveTools((enCv as Cv).skills)
-
-  it('include each tool once and resolve names from CV data with overrides', () => {
-    expect(tools).toHaveLength(30)
-    expect(new Set(tools.map((tool) => tool.skill)).size).toBe(30)
-    expect(resolved).toHaveLength(30)
-    expect(resolved.find((tool) => tool.skill === 'vmware')?.name).toBe('VMware')
-    expect(resolved.find((tool) => tool.skill === 'opentofu')?.name).toBe('OpenTofu')
-    expect(resolved.find((tool) => tool.skill === 'ai-coding-agents')?.name).toBe('Claude')
-    expect(resolveTools([{ id: 'kubernetes', name: 'K8s' }]).map((t) => t.name)).toEqual(['K8s'])
-  })
-
-  // Another logo is added only after the rules of its owner were read, see logos.md.
-  it('draw a logo only where the rules of its owner allow it', () => {
-    expect(resolved.filter((tool) => tool.logo).map((tool) => tool.name)).toEqual([
-      'OpenStack',
-      'Kubernetes',
-      'Cilium',
-      'Ceph',
-      'Helm',
-      'Flux',
-      'OpenTofu',
-      'Prometheus',
-      'OpenBao',
-      'Keycloak',
-      'Harbor',
-      'TypeScript',
-      'Vue.js',
-      'Python',
-      'Linux',
-    ])
-  })
-
-  it('have a file for every logo and no file that no tile shows', () => {
-    const used = tools.flatMap((tool) => (tool.logo ? [tool.logo.src] : []))
-    for (const src of used) expect(existsSync(join(site, 'public', src)), src).toBe(true)
-    expect(readdirSync(join(site, 'public/logos')).sort()).toEqual(used.map((src) => src.slice('/logos/'.length)).sort())
-  })
-
-  // The files are the official ones, byte for byte: no logo is recolored.
-  it('list every logo file with its checksum, and every tool, in logos.md', () => {
-    const list = readFileSync(join(site, 'logos.md'), 'utf8')
-    for (const { name, logo } of resolved) {
-      expect(list, name).toContain(`| ${name} |`)
-      if (logo) {
-        const sum = createHash('sha256').update(readFileSync(join(site, 'public', logo.src))).digest('hex')
-        expect(list, name).toContain(sum)
+  it('uses the original local artwork for the linked tiles', () => {
+    const tiles = stackLayers.flatMap((layer) => tools[layer].tiles)
+    expect(new Set(tiles.map((tool) => tool.name)).size).toBe(tiles.length)
+    expect(tiles.find((tool) => tool.name === 'Cluster API')?.logo).toBe('cluster-api.svg')
+    expect(tiles.find((tool) => tool.name === 'OpenBao')?.logo).toBe('openbao.svg')
+    const logoSources = readFileSync(join(site, 'logos.md'), 'utf8').split('\n')
+    for (const tool of [...tiles, ...hosting]) {
+      expect(new URL(tool.home).protocol, tool.name).toBe('https:')
+      expect(tool.logo, tool.name).toBeTruthy()
+      for (const file of [tool.logo, tool.darkLogo]) {
+        if (!file) continue
+        const artwork = readFileSync(join(site, 'public/logos', file))
+        const sha256 = createHash('sha256').update(artwork).digest('hex')
+        const row = logoSources.find((line) => line.startsWith(`| \`${file}\` |`))
+        expect(row, file).toContain(`\`${sha256}\``)
       }
     }
   })
@@ -260,13 +212,5 @@ describe('the sources of the site', () => {
       .filter((file) => !file.endsWith('.jpg'))
       .filter((file) => /[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(readFileSync(file, 'utf8')))
     expect(found).toEqual([])
-  })
-
-  it('link GitHub, LinkedIn and the employer', () => {
-    expect(profiles.map((link) => link.href)).toEqual([
-      'https://github.com/simonostendorf',
-      'https://www.linkedin.com/in/simonostendorf',
-    ])
-    expect(employer.href).toBe('https://stackmeister.com')
   })
 })

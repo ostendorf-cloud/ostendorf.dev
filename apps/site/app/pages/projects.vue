@@ -24,12 +24,14 @@ async function clear() {
 </script>
 
 <template>
-  <div class="frame py-12 sm:py-16">
-    <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{{ t('projects.title') }}</h1>
+  <div class="frame section projects-page">
+    <p class="section-label">{{ t('projects.title') }}</p>
+    <h1 class="page-title">{{ t('projects.heading') }}</h1>
+    <p class="page-lead">{{ t('projects.intro') }}</p>
 
     <!-- Without scripts the controls do nothing, so the page is the full list. -->
     <div class="mt-8 grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 noscript:block">
-      <aside class="hidden lg:block noscript:hidden" :aria-label="t('projects.filters.title')">
+      <aside class="project-sidebar hidden lg:block noscript:hidden" :aria-label="t('projects.filters.title')">
         <ProjectFilters :facets="facets" :query="query" @toggle="toggle" />
       </aside>
 
@@ -78,7 +80,7 @@ async function clear() {
                   {{ t('projects.filters.reset') }}
                 </UiButton>
                 <UiDrawerClose as-child>
-                  <UiButton ref="apply" class="h-11">
+                  <UiButton ref="apply" class="site-primary-action h-11">
                     {{ t('projects.filters.apply', { count: projects.length }, projects.length) }}
                   </UiButton>
                 </UiDrawerClose>

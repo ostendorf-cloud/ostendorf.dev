@@ -12,6 +12,8 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/ostendorf-cloud/cv"
+
 	"github.com/ostendorf-cloud/ostendorf.dev/internal/sitedata"
 )
 
@@ -38,6 +40,7 @@ func run(args []string, stdout io.Writer) error {
 	}
 
 	outputs := make(map[string][]byte, len(languages)*2)
+	var german cv.CV
 	for _, lang := range languages {
 		src := filepath.Join(inDir, fmt.Sprintf("cv.%s.json", lang))
 		raw, err := os.ReadFile(src) //nolint:gosec // Build-time input directory specified by caller.
@@ -48,7 +51,10 @@ func run(args []string, stdout io.Writer) error {
 		if err != nil {
 			return err
 		}
-		cvBytes, err := marshalPretty(sitedata.ReduceCV(doc))
+		if lang == "de" {
+			german = doc
+		}
+		cvBytes, err := marshalPretty(sitedata.ReduceBuildCV(doc, german))
 		if err != nil {
 			return err
 		}

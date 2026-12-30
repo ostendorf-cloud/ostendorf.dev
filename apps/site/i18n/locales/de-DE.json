@@ -4,17 +4,18 @@
   },
   "meta": {
     "title": "Simon Ostendorf · Cloud-Plattformen, Automatisierung und KI-Agenten",
-    "description": "Simon Ostendorf entwickelt Software und betreibt OpenStack und Kubernetes. Kundenprojekte, eigene Produkte und Werdegang.",
+    "description": "Simon Ostendorf entwickelt Software und betreibt OpenStack und Kubernetes. Technologien, Kundenprojekte und eigene Produkte.",
     "imageAlt": "Simon Ostendorf · Cloud-Plattformen, Automatisierung und KI-Agenten"
   },
   "nav": {
     "label": "Hauptnavigation",
     "home": "Simon Ostendorf, zum Seitenanfang",
     "work": "Kundenprojekte",
-    "history": "Werdegang",
     "contact": "Kontakt",
-    "products": "Produkte",
-    "projects": "Projekte"
+    "projects": "Projekte",
+    "stack": "Stack",
+    "services": "Leistungen",
+    "career": "Werdegang"
   },
   "preferences": {
     "languageCurrent": "Sprache: {name}",
@@ -29,12 +30,17 @@
     "skip": "Zum Inhalt springen"
   },
   "hero": {
-    "headline": "Cloud-Plattformen, Automatisierung und KI-Agenten",
-    "cta": "Schreib mir"
+    "tagline": "DevOps, Cloud, Plattform und KI",
+    "cta": "Schreib mir",
+    "intro": "Ich plane, baue und betreibe Cloud-Plattformen und entwickle die Software, die darauf läuft.",
+    "heading": "Cloud-Plattformen, Automatisierung und KI-Agenten",
+    "services": "Leistungen ansehen",
+    "clients": "Kundenprojekte",
+    "projects": "Eigene Projekte",
+    "tools": "Werkzeuge im Stack"
   },
   "work": {
-    "heading": "Kundenprojekte",
-    "details": "Details",
+    "heading": "Auswahl aus den Projekten",
     "links": {
       "repository": "Repository",
       "docs": "Dokumentation",
@@ -42,46 +48,39 @@
     },
     "results": {
       "openstack-private-cloud-platform": {
-        "title": "Private Cloud für die Verwaltung",
-        "fact": "Updates laufen über Kolla-Ansible."
+        "title": "Private OpenStack-Cloud für die Verwaltung",
+        "fact": "Behörden betreiben ihre Anwendungen auf einer eigenen Cloud. Ich kümmere mich um Netzwerk, Speicher, Härtung und Monitoring und schreibe die Handbücher für den Betrieb."
       },
       "kubernetes-self-service-automation": {
-        "title": "Kubernetes per Portalbestellung",
-        "fact": "Jeder Cluster erhält Monitoring und Grafana-Dashboards."
-      },
-      "vmware-migration-public-sector": {
-        "title": "Fachanwendungen von VMware auf OpenStack umgezogen",
-        "fact": "Ansible verteilt die Software."
+        "title": "Self-Service für Kubernetes-Cluster",
+        "fact": "Kunden bestellen ihren Cluster im Cloud-Portal und bekommen ihn fertig eingerichtet, mit Monitoring und Dashboards. Die Automatisierung dahinter habe ich mitentwickelt."
       },
       "vmware-migration-sovereign-cloud": {
-        "title": "VMware-Rechenzentrum durch OpenStack ersetzt",
-        "fact": "OpenTofu-Module lassen sich wiederverwenden."
+        "title": "Rechenzentrumsmigration von VMware in eine private Cloud",
+        "fact": "Ich erfasste den Bestand, plante und testete die Migration und stimmte die Wartungsfenster mit allen Beteiligten ab."
+      },
+      "vmware-migration-public-sector": {
+        "title": "Umzug von Fachverfahren in eine private Cloud",
+        "fact": "Jedes Fachverfahren wurde beschrieben, automatisiert neu aufgebaut und an Monitoring und Backup angebunden."
       },
       "magnum-kubernetes-poc": {
-        "title": "Testcluster mit OpenStack Magnum aufgebaut",
-        "fact": "Das Team lernte, Magnum zu installieren und zu konfigurieren."
+        "title": "PoC für Kubernetes as a Service mit OpenStack Magnum",
+        "fact": "Testcluster, Schulung für das Team und eine schriftliche Empfehlung, wie es weitergehen kann."
       },
       "cluster-api-provider-openstack": {
-        "title": "Cluster API für OpenStack erweitert",
-        "fact": "Go-Tests prüfen die Änderungen am Load Balancer."
+        "title": "Weiterentwicklung des Cluster API Providers für OpenStack",
+        "fact": "Neue Funktionen für Load Balancer und Netzwerk, geschrieben in Go und beim Open-Source-Projekt eingereicht."
       },
       "kubelet-credential-provider": {
-        "title": "Kubelet-Plugin für Registry-Zugänge entwickelt",
-        "fact": "Die Testumgebung verbindet Kubernetes, Vault und Harbor."
+        "title": "Registry-Zugänge für Kubernetes aus Vault",
+        "fact": "Eine Erweiterung in Go, mit der Kubernetes die Zugangsdaten für die Registry aus Vault bezieht."
       }
     }
   },
-  "history": {
-    "heading": "Werdegang",
-    "portraitAlt": "Porträt von Simon Ostendorf"
-  },
-  "tools": {
-    "heading": "Werkzeuge",
-    "trademarks": "Logos und Namen sind Marken ihrer jeweiligen Inhaber."
-  },
   "contact": {
-    "heading": "Kontakt",
-    "employer": "Ich arbeite bei {employer}."
+    "heading": "Schreib mir",
+    "linkedin": "LinkedIn",
+    "intro": "Erzähl mir kurz, was du vorhast oder wo es gerade hakt."
   },
   "dates": {
     "since": "seit {date}",
@@ -106,7 +105,7 @@
     "metaDescription": "Welche Daten diese Website verarbeitet und welche Rechte Sie haben.",
     "links": {
       "title": "Links zu anderen Anbietern",
-      "providers": "Auf dieser Website verlinken wir auf unsere Profile bei GitHub und LinkedIn, auf die Website von Stackmeister, auf Repositorys, Dokumentationen und Websites von Projekten sowie auf die Websites der auf der Startseite gezeigten Werkzeuge. Die Anschriften der Anbieter finden Sie in den jeweiligen Datenschutzhinweisen.",
+      "providers": "Auf dieser Website verlinken wir auf unser Profil bei LinkedIn, auf Repositorys, Dokumentationen und Websites von Projekten sowie auf die Websites der auf der Startseite gezeigten Werkzeuge. Die Anschriften der Anbieter finden Sie in den jeweiligen Datenschutzhinweisen.",
       "navigation": "Es handelt sich um einfache Links. Plugins oder andere Elemente dieser Dienste sind auf unserer Website nicht eingebunden, sodass beim Besuch unserer Website keine Daten an diese Anbieter übermittelt werden. Erst wenn Sie einen Link anklicken, öffnet Ihr Browser die verlinkte Seite. Ab dann gelten deren Datenschutzbestimmungen.",
       "email": "Ein Link zu einer E-Mail-Adresse öffnet die Mailanwendung Ihres Geräts. Dabei werden von dieser Website keine Daten übermittelt."
     }
@@ -120,63 +119,23 @@
     "home": "Zurück zur Startseite"
   },
   "products": {
-    "heading": "Produkte",
-    "all": "Alle Projekte",
+    "heading": "Software, die ich selbst entwickle",
+    "all": "Alle Projekte anzeigen",
     "items": {
       "windkraft": {
-        "line": "Coding-Agenten bearbeiten Aufgaben bis zum Merge.",
-        "alt": "Aufgabe in windkraft"
+        "line": "KI-Agenten bearbeiten Aufgaben vom Plan bis zum Merge.",
+        "alt": "Aufgabe in Windkraft"
       },
-      "wishlist": {
-        "line": "Gäste reservieren Geschenke, ohne dass die beschenkte Person es sieht.",
-        "alt": "Wunschliste in My Wishes"
+      "cashflut": {
+        "line": "Alle Konten, Verträge und Budgets an einem Ort.",
+        "alt": "Finanzübersicht in Cashflut"
       },
       "solobill": {
-        "line": "Rechnungen für Einzelunternehmen in Deutschland.",
-        "alt": "Rechnungsverwaltung in solobill"
-      },
-      "qarr": {
-        "line": "QR-Codes direkt im Browser erstellen.",
-        "alt": "QR-Editor von qarr"
-      },
-      "burnlink": {
-        "line": "Verschlüsselte Nachricht zum einmaligen Abruf.",
-        "alt": "Leeres Formular zum Teilen eines Geheimnisses in burnlink"
-      },
-      "static-server": {
-        "line": "Statische Seiten aus einem Container ausliefern.",
-        "alt": "Startseite von static-server"
-      },
-      "release-me": {
-        "line": "Version und Changelog aus Git-Commits.",
-        "alt": "Startseite von release-me"
-      },
-      "skills": {
-        "line": "Projektregeln für Coding-Agenten.",
-        "alt": "Startseite von skills"
-      },
-      "ostendorf-tech": {
-        "line": "Meine Website zur Veranstaltungstechnik.",
-        "alt": "Startseite der Veranstaltungstechnik"
-      },
-      "simon-ostendorf-de": {
-        "line": "Meine Tätigkeiten und mein Lebenslauf.",
-        "alt": "Persönliche Startseite"
-      },
-      "calbridge": {
-        "line": "Kalender abgleichen, derzeit in Entwicklung.",
-        "alt": "Diagramm der Verbindungen zwischen Kalendern in calbridge"
-      },
-      "ui": {
-        "line": "Gemeinsame Komponenten für Nuxt."
-      },
-      "gitcd": {
-        "line": "Direkt zum lokalen Git-Repository wechseln."
-      },
-      "cv": {
-        "line": "Lebenslauf als JSON und PDF."
+        "line": "Rechnungen und Buchhaltung für Einzelunternehmen.",
+        "alt": "Rechnungsverwaltung in Solobill"
       }
-    }
+    },
+    "label": "Eigene Projekte"
   },
   "projects": {
     "title": "Projekte",
@@ -222,6 +181,88 @@
       "release": "Release",
       "noRelease": "Noch kein Release",
       "technologies": "Technologien"
+    },
+    "heading": "Woran ich arbeite",
+    "intro": "Eigene Produkte, Werkzeuge und Bibliotheken. Die meisten sind offen einsehbar."
+  },
+  "stack": {
+    "goDescription": "Programmiersprache",
+    "heading": "Vom Server bis zum KI-Agenten",
+    "layers": {
+      "infrastructure": {
+        "title": "Infrastruktur",
+        "description": "Ich plane und betreibe Server, Netzwerke und Speicher. Alles entsteht als Code, damit sich jede Umgebung prüfen und wiederholen lässt."
+      },
+      "kubernetes": {
+        "title": "Kubernetes",
+        "description": "Vom kleinen Cluster bis zur Plattform für viele Teams richte ich alles ein, was dazugehört. Dazu zählen GitOps, Secrets, Registry und Monitoring."
+      },
+      "software": {
+        "title": "Software",
+        "description": "Wenn ein Werkzeug fehlt, schreibe ich es selbst. Server und Kommandozeile entstehen in Go, Oberflächen mit Vue und Nuxt."
+      },
+      "agents": {
+        "title": "KI-Agenten",
+        "description": "KI-Agenten übernehmen bei mir echte Entwicklungsarbeit. Sie planen, programmieren und prüfen sich gegenseitig, und ich entscheide, was live geht. So richte ich es auch für dein Team ein."
+      }
+    },
+    "intro": "In vielen Projekten kümmert sich einer um die Server, der nächste um Kubernetes und ein dritter um die Anwendung. Wenn etwas klemmt, beginnt das Suchen. Ich kenne alle Ebenen, deshalb hast du für die ganze Plattform einen Ansprechpartner.",
+    "own": "Nach demselben Prinzip betreibe ich auch meine eigene Infrastruktur. Was ich dir empfehle, habe ich selbst im Einsatz oder in Projekten aufgebaut.",
+    "also": "Außerdem",
+    "showAll": "Alle Werkzeuge anzeigen",
+    "showFewer": "Weniger Werkzeuge anzeigen",
+    "hosting": "Wo es läuft",
+    "hostingIntro": "Im eigenen Rechenzentrum oder in der Cloud"
+  },
+  "services": {
+    "heading": "Von der ersten Idee bis zum laufenden Betrieb",
+    "items": {
+      "consulting": {
+        "title": "Beratung und Planung",
+        "text": "Wir klären, was gebraucht wird, und vergleichen die Möglichkeiten. Danach stehen Architektur und Aufwand fest."
+      },
+      "management": {
+        "title": "Projektleitung",
+        "text": "Ich stimme Aufgaben, Termine und Wartungsfenster mit allen Beteiligten ab und halte Entscheidungen fest."
+      },
+      "cloud": {
+        "title": "Cloud-Plattformen",
+        "text": "Aufbau und Betrieb im eigenen Rechenzentrum mit OpenStack oder bei Anbietern wie Hetzner und AWS."
+      },
+      "kubernetes": {
+        "title": "Kubernetes",
+        "text": "Cluster einrichten, aktualisieren und überwachen, auch als Plattform, auf der Teams selbst bestellen."
+      },
+      "migration": {
+        "title": "Migration",
+        "text": "Umzug in die Cloud, zum Beispiel aus VMware, von der Bestandsaufnahme bis zur abgestimmten Umstellung."
+      },
+      "automation": {
+        "title": "Automatisierung",
+        "text": "Infrastruktur als Code mit OpenTofu und Ansible. Pipelines prüfen jede Änderung, bevor sie live geht."
+      },
+      "software": {
+        "title": "Softwareentwicklung",
+        "text": "Dienste, Werkzeuge und Weboberflächen, die zu deiner Plattform passen."
+      },
+      "agents": {
+        "title": "KI in der Entwicklung",
+        "text": "Coding-Agenten einführen, mit klaren Regeln, eigenen Skills und Prüfungen vor jedem Merge."
+      }
     }
+  },
+  "career": {
+    "heading": "Informatiker aus Aachen",
+    "link": "Zum Lebenslauf",
+    "cv": "Lebenslauf",
+    "metaTitle": "Lebenslauf von Simon Ostendorf",
+    "intro": "DevOps-, Cloud- und Platform-Engineer aus Aachen. Schwerpunkte sind Private Clouds mit OpenStack, Kubernetes, Automatisierung und der Einsatz von KI-Agenten.",
+    "grade": "{institution} · Abschlussnote {grade}",
+    "masterThesis": "Masterarbeit",
+    "bachelorThesis": "Bachelorarbeit",
+    "experience": "Berufserfahrung",
+    "education": "Ausbildung",
+    "cancom": "Werkstudent und Praxissemester",
+    "tutor": "Tutor in Mathematik und Informatik"
   }
 }

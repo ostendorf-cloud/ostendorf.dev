@@ -69,17 +69,15 @@ try {
       await view.prepare?.(page)
       await page.waitForFunction(() => [...document.images].every((image) => {
         const { top, bottom } = image.getBoundingClientRect()
-        return bottom < 0 || top >= innerHeight || !image.currentSrc.startsWith('data:')
+        return bottom <= 0 || top >= innerHeight ||
+          (image.complete && image.naturalWidth > 1 && !image.currentSrc.startsWith('data:'))
       }))
       await page.evaluate(async () => {
-        await Promise.all([...document.images]
-          .filter((image) => {
-            const { top, bottom } = image.getBoundingClientRect()
-            return bottom >= 0 && top < innerHeight
-          })
-          .map((image) => image.decode()))
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-        await Promise.all(document.getAnimations().map((animation) => animation.finished))
+        const finiteAnimations = document.getAnimations().filter((animation) => {
+          return animation.effect?.getComputedTiming().endTime !== Infinity
+        })
+        await Promise.all(finiteAnimations.map((animation) => animation.finished))
       })
       const path = `${outDir}/${view.name}-${theme}.png`
       await page.screenshot({ path })

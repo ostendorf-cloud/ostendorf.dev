@@ -15,9 +15,7 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/eslint', '@nuxtjs/i18n'],
 
-  // The font of the site, bundled, so the site serves it itself. Then the tokens of the site, loaded
-  // after the layer. They override the defaults of the library.
-  css: ['@fontsource-variable/figtree', '~/assets/css/site.css'],
+  css: ['~/assets/css/site.css'],
 
   typescript: { strict: true, typeCheck: false },
 
@@ -26,6 +24,7 @@ export default defineNuxtConfig({
   runtimeConfig: { public: { ...settings } },
 
   nitro: {
+    compressPublicAssets: { gzip: true, brotli: true },
     devProxy: {
       // The API of `task dev`. It serves its routes with and without this prefix.
       '/api': { target: 'http://127.0.0.1:8080/api' },
@@ -37,10 +36,13 @@ export default defineNuxtConfig({
         '/en-US',
         '/de-DE',
         '/projects/index.html',
+        '/cv/index.html',
         '/imprint/index.html',
         '/privacy/index.html',
         '/en-US/projects',
         '/de-DE/projects',
+        '/en-US/cv',
+        '/de-DE/cv',
         '/en-US/imprint',
         '/de-DE/imprint',
         '/en-US/privacy',

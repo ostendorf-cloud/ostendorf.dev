@@ -24,7 +24,7 @@ const foreground = '#ffffff'
 const accent = '#83baff'
 
 const lines: Record<LocaleCode, string[]> = {
-  'en-US': ['Cloud infrastructure,', 'automation and AI agents'],
+  'en-US': ['Cloud platforms,', 'automation and AI agents'],
   'de-DE': ['Cloud-Plattformen,', 'Automatisierung', 'und KI-Agenten'],
 }
 
@@ -46,9 +46,9 @@ await mkdir(outDir, { recursive: true })
 for (const locale of locales) {
   const messages = JSON.parse(await readFile(join(localeDir, `${locale}.json`), 'utf8')) as {
     app: { name: string }
-    hero: { headline: string }
+    meta: { imageAlt: string }
   }
-  if (lines[locale].join(' ') !== messages.hero.headline) {
+  if (messages.meta.imageAlt !== `${messages.app.name} · ${lines[locale].join(' ')}`) {
     throw new Error(`og-image: the line breaks of ${locale} differ from the headline`)
   }
   const target = join(outDir, ogName(locale))

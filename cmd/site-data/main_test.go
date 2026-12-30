@@ -20,7 +20,7 @@ func sampleCVJSON(lang string) string {
 		"contact": {"email": "private@example.test", "address": {"street": "Secret 1", "city": "Aachen"}, "profiles": []},
 		"references": [{"id": "r1", "name": "Ref Person", "role": "Lead"}],
 		"experience": [{"id": "exp1", "employer": "Stackmeister", "title": "Engineer", "start": "2026-03", "end": null, "summary": null, "location": null, "employment_type": null}],
-		"education": [{"id": "edu1", "institution": "Uni", "degree": "M.Sc.", "start": "2024-03", "end": "2026-02", "summary": null, "grade": "1,6"}],
+		"education": [{"id": "fh-aachen-msc-computer-science", "institution": "Uni", "degree": "M.Sc.", "start": "2024-03", "end": "2026-02", "summary": null, "grade": "1,6"}],
 		"engagements": [{"id": "eng1", "experience": "exp1", "title": "Secret Title", "industry": "Public", "start": "2026", "end": null, "summary": "Long"}],
 		"skills": [{"id": "go", "name": "Go", "level": "expert", "evidence": [], "category": "prog"}],
 		"projects": [{
@@ -41,12 +41,15 @@ func sampleCVJSON(lang string) string {
 			"latest_release": {"tag": "v0.2.0", "name": "v0.2.0", "url": null, "published_at": "2026-12-28T23:00:00Z"}
 		}],
 		"certificates": [], "languages": [], "volunteering": [], "awards": [],
-		"exam_results": [], "courses": [], "publications": [], "patents": [],
+		"exam_results": [
+			{"id": "master-thesis", "name": "Thesis: Titel ` + lang + `: Untertitel"},
+			{"id": "other", "name": "Private exam result"}
+		], "courses": [], "publications": [], "patents": [],
 		"skill_categories": [], "tools": []
 	}`
 }
 
-func TestRunWritesFourReducedFiles(t *testing.T) {
+func TestRunWritesReducedFilesWithGermanThesisInBothLanguages(t *testing.T) {
 	t.Parallel()
 	inDir := t.TempDir()
 	outDir := filepath.Join(t.TempDir(), "cv")
@@ -64,14 +67,26 @@ func TestRunWritesFourReducedFiles(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		var cvDoc gen.CvResponse
+		var cvDoc struct {
+			gen.CvResponse
+			Education []struct {
+				Grade  string
+				Thesis string
+			} `json:"education"`
+		}
 		if err := json.Unmarshal(cvRaw, &cvDoc); err != nil {
 			t.Fatal(err)
 		}
 		if len(cvDoc.Experience) != 1 || len(cvDoc.Skills) != 1 {
 			t.Fatalf("cv.%s = %+v", lang, cvDoc)
 		}
-		if strings.Contains(string(cvRaw), "private@example.test") || strings.Contains(string(cvRaw), "Ref Person") {
+		if len(cvDoc.Education) != 1 || cvDoc.Education[0].Grade != "1,6" ||
+			cvDoc.Education[0].Thesis != "Titel de: Untertitel" {
+			t.Fatalf("cv.%s education = %+v", lang, cvDoc.Education)
+		}
+		if strings.Contains(string(cvRaw), "private@example.test") ||
+			strings.Contains(string(cvRaw), "Ref Person") ||
+			strings.Contains(string(cvRaw), "Private exam result") {
 			t.Fatalf("cv.%s leaked private field: %s", lang, cvRaw)
 		}
 

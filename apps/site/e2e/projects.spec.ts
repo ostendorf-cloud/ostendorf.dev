@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page, type Route } from '@playwright/test'
 import type { Cv, ProjectsResponse } from '../shared/cv'
-import { hiddenEducation, hiddenExperience } from '../shared/layers'
 
 // The expectations come from the data of the build, so an update of cv does not break them.
 const read = (lang: string): ProjectsResponse =>
@@ -14,9 +13,9 @@ const locales = [
   {
     code: 'en-US',
     data: read('en'),
-    title: 'Projects',
+    title: 'What I work on',
     nav: 'Projects',
-    all: 'All projects',
+    all: 'View all projects',
     search: 'Search projects',
     sort: 'Sort by',
     byName: 'Name',
@@ -32,14 +31,14 @@ const locales = [
     empty: 'No matching projects',
     count: (n: number) => (n === 1 ? '1 project' : `${n} projects`),
     language: /^Language/,
-    other: { code: 'de-DE', name: 'Deutsch', title: 'Projekte', openSource: 'Open source' },
+    other: { code: 'de-DE', name: 'Deutsch', title: 'Woran ich arbeite', openSource: 'Open source' },
   },
   {
     code: 'de-DE',
     data: read('de'),
-    title: 'Projekte',
+    title: 'Woran ich arbeite',
     nav: 'Projekte',
-    all: 'Alle Projekte',
+    all: 'Alle Projekte anzeigen',
     search: 'Projekte durchsuchen',
     sort: 'Sortieren nach',
     byName: 'Name',
@@ -55,7 +54,7 @@ const locales = [
     empty: 'Keine passenden Projekte',
     count: (n: number) => (n === 1 ? '1 Projekt' : `${n} Projekte`),
     language: /^Sprache/,
-    other: { code: 'en-US', name: 'English', title: 'Projects', openSource: 'Open source' },
+    other: { code: 'en-US', name: 'English', title: 'What I work on', openSource: 'Open source' },
   },
 ]
 type Texts = (typeof locales)[number]
@@ -74,11 +73,7 @@ const having = (texts: Texts, ...technologies: string[]) =>
 
 for (const texts of locales) {
   const { items } = texts.data
-  const lang = texts.code.slice(0, 2)
-  const cv: Cv = JSON.parse(readFileSync(new URL(`../data/cv/cv.${lang}.json`, import.meta.url), 'utf8'))
-  const historyCount =
-    cv.experience.filter(({ id }) => !hiddenExperience.includes(id)).length +
-    cv.education.filter(({ id }) => !hiddenEducation.includes(id)).length
+  const cv: Cv = JSON.parse(readFileSync(new URL(`../data/cv/cv.${texts.code.slice(0, 2)}.json`, import.meta.url), 'utf8'))
   const url = `/${texts.code}/projects`
 
   test.describe(`projects in ${texts.code}`, () => {
@@ -104,6 +99,31 @@ for (const texts of locales) {
       await expect(windkraft).toContainText(`Elastic-2.0 · ${texts.sourceAvailable}`)
       await expect(windkraft).not.toContainText(/open source/i)
       await expect(windkraft.getByRole('link')).toHaveCount(3)
+    })
+
+    test('shows status controls only when the project list needs them', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 })
+      const { promise: pending, resolve: release } = Promise.withResolvers<undefined>()
+      await page.route('**/api/v1/projects?*', async (route) => {
+        await pending
+        await json({
+          ...texts.data,
+          items: items.map((project) => project.id === 'solobill' ? { ...project, state: 'archived' } : project),
+        })(route)
+      })
+      await page.goto(url)
+      const group = page.getByRole('group', { name: 'Status', exact: true })
+      await expect(cards(page)).toHaveCount(items.length)
+      await expect(group).toHaveCount(0)
+      await expect(page.locator('[data-project-state]')).toHaveCount(0)
+
+      release(undefined)
+      await expect(group).toBeVisible()
+      await expect(page.locator('[data-project-state]')).toHaveCount(1)
+      await expect(page.locator('[data-project="solobill"] [data-project-state]')).toHaveAttribute('data-project-state', 'archived')
+      await page.getByLabel(texts.search).fill('Solobill')
+      await expect(cards(page)).toHaveCount(1)
+      await expect(group).toHaveCount(0)
     })
 
     test('widens within a group, narrows across groups and counts', async ({ page }) => {
@@ -246,9 +266,8 @@ for (const texts of locales) {
         await page.goto(url, { waitUntil: 'networkidle' })
         await expect(cards(page)).toHaveCount(items.length)
         await page.goto(`/${texts.code}`, { waitUntil: 'networkidle' })
-        await expect(page.locator('#products > ul > li')).toHaveCount(14)
-        await expect(page.locator('#history ol > li')).toHaveCount(historyCount)
-        await expect(page.locator('#tools li')).toHaveCount(30)
+        await expect(page.locator('#products').getByRole('heading', { level: 3 })).toHaveCount(3)
+        await expect(page.locator('#stack').getByRole('link', { name: 'Cluster API', exact: true })).toBeVisible()
         expect(new Set(asked)).toEqual(new Set(['/api/v1/projects', '/api/v1/cv']))
         expect(errors).toEqual([])
       })
@@ -269,6 +288,8 @@ for (const texts of locales) {
       await expect(go).toBeChecked()
       const found = having(texts, 'Go').length
       await expect(drawer.getByRole('button', { name: texts.apply })).toContainText(String(found))
+      await expect(drawer.getByRole('button', { name: texts.apply })).toHaveCSS('background-color', 'rgb(35, 96, 224)')
+      await expect(drawer.getByRole('button', { name: texts.apply })).toHaveCSS('color', 'rgb(255, 255, 255)')
       await drawer.getByRole('button', { name: texts.reset }).press('Enter')
       await expect(drawer.getByRole('button', { name: texts.apply })).toBeFocused()
       await go.press('Space')
@@ -341,10 +362,12 @@ test('the address without a language leads to the language of the visitor', asyn
   }
 })
 
-test('fresh stations of the CV appear on the home page', async ({ page }) => {
-  const cv = JSON.parse(readFileSync(new URL('../data/cv/cv.en.json', import.meta.url), 'utf8'))
-  cv.experience.unshift({ id: 'new-station', title: 'New title', employer: 'New employer', start: '2030-01', end: null })
+test('fresh CV positions appear on the CV page', async ({ page }) => {
+  const cv: Cv = JSON.parse(readFileSync(new URL('../data/cv/cv.en.json', import.meta.url), 'utf8'))
+  cv.experience = cv.experience.map((position) => position.id === 'stackmeister-devops-cloud-engineer'
+    ? { ...position, title: 'Cloud engineer' }
+    : position)
   await page.route('**/api/v1/cv?*', json(cv))
-  await page.goto('/en-US')
-  await expect(page.locator('#history ol > li').first()).toContainText('New employer')
+  await page.goto('/en-US/cv')
+  await expect(page.getByRole('heading', { name: 'Cloud engineer', exact: true })).toBeVisible()
 })

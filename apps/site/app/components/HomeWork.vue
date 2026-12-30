@@ -1,49 +1,38 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-import { byId, yearOf, type Engagement } from '../../shared/cv'
-import { engagements } from '../../shared/layers'
+import { byId } from '../../shared/cv'
+import { engagements, engagementTechnologies } from '../../shared/layers'
 
 const { t } = useI18n()
 const cv = useCv()
+const period = usePeriodLabel('year')
 const results = computed(() =>
   engagements.flatMap((id) => {
     const entry = byId(cv.value.engagements, id)
-    return entry ? [entry] : []
+    return entry ? [{ ...entry, icon: engagementIcons[id], technologies: engagementTechnologies[id] }] : []
   }),
 )
-
-// One year when it started and ended in the same year, "since" while it goes on. Intl.formatRange
-// is not used: Node and the browser write different spaces, so the page would not hydrate.
-function years({ start, end }: Engagement): string {
-  if (start === null) return ''
-  const from = yearOf(start)
-  if (end === null) return t('dates.since', { date: from })
-  return yearOf(end) === from ? String(from) : t('dates.range', { from, to: yearOf(end) })
-}
 </script>
 
 <template>
-  <section id="work" class="bg-muted">
-    <div class="frame section">
-      <h2>{{ t('work.heading') }}</h2>
-      <ul class="grid gap-4 md:grid-cols-6 xl:grid-cols-12">
-        <li
-          v-for="(item, index) in results"
-          :key="item.id"
-          class="reveal rounded-2xl bg-card p-6"
-          :class="index < 3 ? 'md:col-span-2 xl:col-span-4' : 'md:col-span-3'"
-        >
-          <p class="text-sm font-medium text-muted-foreground">{{ item.industry }} · {{ years(item) }}</p>
-          <h3 class="mt-3 text-xl font-semibold">{{ t(`work.results.${item.id}.title`) }}</h3>
-          <details class="mt-3">
-            <summary class="w-fit cursor-pointer py-1 text-primary">
-              {{ t('work.details') }}<span class="sr-only"> {{ t(`work.results.${item.id}.title`) }}</span>
-            </summary>
-            <p class="mt-2">{{ t(`work.results.${item.id}.fact`) }}</p>
-          </details>
-        </li>
-      </ul>
-      <HomeTools />
-    </div>
+  <section id="work" class="frame section">
+    <p class="section-label">{{ t('nav.work') }}</p>
+    <h2>{{ t('work.heading') }}</h2>
+    <ul class="work-list" role="list">
+      <li v-for="item in results" :key="item.id" class="home-panel">
+        <component :is="item.icon" class="service-icon work-icon" aria-hidden="true" />
+        <h3>{{ t(`work.results.${item.id}.title`) }}</h3>
+        <p>{{ t(`work.results.${item.id}.fact`) }}</p>
+        <ul class="flex flex-wrap gap-2" :aria-label="t('projects.card.technologies')">
+          <li v-for="technology in item.technologies" :key="technology">
+            <UiBadge variant="outline">{{ technology }}</UiBadge>
+          </li>
+        </ul>
+        <p class="work-meta">
+          {{ item.industry }}<template v-if="item.industry && item.start"> · </template>
+          <template v-if="item.start">{{ period({ start: item.start, end: item.end }) }}</template>
+        </p>
+      </li>
+    </ul>
   </section>
 </template>

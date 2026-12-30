@@ -38,18 +38,17 @@ Each check is its own task named `check:<name>`. CI runs one job per check, name
 
 The pages read stations, degrees, client projects, skills and projects from [cv](https://github.com/ostendorf-cloud/cv). `go.mod` pins its version once, for the data of the build and for the client of the API.
 
-`task generate:cv` renders the data of that version, keeps the fields that the site shows and writes them to `apps/site/data/cv`. Git ignores the folder, and every task that needs it runs the generator first. The image build does the same in a Go stage. Never edit the files by hand: change the data in `cv` and release it.
+`task generate:cv` renders the data of that version, keeps the fields that the site shows and writes them to `apps/site/data/cv`. Git ignores the folder, and every task that needs it runs the generator first. The image build does the same in a Go stage. Grades and German thesis titles come from the pinned build data, including after a CV refresh. Edit CV data in `cv` and release it to update these files.
 
 Renovate raises the version. New stations, degrees and projects then appear by themselves. These need a change here:
 
 - A client project needs its texts in `work.results` of both message files and its id in `apps/site/shared/layers.ts`.
-- A tool tile needs an entry in `apps/site/shared/tools.ts`, and a logo needs the check described in `apps/site/logos.md`.
-- A station that stays off the page goes into the hidden ids in `apps/site/shared/layers.ts`.
+- Add or move stack tools in `apps/site/shared/tools.ts`. Check `apps/site/logos.md` before adding a logo.
 - A new status or license kind needs a label in `projects` of both message files. `check:site-test` fails without it.
 
 Run `task site:pictures` after a change that the pictures of the README show.
 
-The portrait is `assets/portrait.jpg` of `cv`, copied unchanged to `apps/site/app/assets/portrait.jpg`. `task site:pictures` takes the pictures of the README again. After a change of the headline, set the line breaks in `apps/site/scripts/og-image.ts` and run `task site:og-images`.
+After a change to the link preview text, set the line breaks in `apps/site/scripts/og-image.ts` and run `task site:og-images`.
 
 ## Commits and pull requests
 

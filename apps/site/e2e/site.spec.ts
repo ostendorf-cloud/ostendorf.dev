@@ -2,16 +2,18 @@
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import englishCv from '../data/cv/cv.en.json' with { type: 'json' }
+import { hosting, stackLayers, tools } from '../shared/tools'
+
+const tiles = [...stackLayers.flatMap((layer) => tools[layer].tiles), ...hosting]
 
 const locales = [
   {
     code: 'en-US',
-    headline: 'Simon Ostendorf',
-    sections: ['Client work', 'Products', 'Career and education', 'Contact'],
+    headline: 'Cloud platforms, automation and AI agents',
+    sections: ['From the first idea through day-to-day operations', 'From servers to AI agents', 'Selected client projects', 'Software I develop myself', 'Computer scientist based in Aachen', 'Get in touch'],
     cta: 'Get in touch',
-    docs: 'Documentation',
     since: 'Public sector · since 2026',
-    employer: 'I work at Stackmeister.',
     language: /^Language: English/,
     flagMark: '#3c3b6e',
     imprint: /Imprint/,
@@ -25,12 +27,10 @@ const locales = [
   },
   {
     code: 'de-DE',
-    headline: 'Simon Ostendorf',
-    sections: ['Kundenprojekte', 'Produkte', 'Werdegang', 'Kontakt'],
+    headline: 'Cloud-Plattformen, Automatisierung und KI-Agenten',
+    sections: ['Von der ersten Idee bis zum laufenden Betrieb', 'Vom Server bis zum KI-Agenten', 'Auswahl aus den Projekten', 'Software, die ich selbst entwickle', 'Informatiker aus Aachen', 'Schreib mir'],
     cta: 'Schreib mir',
-    docs: 'Dokumentation',
     since: 'Öffentlicher Sektor · seit 2026',
-    employer: 'Ich arbeite bei Stackmeister.',
     language: /^Sprache: Deutsch/,
     flagMark: '#dd0000',
     imprint: /Impressum/,
@@ -60,6 +60,31 @@ async function choose(page: Page, control: string | RegExp, choice: string) {
   await page.getByRole('menuitemradio', { name: choice }).click()
 }
 
+test('moves the rack lights only with scripts and motion enabled', async ({ page, browser, baseURL }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/en-US')
+  const rack = page.locator('[data-rack="wide"]')
+  await expect(rack).toBeVisible()
+  const light = rack.locator('circle').first()
+  await expect(light).toHaveCSS('animation-name', 'rack-light')
+  const opacity = await light.evaluate((node) => getComputedStyle(node).opacity)
+  await expect.poll(() => light.evaluate((node) => getComputedStyle(node).opacity)).not.toBe(opacity)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(rack).toBeHidden()
+
+  const withoutScripts = await browser.newPage({ javaScriptEnabled: false, reducedMotion: 'no-preference' })
+  try {
+    await withoutScripts.goto(`${baseURL}/en-US`)
+    await expect(withoutScripts.locator('[data-rack="wide"]')).toBeHidden()
+    const still = withoutScripts.locator('img[src$="/server-room-1600.webp"]')
+    await expect(still).toBeVisible()
+    await still.evaluate((img: HTMLImageElement) => img.decode())
+  } finally {
+    await withoutScripts.close()
+  }
+})
+
 for (const locale of locales) {
   test.describe(locale.code, () => {
     test.use({ locale: locale.code })
@@ -68,87 +93,34 @@ for (const locale of locales) {
       await page.goto(`/${locale.code}`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(locale.headline)
       await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(locale.sections)
-      await expect(page.locator('#work details')).toHaveCount(7)
+      await expect(page.locator('#work').getByRole('heading', { level: 3 })).toHaveCount(7)
       await expect(page.locator('#work').getByText(locale.since).first()).toBeVisible()
       const products = page.locator('#products')
-      const headings = products.getByRole('heading', { level: 3 })
-      const previews = products.getByRole('img')
-      const fourthWidth = await previews.nth(3).evaluate((image) => image.clientWidth)
-      for (const [index, name] of ['Windkraft', 'My Wishes', 'Solobill'].entries()) {
-        await expect(headings.nth(index)).toHaveText(name)
-        expect(await previews.nth(index).evaluate((image) => image.clientWidth)).toBeGreaterThan(fourthWidth)
-      }
-      await expect(page.getByRole('link', { name: /Website *: My Wishes/ })).toHaveAttribute('href', 'https://my-wishes.de')
-      await expect(page.getByRole('img', { name: /Simon Ostendorf/ })).toBeAttached()
-      await expect(page.locator('#contact').getByText(locale.employer)).toBeVisible()
+      await expect(products.getByRole('heading', { level: 3 })).toHaveText(['Windkraft', 'Cashflut', 'Solobill'])
+      await expect(products.getByRole('img')).toHaveCount(3)
+      await expect(page.getByRole('link', { name: /Website *: Cashflut/ })).toHaveAttribute('href', 'https://cashflut.de')
+      await expect(page.getByRole('img', { name: /Simon Ostendorf/ })).toHaveCount(0)
+      await expect(page.locator('#contact').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+        'href', 'https://www.linkedin.com/in/simonostendorf',
+      )
     })
 
-    test('aligns the page edges and fills each row of cards', async ({ page }) => {
+    test('aligns the page edges', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto(`/${locale.code}`)
       await page.evaluate(() => document.fonts.ready)
-      for (const width of [390, 768, 1024, 1440]) {
+      for (const width of [390, 768, 1280, 2560]) {
         await page.setViewportSize({ width, height: 900 })
-        const edges = await page.locator('header > div, #work h2, #products h2, footer > div').evaluateAll((nodes) =>
-          nodes.map((node) => {
-            const { left, right } = node.getBoundingClientRect()
-            const style = getComputedStyle(node)
-            return [Math.round(left + parseFloat(style.paddingLeft)), Math.round(right - parseFloat(style.paddingRight))]
-          }),
+        const lefts = await page.locator('header > div, #services h2, #stack h2, #work h2, #products h2, #career h2, footer > div').evaluateAll((nodes) =>
+          nodes.map((node) => Math.round(node.getBoundingClientRect().left + parseFloat(getComputedStyle(node).paddingLeft))),
         )
-        expect(edges).toEqual(Array(4).fill(edges[1]))
-        const rows = (selector: string) => page.locator(selector).evaluateAll((cards: HTMLElement[]) =>
-          Object.values(Object.groupBy(cards, (card) => card.offsetTop)).map((row) => row?.length),
-        )
-        expect(await rows('#work > div > ul > li')).toEqual(
-          width < 768 ? Array(7).fill(1) : width < 1280 ? [3, 2, 2] : [3, 4],
-        )
-        expect(await rows('#products > ul:first-of-type > li')).toEqual(
-          width < 640 ? Array(11).fill(1) : [1, 1, 1, ...(width < 1280 ? [2, 2, 2, 2] : [4, 4])],
-        )
+        expect(lefts).toEqual(Array(lefts.length).fill(lefts[0]))
       }
-    })
-
-    test('lists the three repositories below the previews', async ({ page }) => {
-      await page.goto(`/${locale.code}`)
-      const list = page.locator('#products > ul').last()
-      await expect(list.getByRole('heading')).toHaveText(['ui', 'GitCD', 'cv'])
-      await expect(list.getByRole('img')).toHaveCount(0)
-      for (const [name, repo] of [
-        ['ui', 'ui'],
-        ['GitCD', 'gitcd'],
-        ['cv', 'cv'],
-      ] as const) {
-        await expect(list.getByRole('link', { name: new RegExp(`^Repository *: ${name}$`) }))
-          .toHaveAttribute('href', `https://github.com/ostendorf-cloud/${repo}`)
-      }
-    })
-
-    test('links each project in one order, under its name without a prefix', async ({ page }) => {
-      await page.goto(`/${locale.code}`)
-      const work = page.locator('#products')
-      await expect(work).not.toContainText('ostendorf-cloud/')
-      const links = async (name: string) => {
-        const entry = work.getByRole('listitem').filter({ has: page.getByText(name, { exact: true }) })
-        return entry
-          .getByRole('link')
-          .evaluateAll((anchors) => anchors.map((a) => [a.textContent?.trim(), a.getAttribute('href')]))
-      }
-      // Burnlink links its repository and documentation without a demo link.
-      expect(await links('Burnlink')).toEqual([
-        ['Repository: Burnlink', 'https://github.com/ostendorf-cloud/burnlink'],
-        [`${locale.docs}: Burnlink`, 'https://docs.burnlink.de'],
-      ])
-      // One of the further projects.
-      expect(await links('ostendorf.tech')).toEqual([
-        ['Repository: ostendorf.tech', 'https://github.com/ostendorf-cloud/ostendorf.tech'],
-        ['Website: ostendorf.tech', 'https://ostendorf.tech'],
-      ])
     })
 
     test('leads to the contact section with the button', async ({ page }) => {
       await page.goto(`/${locale.code}`)
-      await page.getByRole('link', { name: locale.cta }).click()
+      await page.getByRole('main').getByRole('link', { name: locale.cta, exact: true }).click()
       await expect(page).toHaveURL(/#contact$/)
       await expect(page.locator('#contact h2')).toBeInViewport()
     })
@@ -157,21 +129,17 @@ for (const locale of locales) {
       await page.goto(`/${locale.code}`)
       const link = page.locator('#contact').getByRole('link', { name: 'me@example.com' })
       await expect(link).toHaveAttribute('href', 'mailto:me@example.com')
+      await expect(link).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+      await expect(link).toHaveCSS('color', 'rgb(21, 73, 160)')
     })
 
-    test('skips the header and opens client details by keyboard', async ({ page }) => {
+    test('skips the header by keyboard', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       await hydrated(page)
       await page.keyboard.press('Tab')
       await expect(page.locator('a[href="#main"]')).toBeFocused()
       await page.keyboard.press('Enter')
       await expect(page.locator('main')).toBeFocused()
-      const summary = page.locator('summary').first()
-      await summary.focus()
-      await page.keyboard.press('Enter')
-      await expect(page.locator('details[open] p')).toBeVisible()
-      await page.keyboard.press('Space')
-      await expect(page.locator('details[open]')).toHaveCount(0)
     })
 
     for (const theme of themes) {
@@ -184,14 +152,14 @@ for (const locale of locales) {
         await page.goto(`/${locale.code}`)
         await hydrated(page)
         const images = page.locator('#products img')
-        await expect(images).toHaveCount(11)
+        await expect(images).toHaveCount(3)
         expect(requests).toEqual([])
         for (const image of await images.all()) {
           await image.scrollIntoViewIfNeeded()
           await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('/products/')
           await image.evaluate((img: HTMLImageElement) => img.decode())
         }
-        expect(requests.length).toBeGreaterThanOrEqual(11)
+        expect(requests.length).toBeGreaterThanOrEqual(3)
         expect(requests.every((url) => url.includes(`-${locale.code}-${theme}-`))).toBe(true)
         for (const width of [320, 390, 768, 1360]) {
           await page.setViewportSize({ width, height: 844 })
@@ -203,48 +171,15 @@ for (const locale of locales) {
       })
     }
 
-    test('names each tool once to a screen reader', async ({ page }) => {
+    test('names each tool once and keeps its mark decorative', async ({ page }) => {
       await page.goto(`/${locale.code}`)
-      const lists = page.locator('#tools').getByRole('list')
-      await expect(lists).toHaveCount(2)
-      await expect(lists.first().getByRole('listitem')).toHaveCount(15)
-      await expect(lists.first().getByRole('link')).toHaveCount(15)
-      await expect(lists.last().getByRole('listitem')).toHaveCount(15)
-      await expect(lists.last().getByRole('link')).toHaveCount(0)
-    })
-
-    test('shows the logos, each on a link to its project', async ({ page }) => {
-      await page.goto(`/${locale.code}`)
-      const logos = page.locator('#tools a img')
-      await expect(logos).toHaveCount(15)
-      await logos.last().scrollIntoViewIfNeeded()
-      await expect
-        .poll(() => logos.evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 1)))
-        .toBe(true)
-      await expect(page.locator('#tools').getByRole('link', { name: 'Kubernetes' })).toHaveAttribute(
-        'href',
-        'https://kubernetes.io',
+      const stack = page.locator('#stack')
+      await expect(stack.getByRole('heading', { level: 3 })).toHaveCount(4)
+      await expect(stack.getByRole('link')).toHaveCount(tiles.length)
+      await expect(stack.locator('a img[alt=""]:visible')).toHaveCount(tiles.filter((tool) => tool.logo).length)
+      await expect(stack.getByRole('link', { name: 'Kubernetes', exact: true })).toHaveAttribute(
+        'href', 'https://kubernetes.io/',
       )
-      expect(await page.locator('#tools').evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0)
-    })
-
-    test('keeps the tile in view that has the focus', async ({ page }) => {
-      await page.goto(`/${locale.code}`)
-      await hydrated(page)
-      const link = page.locator('#tools').getByRole('link', { name: 'Harbor' })
-      // Tab from the tile before it, so the focus counts as one of the keyboard.
-      await page.locator('#tools').getByRole('link', { name: 'Keycloak' }).focus()
-      await page.keyboard.press('Tab')
-      await expect(link).toBeFocused()
-      await expect(link).toBeInViewport({ ratio: 1 })
-    })
-
-    test('moves nothing with reduced motion', async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.goto(`/${locale.code}`)
-      await hydrated(page)
-      await page.locator('#products').scrollIntoViewIfNeeded()
-      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
     })
 
     test('links the imprint, the privacy policy and the source to the set addresses', async ({ page, baseURL }) => {
@@ -296,7 +231,7 @@ for (const locale of locales) {
       })
     }
 
-    for (const path of ['', '/imprint', '/privacy']) {
+    for (const path of ['', '/cv', '/imprint', '/privacy']) {
       for (const theme of themes) {
         test(`/${locale.code}${path} has no accessibility finding in ${theme}`, async ({ page }) => {
           await page.addInitScript((value) => window.localStorage.setItem('ui-color-mode', value), theme)
@@ -329,7 +264,7 @@ for (const locale of locales) {
         await page.goto(`/${locale.code}`)
         await hydrated(page)
         const header = page.getByRole('banner')
-        for (const id of ['work', 'products', 'history', 'contact']) {
+        for (const id of ['services', 'stack', 'work', 'career', 'contact']) {
           await header.locator(`a[href$="#${id}"]`).click()
           const heading = page.locator(`#${id} h2`)
           await expect(heading).toBeInViewport({ ratio: 1 })
@@ -369,45 +304,41 @@ test.describe('without a choice', () => {
   })
 })
 
-for (const width of [412, 1360]) {
-  test(`keeps tools and products in place while logos load at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 })
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    const { promise: pending, resolve: release } = Promise.withResolvers<undefined>()
-    await page.route('**/logos/*', async (route) => {
-      await pending
-      await route.continue()
-    })
-    await page.goto('/en-US')
-    await hydrated(page)
-    await page.evaluate(() => document.fonts.ready)
-    const tools = page.locator('#tools')
-    const logos = tools.locator('img')
-    const layout = async () => ({
-      products: await page.locator('#products').evaluate((section: HTMLElement) => section.offsetTop),
-      tiles: await tools.getByRole('listitem').evaluateAll((tiles: HTMLElement[]) =>
-        tiles.map((tile) => [tile.offsetLeft, tile.offsetTop, tile.offsetWidth, tile.offsetHeight]),
-      ),
-    })
-    const requested = page.waitForRequest('**/logos/*')
-    await tools.scrollIntoViewIfNeeded()
-    await requested
-    const before = await layout()
-    release(undefined)
-    for (const logo of await logos.all()) {
-      await logo.scrollIntoViewIfNeeded()
-      await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('/logos/')
-      await logo.evaluate((img: HTMLImageElement) => img.decode())
-    }
-    expect(await layout()).toEqual(before)
-  })
-}
+test('moves the stack in both directions and stops when reduced motion is enabled', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/en-US')
+  await hydrated(page)
+  const stack = page.locator('#stack')
+  const layers = stack.getByRole('heading', { level: 3 })
+  const selected = stack.locator('figure [data-selected]')
+  for (const index of [0, 1, 2, 3]) {
+    await layers.nth(index).evaluate((heading) => heading.scrollIntoView({ behavior: 'instant', block: 'center' }))
+    await expect(selected).toHaveCount(1)
+    await expect(selected.locator('text')).toHaveText(await layers.nth(index).innerText())
+  }
+  await layers.last().evaluate((heading) => heading.scrollIntoView({ behavior: 'instant', block: 'start' }))
+  await expect(selected).toHaveCount(4)
+  await expect(stack.locator('[data-flowing]')).toHaveCount(2)
+  await layers.nth(1).evaluate((heading) => heading.scrollIntoView({ behavior: 'instant', block: 'center' }))
+  await expect(selected).toHaveCount(1)
+  await expect(selected.locator('text')).toHaveText('Kubernetes')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(selected).toHaveCount(4)
+  await expect(stack.locator('[data-flowing]')).toHaveCount(0)
+  await expect.poll(() => stack.evaluate((section) => section.getAnimations({ subtree: true }).length)).toBe(0)
+})
 
 test('keeps content and previews available without scripts', async ({ browser, baseURL }) => {
-  const page = await browser.newPage({ javaScriptEnabled: false })
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } })
   try {
     await page.goto(`${baseURL}/en-US`)
-    await expect(page.locator('#work summary').first()).toBeVisible()
+    await expect(page.locator('#work').getByRole('heading', { level: 3 })).toHaveCount(7)
+    const stack = page.locator('#stack')
+    await expect(stack.getByRole('heading', { level: 3 })).toHaveCount(4)
+    await expect(stack.locator('figure [data-selected]')).toHaveCount(4)
+    await expect(stack.getByRole('link')).toHaveCount(tiles.length)
+    const extras = stack.getByText('Custom operators', { exact: false })
+    expect(await extras.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
     const preview = page.locator('#products img').first()
     await preview.scrollIntoViewIfNeeded()
     await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(1)
@@ -439,8 +370,7 @@ test('no request leaves to another origin on load', async ({ page, baseURL }) =>
   })
   for (const code of ['en-US', 'de-DE']) {
     await page.goto(`/${code}`, { waitUntil: 'networkidle' })
-    // The portrait loads when it comes into view.
-    await page.locator('#history img').scrollIntoViewIfNeeded()
+    await page.locator('#products img').first().scrollIntoViewIfNeeded()
     await page.waitForLoadState('networkidle')
     await page.goto(`/${code}/projects`, { waitUntil: 'networkidle' })
     await page.getByRole('checkbox', { name: /^Go / }).click()
@@ -468,7 +398,7 @@ test('the site stores only the choice of the theme and of the language', async (
     'ui-locale': 'de-DE',
   })
   expect(await context.cookies()).toEqual([])
-  for (const path of ['', '/projects', '/imprint', '/privacy']) {
+  for (const path of ['', '/projects', '/cv', '/imprint', '/privacy']) {
     await page.goto(path || '/')
     await expect(page).toHaveURL(new RegExp(`/de-DE${path}/?$`))
   }
@@ -479,4 +409,80 @@ test('an unknown address answers 404 with the page of the site', async ({ page }
   expect(response?.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
   await expect(page.getByRole('banner').getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/en-US#work')
+})
+
+test('opens the CV from the localized career entry', async ({ page }) => {
+  await page.goto('/de-DE')
+  await page.getByRole('link', { name: 'Zum Lebenslauf' }).click()
+  await expect(page).toHaveURL(/\/de-DE\/cv\/?$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Simon Ostendorf')
+  await expect(page.getByRole('heading', { name: 'Berufserfahrung' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ausbildung' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Werkstudent und Praxissemester' })).toBeVisible()
+  await expect(page.getByText('Rechenzentrumsmigration von VMware in eine private Cloud')).toBeVisible()
+})
+
+test('keeps pinned final grades and thesis titles after a live CV refresh', async ({ page }) => {
+  await page.route('**/api/v1/cv?lang=en', (route) => route.fulfill({
+    json: {
+      ...englishCv,
+      education: englishCv.education.map(({ id, degree, start, end }) => ({
+        id, degree, start, end, institution: 'Example University',
+      })),
+    },
+  }))
+  await page.goto('/en-US/cv')
+  const degrees = page.getByRole('listitem').filter({ hasText: 'Example University' })
+  await expect(degrees).toHaveCount(3)
+  const masters = degrees.filter({ hasText: 'M.Sc. Computer Science' })
+  const bachelors = degrees.filter({ hasText: 'B.Sc. Computer Science' })
+  const abitur = degrees.filter({ hasText: 'Abitur' })
+  await expect(masters.getByText('Example University · Final grade 1.6 (German scale, 1.0 is best)', { exact: true })).toBeVisible()
+  await expect(bachelors.getByText('Example University · Final grade 1.3 (German scale, 1.0 is best)', { exact: true })).toBeVisible()
+  await expect(abitur.getByText('Example University · Final grade 1.7 (German scale, 1.0 is best)', { exact: true })).toBeVisible()
+  await expect(masters.getByText("Master's thesis", { exact: true })).toBeVisible()
+  await expect(bachelors.getByText("Bachelor's thesis", { exact: true })).toBeVisible()
+  const masterThesis = masters.getByText('Strategien aus Provider-Sicht zur Sicherstellung von IT Supply Chain Security in Kubernetes', { exact: true })
+  const bachelorThesis = bachelors.getByText('Konzeption und Realisierung von Workload Identity in Kubernetes für die CANCOM Managed Services GmbH', { exact: true })
+  await expect(masterThesis).toHaveAttribute('lang', 'de')
+  await expect(bachelorThesis).toHaveAttribute('lang', 'de')
+})
+
+test('expands a tools line that exceeds three desktop rows', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 900 })
+  await page.goto('/en-US')
+  const extras = page.locator('#stack').getByText('Custom operators', { exact: false })
+  const toggle = extras.locator('..').getByRole('button')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(await extras.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(1)
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(await extras.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
+  await toggle.click()
+  await expect(toggle).toBeFocused()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('keeps the CV layout stable when the font arrives late', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.route('**/*.woff2', async (route) => {
+    const response = await route.fetch()
+    await new Promise((resolve) => setTimeout(resolve, 450))
+    await route.fulfill({ response })
+  })
+  await page.goto('/de-DE/cv', { waitUntil: 'domcontentloaded' })
+  const shifts = await page.evaluate(async () => {
+    const entries: PerformanceEntry[] = []
+    const observer = new PerformanceObserver((list) => entries.push(...list.getEntries()))
+    observer.observe({ type: 'layout-shift', buffered: true })
+    await document.fonts.ready
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    entries.push(...observer.takeRecords())
+    observer.disconnect()
+    return entries.reduce((sum, entry) => {
+      const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean }
+      return shift.hadRecentInput ? sum : sum + shift.value
+    }, 0)
+  })
+  expect(shifts).toBeLessThan(0.001)
 })

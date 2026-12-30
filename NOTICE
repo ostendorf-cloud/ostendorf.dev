@@ -11,7 +11,6 @@ The content is not part of that license. All rights reserved. The content is:
 - .github/assets/site/products-light.png
 - .github/assets/site/phone-dark.png
 - .github/assets/site/phone-light.png
-- apps/site/app/assets/portrait.jpg
 - apps/site/i18n/locales/de-DE.json
 - apps/site/i18n/locales/en-US.json
 - apps/site/public/apple-touch-icon.png
@@ -19,21 +18,22 @@ The content is not part of that license. All rights reserved. The content is:
 - apps/site/public/og/og-de-DE.png
 - apps/site/public/og/og-en-US.png
 - apps/site/public/products/
+- apps/site/public/server-room-600.webp
+- apps/site/public/server-room-1600.webp
 - apps/site/shared/profile.ts
 
 The content stays reserved where another file, a test or a build of the site repeats it.
 
-The tool logos in apps/site/public/logos/ are not claimed here. They are the official files of
-their owners, the marks belong to their owners, and apps/site/logos.md names the source and the
-rule of each. Two of them carry terms of their own:
+The tool logos in apps/site/public/logos belong to their owners. See apps/site/logos.md for
+the sources and usage guidelines.
 
-- vue.svg: designed by Evan You, Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+- Vue.js: designed by Evan You, Creative Commons Attribution-NonCommercial-ShareAlike 4.0
   International (CC BY-NC-SA 4.0), from https://github.com/vuejs/art.
-- linux.svg: Tux. Larry Ewing is the original artist, Garrett LeSage re-illustrated it in vector
+- Tux: Larry Ewing created the original, Garrett LeSage re-illustrated it in vector
   and IFo Hancroft refined it, see https://kernel.org/doc/Documentation/images/COPYING-logo.
 
-The built site bundles the CV data of ostendorf-cloud/cv: stations, degrees, engagements, skills and
-projects. All rights reserved. See the NOTICE of that repository.
+The built site bundles the CV data of ostendorf-cloud/cv: stations, degrees and grades, thesis titles,
+engagements, skills and projects. All rights reserved. See the NOTICE of that repository.
 
 The built site bundles the legal texts of @ostendorf-cloud/ui. All rights reserved. See the
 NOTICE of that package.
@@ -41,7 +41,7 @@ NOTICE of that package.
 The built site bundles the font Figtree (package @fontsource-variable/figtree), under the
 SIL Open Font License 1.1 (OFL-1.1).
 
-The product previews show demo screens from windkraft, My Wishes, solobill and calbridge,
+The product previews show demo screens from Windkraft, Cashflut, My Wishes, Solobill and calbridge,
 and public pages of qarr, burnlink, static-server, release-me, skills, ostendorf.tech and
 simon-ostendorf.de.
 The rights to third-party marks and material in these captures stay with their owners.
