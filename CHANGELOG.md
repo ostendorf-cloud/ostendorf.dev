@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.6.0](https://github.com/ostendorf-cloud/ostendorf.dev/compare/v0.5.0...v0.6.0) (2026-12-30)
+
+### Features
+
+- **site:** rebuild the home, projects, and CV pages ([#29](https://github.com/ostendorf-cloud/ostendorf.dev/pull/29))
+- add a filterable project list and load projects and CV from cvd ([#19](https://github.com/ostendorf-cloud/ostendorf.dev/pull/19))
+
+### Bug Fixes
+
+- **deps:** update vue-router to v5.7.7 ([#26](https://github.com/ostendorf-cloud/ostendorf.dev/pull/26))
+- **deps:** update minor and patch updates ([#22](https://github.com/ostendorf-cloud/ostendorf.dev/pull/22))
+
 ## [v0.5.0](https://github.com/ostendorf-cloud/ostendorf.dev/compare/v0.4.1...v0.5.0) (2026-12-27)
 
 ### Features
