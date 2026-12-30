@@ -432,13 +432,18 @@ test('keeps pinned final grades and thesis titles after a live CV refresh', asyn
     },
   }))
   await page.goto('/en-US/cv')
-  const education = page.locator('.cv-education')
-  await expect(education.getByText('Example University')).toHaveCount(3)
-  await expect(education.getByText(/Final grade 1\.[367] \(German scale, 1\.0 is best\)/)).toHaveCount(3)
-  await expect(education.locator('[lang="de"]')).toHaveText([
-    /^Strategien aus Provider-Sicht/,
-    /^Konzeption und Realisierung von Workload Identity/,
-  ])
+  const degrees = page.getByRole('listitem').filter({ has: page.getByText('Example University', { exact: true }) })
+  await expect(degrees).toHaveCount(3)
+  const masters = degrees.filter({ hasText: 'M.Sc. Computer Science' })
+  const bachelors = degrees.filter({ hasText: 'B.Sc. Computer Science' })
+  const abitur = degrees.filter({ hasText: 'Abitur' })
+  await expect(masters.getByText('Final grade 1.6 (German scale, 1.0 is best)', { exact: true })).toBeVisible()
+  await expect(bachelors.getByText('Final grade 1.3 (German scale, 1.0 is best)', { exact: true })).toBeVisible()
+  await expect(abitur.getByText('Final grade 1.7 (German scale, 1.0 is best)', { exact: true })).toBeVisible()
+  const masterThesis = masters.getByText('Strategien aus Provider-Sicht zur Sicherstellung von IT Supply Chain Security in Kubernetes', { exact: true })
+  const bachelorThesis = bachelors.getByText('Konzeption und Realisierung von Workload Identity in Kubernetes für die CANCOM Managed Services GmbH', { exact: true })
+  await expect(masterThesis).toHaveAttribute('lang', 'de')
+  await expect(bachelorThesis).toHaveAttribute('lang', 'de')
 })
 
 test('expands a tools line that exceeds three desktop rows', async ({ page }) => {

@@ -63,7 +63,7 @@ which is licensed under CC BY-NC-SA 4.0.
 | `spiffe.svg` | https://spiffe.io/img/logos/spiffe/icon/color/spiffe-icon-color.svg | `9ff04a5c0d9aa8ba8f78d53ed6edbcbdbf2c813ac701d54b33f0600a97541e31` |
 | `spire.svg` | https://spiffe.io/img/logos/spire/icon/color/spire-icon-color.svg | `c2680aadec7eb294989a7f02bba2f143afdd918a3d735462578744d73f784265` |
 | `tailwind.svg` | https://tailwindcss.com/_next/static/media/tailwindcss-mark.0~s.iziag2xd..svg | `7c29d9706e21cb4dec8e2c19f7bcb7814df8c105ce28b684c88a5b3e2e98fb6d` |
-| `talos.svg` | https://www.siderolabs.com/redesign-2026/logos/talos-by-sidero-labs-horiz-white.svg (Color symbol from the lockup) | `2ae11a9ff0f6edb11d641321c0c0be58ce1c4a6d98a5af8e251069a0c9b3dc7b` |
+| `talos.svg` | https://www.siderolabs.com/redesign-2026/logos/talos-by-sidero-labs-horiz-white.svg (Color symbol and paint definitions from the official white lockup) | `861efc4c4577d272cf8c11f69bf83f178ff17fd4e494e3b7c8497907f6015c8f` |
 | `terraform.svg` | https://developer.hashicorp.com/_next/static/media/svg-sprite.3590eaa6.svg (terraform color symbol in the Flight icon sprite) | `b7ae59c269e171525e397962e88b6465b7d896036f9d3b942996e4821add2ac7` |
 | `typescript.svg` | https://www.typescriptlang.org/branding/typescript-design-assets.zip (`ts-logo-128.svg`) | `25e995fa85ae9ff6b5749f4ffeb21b2fe71d74e9b8d8db8eac4b9732cd9ef287` |
 | `vault.svg` | https://developer.hashicorp.com/_next/static/media/svg-sprite.3590eaa6.svg (vault color symbol in the Flight icon sprite) | `a5459b21c4fa5614ebd41d3141ed1401071a046d772d0a7c24b16b36182e4888` |
