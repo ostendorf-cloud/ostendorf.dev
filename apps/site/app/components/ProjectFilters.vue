@@ -32,6 +32,7 @@ const boxId = (group: FacetGroup, value: string) => `${id}-${group}-${encodeURIC
 
 const label = (key: string, value: string) => (te(key) ? t(key) : value.replaceAll('_', ' '))
 const groups = computed<{ name: FacetGroup; title: string; options: FacetOption[] }[]>(() => [
+  { name: 'category', title: t('projects.filters.category'), options: props.facets.category },
   {
     name: 'status',
     title: t('projects.filters.status'),
@@ -40,8 +41,6 @@ const groups = computed<{ name: FacetGroup; title: string; options: FacetOption[
       label: label(`projects.states.${option.value}`, option.value),
     })),
   },
-  { name: 'category', title: t('projects.filters.category'), options: props.facets.category },
-  { name: 'technology', title: t('projects.filters.technology'), options: technologies.value.shown },
   {
     name: 'license',
     title: t('projects.filters.license'),
@@ -50,6 +49,7 @@ const groups = computed<{ name: FacetGroup; title: string; options: FacetOption[
       label: label(`projects.licenseKinds.${option.value}`, option.value),
     })),
   },
+  { name: 'technology', title: t('projects.filters.technology'), options: technologies.value.shown },
 ])
 </script>
 

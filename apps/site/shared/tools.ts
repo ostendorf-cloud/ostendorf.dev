@@ -1,55 +1,106 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import type { Skill } from './cv'
-import { toolMarks } from './tool-marks'
-
 export const stackLayers = ['infrastructure', 'kubernetes', 'software', 'agents'] as const
+export type StackLayer = (typeof stackLayers)[number]
 
-interface ToolEntry {
-  skill: string
-  layer: (typeof stackLayers)[number]
+interface Tool {
+  name: string
   home: string
-  nameOverride?: string
-  mark?: keyof typeof toolMarks
+  logo?: string
 }
 
-export const tools: readonly ToolEntry[] = [
-  { skill: 'openstack', layer: 'infrastructure', home: 'https://openstack.org', mark: 'openstack' },
-  { skill: 'ceph', layer: 'infrastructure', home: 'https://ceph.io', mark: 'ceph' },
-  { skill: 'proxmox', layer: 'infrastructure', home: 'https://proxmox.com', mark: 'proxmox' },
-  { skill: 'vmware', layer: 'infrastructure', home: 'https://vmware.com', nameOverride: 'VMware', mark: 'vmware' },
-  { skill: 'linux', layer: 'infrastructure', home: 'https://kernel.org', mark: 'linux' },
-  { skill: 'opentofu', layer: 'infrastructure', home: 'https://opentofu.org', nameOverride: 'OpenTofu', mark: 'opentofu' },
-  { skill: 'ansible', layer: 'infrastructure', home: 'https://ansible.com', mark: 'ansible' },
-  { skill: 'kubernetes', layer: 'kubernetes', home: 'https://kubernetes.io', mark: 'kubernetes' },
-  { skill: 'talos-linux', layer: 'kubernetes', home: 'https://talos.dev', mark: 'talos-linux' },
-  { skill: 'cilium', layer: 'kubernetes', home: 'https://cilium.io', mark: 'cilium' },
-  { skill: 'helm-charts', layer: 'kubernetes', home: 'https://helm.sh', nameOverride: 'Helm', mark: 'helm-charts' },
-  { skill: 'flux', layer: 'kubernetes', home: 'https://fluxcd.io', mark: 'flux' },
-  { skill: 'rancher', layer: 'kubernetes', home: 'https://rancher.com', mark: 'rancher' },
-  { skill: 'docker', layer: 'kubernetes', home: 'https://docker.com', mark: 'docker' },
-  { skill: 'openbao', layer: 'kubernetes', home: 'https://openbao.org', mark: 'openbao' },
-  { skill: 'harbor', layer: 'kubernetes', home: 'https://goharbor.io', mark: 'harbor' },
-  { skill: 'prometheus', layer: 'kubernetes', home: 'https://prometheus.io', mark: 'prometheus' },
-  { skill: 'grafana', layer: 'kubernetes', home: 'https://grafana.com', mark: 'grafana' },
-  { skill: 'go', layer: 'software', home: 'https://go.dev', mark: 'go' },
-  { skill: 'typescript', layer: 'software', home: 'https://typescriptlang.org', mark: 'typescript' },
-  { skill: 'vue-js', layer: 'software', home: 'https://vuejs.org', mark: 'vue-js' },
-  { skill: 'nuxt', layer: 'software', home: 'https://nuxt.com', mark: 'nuxt' },
-  { skill: 'python', layer: 'software', home: 'https://python.org', mark: 'python' },
-  { skill: 'postgresql', layer: 'software', home: 'https://postgresql.org', mark: 'postgresql' },
-  { skill: 'keycloak', layer: 'software', home: 'https://keycloak.org', mark: 'keycloak' },
-  { skill: 'gitlab', layer: 'software', home: 'https://gitlab.com', mark: 'gitlab' },
-  { skill: 'github-actions', layer: 'software', home: 'https://github.com/features/actions', mark: 'github-actions' },
-  { skill: 'renovate', layer: 'software', home: 'https://docs.renovatebot.com', mark: 'renovate' },
-  { skill: 'cloudflare', layer: 'software', home: 'https://cloudflare.com', mark: 'cloudflare' },
-  { skill: 'ai-coding-agents', layer: 'agents', home: 'https://claude.com', nameOverride: 'Claude', mark: 'ai-coding-agents' },
+interface Layer {
+  tiles: readonly Tool[]
+  also: readonly (string | { de: string; en: string })[]
+}
+
+export const tools: Record<StackLayer, Layer> = {
+  infrastructure: {
+    tiles: [
+      { name: 'OpenStack', home: 'https://www.openstack.org/', logo: 'openstack.svg' },
+      { name: 'Proxmox', home: 'https://www.proxmox.com/' },
+      { name: 'VMware', home: 'https://www.vmware.com/' },
+      { name: 'Ceph', home: 'https://ceph.io/', logo: 'ceph.png' },
+      { name: 'Linux', home: 'https://kernel.org/', logo: 'linux.svg' },
+      { name: 'Windows', home: 'https://www.microsoft.com/windows' },
+      { name: 'macOS', home: 'https://www.apple.com/macos/' },
+      { name: 'OpenTofu', home: 'https://opentofu.org/', logo: 'opentofu.svg' },
+      { name: 'Terraform', home: 'https://developer.hashicorp.com/terraform' },
+      { name: 'Ansible', home: 'https://www.ansible.com/' },
+    ],
+    also: [
+      'Kolla-Ansible', 'KubeVirt', 'PowerShell', 'Debian', 'Ubuntu', 'cloud-init', 'KVM/libvirt', 'Windows Server',
+      { de: 'S3-Speicher', en: 'S3 storage' }, 'nginx', 'HAProxy',
+      { de: 'VLAN und Routing', en: 'VLANs and routing' },
+      { de: 'Backup und Wiederherstellung', en: 'Backup and recovery' }, 'UniFi',
+    ],
+  },
+  kubernetes: {
+    tiles: [
+      { name: 'Kubernetes', home: 'https://kubernetes.io/', logo: 'kubernetes.svg' },
+      { name: 'Cluster API', home: 'https://cluster-api.sigs.k8s.io/', logo: 'cluster-api.svg' },
+      { name: 'Talos Linux', home: 'https://www.talos.dev/' },
+      { name: 'k3s', home: 'https://k3s.io/' },
+      { name: 'Rancher', home: 'https://www.rancher.com/' },
+      { name: 'Cilium', home: 'https://cilium.io/', logo: 'cilium.svg' },
+      { name: 'Helm', home: 'https://helm.sh/', logo: 'helm.svg' },
+      { name: 'Argo CD', home: 'https://argo-cd.readthedocs.io/', logo: 'argo.svg' },
+      { name: 'Flux', home: 'https://fluxcd.io/', logo: 'flux.svg' },
+      { name: 'Vault', home: 'https://developer.hashicorp.com/vault' },
+      { name: 'OpenBao', home: 'https://openbao.org/', logo: 'openbao.svg' },
+      { name: 'Harbor', home: 'https://goharbor.io/', logo: 'harbor.svg' },
+      { name: 'Prometheus', home: 'https://prometheus.io/', logo: 'prometheus.svg' },
+      { name: 'Grafana', home: 'https://grafana.com/' },
+    ],
+    also: [
+      'RKE2', 'kind', 'Fleet', 'Gateway API', 'cert-manager', 'External Secrets', 'Longhorn', 'Loki', 'Traefik',
+      'MetalLB', 'CloudNativePG', 'OpenTelemetry', 'Alertmanager', 'ExternalDNS', 'Podman', 'containerd', 'Cosign',
+      { de: 'Eigene Operatoren', en: 'Custom operators' },
+    ],
+  },
+  software: {
+    tiles: [
+      { name: 'Go', home: 'https://go.dev/' },
+      { name: 'TypeScript', home: 'https://www.typescriptlang.org/', logo: 'typescript.svg' },
+      { name: 'Vue.js', home: 'https://vuejs.org/', logo: 'vue.svg' },
+      { name: 'Nuxt', home: 'https://nuxt.com/' },
+      { name: 'Python', home: 'https://www.python.org/', logo: 'python.svg' },
+      { name: 'PostgreSQL', home: 'https://www.postgresql.org/' },
+      { name: 'Keycloak', home: 'https://www.keycloak.org/', logo: 'keycloak.svg' },
+      { name: 'Docker', home: 'https://www.docker.com/' },
+      { name: 'GitLab', home: 'https://about.gitlab.com/' },
+      { name: 'GitHub Actions', home: 'https://github.com/features/actions' },
+      { name: 'Tailwind CSS', home: 'https://tailwindcss.com/' },
+      { name: 'Playwright', home: 'https://playwright.dev/' },
+    ],
+    also: [
+      'Java', 'C++', 'PHP', 'Bash', 'Node.js', { de: 'Valkey und Redis', en: 'Valkey and Redis' }, 'Renovate',
+      'MariaDB', { de: 'Passkeys und OIDC', en: 'Passkeys and OIDC' },
+    ],
+  },
+  agents: {
+    tiles: [
+      { name: 'Claude Code', home: 'https://claude.com/product/claude-code' },
+      { name: 'OpenAI Codex', home: 'https://openai.com/codex/' },
+      { name: 'Antigravity', home: 'https://antigravity.google/' },
+      { name: 'MCP', home: 'https://modelcontextprotocol.io/' },
+      { name: 'Gemini', home: 'https://gemini.google.com/' },
+      { name: 'Qwen', home: 'https://qwen.ai/' },
+      { name: 'GitHub Copilot', home: 'https://github.com/features/copilot' },
+      { name: 'n8n', home: 'https://n8n.io/' },
+    ],
+    also: [
+      'Agent Skills', 'AGENTS.md', 'Claude API', 'Hetzner Inference', 'Ollama',
+      { de: 'Eigene MCP-Server', en: 'Custom MCP servers' },
+      { de: 'KI-Code-Reviews', en: 'AI code reviews' },
+      { de: 'Datenschutz bei KI', en: 'Data privacy in AI' },
+    ],
+  },
+}
+
+export const hosting = [
+  tools.infrastructure.tiles[0]!,
+  { name: 'Hetzner', home: 'https://www.hetzner.com/' },
+  { name: 'AWS', home: 'https://aws.amazon.com/' },
+  { name: 'Cloudflare', home: 'https://www.cloudflare.com/' },
 ]
-
-export function resolveTools(skills: readonly Skill[], entries = tools) {
-  const bySkill = new Map(skills.map((skill) => [skill.id, skill.name]))
-  return entries.flatMap(({ skill, layer, home, nameOverride, mark }) => {
-    const name = bySkill.get(skill)
-    return name === undefined ? [] : [{ skill, layer, home, name: nameOverride ?? name, mark: mark ? toolMarks[mark] : undefined }]
-  })
-}

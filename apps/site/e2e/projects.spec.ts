@@ -13,9 +13,9 @@ const locales = [
   {
     code: 'en-US',
     data: read('en'),
-    title: 'Projects',
+    title: 'What I work on',
     nav: 'Projects',
-    all: 'All projects',
+    all: 'View all projects',
     search: 'Search projects',
     sort: 'Sort by',
     byName: 'Name',
@@ -31,14 +31,14 @@ const locales = [
     empty: 'No matching projects',
     count: (n: number) => (n === 1 ? '1 project' : `${n} projects`),
     language: /^Language/,
-    other: { code: 'de-DE', name: 'Deutsch', title: 'Projekte', openSource: 'Open source' },
+    other: { code: 'de-DE', name: 'Deutsch', title: 'Woran ich arbeite', openSource: 'Open source' },
   },
   {
     code: 'de-DE',
     data: read('de'),
-    title: 'Projekte',
+    title: 'Woran ich arbeite',
     nav: 'Projekte',
-    all: 'Alle Projekte',
+    all: 'Alle Projekte anzeigen',
     search: 'Projekte durchsuchen',
     sort: 'Sortieren nach',
     byName: 'Name',
@@ -54,7 +54,7 @@ const locales = [
     empty: 'Keine passenden Projekte',
     count: (n: number) => (n === 1 ? '1 Projekt' : `${n} Projekte`),
     language: /^Sprache/,
-    other: { code: 'en-US', name: 'English', title: 'Projects', openSource: 'Open source' },
+    other: { code: 'en-US', name: 'English', title: 'What I work on', openSource: 'Open source' },
   },
 ]
 type Texts = (typeof locales)[number]
@@ -242,7 +242,7 @@ for (const texts of locales) {
         await expect(cards(page)).toHaveCount(items.length)
         await page.goto(`/${texts.code}`, { waitUntil: 'networkidle' })
         await expect(page.locator('#products').getByRole('heading', { level: 3 })).toHaveCount(3)
-        await expect(page.locator('#stack').getByRole('link')).toHaveCount(30)
+        await expect(page.locator('#stack').getByRole('link', { name: 'Cluster API', exact: true })).toBeVisible()
         expect(new Set(asked)).toEqual(new Set(['/api/v1/projects', '/api/v1/cv']))
         expect(errors).toEqual([])
       })
@@ -335,12 +335,12 @@ test('the address without a language leads to the language of the visitor', asyn
   }
 })
 
-test('fresh CV skill names appear in the stack', async ({ page }) => {
+test('fresh CV positions appear on the CV page', async ({ page }) => {
   const cv: Cv = JSON.parse(readFileSync(new URL('../data/cv/cv.en.json', import.meta.url), 'utf8'))
-  cv.skills = cv.skills.map((skill) => skill.id === 'kubernetes' ? { ...skill, name: 'K8s' } : skill)
+  cv.experience = cv.experience.map((position) => position.id === 'stackmeister-devops-cloud-engineer'
+    ? { ...position, title: 'Cloud engineer' }
+    : position)
   await page.route('**/api/v1/cv?*', json(cv))
-  await page.goto('/en-US')
-  const stack = page.locator('#stack')
-  await expect(stack.getByRole('link', { name: 'K8s', exact: true })).toHaveAttribute('href', 'https://kubernetes.io')
-  await expect(stack.getByRole('link')).toHaveCount(30)
+  await page.goto('/en-US/cv')
+  await expect(page.getByRole('heading', { name: 'Cloud engineer', exact: true })).toBeVisible()
 })

@@ -2,13 +2,15 @@
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { tools } from '../shared/tools'
+import { hosting, stackLayers, tools } from '../shared/tools'
+
+const tiles = [...stackLayers.flatMap((layer) => tools[layer].tiles), ...hosting]
 
 const locales = [
   {
     code: 'en-US',
-    headline: 'Simon Ostendorf',
-    sections: ['My stack', 'Client work', 'Products', 'Contact'],
+    headline: 'Cloud platforms, automation and AI agents',
+    sections: ['From the first idea through day-to-day operations', 'From servers to AI agents', 'Selected client projects', 'Software I develop myself', 'Computer scientist based in Aachen', 'Get in touch'],
     cta: 'Get in touch',
     since: 'Public sector · since 2026',
     language: /^Language: English/,
@@ -24,8 +26,8 @@ const locales = [
   },
   {
     code: 'de-DE',
-    headline: 'Simon Ostendorf',
-    sections: ['Mein Stack', 'Kundenprojekte', 'Produkte', 'Kontakt'],
+    headline: 'Cloud-Plattformen, Automatisierung und KI-Agenten',
+    sections: ['Von der ersten Idee bis zum laufenden Betrieb', 'Vom Server bis zum KI-Agenten', 'Auswahl aus den Projekten', 'Software, die ich selbst entwickle', 'Informatiker aus Aachen', 'Schreib mir'],
     cta: 'Schreib mir',
     since: 'Öffentlicher Sektor · seit 2026',
     language: /^Sprache: Deutsch/,
@@ -68,9 +70,9 @@ for (const locale of locales) {
       await expect(page.locator('#work').getByRole('heading', { level: 3 })).toHaveCount(7)
       await expect(page.locator('#work').getByText(locale.since).first()).toBeVisible()
       const products = page.locator('#products')
-      await expect(products.getByRole('heading', { level: 3 })).toHaveText(['Windkraft', 'My Wishes', 'Solobill'])
+      await expect(products.getByRole('heading', { level: 3 })).toHaveText(['Windkraft', 'Cashflut', 'Solobill'])
       await expect(products.getByRole('img')).toHaveCount(3)
-      await expect(page.getByRole('link', { name: /Website *: My Wishes/ })).toHaveAttribute('href', 'https://my-wishes.de')
+      await expect(page.getByRole('link', { name: /Website *: Cashflut/ })).toHaveAttribute('href', 'https://cashflut.de')
       await expect(page.getByRole('img', { name: /Simon Ostendorf/ })).toHaveCount(0)
       await expect(page.locator('#contact').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
         'href', 'https://www.linkedin.com/in/simonostendorf',
@@ -83,7 +85,7 @@ for (const locale of locales) {
       await page.evaluate(() => document.fonts.ready)
       for (const width of [390, 768, 1280, 2560]) {
         await page.setViewportSize({ width, height: 900 })
-        const lefts = await page.locator('header > div, main h1, main h2, footer > div').evaluateAll((nodes) =>
+        const lefts = await page.locator('header > div, #services h2, #stack h2, #work h2, #products h2, #career h2, footer > div').evaluateAll((nodes) =>
           nodes.map((node) => Math.round(node.getBoundingClientRect().left + parseFloat(getComputedStyle(node).paddingLeft))),
         )
         expect(lefts).toEqual(Array(lefts.length).fill(lefts[0]))
@@ -92,7 +94,7 @@ for (const locale of locales) {
 
     test('leads to the contact section with the button', async ({ page }) => {
       await page.goto(`/${locale.code}`)
-      await page.getByRole('link', { name: locale.cta }).click()
+      await page.getByRole('main').getByRole('link', { name: locale.cta, exact: true }).click()
       await expect(page).toHaveURL(/#contact$/)
       await expect(page.locator('#contact h2')).toBeInViewport()
     })
@@ -145,10 +147,10 @@ for (const locale of locales) {
       await page.goto(`/${locale.code}`)
       const stack = page.locator('#stack')
       await expect(stack.getByRole('heading', { level: 3 })).toHaveCount(4)
-      await expect(stack.getByRole('link')).toHaveCount(30)
-      await expect(stack.locator('a svg[aria-hidden="true"]')).toHaveCount(tools.filter((tool) => tool.mark).length)
+      await expect(stack.getByRole('link')).toHaveCount(tiles.length)
+      await expect(stack.locator('a img[alt=""]')).toHaveCount(tiles.filter((tool) => tool.logo).length)
       await expect(stack.getByRole('link', { name: 'Kubernetes', exact: true })).toHaveAttribute(
-        'href', 'https://kubernetes.io',
+        'href', 'https://kubernetes.io/',
       )
     })
 
@@ -201,7 +203,7 @@ for (const locale of locales) {
       })
     }
 
-    for (const path of ['', '/imprint', '/privacy']) {
+    for (const path of ['', '/cv', '/imprint', '/privacy']) {
       for (const theme of themes) {
         test(`/${locale.code}${path} has no accessibility finding in ${theme}`, async ({ page }) => {
           await page.addInitScript((value) => window.localStorage.setItem('ui-color-mode', value), theme)
@@ -234,7 +236,7 @@ for (const locale of locales) {
         await page.goto(`/${locale.code}`)
         await hydrated(page)
         const header = page.getByRole('banner')
-        for (const id of ['stack', 'work', 'contact']) {
+        for (const id of ['services', 'stack', 'work', 'career', 'contact']) {
           await header.locator(`a[href$="#${id}"]`).click()
           const heading = page.locator(`#${id} h2`)
           await expect(heading).toBeInViewport({ ratio: 1 })
@@ -299,14 +301,16 @@ test('moves the stack in both directions and stops when reduced motion is enable
 })
 
 test('keeps content and previews available without scripts', async ({ browser, baseURL }) => {
-  const page = await browser.newPage({ javaScriptEnabled: false })
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } })
   try {
     await page.goto(`${baseURL}/en-US`)
     await expect(page.locator('#work').getByRole('heading', { level: 3 })).toHaveCount(7)
     const stack = page.locator('#stack')
     await expect(stack.getByRole('heading', { level: 3 })).toHaveCount(4)
     await expect(stack.locator('figure [data-selected]')).toHaveCount(4)
-    await expect(stack.getByRole('link')).toHaveCount(30)
+    await expect(stack.getByRole('link')).toHaveCount(tiles.length)
+    const extras = stack.getByText('Custom operators', { exact: false })
+    expect(await extras.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
     const preview = page.locator('#products img').first()
     await preview.scrollIntoViewIfNeeded()
     await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(1)
@@ -366,7 +370,7 @@ test('the site stores only the choice of the theme and of the language', async (
     'ui-locale': 'de-DE',
   })
   expect(await context.cookies()).toEqual([])
-  for (const path of ['', '/projects', '/imprint', '/privacy']) {
+  for (const path of ['', '/projects', '/cv', '/imprint', '/privacy']) {
     await page.goto(path || '/')
     await expect(page).toHaveURL(new RegExp(`/de-DE${path}/?$`))
   }
@@ -377,4 +381,30 @@ test('an unknown address answers 404 with the page of the site', async ({ page }
   expect(response?.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
   await expect(page.getByRole('banner').getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/en-US#work')
+})
+
+test('opens the CV from the localized career entry', async ({ page }) => {
+  await page.goto('/de-DE')
+  await page.getByRole('link', { name: 'Zum Lebenslauf' }).click()
+  await expect(page).toHaveURL(/\/de-DE\/cv\/?$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Simon Ostendorf')
+  await expect(page.getByRole('heading', { name: 'Berufserfahrung' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ausbildung' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Werkstudent und Praxissemester' })).toBeVisible()
+  await expect(page.getByText('Rechenzentrumsmigration von VMware in eine private Cloud')).toBeVisible()
+})
+
+test('expands a tools line that exceeds three desktop rows', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 900 })
+  await page.goto('/en-US')
+  const extras = page.locator('#stack').getByText('Custom operators', { exact: false })
+  const toggle = extras.locator('..').getByRole('button')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(await extras.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(1)
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(await extras.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
+  await toggle.click()
+  await expect(toggle).toBeFocused()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
 })

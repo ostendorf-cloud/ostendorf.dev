@@ -13,7 +13,9 @@
     "work": "Kundenprojekte",
     "contact": "Kontakt",
     "projects": "Projekte",
-    "stack": "Stack"
+    "stack": "Stack",
+    "services": "Leistungen",
+    "career": "Werdegang"
   },
   "preferences": {
     "languageCurrent": "Sprache: {name}",
@@ -29,10 +31,15 @@
   },
   "hero": {
     "cta": "Schreib mir",
-    "intro": "Ich baue und betreibe Cloud-Plattformen mit OpenStack und Kubernetes und entwickle die Software, die darauf läuft."
+    "intro": "Ich plane, baue und betreibe Cloud-Plattformen und entwickle die Software, die darauf läuft.",
+    "heading": "Cloud-Plattformen, Automatisierung und KI-Agenten",
+    "services": "Leistungen ansehen",
+    "clients": "Kundenprojekte",
+    "projects": "Eigene Projekte",
+    "tools": "Werkzeuge im Stack"
   },
   "work": {
-    "heading": "Kundenprojekte",
+    "heading": "Auswahl aus den Projekten",
     "links": {
       "repository": "Repository",
       "docs": "Dokumentation",
@@ -40,38 +47,39 @@
     },
     "results": {
       "openstack-private-cloud-platform": {
-        "title": "Private Cloud für die Verwaltung",
-        "fact": "Updates laufen über Kolla-Ansible."
+        "title": "Private OpenStack-Cloud für die Verwaltung",
+        "fact": "Behörden betreiben ihre Anwendungen auf einer eigenen Cloud. Ich kümmere mich um Netzwerk, Speicher, Härtung und Monitoring und schreibe die Handbücher für den Betrieb."
       },
       "kubernetes-self-service-automation": {
-        "title": "Kubernetes per Portalbestellung",
-        "fact": "Jeder Cluster erhält Monitoring und Grafana-Dashboards."
-      },
-      "vmware-migration-public-sector": {
-        "title": "Fachanwendungen von VMware auf OpenStack umgezogen",
-        "fact": "Ansible verteilt die Software."
+        "title": "Self-Service für Kubernetes-Cluster",
+        "fact": "Kunden bestellen ihren Cluster im Cloud-Portal und bekommen ihn fertig eingerichtet, mit Monitoring und Dashboards. Die Automatisierung dahinter habe ich mitentwickelt."
       },
       "vmware-migration-sovereign-cloud": {
-        "title": "VMware-Rechenzentrum durch OpenStack ersetzt",
-        "fact": "OpenTofu-Module lassen sich wiederverwenden."
+        "title": "Rechenzentrumsmigration von VMware in eine private Cloud",
+        "fact": "Ich erfasste den Bestand, plante und testete die Migration und stimmte die Wartungsfenster mit allen Beteiligten ab."
+      },
+      "vmware-migration-public-sector": {
+        "title": "Umzug von Fachverfahren in eine private Cloud",
+        "fact": "Jedes Fachverfahren wurde beschrieben, automatisiert neu aufgebaut und an Monitoring und Backup angebunden."
       },
       "magnum-kubernetes-poc": {
-        "title": "Testcluster mit OpenStack Magnum aufgebaut",
-        "fact": "Das Team lernte, Magnum zu installieren und zu konfigurieren."
+        "title": "PoC für Kubernetes as a Service mit OpenStack Magnum",
+        "fact": "Testcluster, Schulung für das Team und eine schriftliche Empfehlung, wie es weitergehen kann."
       },
       "cluster-api-provider-openstack": {
-        "title": "Cluster API für OpenStack erweitert",
-        "fact": "Go-Tests prüfen die Änderungen am Load Balancer."
+        "title": "Weiterentwicklung des Cluster API Providers für OpenStack",
+        "fact": "Neue Funktionen für Load Balancer und Netzwerk, geschrieben in Go und beim Open-Source-Projekt eingereicht."
       },
       "kubelet-credential-provider": {
-        "title": "Kubelet-Plugin für Registry-Zugänge entwickelt",
-        "fact": "Die Testumgebung verbindet Kubernetes, Vault und Harbor."
+        "title": "Registry-Zugänge für Kubernetes aus Vault",
+        "fact": "Eine Erweiterung in Go, mit der Kubernetes die Zugangsdaten für die Registry aus Vault bezieht."
       }
     }
   },
   "contact": {
-    "heading": "Kontakt",
-    "linkedin": "LinkedIn"
+    "heading": "Schreib mir",
+    "linkedin": "LinkedIn",
+    "intro": "Erzähl mir kurz, was du vorhast oder wo es gerade hakt."
   },
   "dates": {
     "since": "seit {date}",
@@ -110,22 +118,23 @@
     "home": "Zurück zur Startseite"
   },
   "products": {
-    "heading": "Produkte",
-    "all": "Alle Projekte",
+    "heading": "Software, die ich selbst entwickle",
+    "all": "Alle Projekte anzeigen",
     "items": {
       "windkraft": {
-        "line": "Coding-Agenten bearbeiten Aufgaben bis zum Merge.",
-        "alt": "Aufgabe in windkraft"
+        "line": "KI-Agenten bearbeiten Aufgaben vom Plan bis zum Merge.",
+        "alt": "Aufgabe in Windkraft"
       },
-      "wishlist": {
-        "line": "Gäste reservieren Geschenke, ohne dass die beschenkte Person es sieht.",
-        "alt": "Wunschliste in My Wishes"
+      "cashflut": {
+        "line": "Alle Konten, Verträge und Budgets an einem Ort.",
+        "alt": "Finanzübersicht in Cashflut"
       },
       "solobill": {
-        "line": "Rechnungen für Einzelunternehmen in Deutschland.",
-        "alt": "Rechnungsverwaltung in solobill"
+        "line": "Rechnungen und Buchhaltung für Einzelunternehmen.",
+        "alt": "Rechnungsverwaltung in Solobill"
       }
-    }
+    },
+    "label": "Eigene Projekte"
   },
   "projects": {
     "title": "Projekte",
@@ -171,28 +180,84 @@
       "release": "Release",
       "noRelease": "Noch kein Release",
       "technologies": "Technologien"
-    }
+    },
+    "heading": "Woran ich arbeite",
+    "intro": "Eigene Produkte, Werkzeuge und Bibliotheken. Die meisten sind offen einsehbar."
   },
   "stack": {
-    "heading": "Mein Stack",
+    "heading": "Vom Server bis zum KI-Agenten",
     "layers": {
       "infrastructure": {
         "title": "Infrastruktur",
-        "description": "Mit OpenStack baue ich private Clouds. Netze und Speicher stelle ich mit OpenTofu bereit."
+        "description": "Ich plane und betreibe Server, Netzwerke und Speicher. Alles entsteht als Code, damit sich jede Umgebung prüfen und wiederholen lässt."
       },
       "kubernetes": {
         "title": "Kubernetes",
-        "description": "Ich automatisiere die Bereitstellung von Clustern und richte das Monitoring gleich mit ein."
+        "description": "Vom kleinen Cluster bis zur Plattform für viele Teams richte ich alles ein, was dazugehört. Dazu zählen GitOps, Secrets, Registry und Monitoring."
       },
       "software": {
         "title": "Software",
-        "description": "Für Server und Werkzeuge setze ich Go ein, für Weboberflächen TypeScript und Vue."
+        "description": "Wenn ein Werkzeug fehlt, schreibe ich es selbst. Server und Kommandozeile entstehen in Go, Oberflächen mit Vue und Nuxt."
       },
       "agents": {
         "title": "KI-Agenten",
-        "description": "Mit Windkraft lasse ich Agenten Aufgaben planen und Code ändern. Die Änderungen gehen anschließend ins Review."
+        "description": "KI-Agenten übernehmen bei mir echte Entwicklungsarbeit. Sie planen, programmieren und prüfen sich gegenseitig, und ich entscheide, was live geht. So richte ich es auch für dein Team ein."
       }
     },
-    "trademarks": "Logos und Namen sind Marken ihrer jeweiligen Inhaber."
+    "intro": "In vielen Projekten kümmert sich einer um die Server, der nächste um Kubernetes und ein dritter um die Anwendung. Wenn etwas klemmt, beginnt das Suchen. Ich kenne alle Ebenen, deshalb hast du für die ganze Plattform einen Ansprechpartner.",
+    "own": "Nach demselben Prinzip betreibe ich auch meine eigene Infrastruktur. Was ich dir empfehle, habe ich selbst im Einsatz oder in Projekten aufgebaut.",
+    "also": "Außerdem",
+    "showAll": "Alle Werkzeuge anzeigen",
+    "showFewer": "Weniger Werkzeuge anzeigen",
+    "hosting": "Wo es läuft",
+    "hostingIntro": "Im eigenen Rechenzentrum oder in der Cloud"
+  },
+  "services": {
+    "heading": "Von der ersten Idee bis zum laufenden Betrieb",
+    "items": {
+      "consulting": {
+        "title": "Beratung und Planung",
+        "text": "Wir klären, was gebraucht wird, und vergleichen die Möglichkeiten. Danach stehen Architektur und Aufwand fest."
+      },
+      "management": {
+        "title": "Projektleitung",
+        "text": "Ich stimme Aufgaben, Termine und Wartungsfenster mit allen Beteiligten ab und halte Entscheidungen fest."
+      },
+      "cloud": {
+        "title": "Cloud-Plattformen",
+        "text": "Aufbau und Betrieb im eigenen Rechenzentrum mit OpenStack oder bei Anbietern wie Hetzner und AWS."
+      },
+      "kubernetes": {
+        "title": "Kubernetes",
+        "text": "Cluster einrichten, aktualisieren und überwachen, auch als Plattform, auf der Teams selbst bestellen."
+      },
+      "migration": {
+        "title": "Migration",
+        "text": "Umzug in die Cloud, zum Beispiel aus VMware, von der Bestandsaufnahme bis zur abgestimmten Umstellung."
+      },
+      "automation": {
+        "title": "Automatisierung",
+        "text": "Infrastruktur als Code mit OpenTofu und Ansible. Pipelines prüfen jede Änderung, bevor sie live geht."
+      },
+      "software": {
+        "title": "Softwareentwicklung",
+        "text": "Dienste, Werkzeuge und Weboberflächen, die zu deiner Plattform passen."
+      },
+      "agents": {
+        "title": "KI in der Entwicklung",
+        "text": "Coding-Agenten einführen, mit klaren Regeln, eigenen Skills und Prüfungen vor jedem Merge."
+      }
+    }
+  },
+  "career": {
+    "heading": "Informatiker aus Aachen",
+    "link": "Zum Lebenslauf",
+    "cv": "Lebenslauf",
+    "metaTitle": "Lebenslauf von Simon Ostendorf",
+    "intro": "DevOps- und Cloud-Engineer aus Aachen. Schwerpunkte sind Private Clouds mit OpenStack, Kubernetes, Automatisierung und der Einsatz von KI-Agenten.",
+    "experience": "Berufserfahrung",
+    "education": "Ausbildung",
+    "cancom": "Werkstudent und Praxissemester",
+    "tutor": "Tutor in Mathematik und Informatik"
   }
 }

@@ -3,15 +3,17 @@
 const { t, locale, locales, setLocale } = useI18n()
 const localePath = useLocalePath()
 
-const section = (id: 'stack' | 'work' | 'contact') => ({
+const section = (id: 'services' | 'career' | 'stack' | 'work' | 'contact') => ({
   to: `${localePath('/')}#${id}`,
   label: t(`nav.${id}`),
 })
 
 const links = computed(() => [
+  section('services'),
   section('stack'),
   section('work'),
   { to: localePath('/projects'), label: t('nav.projects') },
+  section('career'),
   section('contact'),
 ])
 

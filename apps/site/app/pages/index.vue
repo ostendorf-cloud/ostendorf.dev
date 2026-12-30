@@ -6,9 +6,11 @@ usePageHead('', 'meta.title', 'meta.description')
 <template>
   <div>
     <HomeHero />
+    <HomeServices />
     <HomeStack />
     <HomeWork />
     <HomeProducts />
+    <HomeCareer />
     <HomeContact />
   </div>
 </template>

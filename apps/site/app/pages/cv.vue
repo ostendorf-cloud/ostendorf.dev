@@ -1,0 +1,81 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script setup lang="ts">
+import { byId } from '../../shared/cv'
+import { experienceEngagements } from '../../shared/layers'
+import { stackLayers, tools } from '../../shared/tools'
+
+const { t } = useI18n()
+const localePath = useLocalePath()
+const cv = useCv()
+const { positions, education } = useCareer()
+const period = usePeriodLabel('month')
+const base = useRuntimeConfig().app.baseURL
+usePageHead('/cv', 'career.metaTitle', 'career.intro')
+
+const experience = computed(() => positions.value.map((position) => ({
+  ...position,
+  projects: (experienceEngagements[position.id] ?? []).filter((id) => byId(cv.value.engagements, id)),
+})))
+</script>
+
+<template>
+  <div class="frame section cv-page">
+    <div class="cv-heading">
+      <div>
+        <p class="section-label">{{ t('career.cv') }}</p>
+        <h1 class="page-title">{{ t('app.name') }}</h1>
+        <p class="page-lead">{{ t('career.intro') }}</p>
+      </div>
+      <UiButton as-child size="lg">
+        <NuxtLink :to="`${localePath('/')}#contact`">{{ t('hero.cta') }}</NuxtLink>
+      </UiButton>
+    </div>
+    <div class="cv-grid">
+      <section>
+        <h2>{{ t('career.experience') }}</h2>
+        <ol class="cv-jobs" role="list">
+          <li v-for="position in experience" :key="position.id" class="home-panel">
+            <div class="cv-position">
+              <div>
+                <h3>{{ position.titleKey ? t(position.titleKey) : position.title }}</h3>
+                <p>{{ position.employer }}</p>
+              </div>
+              <p>{{ period(position) }}</p>
+            </div>
+            <ul v-if="position.projects.length" class="cv-projects">
+              <li v-for="project in position.projects" :key="project">
+                <p class="font-semibold">{{ t(`work.results.${project}.title`) }}</p>
+                <p>{{ t(`work.results.${project}.fact`) }}</p>
+              </li>
+            </ul>
+          </li>
+        </ol>
+      </section>
+      <aside class="cv-sidebar">
+        <section>
+          <h2>{{ t('career.education') }}</h2>
+          <ol class="cv-education" role="list">
+            <li v-for="entry in education" :key="entry.id">
+              <div>
+                <p class="font-semibold">{{ entry.degree }}</p>
+                <p>{{ entry.institution }}</p>
+              </div>
+              <p>{{ period(entry) }}</p>
+            </li>
+          </ol>
+        </section>
+        <section v-for="layer in stackLayers" :key="layer">
+          <h2>{{ t(`stack.layers.${layer}.title`) }}</h2>
+          <ul class="stack-tools" role="list">
+            <li v-for="tool in tools[layer].tiles" :key="tool.name">
+              <a :href="tool.home" rel="noopener noreferrer">
+                <img v-if="tool.logo" :src="`${base}logos/${tool.logo}`" alt="" width="24" height="24" loading="lazy" />
+                {{ tool.name }}
+              </a>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+</template>

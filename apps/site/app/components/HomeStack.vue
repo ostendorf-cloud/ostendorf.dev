@@ -1,14 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 import { deck, stackDrawings } from '../../shared/stack-drawing'
-import { resolveTools, stackLayers } from '../../shared/tools'
+import { langOf } from '../../shared/cv'
+import { hosting, stackLayers, tools } from '../../shared/tools'
 
-const { t } = useI18n()
-const cv = useCv()
-const layers = computed(() => {
-  const tools = resolveTools(cv.value.skills)
-  return stackLayers.map((id) => ({ id, tools: tools.filter((tool) => tool.layer === id) }))
-})
+const { t, locale } = useI18n()
+const base = useRuntimeConfig().app.baseURL
+const layers = computed(() => stackLayers.map((id) => ({
+  id,
+  tiles: tools[id].tiles,
+  also: tools[id].also.map((entry) => typeof entry === 'string' ? entry : entry[langOf(locale.value)]),
+})))
 const steps = useTemplateRef('steps')
 const active = ref<number | 'all' | null>(null)
 let frame = 0
@@ -63,53 +65,76 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section id="stack" class="frame section">
-    <h2>{{ t('stack.heading') }}</h2>
-    <div class="stack-stage">
-      <figure class="stack-figure" aria-hidden="true">
-        <svg viewBox="-217 -28 554 658" focusable="false">
-          <path class="stack-pipe" d="M0 -12V520" :data-flowing="active === 'all' ? '' : undefined" />
-          <g
-            v-for="(layer, index) in layers"
-            :key="layer.id"
-            class="stack-deck"
-            :data-selected="active === index || active === null || active === 'all' ? '' : undefined"
-            :style="{ transform: `translateY(${offset(index)}px)` }"
-          >
-            <path v-for="path in deck" :key="path.face" :d="path.d" :data-face="path.face" />
+  <section id="stack" class="home-band">
+    <div class="frame section">
+      <div class="section-split">
+        <div>
+          <p class="section-label">{{ t('nav.stack') }}</p>
+          <h2>{{ t('stack.heading') }}</h2>
+        </div>
+        <div class="space-y-4 text-lg text-muted-foreground">
+          <p>{{ t('stack.intro') }}</p>
+          <p>{{ t('stack.own') }}</p>
+        </div>
+      </div>
+      <div class="stack-stage">
+        <figure class="stack-figure" aria-hidden="true">
+          <svg viewBox="-217 -28 554 658" focusable="false">
+            <path class="stack-pipe" d="M0 -12V520" :data-flowing="active === 'all' ? '' : undefined" />
+            <g
+              v-for="(layer, index) in layers"
+              :key="layer.id"
+              class="stack-deck"
+              :data-selected="active === index || active === null || active === 'all' ? '' : undefined"
+              :style="{ transform: `translateY(${offset(index)}px)` }"
+            >
+              <path v-for="path in deck" :key="path.face" :d="path.d" :data-face="path.face" />
+              <path
+                v-for="path in stackDrawings[layer.id]"
+                :key="path.d"
+                :d="path.d"
+                :transform="'transform' in path ? path.transform : undefined"
+                :data-face="path.face"
+              />
+              <text x="192" y="146" font-size="22" :opacity="active === -1 ? 0 : 1">{{ t(`stack.layers.${layer.id}.title`) }}</text>
+            </g>
             <path
-              v-for="path in stackDrawings[layer.id]"
-              :key="path.d"
-              :d="path.d"
-              :transform="'transform' in path ? path.transform : undefined"
-              :data-face="path.face"
+              class="stack-pipe"
+              d="M-208 88V490M208 88V490"
+              :data-flowing="active === 'all' ? '' : undefined"
             />
-            <text x="192" y="146" font-size="22" :opacity="active === -1 ? 0 : 1">{{ t(`stack.layers.${layer.id}.title`) }}</text>
-          </g>
-          <path
-            class="stack-pipe"
-            d="M-208 88V490M208 88V490"
-            :data-flowing="active === 'all' ? '' : undefined"
-          />
-        </svg>
-      </figure>
-      <ol ref="steps" class="stack-steps" role="list">
-        <li v-for="layer in layers" :key="layer.id" class="stack-step">
-          <h3>{{ t(`stack.layers.${layer.id}.title`) }}</h3>
-          <p>{{ t(`stack.layers.${layer.id}.description`) }}</p>
-          <ul v-if="layer.tools.length" class="stack-tools" role="list">
-            <li v-for="tool in layer.tools" :key="tool.skill">
-              <a :href="tool.home" rel="noopener noreferrer">
-                <svg v-if="tool.mark" :viewBox="tool.mark.viewBox" aria-hidden="true" focusable="false">
-                  <path v-for="path in tool.mark.paths" :key="path" :d="path" />
-                </svg>
-                {{ tool.name }}
-              </a>
-            </li>
-          </ul>
-        </li>
-      </ol>
+          </svg>
+        </figure>
+        <ol ref="steps" class="stack-steps" role="list">
+          <li v-for="layer in layers" :key="layer.id" class="stack-step">
+            <h3>{{ t(`stack.layers.${layer.id}.title`) }}</h3>
+            <p>{{ t(`stack.layers.${layer.id}.description`) }}</p>
+            <ul class="stack-tools" role="list">
+              <li v-for="tool in layer.tiles" :key="tool.name">
+                <a :href="tool.home" rel="noopener noreferrer">
+                  <img v-if="tool.logo" :src="`${base}logos/${tool.logo}`" alt="" width="24" height="24" loading="lazy" />
+                  {{ tool.name }}
+                </a>
+              </li>
+            </ul>
+            <StackExtras :items="layer.also" />
+          </li>
+        </ol>
+      </div>
+      <div class="stack-hosting">
+        <div>
+          <p class="font-semibold">{{ t('stack.hosting') }}</p>
+          <p class="text-muted-foreground">{{ t('stack.hostingIntro') }}</p>
+        </div>
+        <ul class="stack-tools" role="list">
+          <li v-for="host in hosting" :key="host.name">
+            <a :href="host.home" rel="noopener noreferrer">
+              <img v-if="host.logo" :src="`${base}logos/${host.logo}`" alt="" width="24" height="24" loading="lazy" />
+              {{ host.name }}
+            </a>
+          </li>
+        </ul>
+      </div>
     </div>
-    <p class="mt-6 text-sm text-muted-foreground">{{ t('stack.trademarks') }}</p>
   </section>
 </template>

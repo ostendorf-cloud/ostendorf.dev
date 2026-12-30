@@ -30,8 +30,6 @@ EXEMPT_PATHS: tuple[str, ...] = (
     "internal/api/gen",
     # Content, all rights reserved. See NOTICE.
     "apps/site/shared/profile.ts",
-    # Third-party artwork. See NOTICE.
-    "apps/site/shared/tool-marks.ts",
 )
 
 HEAD_LINES = 5

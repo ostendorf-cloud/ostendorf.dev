@@ -27,7 +27,7 @@ const release = computed(() => {
 </script>
 
 <template>
-  <UiCard :data-project="project.id" class="h-full gap-4 p-6 shadow-none">
+  <UiCard :data-project="project.id" class="project-card h-full gap-4 p-6 shadow-none">
     <slot name="picture" />
     <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
       <div class="min-w-0">

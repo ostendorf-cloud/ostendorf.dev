@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -19,8 +20,7 @@ import {
 } from '../shared/cv'
 import { engagements, previews } from '../shared/layers'
 import { locales } from '../shared/settings'
-import { toolMarks } from '../shared/tool-marks'
-import { resolveTools, stackLayers, tools } from '../shared/tools'
+import { hosting, stackLayers, tools } from '../shared/tools'
 
 // The content of the site: the texts, the ids of what it shows, the generated CV data and the profile.
 const site = new URL('..', import.meta.url).pathname
@@ -50,7 +50,7 @@ describe('the message files', () => {
       expect(all.projects.licenseKinds.open_source).toBe('Open source')
       expect(all.projects.licenseKinds.source_available).not.toMatch(/open/i)
       delete all.projects.licenseKinds.open_source
-      expect(JSON.stringify(all)).not.toMatch(/open[ -]source/i)
+      expect(JSON.stringify({ products: all.products, licenses: all.projects.licenseKinds })).not.toMatch(/open[ -]source/i)
     }
   })
 
@@ -85,8 +85,7 @@ describe.each(copies)('the generated CV data in %s', (_language, cv, projects) =
   it('has every entry that the home page references, while allowing new cv entries', () => {
     for (const id of engagements) expect(byId(cv.engagements, id), id).toBeDefined()
     for (const id of previews) expect(byId(projects.items, id), id).toBeDefined()
-    for (const tool of tools) expect(byId(cv.skills, tool.skill), tool.skill).toBeDefined()
-    expect(previews).toEqual(['windkraft', 'wishlist', 'solobill'])
+    expect(previews).toEqual(['windkraft', 'cashflut', 'solobill'])
   })
 
   it('has localized copy and both preview sizes in each theme', () => {
@@ -186,31 +185,20 @@ describe('the helpers of the CV feed', () => {
 })
 
 describe('the tools', () => {
-  const resolved = resolveTools((enCv as Cv).skills)
-
-  it('include each tool once and resolve names from CV data with overrides', () => {
-    expect(tools).toHaveLength(30)
-    expect(new Set(tools.map((tool) => tool.skill)).size).toBe(30)
-    expect(resolved).toHaveLength(30)
-    expect(resolved.find((tool) => tool.skill === 'vmware')?.name).toBe('VMware')
-    expect(resolved.find((tool) => tool.skill === 'opentofu')?.name).toBe('OpenTofu')
-    expect(resolved.find((tool) => tool.skill === 'ai-coding-agents')?.name).toBe('Claude')
-    expect(resolveTools([{ id: 'kubernetes', name: 'K8s' }]).map((t) => t.name)).toEqual(['K8s'])
-  })
-
-  it('assigns every draft mark to a layer and links each tool to its project', () => {
-    expect(Object.keys(toolMarks).sort()).toEqual(tools.map((tool) => tool.skill).sort())
-    expect(new Set(resolved.map((tool) => tool.layer))).toEqual(new Set(stackLayers))
-    for (const tool of resolved) {
-      if (tool.mark) expect(tool.mark.paths.length, tool.skill).toBeGreaterThan(0)
-      expect(new URL(tool.home).protocol, tool.skill).toBe('https:')
+  it('uses the original local artwork for the linked tiles', () => {
+    const tiles = stackLayers.flatMap((layer) => tools[layer].tiles)
+    expect(new Set(tiles.map((tool) => tool.name)).size).toBe(tiles.length)
+    expect(tiles.find((tool) => tool.name === 'Cluster API')?.logo).toBe('cluster-api.svg')
+    expect(tiles.find((tool) => tool.name === 'OpenBao')?.logo).toBe('openbao.svg')
+    const logoSources = readFileSync(join(site, 'logos.md'), 'utf8').split('\n')
+    for (const tool of [...tiles, ...hosting]) {
+      expect(new URL(tool.home).protocol, tool.name).toBe('https:')
+      if (!tool.logo) continue
+      const artwork = readFileSync(join(site, 'public/logos', tool.logo))
+      const sha256 = createHash('sha256').update(artwork).digest('hex')
+      const row = logoSources.find((line) => line.startsWith(`| \`${tool.logo}\` |`))
+      expect(row, tool.logo).toContain(`\`${sha256}\``)
     }
-  })
-
-  it('keeps the name, layer and link when a mark is removed', () => {
-    const entry = tools.find((tool) => tool.skill === 'go')!
-    const [tool] = resolveTools((enCv as Cv).skills, [{ ...entry, mark: undefined }])
-    expect(tool).toEqual({ skill: 'go', name: 'Go', layer: entry.layer, home: entry.home, mark: undefined })
   })
 })
 

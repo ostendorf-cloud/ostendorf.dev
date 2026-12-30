@@ -24,7 +24,7 @@ const foreground = '#ffffff'
 const accent = '#83baff'
 
 const lines: Record<LocaleCode, string[]> = {
-  'en-US': ['Cloud infrastructure,', 'automation and AI agents'],
+  'en-US': ['Cloud platforms,', 'automation and AI agents'],
   'de-DE': ['Cloud-Plattformen,', 'Automatisierung', 'und KI-Agenten'],
 }
 

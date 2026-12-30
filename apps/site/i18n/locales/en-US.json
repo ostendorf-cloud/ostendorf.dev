@@ -3,9 +3,9 @@
     "name": "Simon Ostendorf"
   },
   "meta": {
-    "title": "Simon Ostendorf · Cloud infrastructure, automation and AI agents",
+    "title": "Simon Ostendorf · Cloud platforms, automation and AI agents",
     "description": "Simon Ostendorf builds software and runs OpenStack and Kubernetes. Technology stack, client work and products.",
-    "imageAlt": "Simon Ostendorf · Cloud infrastructure, automation and AI agents"
+    "imageAlt": "Simon Ostendorf · Cloud platforms, automation and AI agents"
   },
   "nav": {
     "label": "Main",
@@ -13,7 +13,9 @@
     "work": "Work",
     "contact": "Contact",
     "projects": "Projects",
-    "stack": "Stack"
+    "stack": "Stack",
+    "services": "Services",
+    "career": "Career"
   },
   "preferences": {
     "languageCurrent": "Language: {name}",
@@ -29,10 +31,15 @@
   },
   "hero": {
     "cta": "Get in touch",
-    "intro": "I build and run cloud platforms with OpenStack and Kubernetes, and write the software that runs on them."
+    "intro": "I design, build and run cloud platforms and develop the software that runs on them.",
+    "heading": "Cloud platforms, automation and AI agents",
+    "services": "Explore services",
+    "clients": "Client projects",
+    "projects": "My projects",
+    "tools": "Tools in my stack"
   },
   "work": {
-    "heading": "Client work",
+    "heading": "Selected client projects",
     "links": {
       "repository": "Repository",
       "docs": "Documentation",
@@ -40,38 +47,39 @@
     },
     "results": {
       "openstack-private-cloud-platform": {
-        "title": "Private cloud for public services",
-        "fact": "Kolla-Ansible automates updates."
+        "title": "Private OpenStack cloud for public administration",
+        "fact": "Public agencies run their applications on a dedicated cloud. I handle networking, storage, hardening and monitoring and write the operations manuals."
       },
       "kubernetes-self-service-automation": {
         "title": "Self-service Kubernetes clusters",
-        "fact": "Each cluster includes monitoring and Grafana dashboards."
-      },
-      "vmware-migration-public-sector": {
-        "title": "Public services moved from VMware to OpenStack",
-        "fact": "Ansible deploys the applications."
+        "fact": "Customers order clusters in the cloud portal and receive them ready to use, with monitoring and dashboards. I helped build the automation behind that process."
       },
       "vmware-migration-sovereign-cloud": {
-        "title": "OpenStack replaced a VMware data center",
-        "fact": "Reusable OpenTofu modules provision networks and storage."
+        "title": "Data center migration from VMware to a private cloud",
+        "fact": "I inventoried the existing systems, planned and tested the migration, and coordinated maintenance windows with everyone involved."
+      },
+      "vmware-migration-public-sector": {
+        "title": "Migration of government applications to a private cloud",
+        "fact": "Each application was documented, rebuilt through automation, and connected to monitoring and backups."
       },
       "magnum-kubernetes-poc": {
-        "title": "Test cluster with OpenStack Magnum",
-        "fact": "Client training covered installation and configuration."
+        "title": "Kubernetes as a Service proof of concept with OpenStack Magnum",
+        "fact": "I built a test cluster, trained the team and wrote a recommendation for the next steps."
       },
       "cluster-api-provider-openstack": {
-        "title": "Extended Cluster API for OpenStack",
-        "fact": "Go tests cover load balancer changes."
+        "title": "Extensions to the Cluster API provider for OpenStack",
+        "fact": "I wrote new load balancer and networking features in Go and submitted them upstream."
       },
       "kubelet-credential-provider": {
-        "title": "Kubelet plugin for registry credentials",
-        "fact": "The test cluster connects to Vault and Harbor."
+        "title": "Kubernetes registry credentials from Vault",
+        "fact": "I built a Go extension that lets Kubernetes get registry credentials from Vault."
       }
     }
   },
   "contact": {
-    "heading": "Contact",
-    "linkedin": "LinkedIn"
+    "heading": "Get in touch",
+    "linkedin": "LinkedIn",
+    "intro": "Tell me what you’re planning or where you’re stuck."
   },
   "dates": {
     "since": "since {date}",
@@ -110,22 +118,23 @@
     "home": "Back to the home page"
   },
   "products": {
-    "heading": "Products",
-    "all": "All projects",
+    "heading": "Software I develop myself",
+    "all": "View all projects",
     "items": {
       "windkraft": {
-        "line": "Coding agents take tasks through merge.",
-        "alt": "Task in windkraft"
+        "line": "AI agents work on tasks from planning through merge.",
+        "alt": "Task in Windkraft"
       },
-      "wishlist": {
-        "line": "Guests reserve gifts in secret.",
-        "alt": "Gift list in My Wishes"
+      "cashflut": {
+        "line": "All your accounts, contracts and budgets in one place.",
+        "alt": "Financial overview in Cashflut"
       },
       "solobill": {
-        "line": "Invoicing for German sole traders.",
-        "alt": "Invoice management in solobill"
+        "line": "Invoicing and bookkeeping for sole proprietors.",
+        "alt": "Invoice management in Solobill"
       }
-    }
+    },
+    "label": "My projects"
   },
   "projects": {
     "title": "Projects",
@@ -171,28 +180,84 @@
       "release": "Release",
       "noRelease": "No release yet",
       "technologies": "Technologies"
-    }
+    },
+    "heading": "What I work on",
+    "intro": "My products, tools and libraries. Most have publicly available source code."
   },
   "stack": {
-    "heading": "My stack",
+    "heading": "From servers to AI agents",
     "layers": {
       "infrastructure": {
         "title": "Infrastructure",
-        "description": "I build private clouds with OpenStack and provision networks and storage with OpenTofu."
+        "description": "I design and run servers, networks and storage. I define each environment in code so it can be checked and reproduced."
       },
       "kubernetes": {
         "title": "Kubernetes",
-        "description": "I automate cluster provisioning and set up monitoring as part of the rollout."
+        "description": "I set up everything from small clusters to platforms for multiple teams. That includes GitOps, secrets, registries and monitoring."
       },
       "software": {
         "title": "Software",
-        "description": "I use Go for servers and tools, and TypeScript and Vue for web interfaces."
+        "description": "When a tool is missing, I write it. I use Go for servers and command-line tools, and Vue and Nuxt for interfaces."
       },
       "agents": {
         "title": "AI agents",
-        "description": "I use Windkraft to run agents that plan tasks and change code. Those changes go through review."
+        "description": "AI agents do development work for me. They plan, write code and review one another’s work, and I decide what goes live. I can set up the same process for your team."
       }
     },
-    "trademarks": "Logos and names are trademarks of their owners."
+    "intro": "On many projects, one person looks after the servers, another handles Kubernetes and a third owns the application. When something goes wrong, the search starts. I work across all these layers, so you have one point of contact for the whole platform.",
+    "own": "I run my own infrastructure the same way. I recommend tools I use myself or have set up on projects.",
+    "also": "Also",
+    "showAll": "Show all tools",
+    "showFewer": "Show fewer tools",
+    "hosting": "Where it runs",
+    "hostingIntro": "In your own data center or in the cloud"
+  },
+  "services": {
+    "heading": "From the first idea through day-to-day operations",
+    "items": {
+      "consulting": {
+        "title": "Consulting and planning",
+        "text": "We work out what you need and compare the options. Then we can settle on the architecture and estimate the work."
+      },
+      "management": {
+        "title": "Project management",
+        "text": "I coordinate tasks, dates and maintenance windows with everyone involved and document the decisions."
+      },
+      "cloud": {
+        "title": "Cloud platforms",
+        "text": "I build and run platforms in your own data center with OpenStack or with providers such as Hetzner and AWS."
+      },
+      "kubernetes": {
+        "title": "Kubernetes",
+        "text": "I set up, upgrade and monitor clusters, including platforms where teams can provision their own clusters."
+      },
+      "migration": {
+        "title": "Migration",
+        "text": "I move systems to the cloud, including from VMware. I take care of the inventory, planning and coordinated cutover."
+      },
+      "automation": {
+        "title": "Automation",
+        "text": "I use OpenTofu and Ansible to manage infrastructure as code. Pipelines check each change before it goes live."
+      },
+      "software": {
+        "title": "Software development",
+        "text": "I build services, tools and web interfaces that fit your platform."
+      },
+      "agents": {
+        "title": "AI in development",
+        "text": "I introduce coding agents with clear rules, custom skills and checks before each merge."
+      }
+    }
+  },
+  "career": {
+    "heading": "Computer scientist based in Aachen",
+    "link": "View résumé",
+    "cv": "Résumé",
+    "metaTitle": "Simon Ostendorf’s résumé",
+    "intro": "I’m a DevOps and cloud engineer based in Aachen. I focus on private clouds with OpenStack, Kubernetes, automation and using AI agents.",
+    "experience": "Experience",
+    "education": "Education",
+    "cancom": "Working student and internship",
+    "tutor": "Mathematics and computer science tutor"
   }
 }

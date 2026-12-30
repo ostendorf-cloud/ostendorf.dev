@@ -43,7 +43,7 @@ The pages read stations, degrees, client projects, skills and projects from [cv]
 Renovate raises the version. New stations, degrees and projects then appear by themselves. These need a change here:
 
 - A client project needs its texts in `work.results` of both message files and its id in `apps/site/shared/layers.ts`.
-- A stack tool needs an entry in `apps/site/shared/tools.ts`. Check the guidelines in `apps/site/logos.md` before adding a mark.
+- Add or move stack tools in `apps/site/shared/tools.ts`. Check `apps/site/logos.md` before adding a logo.
 - A new status or license kind needs a label in `projects` of both message files. `check:site-test` fails without it.
 
 Run `task site:pictures` after a change that the pictures of the README show.

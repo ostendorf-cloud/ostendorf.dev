@@ -7,15 +7,18 @@ const links = useSiteLinks()
 </script>
 
 <template>
-  <section id="contact" class="frame section border-t">
-    <h2>{{ t('contact.heading') }}</h2>
-    <ul class="flex flex-wrap items-baseline gap-x-8 gap-y-3">
-      <li v-if="links.email && links.emailAddress" :data-ss-any="links.emailAddress">
-        <a class="home-text-link break-all text-xl sm:text-2xl" :href="links.email">{{ links.emailAddress }}</a>
-      </li>
-      <li>
-        <a class="home-text-link" :href="linkedin" rel="noopener noreferrer">{{ t('contact.linkedin') }}</a>
-      </li>
-    </ul>
+  <section id="contact" class="home-contact">
+    <div class="frame section">
+      <h2>{{ t('contact.heading') }}</h2>
+      <p class="text-lg">{{ t('contact.intro') }}</p>
+      <div class="home-actions">
+        <UiButton v-if="links.email && links.emailAddress" as-child size="lg">
+          <a :href="links.email" :data-ss-any="links.emailAddress" class="break-all">{{ links.emailAddress }}</a>
+        </UiButton>
+        <UiButton as-child variant="outline" size="lg">
+          <a :href="linkedin" rel="noopener noreferrer">{{ t('contact.linkedin') }}</a>
+        </UiButton>
+      </div>
+    </div>
   </section>
 </template>
