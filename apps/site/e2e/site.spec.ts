@@ -484,8 +484,9 @@ test('keeps pinned final grades and thesis titles after a live CV refresh', asyn
   await expect(bachelorThesis).toHaveAttribute('lang', 'de')
 })
 
-for (const width of [1280, 390]) {
-  test(`refreshes a direct CV visit without moving visible rows at ${width}px`, async ({ page }) => {
+for (const { width, tall } of [{ width: 1280, tall: false }, { width: 390, tall: false }, { width: 1280, tall: true }]) {
+  const size = tall ? '1280px in a tall viewport' : `${width}px`
+  test(`refreshes a direct CV visit without moving visible rows at ${size}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     let releaseFeed!: () => void
@@ -507,11 +508,13 @@ for (const width of [1280, 390]) {
             { id: 'demo-project', experience: existingJob.id, short_title: 'Example Project', industry: null, start: null, end: null },
             { id: 'demo-job-project', experience: newJob.id, short_title: 'Example New Job Project', industry: null, start: null, end: null },
           ],
-          technology_groups: [{ id: 'demo-group', name: 'Example tools' }, ...englishCv.technology_groups],
-          technologies: [
-            ...englishCv.technologies,
-            { id: 'demo-tool', group_id: 'demo-group', name: 'Example tool', placement: 'featured' },
-          ],
+          ...(!tall && {
+            technology_groups: [{ id: 'demo-group', name: 'Example tools' }, ...englishCv.technology_groups],
+            technologies: [
+              ...englishCv.technologies,
+              { id: 'demo-tool', group_id: 'demo-group', name: 'Example tool', placement: 'featured' },
+            ],
+          }),
         },
       })
     })
@@ -522,6 +525,13 @@ for (const width of [1280, 390]) {
     const activeJob = page.getByRole('heading', { name: existingJob.title, exact: true })
     const job = page.getByRole('listitem').filter({ has: activeJob })
     const education = page.getByRole('heading', { name: 'Education', exact: true })
+    const lastJob = job.locator('..').getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3 }) }).last()
+    if (tall) {
+      const height = await job.evaluate((row) =>
+        document.documentElement.scrollHeight - Math.ceil(row.getBoundingClientRect().bottom + 32),
+      )
+      await page.setViewportSize({ width, height })
+    }
     const jobBefore = await activeJob.boundingBox()
     const educationBefore = await education.boundingBox()
     const shifts = await page.evaluateHandle(() => {
@@ -535,19 +545,19 @@ for (const width of [1280, 390]) {
     await (await refreshed).finished()
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     expect(await activeJob.boundingBox()).toEqual(jobBefore)
-    if (width === 1280) {
+    if (width === 1280 && !tall) {
       expect(await education.boundingBox()).toEqual(educationBefore)
       await expect(page.getByText('Example Degree', { exact: true })).toHaveCount(0)
     }
     await expect(page.getByRole('heading', { name: newJob.title, exact: true })).toHaveCount(0)
-    await expect(page.getByText('Example tool', { exact: true })).toBeVisible()
+    if (!tall) await expect(page.getByText('Example tool', { exact: true })).toBeVisible()
 
     expect(await shifts.evaluate(({ entries, observer }) => {
       entries.push(...observer.takeRecords())
       return entries.length
     })).toBe(0)
 
-    if (width === 1280) {
+    if (width === 1280 && !tall) {
       const firstDegree = page.getByText(englishCv.education[0]!.degree, { exact: true })
       const laterDegree = page.getByText(englishCv.education[1]!.degree, { exact: true })
       const firstDegreeRow = page.getByRole('listitem').filter({ has: firstDegree })
@@ -578,13 +588,36 @@ for (const width of [1280, 390]) {
       await expect(page.getByText('Example Degree', { exact: true })).toHaveCount(0)
     }
 
-    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+    if (tall) {
+      const sidebar = page.getByRole('complementary')
+      await page.evaluate(() => window.scrollTo({
+        top: document.documentElement.scrollHeight - window.innerHeight - 16,
+        behavior: 'instant',
+      }))
+      await expect(job).not.toBeInViewport()
+      await expect(lastJob).toBeInViewport()
+      await expect(sidebar).toBeInViewport()
+      const before = (await lastJob.boundingBox())!.y
+      const sidebarHeading = sidebar.getByRole('heading').last()
+      await expect(sidebarHeading).toBeInViewport()
+      const sidebarBefore = (await sidebarHeading.boundingBox())!.y
+      await page.evaluate(() => window.scrollBy({ top: 16, behavior: 'instant' }))
+      await expect(job.getByText('Example Project', { exact: true })).toBeAttached()
+      await expect(lastJob).toBeInViewport()
+      await expect(sidebarHeading).toBeInViewport()
+      expect(before - (await lastJob.boundingBox())!.y).toBeCloseTo(16, 0)
+      expect(sidebarBefore - (await sidebarHeading.boundingBox())!.y).toBeCloseTo(16, 0)
+    } else {
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+    }
     await expect(job.getByText('Example Project', { exact: true })).toBeVisible()
     const addedJob = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: newJob.title, exact: true }) })
     await expect(addedJob.getByText('Example New Job Project', { exact: true })).toBeVisible()
     await expect(page.getByText('Example Degree', { exact: true })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Example tools', exact: true })).toBeVisible()
-    await expect(page.getByText('Example tool', { exact: true }).locator('..').locator('img')).toHaveCount(0)
+    if (!tall) {
+      await expect(page.getByRole('heading', { name: 'Example tools', exact: true })).toBeVisible()
+      await expect(page.getByText('Example tool', { exact: true }).locator('..').locator('img')).toHaveCount(0)
+    }
     const movedVisibleContent = await shifts.evaluate(async ({ entries, observer }) => {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       entries.push(...observer.takeRecords())
@@ -595,10 +628,16 @@ for (const width of [1280, 390]) {
       })
     })
     expect(movedVisibleContent).toBe(false)
-    for (const text of ['Example Project', 'Example New Job Project', 'Example Degree', 'Example tool']) {
+    for (const text of ['Example Project', 'Example New Job Project', 'Example Degree', ...(!tall ? ['Example tool'] : [])]) {
       const addition = page.getByText(text, { exact: true })
       await addition.scrollIntoViewIfNeeded()
       await expect(addition).toBeInViewport()
+    }
+    if (tall) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+      await expect(education).toBeInViewport()
+      expect(await education.boundingBox()).toEqual(educationBefore)
+      await expect(addedJob).toBeInViewport()
     }
   })
 }
