@@ -45,36 +45,6 @@
       "repository": "Repository",
       "docs": "Dokumentation",
       "website": "Website"
-    },
-    "results": {
-      "openstack-private-cloud-platform": {
-        "title": "Private OpenStack-Cloud für die Verwaltung",
-        "fact": "Behörden betreiben ihre Anwendungen auf einer eigenen Cloud. Ich kümmere mich um Netzwerk, Speicher, Härtung und Monitoring und schreibe die Handbücher für den Betrieb."
-      },
-      "kubernetes-self-service-automation": {
-        "title": "Self-Service für Kubernetes-Cluster",
-        "fact": "Kunden bestellen ihren Cluster im Cloud-Portal und bekommen ihn fertig eingerichtet, mit Monitoring und Dashboards. Die Automatisierung dahinter habe ich mitentwickelt."
-      },
-      "vmware-migration-sovereign-cloud": {
-        "title": "Rechenzentrumsmigration von VMware in eine private Cloud",
-        "fact": "Ich erfasste den Bestand, plante und testete die Migration und stimmte die Wartungsfenster mit allen Beteiligten ab."
-      },
-      "vmware-migration-public-sector": {
-        "title": "Umzug von Fachverfahren in eine private Cloud",
-        "fact": "Jedes Fachverfahren wurde beschrieben, automatisiert neu aufgebaut und an Monitoring und Backup angebunden."
-      },
-      "magnum-kubernetes-poc": {
-        "title": "PoC für Kubernetes as a Service mit OpenStack Magnum",
-        "fact": "Testcluster, Schulung für das Team und eine schriftliche Empfehlung, wie es weitergehen kann."
-      },
-      "cluster-api-provider-openstack": {
-        "title": "Weiterentwicklung des Cluster API Providers für OpenStack",
-        "fact": "Neue Funktionen für Load Balancer und Netzwerk, geschrieben in Go und beim Open-Source-Projekt eingereicht."
-      },
-      "kubelet-credential-provider": {
-        "title": "Registry-Zugänge für Kubernetes aus Vault",
-        "fact": "Eine Erweiterung in Go, mit der Kubernetes die Zugangsdaten für die Registry aus Vault bezieht."
-      }
     }
   },
   "contact": {
@@ -190,19 +160,15 @@
     "heading": "Vom Server bis zum KI-Agenten",
     "layers": {
       "infrastructure": {
-        "title": "Infrastruktur",
         "description": "Ich plane und betreibe Server, Netzwerke und Speicher. Alles entsteht als Code, damit sich jede Umgebung prüfen und wiederholen lässt."
       },
       "kubernetes": {
-        "title": "Kubernetes",
         "description": "Vom kleinen Cluster bis zur Plattform für viele Teams richte ich alles ein, was dazugehört. Dazu zählen GitOps, Secrets, Registry und Monitoring."
       },
       "software": {
-        "title": "Software",
         "description": "Wenn ein Werkzeug fehlt, schreibe ich es selbst. Server und Kommandozeile entstehen in Go, Oberflächen mit Vue und Nuxt."
       },
       "agents": {
-        "title": "KI-Agenten",
         "description": "KI-Agenten übernehmen bei mir echte Entwicklungsarbeit. Sie planen, programmieren und prüfen sich gegenseitig, und ich entscheide, was live geht. So richte ich es auch für dein Team ein."
       }
     },
@@ -211,7 +177,6 @@
     "also": "Außerdem",
     "showAll": "Alle Werkzeuge anzeigen",
     "showFewer": "Weniger Werkzeuge anzeigen",
-    "hosting": "Wo es läuft",
     "hostingIntro": "Im eigenen Rechenzentrum oder in der Cloud"
   },
   "services": {

@@ -21,27 +21,3 @@ export const career = [
   'cancom-working-student',
   'fh-aachen-bsc-computer-science',
 ] as const
-
-export const experienceEngagements: Partial<Record<string, readonly (typeof engagements)[number][]>> = {
-  'stackmeister-devops-cloud-engineer': [
-    'openstack-private-cloud-platform',
-    'magnum-kubernetes-poc',
-    'vmware-migration-public-sector',
-    'vmware-migration-sovereign-cloud',
-  ],
-  'cancom-working-student': [
-    'kubernetes-self-service-automation',
-    'cluster-api-provider-openstack',
-    'kubelet-credential-provider',
-  ],
-}
-
-export const engagementTechnologies: Record<(typeof engagements)[number], readonly string[]> = {
-  'openstack-private-cloud-platform': ['OpenStack', 'Ansible', 'CI/CD'],
-  'kubernetes-self-service-automation': ['Cluster API', 'OpenTofu', 'Grafana'],
-  'vmware-migration-public-sector': ['OpenTofu', 'Ansible'],
-  'vmware-migration-sovereign-cloud': ['OpenTofu', 'Ansible', 'VMware'],
-  'magnum-kubernetes-poc': ['Magnum', 'Cluster API'],
-  'cluster-api-provider-openstack': ['Go', 'Cluster API'],
-  'kubelet-credential-provider': ['Go', 'Vault', 'Harbor'],
-}

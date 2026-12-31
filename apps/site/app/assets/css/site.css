@@ -464,7 +464,7 @@ html {
   margin-top: 1rem;
 }
 
-.stack-tools a {
+.stack-tool {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -477,7 +477,8 @@ html {
   font-weight: 600;
 }
 
-.stack-tools img {
+.stack-tools img,
+.stack-logo-slot {
   flex: none;
   width: 24px;
   height: 24px;
@@ -491,10 +492,6 @@ html {
 
 .dark .stack-tools .stack-logo-dark {
   display: block;
-}
-
-.dark .stack-tools .stack-logo-monochrome {
-  filter: invert(1);
 }
 
 .stack-tools a:hover {

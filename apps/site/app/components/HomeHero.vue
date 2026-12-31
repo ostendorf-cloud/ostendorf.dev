@@ -1,16 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-import { stackLayers, tools } from '../../shared/tools'
-
 const { t, n } = useI18n()
 const cv = useCv()
 const { items } = useProjects()
 const base = useRuntimeConfig().app.baseURL
-const toolsCount = stackLayers.reduce((count, layer) => count + tools[layer].tiles.length + tools[layer].also.length, 0)
+const { layers } = useTechnologies()
 const facts = computed(() => [
   { label: t('hero.clients'), count: cv.value.engagements.length },
   { label: t('hero.projects'), count: items.value.length },
-  { label: t('hero.tools'), count: toolsCount },
+  { label: t('hero.tools'), count: layers.value.reduce((sum, { tiles, also }) => sum + tiles.length + also.length, 0) },
 ])
 const progress = ref(1)
 let frame = 0

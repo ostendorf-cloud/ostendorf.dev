@@ -391,6 +391,56 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CvSkill"
+        technology_groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/CvTechnologyGroup"
+        technologies:
+          type: array
+          items:
+            $ref: "#/components/schemas/CvTechnology"
+        hosting_technology_ids:
+          type: array
+          items:
+            type: string
+    CvTechnologyGroup:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    CvTechnology:
+      type: object
+      additionalProperties: false
+      required: [id, name, group_id, placement]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        group_id:
+          type: string
+        placement:
+          type: string
+          enum: [featured, further, project-only]
+        homepage:
+          type: string
+        logo:
+          $ref: "#/components/schemas/CvTechnologyLogo"
+    CvTechnologyLogo:
+      type: object
+      additionalProperties: false
+      required: [light, dark]
+      properties:
+        light:
+          type: string
+          pattern: "^[0-9a-f]{64}$"
+        dark:
+          type: string
+          pattern: "^[0-9a-f]{64}$"
     CvExperience:
       type: object
       additionalProperties: false
@@ -439,6 +489,18 @@ components:
         end:
           type: string
           nullable: true
+        experience:
+          type: string
+        short_title:
+          type: string
+        short_text:
+          type: string
+        icon:
+          type: string
+        technology_ids:
+          type: array
+          items:
+            type: string
     CvSkill:
       type: object
       additionalProperties: false

@@ -3,9 +3,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import englishCv from '../data/cv/cv.en.json' with { type: 'json' }
-import { hosting, stackLayers, tools } from '../shared/tools'
-
-const tiles = [...stackLayers.flatMap((layer) => tools[layer].tiles), ...hosting]
+const hostingGroupId = englishCv.technologies.find(({ name }) => name === 'Hetzner')?.group_id
+const tiles = [
+  ...englishCv.technologies.filter(({ placement, group_id }) => placement === 'featured' && group_id !== hostingGroupId),
+  ...englishCv.hosting_technology_ids.flatMap((id) => englishCv.technologies.filter((tool) => tool.id === id)),
+]
 
 const locales = [
   {
@@ -175,7 +177,7 @@ for (const locale of locales) {
       await page.goto(`/${locale.code}`)
       const stack = page.locator('#stack')
       await expect(stack.getByRole('heading', { level: 3 })).toHaveCount(4)
-      await expect(stack.getByRole('link')).toHaveCount(tiles.length)
+      await expect(stack.getByRole('link')).toHaveCount(tiles.filter((tool) => tool.homepage).length)
       await expect(stack.locator('a img[alt=""]:visible')).toHaveCount(tiles.filter((tool) => tool.logo).length)
       await expect(stack.getByRole('link', { name: 'Kubernetes', exact: true })).toHaveAttribute(
         'href', 'https://kubernetes.io/',
@@ -336,7 +338,7 @@ test('keeps content and previews available without scripts', async ({ browser, b
     const stack = page.locator('#stack')
     await expect(stack.getByRole('heading', { level: 3 })).toHaveCount(4)
     await expect(stack.locator('figure [data-selected]')).toHaveCount(4)
-    await expect(stack.getByRole('link')).toHaveCount(tiles.length)
+    await expect(stack.getByRole('link')).toHaveCount(tiles.filter((tool) => tool.homepage).length)
     const extras = stack.getByText('Custom operators', { exact: false })
     expect(await extras.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
     const preview = page.locator('#products img').first()
@@ -446,6 +448,68 @@ test('keeps pinned final grades and thesis titles after a live CV refresh', asyn
   const bachelorThesis = bachelors.getByText('Konzeption und Realisierung von Workload Identity in Kubernetes für die CANCOM Managed Services GmbH', { exact: true })
   await expect(masterThesis).toHaveAttribute('lang', 'de')
   await expect(bachelorThesis).toHaveAttribute('lang', 'de')
+})
+
+test('shows a live group and tools without published logos after the bundled stack', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  let releaseFeed!: () => void
+  const delayed = new Promise<void>((resolve) => { releaseFeed = resolve })
+  await page.route('**/api/v1/cv?lang=en', async (route) => {
+    await delayed
+    await route.fulfill({
+      json: {
+        ...englishCv,
+        technology_groups: [...englishCv.technology_groups, { id: 'demo-group', name: 'Demo tools' }],
+        technologies: [
+          ...englishCv.technologies.map((tool) => tool.name === 'Kubernetes'
+            ? { ...tool, logo: { light: '0'.repeat(64), dark: '1'.repeat(64) } }
+            : tool),
+          { id: 'demo-tool', group_id: 'demo-group', name: 'Example tool', placement: 'featured' },
+          {
+            id: 'demo-new-logo', group_id: 'demo-group', name: 'Example with a new mark',
+            placement: 'featured', homepage: 'https://example.com/',
+            logo: { light: '0'.repeat(64), dark: '1'.repeat(64) },
+          },
+        ],
+      },
+    })
+  })
+  const logoRequests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('/logos/')) logoRequests.push(request.url())
+  })
+  await page.goto('/en-US')
+  await hydrated(page)
+  const stack = page.locator('#stack')
+  const kubernetes = stack.getByRole('link', { name: 'Kubernetes', exact: true })
+  await expect(kubernetes).toBeVisible()
+  const originalTile = await kubernetes.boundingBox()
+  await page.evaluate(() => document.fonts.ready)
+  const shifts = await page.evaluateHandle(() => {
+    const entries: PerformanceEntry[] = []
+    const observer = new PerformanceObserver((list) => entries.push(...list.getEntries()))
+    observer.observe({ type: 'layout-shift' })
+    return { entries, observer }
+  })
+  await expect(stack.getByRole('heading', { name: 'Demo tools' })).toHaveCount(0)
+
+  releaseFeed()
+  const group = stack.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Demo tools' }) })
+  await expect(group.getByText('Example tool', { exact: true })).toBeVisible()
+  await expect(group.getByRole('link', { name: 'Example with a new mark' })).toBeVisible()
+  await expect(group.locator('img')).toHaveCount(0)
+  await expect(kubernetes.locator('img')).toHaveCount(0)
+  expect(await kubernetes.boundingBox()).toEqual(originalTile)
+  expect(await shifts.evaluate(async ({ entries, observer }) => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    entries.push(...observer.takeRecords())
+    observer.disconnect()
+    return entries.reduce((sum, entry) => {
+      const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean }
+      return shift.hadRecentInput ? sum : sum + shift.value
+    }, 0)
+  })).toBeLessThan(0.001)
+  expect(logoRequests.some((url) => /(?:0{64}|1{64})\.png$/.test(url))).toBe(false)
 })
 
 test('expands a tools line that exceeds three desktop rows', async ({ page }) => {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Command site-data turns the cv.<lang>.json files written by `cv render json`
-// into the reduced cv.<lang>.json and projects.<lang>.json files bundled by the site.
+// into the JSON and verified logos bundled by the site.
 package main
 
 import (
@@ -29,17 +29,19 @@ func main() {
 func run(args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("site-data", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
-	var inDir, outDir string
+	var inDir, outDir, logoDir string
 	fs.StringVar(&inDir, "in", "", "directory containing cv.de.json and cv.en.json")
 	fs.StringVar(&outDir, "out", "", "directory where reduced JSON files are written")
+	fs.StringVar(&logoDir, "logos", "", "directory of PNGs in the pinned CV module")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if fs.NArg() != 0 || inDir == "" || outDir == "" {
-		return fmt.Errorf("usage: site-data --in <dir> --out <dir>")
+		return fmt.Errorf("usage: site-data --in <dir> --out <dir> [--logos <dir>]")
 	}
 
 	outputs := make(map[string][]byte, len(languages)*2)
+	logos := make(map[string][]byte)
 	var german cv.CV
 	for _, lang := range languages {
 		src := filepath.Join(inDir, fmt.Sprintf("cv.%s.json", lang))
@@ -54,7 +56,11 @@ func run(args []string, stdout io.Writer) error {
 		if lang == "de" {
 			german = doc
 		}
-		cvBytes, err := marshalPretty(sitedata.ReduceBuildCV(doc, german))
+		build := sitedata.ReduceBuildCV(doc, german)
+		if err := sitedata.CollectLogos(logoDir, build.Technologies, logos); err != nil {
+			return err
+		}
+		cvBytes, err := marshalPretty(build)
 		if err != nil {
 			return err
 		}
@@ -69,6 +75,21 @@ func run(args []string, stdout io.Writer) error {
 	if err := os.MkdirAll(outDir, 0o750); err != nil {
 		return err
 	}
+	logoOut := filepath.Join(outDir, "logos")
+	if err := os.RemoveAll(logoOut); err != nil {
+		return err
+	}
+	if len(logos) > 0 {
+		if err := os.MkdirAll(logoOut, 0o750); err != nil {
+			return err
+		}
+		for name, data := range logos {
+			if err := os.WriteFile(filepath.Join(logoOut, name), data, 0o644); err != nil { //nolint:gosec // Static server reads public assets as an unprivileged user.
+				return err
+			}
+		}
+	}
+
 	for _, name := range []string{"cv.de.json", "cv.en.json", "projects.de.json", "projects.en.json"} {
 		target := filepath.Join(outDir, name)
 		if err := os.WriteFile(target, outputs[name], 0o600); err != nil {

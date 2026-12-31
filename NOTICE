@@ -24,16 +24,9 @@ The content is not part of that license. All rights reserved. The content is:
 
 The content stays reserved where another file, a test or a build of the site repeats it.
 
-The tool logos in apps/site/public/logos belong to their owners. See apps/site/logos.md for
-the sources and usage guidelines.
-
-- Vue.js: designed by Evan You, Creative Commons Attribution-NonCommercial-ShareAlike 4.0
-  International (CC BY-NC-SA 4.0), from https://github.com/vuejs/art.
-- Tux: Larry Ewing created the original, Garrett LeSage re-illustrated it in vector
-  and IFo Hancroft refined it, see https://kernel.org/doc/Documentation/images/COPYING-logo.
-
-The built site bundles the CV data of ostendorf-cloud/cv: stations, degrees and grades, thesis titles,
-engagements, skills and projects. All rights reserved. See the NOTICE of that repository.
+The built site bundles CV data from ostendorf-cloud/cv. The tool logos belong to their owners.
+See the NOTICE of that repository for artwork sources and usage terms.
+The CV data is all rights reserved.
 
 The built site bundles the legal texts of @ostendorf-cloud/ui. All rights reserved. See the
 NOTICE of that package.

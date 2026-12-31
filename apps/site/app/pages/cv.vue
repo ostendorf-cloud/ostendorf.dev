@@ -1,14 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 import { byId } from '../../shared/cv'
-import { experienceEngagements } from '../../shared/layers'
-import { stackLayers, tools } from '../../shared/tools'
 
 const { t, n } = useI18n()
 const localePath = useLocalePath()
 const cv = useCv()
 const { positions, education } = useCareer()
 const pinnedEducation = usePinnedEducation()
+const { layers } = useTechnologies()
 const degrees = computed(() => education.value.map((entry) => {
   const pinned = byId(pinnedEducation.value, entry.id)
   const grade = Number(pinned?.grade?.replace(',', '.') ?? Number.NaN)
@@ -26,7 +25,9 @@ usePageHead('/cv', 'career.metaTitle', 'career.intro')
 
 const experience = computed(() => positions.value.map((position) => ({
   ...position,
-  projects: (experienceEngagements[position.id] ?? []).filter((id) => byId(cv.value.engagements, id)),
+  projects: cv.value.engagements.filter((entry) =>
+    entry.short_title && entry.experience && position.sourceIds.includes(entry.experience),
+  ),
 })))
 </script>
 
@@ -55,11 +56,11 @@ const experience = computed(() => positions.value.map((position) => ({
               <p>{{ period(position) }}</p>
             </div>
             <ul v-if="position.projects.length" class="cv-projects" role="list">
-              <li v-for="project in position.projects" :key="project">
-                <component :is="engagementIcons[project]" class="service-icon" aria-hidden="true" />
+              <li v-for="project in position.projects" :key="project.id">
+                <EngagementMark :name="project.icon" class="service-icon" />
                 <div>
-                  <p class="font-semibold">{{ t(`work.results.${project}.title`) }}</p>
-                  <p>{{ t(`work.results.${project}.fact`) }}</p>
+                  <p class="font-semibold">{{ project.short_title }}</p>
+                  <p v-if="project.short_text">{{ project.short_text }}</p>
                 </div>
               </li>
             </ul>
@@ -86,14 +87,11 @@ const experience = computed(() => positions.value.map((position) => ({
             </li>
           </ol>
         </section>
-        <section v-for="layer in stackLayers" :key="layer">
-          <h2>{{ t(`stack.layers.${layer}.title`) }}</h2>
-          <ul class="stack-tools" role="list">
-            <li v-for="tool in tools[layer].tiles" :key="tool.name">
-              <a :href="tool.home" rel="noopener noreferrer">
-                <StackToolLogo :tool="tool" />
-                {{ tool.name }}<span v-if="tool.name === 'Go'" class="sr-only">, {{ t('stack.goDescription') }}</span>
-              </a>
+        <section v-for="layer in layers" :key="layer.id">
+          <h2>{{ layer.name }}</h2>
+          <ul v-if="layer.tiles.length" class="stack-tools" role="list">
+            <li v-for="tool in layer.tiles" :key="tool.id">
+              <StackTool :tool="tool" />
             </li>
           </ul>
         </section>

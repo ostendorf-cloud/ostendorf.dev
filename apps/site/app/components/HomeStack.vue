@@ -1,15 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 import { deck, stackDrawings } from '../../shared/stack-drawing'
-import { langOf } from '../../shared/cv'
-import { hosting, stackLayers, tools } from '../../shared/tools'
-
-const { t, locale } = useI18n()
-const layers = computed(() => stackLayers.map((id) => ({
-  id,
-  tiles: tools[id].tiles,
-  also: tools[id].also.map((entry) => typeof entry === 'string' ? entry : entry[langOf(locale.value)]),
-})))
+const { t } = useI18n()
+const { layers, hosting, hostingGroup } = useTechnologies()
+const illustrated = computed(() => layers.value.filter(({ presentation }) => presentation !== undefined))
 const steps = useTemplateRef('steps')
 const active = ref<number | 'all' | null>(null)
 let frame = 0
@@ -19,8 +13,11 @@ function update() {
   const threshold = window.innerHeight * (window.matchMedia('(min-width: 54rem)').matches ? 0.55 : 0.72)
   const positions = Array.from(steps.value?.children ?? [], (step) => step.getBoundingClientRect().top)
   const current = positions.findLastIndex((top) => top < threshold)
+  const illustratedIndex = illustrated.value.findLastIndex((layer) =>
+    layers.value.findIndex(({ id: layerId }) => layerId === layer.id) <= current,
+  )
   const last = positions.at(-1)
-  active.value = last !== undefined && last < threshold - window.innerHeight * 0.3 ? 'all' : current
+  active.value = last !== undefined && last < threshold - window.innerHeight * 0.3 ? 'all' : illustratedIndex
 }
 
 function schedule() {
@@ -81,7 +78,7 @@ onUnmounted(() => {
           <svg viewBox="-217 -28 554 658" focusable="false">
             <path class="stack-pipe" d="M0 -12V520" :data-flowing="active === 'all' ? '' : undefined" />
             <g
-              v-for="(layer, index) in layers"
+              v-for="(layer, index) in illustrated"
               :key="layer.id"
               class="stack-deck"
               :data-selected="active === index || active === null || active === 'all' ? '' : undefined"
@@ -89,13 +86,13 @@ onUnmounted(() => {
             >
               <path v-for="path in deck" :key="path.face" :d="path.d" :data-face="path.face" />
               <path
-                v-for="path in stackDrawings[layer.id]"
+                v-for="path in layer.presentation ? stackDrawings[layer.presentation] : []"
                 :key="path.d"
                 :d="path.d"
-                :transform="'transform' in path ? path.transform : undefined"
+                :transform="'transform' in path && typeof path.transform === 'string' ? path.transform : undefined"
                 :data-face="path.face"
               />
-              <text x="192" y="146" font-size="22" :opacity="active === -1 ? 0 : 1">{{ t(`stack.layers.${layer.id}.title`) }}</text>
+              <text x="192" y="146" font-size="22" :opacity="active === -1 ? 0 : 1">{{ layer.name }}</text>
             </g>
             <path
               class="stack-pipe"
@@ -106,31 +103,25 @@ onUnmounted(() => {
         </figure>
         <ol ref="steps" class="stack-steps" role="list">
           <li v-for="layer in layers" :key="layer.id" class="stack-step">
-            <h3>{{ t(`stack.layers.${layer.id}.title`) }}</h3>
-            <p>{{ t(`stack.layers.${layer.id}.description`) }}</p>
-            <ul class="stack-tools" role="list">
-              <li v-for="tool in layer.tiles" :key="tool.name">
-                <a :href="tool.home" rel="noopener noreferrer">
-                  <StackToolLogo :tool="tool" />
-                  {{ tool.name }}<span v-if="tool.name === 'Go'" class="sr-only">, {{ t('stack.goDescription') }}</span>
-                </a>
+            <h3>{{ layer.name }}</h3>
+            <p v-if="layer.presentation">{{ t(`stack.layers.${layer.presentation}.description`) }}</p>
+            <ul v-if="layer.tiles.length" class="stack-tools" role="list">
+              <li v-for="tool in layer.tiles" :key="tool.id">
+                <StackTool :tool="tool" />
               </li>
             </ul>
-            <StackExtras :items="layer.also" />
+            <StackExtras v-if="layer.also.length" :items="layer.also" />
           </li>
         </ol>
       </div>
-      <div class="stack-hosting">
+      <div v-if="hostingGroup && hosting.length" class="stack-hosting">
         <div>
-          <p class="font-semibold">{{ t('stack.hosting') }}</p>
+          <p class="font-semibold">{{ hostingGroup.name }}</p>
           <p class="text-muted-foreground">{{ t('stack.hostingIntro') }}</p>
         </div>
         <ul class="stack-tools" role="list">
-          <li v-for="host in hosting" :key="host.name">
-            <a :href="host.home" rel="noopener noreferrer">
-              <StackToolLogo :tool="host" />
-              {{ host.name }}
-            </a>
+          <li v-for="host in hosting" :key="host.id">
+            <StackTool :tool="host" />
           </li>
         </ul>
       </div>

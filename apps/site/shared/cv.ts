@@ -28,6 +28,25 @@ export interface Engagement {
   industry: string | null
   start: string | null
   end: string | null
+  experience?: string
+  short_title?: string
+  short_text?: string
+  icon?: string
+  technology_ids?: string[]
+}
+
+export interface TechnologyGroup {
+  id: string
+  name: string
+}
+
+export interface Technology {
+  id: string
+  name: string
+  group_id: string
+  placement: string
+  homepage?: string
+  logo?: { light: string; dark: string }
 }
 
 export interface Skill {
@@ -40,6 +59,9 @@ export interface Cv {
   education: Degree[]
   engagements: Engagement[]
   skills: Skill[]
+  technology_groups?: TechnologyGroup[]
+  technologies?: Technology[]
+  hosting_technology_ids?: string[]
 }
 
 /** The link types that the site shows, in the order in which it shows them. */
@@ -203,12 +225,46 @@ function isEngagement(value: unknown): value is Engagement {
     isString(value.id) &&
     isNullableString(value.industry) &&
     isNullableString(value.start) &&
-    isNullableString(value.end)
+    isNullableString(value.end) &&
+    [value.experience, value.short_title, value.short_text, value.icon].every((field) =>
+      field === undefined || isString(field),
+    ) &&
+    (value.technology_ids === undefined || isStringArray(value.technology_ids))
   )
 }
 
 function isSkill(value: unknown): value is Skill {
   return isRecord(value) && isString(value.id) && isString(value.name)
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(isString)
+}
+
+function isDigest(value: unknown): value is string {
+  return isString(value) && /^[a-f0-9]{64}$/.test(value)
+}
+
+function isTechnology(value: unknown): value is Technology {
+  return (
+    isRecord(value) &&
+    isString(value.id) &&
+    isString(value.name) &&
+    isString(value.group_id) &&
+    isString(value.placement) &&
+    (value.homepage === undefined || isHttpsUrl(value.homepage)) &&
+    (value.logo === undefined || (isRecord(value.logo) && isDigest(value.logo.light) && isDigest(value.logo.dark)))
+  )
+}
+
+function isHttpsUrl(value: unknown): boolean {
+  if (!isString(value)) return false
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password
+  } catch {
+    return false
+  }
 }
 
 /** Runtime shape check for GET /v1/cv responses. Requires at least one entry. */
@@ -225,6 +281,12 @@ export function isCvResponse(value: unknown): value is Cv {
   const total = value.experience.length + value.education.length + value.engagements.length + value.skills.length
   if (total === 0) return false
   return (
+    (value.technology_groups === undefined ||
+      (Array.isArray(value.technology_groups) && value.technology_groups.every(isSkill))) &&
+    (value.technologies === undefined ||
+      (Array.isArray(value.technologies) && value.technologies.every(isTechnology))) &&
+    (value.hosting_technology_ids === undefined || isStringArray(value.hosting_technology_ids)) &&
+    (value.technology_groups === undefined) === (value.technologies === undefined) &&
     value.experience.every(isPosition) &&
     value.education.every(isDegree) &&
     value.engagements.every(isEngagement) &&
