@@ -8,6 +8,7 @@ const cv = useCv()
 const { positions, education } = useCareer(cv)
 const pinnedEducation = usePinnedEducation()
 const { layers } = useTechnologies(cv)
+const grid = useTemplateRef<HTMLElement>('grid')
 const degrees = useCvRows(computed(() => education.value.map((entry) => {
   const pinned = byId(pinnedEducation.value, entry.id)
   const grade = Number(pinned?.grade?.replace(',', '.') ?? Number.NaN)
@@ -19,7 +20,7 @@ const degrees = useCvRows(computed(() => education.value.map((entry) => {
       ? t('career.masterThesis')
       : entry.id === 'fh-aachen-bsc-computer-science' ? t('career.bachelorThesis') : undefined,
   }
-})), useTemplateRef<HTMLElement>('education'))
+})), useTemplateRef<HTMLElement>('education'), grid)
 const period = usePeriodLabel('month')
 usePageHead('/cv', 'career.metaTitle', 'career.intro')
 
@@ -28,8 +29,8 @@ const experience = useCvRows(computed(() => positions.value.map((position) => ({
   projects: cv.value.engagements.filter((entry) =>
     entry.short_title && entry.experience && position.sourceIds.includes(entry.experience),
   ),
-}))), useTemplateRef<HTMLElement>('jobs'))
-const groups = useCvRows(layers, useTemplateRef<HTMLElement>('groups'))
+}))), useTemplateRef<HTMLElement>('jobs'), grid)
+const groups = useCvRows(layers, useTemplateRef<HTMLElement>('groups'), grid)
 </script>
 
 <template>
@@ -44,7 +45,7 @@ const groups = useCvRows(layers, useTemplateRef<HTMLElement>('groups'))
         <NuxtLink :to="`${localePath('/')}#contact`">{{ t('hero.cta') }}</NuxtLink>
       </UiButton>
     </div>
-    <div class="cv-grid">
+    <div ref="grid" class="cv-grid">
       <section>
         <h2>{{ t('career.experience') }}</h2>
         <ol ref="jobs" class="cv-jobs" role="list">

@@ -520,6 +520,7 @@ for (const width of [1280, 390]) {
     await hydrated(page)
     await page.evaluate(() => document.fonts.ready)
     const activeJob = page.getByRole('heading', { name: existingJob.title, exact: true })
+    const job = page.getByRole('listitem').filter({ has: activeJob })
     const education = page.getByRole('heading', { name: 'Education', exact: true })
     const jobBefore = await activeJob.boundingBox()
     const educationBefore = await education.boundingBox()
@@ -546,8 +547,38 @@ for (const width of [1280, 390]) {
       return entries.length
     })).toBe(0)
 
+    if (width === 1280) {
+      const firstDegree = page.getByText(englishCv.education[0]!.degree, { exact: true })
+      const laterDegree = page.getByText(englishCv.education[1]!.degree, { exact: true })
+      const firstDegreeRow = page.getByRole('listitem').filter({ has: firstDegree })
+      await firstDegreeRow.evaluate((row) => window.scrollBy({
+        top: row.getBoundingClientRect().bottom - 32,
+        behavior: 'instant',
+      }))
+      await expect(job).toBeInViewport()
+      await expect(laterDegree).toBeInViewport()
+      const position = async () => ({
+        job: (await job.boundingBox())!.y,
+        degree: (await laterDegree.boundingBox())!.y,
+      })
+      for (let step = 0; step < 3; step++) {
+        const before = await position()
+        await page.evaluate(async () => {
+          window.scrollBy({ top: 16, behavior: 'instant' })
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        })
+        const after = await position()
+        expect(before.job - after.job).toBeCloseTo(16, 0)
+        expect(before.degree - after.degree).toBeCloseTo(16, 0)
+      }
+      const oldFirstDegree = (await firstDegreeRow.boundingBox())!
+      expect(oldFirstDegree.y + oldFirstDegree.height).toBeLessThan(0)
+      await expect(job).toBeInViewport()
+      await expect(laterDegree).toBeInViewport()
+      await expect(page.getByText('Example Degree', { exact: true })).toHaveCount(0)
+    }
+
     await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
-    const job = page.getByRole('listitem').filter({ has: activeJob })
     await expect(job.getByText('Example Project', { exact: true })).toBeVisible()
     const addedJob = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: newJob.title, exact: true }) })
     await expect(addedJob.getByText('Example New Job Project', { exact: true })).toBeVisible()

@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Ref } from 'vue'
 
-export function useCvRows<T>(incoming: Ref<T[]>, list: Ref<HTMLElement | null>) {
+function hasVisibleParallelColumns(grid: HTMLElement | null) {
+  const jobs = grid?.firstElementChild?.getBoundingClientRect()
+  const sidebar = grid?.lastElementChild?.getBoundingClientRect()
+  return jobs && sidebar
+    && (jobs.right <= sidebar.left || sidebar.right <= jobs.left)
+    && jobs.bottom > 0 && jobs.top < window.innerHeight
+    && sidebar.bottom > 0 && sidebar.top < window.innerHeight
+}
+
+export function useCvRows<T>(incoming: Ref<T[]>, list: Ref<HTMLElement | null>, grid: Ref<HTMLElement | null>) {
   const displayed = shallowRef(incoming.value)
   const { locale } = useI18n()
 
@@ -14,9 +23,10 @@ export function useCvRows<T>(incoming: Ref<T[]>, list: Ref<HTMLElement | null>) 
       const { children } = list.value
       const start = children[first]?.getBoundingClientRect().top ?? list.value.getBoundingClientRect().bottom
       const end = children[Math.max(first, last - 1)]?.getBoundingClientRect().bottom ?? start
-      // Rows inserted above the viewport can move content farther down the list.
-      // Wait for scrolling so the browser can anchor that content in view.
-      if (start >= window.innerHeight || (hasScrolled && end <= 0)) displayed.value = incoming.value
+      // Scroll anchoring cannot compensate for a change in just one of two visible columns.
+      if (start >= window.innerHeight || (hasScrolled && end <= 0 && !hasVisibleParallelColumns(grid.value))) {
+        displayed.value = incoming.value
+      }
     }
 
     const onScroll = () => updateOutsideViewport(true)
