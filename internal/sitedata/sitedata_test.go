@@ -56,8 +56,15 @@ func TestReduceDropsPrivateAndUnknownFields(t *testing.T) {
 			"industry": "Public sector",
 			"start": "2026",
 			"end": null,
-			"summary": "Long engagement summary"
+			"summary": "Long engagement summary",
+            "short_title": "Short project title",
+            "short_text": "Short project text",
+            "icon": "Cloud",
+            "technology_ids": ["new-tool"]
 		}],
+        "technology_groups": [{"id": "new-group", "name": "New group", "order": 1}],
+        "technologies": [{"id": "new-tool", "group_id": "new-group", "name": "New tool", "placement": "featured", "order": 1}],
+        "hosting_technology_ids": ["new-tool"],
 		"skills": [{
 			"id": "go",
 			"name": "Go",
@@ -136,8 +143,13 @@ func TestReduceDropsPrivateAndUnknownFields(t *testing.T) {
 		}},
 		Engagements: []gen.CvEngagement{{
 			Id: "eng-1", Industry: strPtr("Public sector"), Start: strPtr("2026"), End: nil,
+			Experience: strPtr("exp-1"), ShortTitle: strPtr("Short project title"),
+			ShortText: strPtr("Short project text"), Icon: strPtr("Cloud"), TechnologyIds: &[]string{"new-tool"},
 		}},
-		Skills: []gen.CvSkill{{Id: "go", Name: "Go"}},
+		Skills:               []gen.CvSkill{{Id: "go", Name: "Go"}},
+		TechnologyGroups:     &[]gen.CvTechnologyGroup{{Id: "new-group", Name: "New group"}},
+		Technologies:         &[]gen.CvTechnology{{Id: "new-tool", GroupId: "new-group", Name: "New tool", Placement: gen.Featured}},
+		HostingTechnologyIds: &[]string{"new-tool"},
 	}
 	if diff := cmp.Diff(wantCV, gotCV); diff != "" {
 		t.Fatalf("ReduceCV mismatch (-want +got):\n%s", diff)

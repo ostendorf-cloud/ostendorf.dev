@@ -45,36 +45,6 @@
       "repository": "Repository",
       "docs": "Documentation",
       "website": "Website"
-    },
-    "results": {
-      "openstack-private-cloud-platform": {
-        "title": "Private OpenStack cloud for public administration",
-        "fact": "Public agencies run their applications on a dedicated cloud. I handle networking, storage, hardening and monitoring and write the operations manuals."
-      },
-      "kubernetes-self-service-automation": {
-        "title": "Self-service Kubernetes clusters",
-        "fact": "Customers order clusters in the cloud portal and receive them ready to use, with monitoring and dashboards. I helped build the automation behind that process."
-      },
-      "vmware-migration-sovereign-cloud": {
-        "title": "Data center migration from VMware to a private cloud",
-        "fact": "I inventoried the existing systems, planned and tested the migration, and coordinated maintenance windows with everyone involved."
-      },
-      "vmware-migration-public-sector": {
-        "title": "Migration of government applications to a private cloud",
-        "fact": "Each application was documented, rebuilt through automation, and connected to monitoring and backups."
-      },
-      "magnum-kubernetes-poc": {
-        "title": "Kubernetes as a Service proof of concept with OpenStack Magnum",
-        "fact": "I built a test cluster, trained the team and wrote a recommendation for the next steps."
-      },
-      "cluster-api-provider-openstack": {
-        "title": "Extensions to the Cluster API provider for OpenStack",
-        "fact": "I wrote new load balancer and networking features in Go and submitted them upstream."
-      },
-      "kubelet-credential-provider": {
-        "title": "Kubernetes registry credentials from Vault",
-        "fact": "I built a Go extension that lets Kubernetes get registry credentials from Vault."
-      }
     }
   },
   "contact": {
@@ -190,19 +160,15 @@
     "heading": "From servers to AI agents",
     "layers": {
       "infrastructure": {
-        "title": "Infrastructure",
         "description": "I design and run servers, networks and storage. I define each environment in code so it can be checked and reproduced."
       },
       "kubernetes": {
-        "title": "Kubernetes",
         "description": "I set up everything from small clusters to platforms for multiple teams. That includes GitOps, secrets, registries and monitoring."
       },
       "software": {
-        "title": "Software",
         "description": "When a tool is missing, I write it. I use Go for servers and command-line tools, and Vue and Nuxt for interfaces."
       },
       "agents": {
-        "title": "AI agents",
         "description": "AI agents do development work for me. They plan, write code and review one another’s work, and I decide what goes live. I can set up the same process for your team."
       }
     },
@@ -211,7 +177,6 @@
     "also": "Also",
     "showAll": "Show all tools",
     "showFewer": "Show fewer tools",
-    "hosting": "Where it runs",
     "hostingIntro": "In your own data center or in the cloud"
   },
   "services": {

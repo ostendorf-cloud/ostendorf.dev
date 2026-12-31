@@ -1,29 +1,37 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-import { byId } from '../../shared/cv'
-import { engagements, engagementTechnologies } from '../../shared/layers'
+import { engagements } from '../../shared/layers'
 
 const { t } = useI18n()
-const cv = useCv()
+const section = useTemplateRef<HTMLElement>('section')
+const cv = useSectionCv(section)
 const period = usePeriodLabel('year')
-const results = computed(() =>
-  engagements.flatMap((id) => {
-    const entry = byId(cv.value.engagements, id)
-    return entry ? [{ ...entry, icon: engagementIcons[id], technologies: engagementTechnologies[id] }] : []
-  }),
-)
+const order = new Map<string, number>(engagements.map((id, index) => [id, index]))
+const results = computed(() => {
+  const names = new Map(cv.value.technologies?.map(({ id, name }) => [id, name]))
+  return cv.value.engagements
+    .filter(({ short_title }) => short_title)
+    .toSorted((a, b) => (order.get(a.id) ?? order.size) - (order.get(b.id) ?? order.size))
+    .map((entry) => ({
+      ...entry,
+      technologies: (entry.technology_ids ?? []).flatMap((id) => {
+        const name = names.get(id)
+        return name ? [name] : []
+      }),
+    }))
+})
 </script>
 
 <template>
-  <section id="work" class="frame section">
+  <section id="work" ref="section" class="frame section">
     <p class="section-label">{{ t('nav.work') }}</p>
     <h2>{{ t('work.heading') }}</h2>
     <ul class="work-list" role="list">
       <li v-for="item in results" :key="item.id" class="home-panel">
-        <component :is="item.icon" class="service-icon work-icon" aria-hidden="true" />
-        <h3>{{ t(`work.results.${item.id}.title`) }}</h3>
-        <p>{{ t(`work.results.${item.id}.fact`) }}</p>
-        <ul class="flex flex-wrap gap-2" :aria-label="t('projects.card.technologies')">
+        <EngagementMark :name="item.icon" class="service-icon work-icon" />
+        <h3>{{ item.short_title }}</h3>
+        <p v-if="item.short_text">{{ item.short_text }}</p>
+        <ul v-if="item.technologies.length" class="flex flex-wrap gap-2" :aria-label="t('projects.card.technologies')">
           <li v-for="technology in item.technologies" :key="technology">
             <UiBadge variant="outline">{{ technology }}</UiBadge>
           </li>

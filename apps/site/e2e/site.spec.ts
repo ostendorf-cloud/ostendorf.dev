@@ -2,10 +2,25 @@
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import germanCv from '../data/cv/cv.de.json' with { type: 'json' }
 import englishCv from '../data/cv/cv.en.json' with { type: 'json' }
-import { hosting, stackLayers, tools } from '../shared/tools'
+import { groupPresentation, hostingGroupId } from '../shared/layers'
 
-const tiles = [...stackLayers.flatMap((layer) => tools[layer].tiles), ...hosting]
+function stackFrom(cv: typeof englishCv) {
+  const groups = cv.technology_groups.filter(({ id }) => id !== hostingGroupId)
+  const tiles = [
+    ...cv.technologies.filter(({ group_id, placement }) =>
+      placement === 'featured' && groups.some((group) => group.id === group_id),
+    ),
+    ...cv.hosting_technology_ids.flatMap((id) => cv.technologies.filter((tool) => tool.id === id)),
+  ]
+  return {
+    groups,
+    illustrated: groups.filter(({ id }) => groupPresentation.has(id)),
+    linkedCount: tiles.filter((tool) => tool.homepage).length,
+    logoCount: tiles.filter((tool) => tool.logo).length,
+  }
+}
 
 const locales = [
   {
@@ -13,7 +28,7 @@ const locales = [
     headline: 'Cloud platforms, automation and AI agents',
     sections: ['From the first idea through day-to-day operations', 'From servers to AI agents', 'Selected client projects', 'Software I develop myself', 'Computer scientist based in Aachen', 'Get in touch'],
     cta: 'Get in touch',
-    since: 'Public sector · since 2026',
+    cv: englishCv,
     language: /^Language: English/,
     flagMark: '#3c3b6e',
     imprint: /Imprint/,
@@ -30,7 +45,7 @@ const locales = [
     headline: 'Cloud-Plattformen, Automatisierung und KI-Agenten',
     sections: ['Von der ersten Idee bis zum laufenden Betrieb', 'Vom Server bis zum KI-Agenten', 'Auswahl aus den Projekten', 'Software, die ich selbst entwickle', 'Informatiker aus Aachen', 'Schreib mir'],
     cta: 'Schreib mir',
-    since: 'Öffentlicher Sektor · seit 2026',
+    cv: germanCv,
     language: /^Sprache: Deutsch/,
     flagMark: '#dd0000',
     imprint: /Impressum/,
@@ -93,8 +108,9 @@ for (const locale of locales) {
       await page.goto(`/${locale.code}`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(locale.headline)
       await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(locale.sections)
-      await expect(page.locator('#work').getByRole('heading', { level: 3 })).toHaveCount(7)
-      await expect(page.locator('#work').getByText(locale.since).first()).toBeVisible()
+      await expect(page.locator('#work').getByRole('heading', { level: 3 })).toHaveCount(
+        locale.cv.engagements.filter(({ short_title }) => short_title).length,
+      )
       const products = page.locator('#products')
       await expect(products.getByRole('heading', { level: 3 })).toHaveText(['Windkraft', 'Cashflut', 'Solobill'])
       await expect(products.getByRole('img')).toHaveCount(3)
@@ -174,9 +190,10 @@ for (const locale of locales) {
     test('names each tool once and keeps its mark decorative', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       const stack = page.locator('#stack')
-      await expect(stack.getByRole('heading', { level: 3 })).toHaveCount(4)
-      await expect(stack.getByRole('link')).toHaveCount(tiles.length)
-      await expect(stack.locator('a img[alt=""]:visible')).toHaveCount(tiles.filter((tool) => tool.logo).length)
+      const { groups, linkedCount, logoCount } = stackFrom(locale.cv)
+      await expect(stack.getByRole('heading', { level: 3 })).toHaveText(groups.map(({ name }) => name))
+      await expect(stack.getByRole('link')).toHaveCount(linkedCount)
+      await expect(stack.locator('img[alt=""]:visible')).toHaveCount(logoCount)
       await expect(stack.getByRole('link', { name: 'Kubernetes', exact: true })).toHaveAttribute(
         'href', 'https://kubernetes.io/',
       )
@@ -309,21 +326,25 @@ test('moves the stack in both directions and stops when reduced motion is enable
   await page.goto('/en-US')
   await hydrated(page)
   const stack = page.locator('#stack')
-  const layers = stack.getByRole('heading', { level: 3 })
   const selected = stack.locator('figure [data-selected]')
-  for (const index of [0, 1, 2, 3]) {
-    await layers.nth(index).evaluate((heading) => heading.scrollIntoView({ behavior: 'instant', block: 'center' }))
+  const { groups, illustrated } = stackFrom(englishCv)
+  const scrollToGroup = (name: string, block: ScrollLogicalPosition) =>
+    stack.getByRole('heading', { name, exact: true, level: 3 })
+      .evaluate((heading, block) => heading.scrollIntoView({ behavior: 'instant', block }), block)
+  for (const { name } of illustrated) {
+    await scrollToGroup(name, 'center')
     await expect(selected).toHaveCount(1)
-    await expect(selected.locator('text')).toHaveText(await layers.nth(index).innerText())
+    await expect(selected.locator('text')).toHaveText(name)
   }
-  await layers.last().evaluate((heading) => heading.scrollIntoView({ behavior: 'instant', block: 'start' }))
-  await expect(selected).toHaveCount(4)
+  await scrollToGroup(groups.at(-1)!.name, 'start')
+  await expect(selected).toHaveCount(illustrated.length)
   await expect(stack.locator('[data-flowing]')).toHaveCount(2)
-  await layers.nth(1).evaluate((heading) => heading.scrollIntoView({ behavior: 'instant', block: 'center' }))
+  const kubernetes = illustrated.find(({ id }) => groupPresentation.get(id) === 'kubernetes')!
+  await scrollToGroup(kubernetes.name, 'center')
   await expect(selected).toHaveCount(1)
-  await expect(selected.locator('text')).toHaveText('Kubernetes')
+  await expect(selected.locator('text')).toHaveText(kubernetes.name)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(selected).toHaveCount(4)
+  await expect(selected).toHaveCount(illustrated.length)
   await expect(stack.locator('[data-flowing]')).toHaveCount(0)
   await expect.poll(() => stack.evaluate((section) => section.getAnimations({ subtree: true }).length)).toBe(0)
 })
@@ -332,16 +353,27 @@ test('keeps content and previews available without scripts', async ({ browser, b
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } })
   try {
     await page.goto(`${baseURL}/en-US`)
-    await expect(page.locator('#work').getByRole('heading', { level: 3 })).toHaveCount(7)
+    await expect(page.locator('#work').getByRole('heading', { level: 3 })).toHaveCount(
+      englishCv.engagements.filter(({ short_title }) => short_title).length,
+    )
     const stack = page.locator('#stack')
-    await expect(stack.getByRole('heading', { level: 3 })).toHaveCount(4)
-    await expect(stack.locator('figure [data-selected]')).toHaveCount(4)
-    await expect(stack.getByRole('link')).toHaveCount(tiles.length)
+    const { groups, illustrated, linkedCount, logoCount } = stackFrom(englishCv)
+    await expect(stack.getByRole('heading', { level: 3 })).toHaveText(groups.map(({ name }) => name))
+    await expect(stack.locator('figure [data-selected]')).toHaveCount(illustrated.length)
+    await expect(stack.getByRole('link')).toHaveCount(linkedCount)
+    await expect(stack.locator('img[alt=""]:visible')).toHaveCount(logoCount)
     const extras = stack.getByText('Custom operators', { exact: false })
     expect(await extras.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
     const preview = page.locator('#products img').first()
     await preview.scrollIntoViewIfNeeded()
     await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(1)
+    await page.goto(`${baseURL}/en-US/cv`)
+    for (const { degree } of englishCv.education) {
+      await expect(page.getByText(degree, { exact: true })).toBeVisible()
+    }
+    for (const { name } of groups) {
+      await expect(page.getByRole('heading', { name, exact: true, level: 2 })).toBeVisible()
+    }
   } finally {
     await page.close()
   }
@@ -431,9 +463,13 @@ test('keeps pinned final grades and thesis titles after a live CV refresh', asyn
       })),
     },
   }))
+  const refreshed = page.waitForResponse('**/api/v1/cv?lang=en')
   await page.goto('/en-US/cv')
+  await (await refreshed).finished()
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   const degrees = page.getByRole('listitem').filter({ hasText: 'Example University' })
-  await expect(degrees).toHaveCount(3)
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+  await expect(degrees).toHaveCount(englishCv.education.length)
   const masters = degrees.filter({ hasText: 'M.Sc. Computer Science' })
   const bachelors = degrees.filter({ hasText: 'B.Sc. Computer Science' })
   const abitur = degrees.filter({ hasText: 'Abitur' })
@@ -446,6 +482,238 @@ test('keeps pinned final grades and thesis titles after a live CV refresh', asyn
   const bachelorThesis = bachelors.getByText('Konzeption und Realisierung von Workload Identity in Kubernetes für die CANCOM Managed Services GmbH', { exact: true })
   await expect(masterThesis).toHaveAttribute('lang', 'de')
   await expect(bachelorThesis).toHaveAttribute('lang', 'de')
+})
+
+for (const { width, tall } of [{ width: 1280, tall: false }, { width: 390, tall: false }, { width: 1280, tall: true }]) {
+  const size = tall ? '1280px in a tall viewport' : `${width}px`
+  test(`refreshes a direct CV visit without moving visible rows at ${size}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    let releaseFeed!: () => void
+    const delayed = new Promise<void>((resolve) => { releaseFeed = resolve })
+    const existingJob = englishCv.experience.find(({ id }) => id === 'stackmeister-devops-cloud-engineer')!
+    const newJob = { id: 'demo-job', title: 'Example Engineer', employer: 'Example Company', start: '2099-01', end: null }
+    await page.route('**/api/v1/cv?lang=en', async (route) => {
+      await delayed
+      await route.fulfill({
+        json: {
+          ...englishCv,
+          experience: [newJob, ...englishCv.experience],
+          education: [
+            { id: 'demo-degree', degree: 'Example Degree', institution: 'Example University', start: '2099-01', end: null },
+            ...englishCv.education,
+          ],
+          engagements: [
+            ...englishCv.engagements,
+            { id: 'demo-project', experience: existingJob.id, short_title: 'Example Project', industry: null, start: null, end: null },
+            { id: 'demo-job-project', experience: newJob.id, short_title: 'Example New Job Project', industry: null, start: null, end: null },
+          ],
+          ...(!tall && {
+            technology_groups: [{ id: 'demo-group', name: 'Example tools' }, ...englishCv.technology_groups],
+            technologies: [
+              ...englishCv.technologies,
+              { id: 'demo-tool', group_id: 'demo-group', name: 'Example tool', placement: 'featured' },
+            ],
+          }),
+        },
+      })
+    })
+
+    await page.goto('/en-US/cv')
+    await hydrated(page)
+    await page.evaluate(() => document.fonts.ready)
+    const activeJob = page.getByRole('heading', { name: existingJob.title, exact: true })
+    const job = page.getByRole('listitem').filter({ has: activeJob })
+    const education = page.getByRole('heading', { name: 'Education', exact: true })
+    const lastJob = job.locator('..').getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3 }) }).last()
+    if (tall) {
+      const height = await job.evaluate((row) =>
+        document.documentElement.scrollHeight - Math.ceil(row.getBoundingClientRect().bottom + 32),
+      )
+      await page.setViewportSize({ width, height })
+    }
+    const jobBefore = await activeJob.boundingBox()
+    const educationBefore = await education.boundingBox()
+    const shifts = await page.evaluateHandle(() => {
+      const entries: PerformanceEntry[] = []
+      const observer = new PerformanceObserver((list) => entries.push(...list.getEntries()))
+      observer.observe({ type: 'layout-shift' })
+      return { entries, observer }
+    })
+    const refreshed = page.waitForResponse('**/api/v1/cv?lang=en')
+    releaseFeed()
+    await (await refreshed).finished()
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    expect(await activeJob.boundingBox()).toEqual(jobBefore)
+    if (width === 1280 && !tall) {
+      expect(await education.boundingBox()).toEqual(educationBefore)
+      await expect(page.getByText('Example Degree', { exact: true })).toHaveCount(0)
+    }
+    await expect(page.getByRole('heading', { name: newJob.title, exact: true })).toHaveCount(0)
+    if (!tall) await expect(page.getByText('Example tool', { exact: true })).toBeVisible()
+
+    expect(await shifts.evaluate(({ entries, observer }) => {
+      entries.push(...observer.takeRecords())
+      return entries.length
+    })).toBe(0)
+
+    if (width === 1280 && !tall) {
+      const firstDegree = page.getByText(englishCv.education[0]!.degree, { exact: true })
+      const laterDegree = page.getByText(englishCv.education[1]!.degree, { exact: true })
+      const firstDegreeRow = page.getByRole('listitem').filter({ has: firstDegree })
+      await firstDegreeRow.evaluate((row) => window.scrollBy({
+        top: row.getBoundingClientRect().bottom - 32,
+        behavior: 'instant',
+      }))
+      await expect(job).toBeInViewport()
+      await expect(laterDegree).toBeInViewport()
+      const position = async () => ({
+        job: (await job.boundingBox())!.y,
+        degree: (await laterDegree.boundingBox())!.y,
+      })
+      for (let step = 0; step < 3; step++) {
+        const before = await position()
+        await page.evaluate(async () => {
+          window.scrollBy({ top: 16, behavior: 'instant' })
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        })
+        const after = await position()
+        expect(before.job - after.job).toBeCloseTo(16, 0)
+        expect(before.degree - after.degree).toBeCloseTo(16, 0)
+      }
+      const oldFirstDegree = (await firstDegreeRow.boundingBox())!
+      expect(oldFirstDegree.y + oldFirstDegree.height).toBeLessThan(0)
+      await expect(job).toBeInViewport()
+      await expect(laterDegree).toBeInViewport()
+      await expect(page.getByText('Example Degree', { exact: true })).toHaveCount(0)
+    }
+
+    if (tall) {
+      const sidebar = page.getByRole('complementary')
+      await page.evaluate(() => window.scrollTo({
+        top: document.documentElement.scrollHeight - window.innerHeight - 16,
+        behavior: 'instant',
+      }))
+      await expect(job).not.toBeInViewport()
+      await expect(lastJob).toBeInViewport()
+      await expect(sidebar).toBeInViewport()
+      const before = (await lastJob.boundingBox())!.y
+      const sidebarHeading = sidebar.getByRole('heading').last()
+      await expect(sidebarHeading).toBeInViewport()
+      const sidebarBefore = (await sidebarHeading.boundingBox())!.y
+      await page.evaluate(() => window.scrollBy({ top: 16, behavior: 'instant' }))
+      await expect(job.getByText('Example Project', { exact: true })).toBeAttached()
+      await expect(lastJob).toBeInViewport()
+      await expect(sidebarHeading).toBeInViewport()
+      expect(before - (await lastJob.boundingBox())!.y).toBeCloseTo(16, 0)
+      expect(sidebarBefore - (await sidebarHeading.boundingBox())!.y).toBeCloseTo(16, 0)
+    } else {
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+    }
+    await expect(job.getByText('Example Project', { exact: true })).toBeVisible()
+    const addedJob = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: newJob.title, exact: true }) })
+    await expect(addedJob.getByText('Example New Job Project', { exact: true })).toBeVisible()
+    await expect(page.getByText('Example Degree', { exact: true })).toBeVisible()
+    if (!tall) {
+      await expect(page.getByRole('heading', { name: 'Example tools', exact: true })).toBeVisible()
+      await expect(page.getByText('Example tool', { exact: true }).locator('..').locator('img')).toHaveCount(0)
+    }
+    const movedVisibleContent = await shifts.evaluate(async ({ entries, observer }) => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      entries.push(...observer.takeRecords())
+      observer.disconnect()
+      return entries.some((entry) => {
+        const shift = entry as PerformanceEntry & { hadRecentInput: boolean; sources: { previousRect: DOMRectReadOnly }[] }
+        return !shift.hadRecentInput && shift.sources.some(({ previousRect }) => previousRect.width && previousRect.height)
+      })
+    })
+    expect(movedVisibleContent).toBe(false)
+    for (const text of ['Example Project', 'Example New Job Project', 'Example Degree', ...(!tall ? ['Example tool'] : [])]) {
+      const addition = page.getByText(text, { exact: true })
+      await addition.scrollIntoViewIfNeeded()
+      await expect(addition).toBeInViewport()
+    }
+    if (tall) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+      await expect(education).toBeInViewport()
+      expect(await education.boundingBox()).toEqual(educationBefore)
+      await expect(addedJob).toBeInViewport()
+    }
+  })
+}
+
+test('keeps the stack in place while a live group and tool logos change', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  let releaseFeed!: () => void
+  const delayed = new Promise<void>((resolve) => { releaseFeed = resolve })
+  await page.route('**/api/v1/cv?lang=en', async (route) => {
+    await delayed
+    await route.fulfill({
+      json: {
+        ...englishCv,
+        technology_groups: [...englishCv.technology_groups, { id: 'demo-group', name: 'Demo tools' }],
+        technologies: [
+          ...englishCv.technologies.map((tool) => tool.name === 'Kubernetes'
+            ? { ...tool, logo: { light: '0'.repeat(64), dark: '1'.repeat(64) } }
+            : tool),
+          { id: 'demo-tool', group_id: 'demo-group', name: 'Example tool', placement: 'featured' },
+          {
+            id: 'demo-new-logo', group_id: 'demo-group', name: 'Example with a new mark',
+            placement: 'featured', homepage: 'https://example.com/',
+            logo: { light: '0'.repeat(64), dark: '1'.repeat(64) },
+          },
+        ],
+      },
+    })
+  })
+  const logoRequests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('/logos/')) logoRequests.push(request.url())
+  })
+  await page.goto('/en-US')
+  await hydrated(page)
+  const stack = page.locator('#stack')
+  const kubernetes = stack.getByRole('link', { name: 'Kubernetes', exact: true })
+  await expect(kubernetes).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  const originalTile = await kubernetes.boundingBox()
+  const hosting = stack.getByText('Where it runs', { exact: true })
+  await hosting.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+  const originalHosting = await hosting.boundingBox()
+  const shifts = await page.evaluateHandle(() => {
+    const entries: PerformanceEntry[] = []
+    const observer = new PerformanceObserver((list) => entries.push(...list.getEntries()))
+    observer.observe({ type: 'layout-shift' })
+    return { entries, observer }
+  })
+  await expect(stack.getByRole('heading', { name: 'Demo tools' })).toHaveCount(0)
+
+  const refreshed = page.waitForResponse((response) =>
+    response.ok() && response.url().endsWith('/api/v1/cv?lang=en'),
+  )
+  releaseFeed()
+  await (await refreshed).finished()
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await expect(stack.getByRole('heading', { name: 'Demo tools' })).toHaveCount(0)
+  expect(await hosting.boundingBox()).toEqual(originalHosting)
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  const group = stack.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Demo tools' }) })
+  await expect(group.getByText('Example tool', { exact: true })).toBeVisible()
+  await expect(group.getByRole('link', { name: 'Example with a new mark' })).toBeVisible()
+  await expect(group.locator('img')).toHaveCount(0)
+  await expect(kubernetes.locator('img')).toHaveCount(0)
+  expect(await kubernetes.boundingBox()).toEqual(originalTile)
+  expect(await shifts.evaluate(async ({ entries, observer }) => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    entries.push(...observer.takeRecords())
+    observer.disconnect()
+    return entries.reduce((sum, entry) => {
+      const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean }
+      return shift.hadRecentInput ? sum : sum + shift.value
+    }, 0)
+  })).toBeLessThan(0.001)
+  expect(logoRequests.some((url) => /(?:0{64}|1{64})\.png$/.test(url))).toBe(false)
 })
 
 test('expands a tools line that exceeds three desktop rows', async ({ page }) => {

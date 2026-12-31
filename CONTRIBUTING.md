@@ -36,15 +36,18 @@ Each check is its own task named `check:<name>`. CI runs one job per check, name
 
 ## CV data
 
-The pages read stations, degrees, client projects, skills and projects from [cv](https://github.com/ostendorf-cloud/cv). `go.mod` pins its version once, for the data of the build and for the client of the API.
+The pages read CV, project and technology data from [cv](https://github.com/ostendorf-cloud/cv).
+`go.mod` pins the version that supplies the data at build time and the API client.
 
-`task generate:cv` renders the data of that version, keeps the fields that the site shows and writes them to `apps/site/data/cv`. Git ignores the folder, and every task that needs it runs the generator first. The image build does the same in a Go stage. Grades and German thesis titles come from the pinned build data, including after a CV refresh. Edit CV data in `cv` and release it to update these files.
+`task generate:cv` writes the fields the site shows and the verified PNG logos to `apps/site/data/cv`.
+Git ignores the folder. Both the local and image builds run the same generator. The browser
+starts with this data and refreshes it through the site API. Updates to the stack and client
+work wait while their sections are in view. Grades and German thesis titles come from the build. When a tool refers to a logo absent from the build, the site shows its name.
 
-Renovate raises the version. New stations, degrees and projects then appear by themselves. These need a change here:
-
-- A client project needs its texts in `work.results` of both message files and its id in `apps/site/shared/layers.ts`.
-- Add or move stack tools in `apps/site/shared/tools.ts`. Check `apps/site/logos.md` before adding a logo.
-- A new status or license kind needs a label in `projects` of both message files. `check:site-test` fails without it.
+Edit technologies, groups, logos and short client project texts in `cv`. Renovate raises the
+pinned version. The four descriptions of the stack groups are site copy in the message files.
+A new project status or license kind needs a label in both message files. `check:site-test`
+checks those labels.
 
 Run `task site:pictures` after a change that the pictures of the README show.
 

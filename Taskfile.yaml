@@ -246,7 +246,7 @@ tasks:
       - go tool oapi-codegen -config api/oapi-codegen.yaml api/openapi.yaml
 
   generate:cv:
-    desc: Write reduced CV and project JSON into apps/site/data/cv from the pinned cv Go module
+    desc: Write reduced CV and project JSON and verified logos into apps/site/data/cv from the pinned cv Go module
     run: once
     cmds:
       - |
@@ -255,7 +255,7 @@ tasks:
         tmp=$(mktemp -d)
         trap 'rm -rf "$tmp"' EXIT
         go tool cv render json --dir "$dir/data" --out "$tmp"
-        go run ./cmd/site-data --in "$tmp" --out apps/site/data/cv
+        go run ./cmd/site-data --in "$tmp" --out apps/site/data/cv --logos "$dir/data/logos"
 
   clean:
     desc: Remove build output

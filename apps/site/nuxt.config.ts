@@ -24,6 +24,7 @@ export default defineNuxtConfig({
   runtimeConfig: { public: { ...settings } },
 
   nitro: {
+    publicAssets: [{ baseURL: '/logos', dir: 'data/cv/logos' }],
     compressPublicAssets: { gzip: true, brotli: true },
     devProxy: {
       // The API of `task dev`. It serves its routes with and without this prefix.

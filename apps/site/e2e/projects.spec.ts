@@ -368,6 +368,10 @@ test('fresh CV positions appear on the CV page', async ({ page }) => {
     ? { ...position, title: 'Cloud engineer' }
     : position)
   await page.route('**/api/v1/cv?*', json(cv))
+  const refreshed = page.waitForResponse('**/api/v1/cv?lang=en')
   await page.goto('/en-US/cv')
+  await (await refreshed).finished()
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
   await expect(page.getByRole('heading', { name: 'Cloud engineer', exact: true })).toBeVisible()
 })

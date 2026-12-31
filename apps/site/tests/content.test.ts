@@ -20,7 +20,6 @@ import {
 } from '../shared/cv'
 import { engagements, previews } from '../shared/layers'
 import { locales } from '../shared/settings'
-import { hosting, stackLayers, tools } from '../shared/tools'
 
 // The content of the site: the texts, the ids of what it shows, the generated CV data and the profile.
 const site = new URL('..', import.meta.url).pathname
@@ -76,7 +75,9 @@ describe.each(copies)('the generated CV data in %s', (_language, cv, projects) =
   it('passes runtime validation and keeps only the reduced public fields', () => {
     expect(isCvResponse(cv)).toBe(true)
     expect(isProjectsResponse(projects)).toBe(true)
-    expect(Object.keys(cv).sort()).toEqual(['education', 'engagements', 'experience', 'skills'])
+    expect(Object.keys(cv).sort()).toEqual([
+      'education', 'engagements', 'experience', 'hosting_technology_ids', 'skills', 'technologies', 'technology_groups',
+    ])
     expect(Object.keys(projects).sort()).toEqual(['items', 'refreshed_at'])
     expect(JSON.stringify(cv)).not.toContain('"street"')
     expect(JSON.stringify(cv)).not.toContain('"email"')
@@ -90,7 +91,6 @@ describe.each(copies)('the generated CV data in %s', (_language, cv, projects) =
 
   it('has localized copy and both preview sizes in each theme', () => {
     for (const locale of locales) {
-      expect(Object.keys(messages(locale).work.results)).toEqual(engagements)
       expect(Object.keys(messages(locale).products.items)).toEqual(previews)
       for (const id of previews) {
         expect(messages(locale).products.items[id].alt).toBeTruthy()
@@ -184,23 +184,14 @@ describe('the helpers of the CV feed', () => {
   })
 })
 
-describe('the tools', () => {
-  it('uses the original local artwork for the linked tiles', () => {
-    const tiles = stackLayers.flatMap((layer) => tools[layer].tiles)
-    expect(new Set(tiles.map((tool) => tool.name)).size).toBe(tiles.length)
-    expect(tiles.find((tool) => tool.name === 'Cluster API')?.logo).toBe('cluster-api.svg')
-    expect(tiles.find((tool) => tool.name === 'OpenBao')?.logo).toBe('openbao.svg')
-    const logoSources = readFileSync(join(site, 'logos.md'), 'utf8').split('\n')
-    for (const tool of [...tiles, ...hosting]) {
-      expect(new URL(tool.home).protocol, tool.name).toBe('https:')
-      expect(tool.logo, tool.name).toBeTruthy()
-      for (const file of [tool.logo, tool.darkLogo]) {
-        if (!file) continue
-        const artwork = readFileSync(join(site, 'public/logos', file))
-        const sha256 = createHash('sha256').update(artwork).digest('hex')
-        const row = logoSources.find((line) => line.startsWith(`| \`${file}\` |`))
-        expect(row, file).toContain(`\`${sha256}\``)
-      }
+describe.each(copies)('the generated tool logos in %s', (_language, cv) => {
+  it('publishes the pinned PNGs by digest', () => {
+    const digests = new Set(cv.technologies?.flatMap(({ logo }) => logo ? [logo.light, logo.dark] : []))
+    expect(digests.size).toBeGreaterThan(0)
+    for (const digest of digests) {
+      const artwork = readFileSync(join(site, 'data/cv/logos', `${digest}.png`))
+      expect(artwork.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+      expect(createHash('sha256').update(artwork).digest('hex')).toBe(digest)
     }
   })
 })
@@ -209,7 +200,7 @@ describe('the sources of the site', () => {
   it('hold no email address: the address is a setting of the running site', () => {
     const found = ['app', 'data', 'i18n', 'shared']
       .flatMap((dir) => files(join(site, dir)))
-      .filter((file) => !file.endsWith('.jpg'))
+      .filter((file) => !/\.(?:jpg|png)$/.test(file))
       .filter((file) => /[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(readFileSync(file, 'utf8')))
     expect(found).toEqual([])
   })

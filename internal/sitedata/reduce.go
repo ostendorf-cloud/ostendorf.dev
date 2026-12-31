@@ -9,6 +9,7 @@ package sitedata
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -58,12 +59,20 @@ func ReduceCV(doc cv.CV) gen.CvResponse {
 	}
 	engagements := make([]gen.CvEngagement, 0, len(doc.Engagements))
 	for _, e := range doc.Engagements {
-		engagements = append(engagements, gen.CvEngagement{
-			Id:       e.Id,
-			Industry: cloneStringPtr(e.Industry),
-			Start:    cloneStringPtr(e.Start),
-			End:      cloneStringPtr(e.End),
-		})
+		entry := gen.CvEngagement{
+			Id:            e.Id,
+			Industry:      cloneStringPtr(e.Industry),
+			Start:         cloneStringPtr(e.Start),
+			End:           cloneStringPtr(e.End),
+			Icon:          cloneStringPtr(e.Icon),
+			ShortTitle:    cloneStringPtr(e.ShortTitle),
+			ShortText:     cloneStringPtr(e.ShortText),
+			TechnologyIds: cloneIDs(e.TechnologyIds),
+		}
+		if e.Experience != "" {
+			entry.Experience = &e.Experience
+		}
+		engagements = append(engagements, entry)
 	}
 	skills := make([]gen.CvSkill, 0, len(doc.Skills))
 	for _, s := range doc.Skills {
@@ -72,12 +81,42 @@ func ReduceCV(doc cv.CV) gen.CvResponse {
 			Name: s.Name,
 		})
 	}
-	return gen.CvResponse{
+	result := gen.CvResponse{
 		Experience:  experience,
 		Education:   education,
 		Engagements: engagements,
 		Skills:      skills,
 	}
+	if doc.Technologies != nil && doc.TechnologyGroups != nil {
+		groups := make([]gen.CvTechnologyGroup, 0, len(*doc.TechnologyGroups))
+		for _, group := range *doc.TechnologyGroups {
+			groups = append(groups, gen.CvTechnologyGroup{Id: group.Id, Name: group.Name})
+		}
+		technologies := make([]gen.CvTechnology, 0, len(*doc.Technologies))
+		for _, tool := range *doc.Technologies {
+			entry := gen.CvTechnology{
+				Id: tool.Id, Name: tool.Name, GroupId: tool.GroupId,
+				Placement: gen.CvTechnologyPlacement(tool.Placement),
+				Homepage:  cloneStringPtr(tool.Homepage),
+			}
+			if tool.Logo != nil {
+				entry.Logo = &gen.CvTechnologyLogo{Light: tool.Logo.Light.Sha256, Dark: tool.Logo.Dark.Sha256}
+			}
+			technologies = append(technologies, entry)
+		}
+		result.TechnologyGroups = &groups
+		result.Technologies = &technologies
+		result.HostingTechnologyIds = cloneIDs(doc.HostingTechnologyIds)
+	}
+	return result
+}
+
+func cloneIDs(ids *[]string) *[]string {
+	if ids == nil {
+		return nil
+	}
+	copied := slices.Clone(*ids)
+	return &copied
 }
 
 type buildEducation struct {

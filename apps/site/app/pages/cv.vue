@@ -1,15 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 import { byId } from '../../shared/cv'
-import { experienceEngagements } from '../../shared/layers'
-import { stackLayers, tools } from '../../shared/tools'
 
 const { t, n } = useI18n()
 const localePath = useLocalePath()
 const cv = useCv()
-const { positions, education } = useCareer()
+const { positions, education } = useCareer(cv)
 const pinnedEducation = usePinnedEducation()
-const degrees = computed(() => education.value.map((entry) => {
+const { layers } = useTechnologies(cv)
+const grid = useTemplateRef<HTMLElement>('grid')
+const degrees = useCvRows(computed(() => education.value.map((entry) => {
   const pinned = byId(pinnedEducation.value, entry.id)
   const grade = Number(pinned?.grade?.replace(',', '.') ?? Number.NaN)
   return {
@@ -20,14 +20,17 @@ const degrees = computed(() => education.value.map((entry) => {
       ? t('career.masterThesis')
       : entry.id === 'fh-aachen-bsc-computer-science' ? t('career.bachelorThesis') : undefined,
   }
-}))
+})), useTemplateRef<HTMLElement>('education'), grid)
 const period = usePeriodLabel('month')
 usePageHead('/cv', 'career.metaTitle', 'career.intro')
 
-const experience = computed(() => positions.value.map((position) => ({
+const experience = useCvRows(computed(() => positions.value.map((position) => ({
   ...position,
-  projects: (experienceEngagements[position.id] ?? []).filter((id) => byId(cv.value.engagements, id)),
-})))
+  projects: cv.value.engagements.filter((entry) =>
+    entry.short_title && entry.experience && position.sourceIds.includes(entry.experience),
+  ),
+}))), useTemplateRef<HTMLElement>('jobs'), grid)
+const groups = useCvRows(layers, useTemplateRef<HTMLElement>('groups'), grid)
 </script>
 
 <template>
@@ -42,10 +45,10 @@ const experience = computed(() => positions.value.map((position) => ({
         <NuxtLink :to="`${localePath('/')}#contact`">{{ t('hero.cta') }}</NuxtLink>
       </UiButton>
     </div>
-    <div class="cv-grid">
+    <div ref="grid" class="cv-grid">
       <section>
         <h2>{{ t('career.experience') }}</h2>
-        <ol class="cv-jobs" role="list">
+        <ol ref="jobs" class="cv-jobs" role="list">
           <li v-for="position in experience" :key="position.id" class="home-panel">
             <div class="cv-position">
               <div>
@@ -55,11 +58,11 @@ const experience = computed(() => positions.value.map((position) => ({
               <p>{{ period(position) }}</p>
             </div>
             <ul v-if="position.projects.length" class="cv-projects" role="list">
-              <li v-for="project in position.projects" :key="project">
-                <component :is="engagementIcons[project]" class="service-icon" aria-hidden="true" />
+              <li v-for="project in position.projects" :key="project.id">
+                <EngagementMark :name="project.icon" class="service-icon" />
                 <div>
-                  <p class="font-semibold">{{ t(`work.results.${project}.title`) }}</p>
-                  <p>{{ t(`work.results.${project}.fact`) }}</p>
+                  <p class="font-semibold">{{ project.short_title }}</p>
+                  <p v-if="project.short_text">{{ project.short_text }}</p>
                 </div>
               </li>
             </ul>
@@ -69,7 +72,7 @@ const experience = computed(() => positions.value.map((position) => ({
       <aside class="cv-sidebar">
         <section>
           <h2>{{ t('career.education') }}</h2>
-          <ol class="cv-education" role="list">
+          <ol ref="education" class="cv-education" role="list">
             <li v-for="entry in degrees" :key="entry.id">
               <div class="cv-degree">
                 <p class="font-semibold">{{ entry.degree }}</p>
@@ -86,17 +89,16 @@ const experience = computed(() => positions.value.map((position) => ({
             </li>
           </ol>
         </section>
-        <section v-for="layer in stackLayers" :key="layer">
-          <h2>{{ t(`stack.layers.${layer}.title`) }}</h2>
-          <ul class="stack-tools" role="list">
-            <li v-for="tool in tools[layer].tiles" :key="tool.name">
-              <a :href="tool.home" rel="noopener noreferrer">
-                <StackToolLogo :tool="tool" />
-                {{ tool.name }}<span v-if="tool.name === 'Go'" class="sr-only">, {{ t('stack.goDescription') }}</span>
-              </a>
-            </li>
-          </ul>
-        </section>
+        <div v-show="groups.length" ref="groups" class="cv-sidebar">
+          <section v-for="layer in groups" :key="layer.id">
+            <h2>{{ layer.name }}</h2>
+            <ul v-if="layer.tiles.length" class="stack-tools" role="list">
+              <li v-for="tool in layer.tiles" :key="tool.id">
+                <StackTool :tool="tool" />
+              </li>
+            </ul>
+          </section>
+        </div>
       </aside>
     </div>
   </div>

@@ -2,8 +2,7 @@
 import { byId, newestFirst, type Position } from '../../shared/cv'
 import { career } from '../../shared/layers'
 
-export function useCareer() {
-  const cv = useCv()
+export function useCareer(cv = useCv()) {
   const positions = computed(() => {
     const cancom = newestFirst(cv.value.experience.filter(({ id }) =>
       ['cancom-working-student', 'cancom-internship-semester', 'cancom-working-student-2022'].includes(id),
@@ -16,16 +15,18 @@ export function useCareer() {
     const tutoring = newestFirst(cv.value.experience.filter(({ id }) => id.startsWith('fh-tutor-')))
     const firstTutor = tutoring.at(-1)
     const lastTutor = tutoring[0]
-    const merged: (Position & { titleKey?: string })[] = [...relevant]
+    const merged: (Position & { titleKey?: string; sourceIds: string[] })[] =
+      relevant.map((entry) => ({ ...entry, sourceIds: [entry.id] }))
     if (latestCancom && firstCancom) {
       merged.push({
         ...latestCancom,
+        sourceIds: cancom.map(({ id }) => id),
         start: firstCancom.start,
         titleKey: cancom.length > 1 ? 'career.cancom' : undefined,
       })
     }
     if (firstTutor && lastTutor) {
-      merged.push({ ...lastTutor, start: firstTutor.start, titleKey: 'career.tutor' })
+      merged.push({ ...lastTutor, start: firstTutor.start, titleKey: 'career.tutor', sourceIds: tutoring.map(({ id }) => id) })
     }
     return newestFirst(merged)
   })
