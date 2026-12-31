@@ -4,12 +4,11 @@ import { byId } from '../../shared/cv'
 
 const { t, n } = useI18n()
 const localePath = useLocalePath()
-const grid = useTemplateRef<HTMLElement>('grid')
-const cv = useSectionCv(grid)
-const { positions, education } = useCareer()
+const cv = useCv()
+const { positions, education } = useCareer(cv)
 const pinnedEducation = usePinnedEducation()
 const { layers } = useTechnologies(cv)
-const degrees = computed(() => education.value.map((entry) => {
+const degrees = useCvRows(computed(() => education.value.map((entry) => {
   const pinned = byId(pinnedEducation.value, entry.id)
   const grade = Number(pinned?.grade?.replace(',', '.') ?? Number.NaN)
   return {
@@ -20,16 +19,17 @@ const degrees = computed(() => education.value.map((entry) => {
       ? t('career.masterThesis')
       : entry.id === 'fh-aachen-bsc-computer-science' ? t('career.bachelorThesis') : undefined,
   }
-}))
+})), useTemplateRef<HTMLElement>('education'))
 const period = usePeriodLabel('month')
 usePageHead('/cv', 'career.metaTitle', 'career.intro')
 
-const experience = computed(() => positions.value.map((position) => ({
+const experience = useCvRows(computed(() => positions.value.map((position) => ({
   ...position,
   projects: cv.value.engagements.filter((entry) =>
     entry.short_title && entry.experience && position.sourceIds.includes(entry.experience),
   ),
-})))
+}))), useTemplateRef<HTMLElement>('jobs'))
+const groups = useCvRows(layers, useTemplateRef<HTMLElement>('groups'))
 </script>
 
 <template>
@@ -44,10 +44,10 @@ const experience = computed(() => positions.value.map((position) => ({
         <NuxtLink :to="`${localePath('/')}#contact`">{{ t('hero.cta') }}</NuxtLink>
       </UiButton>
     </div>
-    <div ref="grid" class="cv-grid">
+    <div class="cv-grid">
       <section>
         <h2>{{ t('career.experience') }}</h2>
-        <ol class="cv-jobs" role="list">
+        <ol ref="jobs" class="cv-jobs" role="list">
           <li v-for="position in experience" :key="position.id" class="home-panel">
             <div class="cv-position">
               <div>
@@ -71,7 +71,7 @@ const experience = computed(() => positions.value.map((position) => ({
       <aside class="cv-sidebar">
         <section>
           <h2>{{ t('career.education') }}</h2>
-          <ol class="cv-education" role="list">
+          <ol ref="education" class="cv-education" role="list">
             <li v-for="entry in degrees" :key="entry.id">
               <div class="cv-degree">
                 <p class="font-semibold">{{ entry.degree }}</p>
@@ -88,14 +88,16 @@ const experience = computed(() => positions.value.map((position) => ({
             </li>
           </ol>
         </section>
-        <section v-for="layer in layers" :key="layer.id">
-          <h2>{{ layer.name }}</h2>
-          <ul v-if="layer.tiles.length" class="stack-tools" role="list">
-            <li v-for="tool in layer.tiles" :key="tool.id">
-              <StackTool :tool="tool" />
-            </li>
-          </ul>
-        </section>
+        <div v-show="groups.length" ref="groups" class="cv-sidebar">
+          <section v-for="layer in groups" :key="layer.id">
+            <h2>{{ layer.name }}</h2>
+            <ul v-if="layer.tiles.length" class="stack-tools" role="list">
+              <li v-for="tool in layer.tiles" :key="tool.id">
+                <StackTool :tool="tool" />
+              </li>
+            </ul>
+          </section>
+        </div>
       </aside>
     </div>
   </div>

@@ -2,8 +2,7 @@
 import { byId, newestFirst, type Position } from '../../shared/cv'
 import { career } from '../../shared/layers'
 
-export function useCareer() {
-  const cv = useCv()
+export function useCareer(cv = useCv()) {
   const positions = computed(() => {
     const cancom = newestFirst(cv.value.experience.filter(({ id }) =>
       ['cancom-working-student', 'cancom-internship-semester', 'cancom-working-student-2022'].includes(id),
