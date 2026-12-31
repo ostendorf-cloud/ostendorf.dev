@@ -41,8 +41,8 @@ The pages read CV, project and technology data from [cv](https://github.com/oste
 
 `task generate:cv` writes the fields the site shows and the verified PNG logos to `apps/site/data/cv`.
 Git ignores the folder. Both the local and image builds run the same generator. The browser
-starts with this data and refreshes it through the site API. Grades and German thesis titles
-come from the build. When a tool refers to a logo absent from the build, the site shows its name.
+starts with this data and refreshes it through the site API. Updates to the stack and client
+work wait while their sections are in view. Grades and German thesis titles come from the build. When a tool refers to a logo absent from the build, the site shows its name.
 
 Edit technologies, groups, logos and short client project texts in `cv`. Renovate raises the
 pinned version. The four descriptions of the stack groups are site copy in the message files.

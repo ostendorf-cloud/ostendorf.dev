@@ -450,7 +450,7 @@ test('keeps pinned final grades and thesis titles after a live CV refresh', asyn
   await expect(bachelorThesis).toHaveAttribute('lang', 'de')
 })
 
-test('shows a live group and tools without published logos after the bundled stack', async ({ page }) => {
+test('keeps the stack in place while a live group and tool logos change', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   let releaseFeed!: () => void
   const delayed = new Promise<void>((resolve) => { releaseFeed = resolve })
@@ -483,8 +483,11 @@ test('shows a live group and tools without published logos after the bundled sta
   const stack = page.locator('#stack')
   const kubernetes = stack.getByRole('link', { name: 'Kubernetes', exact: true })
   await expect(kubernetes).toBeVisible()
-  const originalTile = await kubernetes.boundingBox()
   await page.evaluate(() => document.fonts.ready)
+  const originalTile = await kubernetes.boundingBox()
+  const hosting = stack.getByText('Where it runs', { exact: true })
+  await hosting.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+  const originalHosting = await hosting.boundingBox()
   const shifts = await page.evaluateHandle(() => {
     const entries: PerformanceEntry[] = []
     const observer = new PerformanceObserver((list) => entries.push(...list.getEntries()))
@@ -493,7 +496,16 @@ test('shows a live group and tools without published logos after the bundled sta
   })
   await expect(stack.getByRole('heading', { name: 'Demo tools' })).toHaveCount(0)
 
+  const refreshed = page.waitForResponse((response) =>
+    response.ok() && response.url().endsWith('/api/v1/cv?lang=en'),
+  )
   releaseFeed()
+  await (await refreshed).finished()
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await expect(stack.getByRole('heading', { name: 'Demo tools' })).toHaveCount(0)
+  expect(await hosting.boundingBox()).toEqual(originalHosting)
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   const group = stack.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Demo tools' }) })
   await expect(group.getByText('Example tool', { exact: true })).toBeVisible()
   await expect(group.getByRole('link', { name: 'Example with a new mark' })).toBeVisible()

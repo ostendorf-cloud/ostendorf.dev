@@ -3,7 +3,8 @@
 import { engagements } from '../../shared/layers'
 
 const { t } = useI18n()
-const cv = useCv()
+const section = useTemplateRef<HTMLElement>('section')
+const cv = useSectionCv(section)
 const period = usePeriodLabel('year')
 const order = new Map<string, number>(engagements.map((id, index) => [id, index]))
 const results = computed(() => {
@@ -22,7 +23,7 @@ const results = computed(() => {
 </script>
 
 <template>
-  <section id="work" class="frame section">
+  <section id="work" ref="section" class="frame section">
     <p class="section-label">{{ t('nav.work') }}</p>
     <h2>{{ t('work.heading') }}</h2>
     <ul class="work-list" role="list">

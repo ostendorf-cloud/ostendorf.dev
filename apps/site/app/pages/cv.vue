@@ -4,10 +4,11 @@ import { byId } from '../../shared/cv'
 
 const { t, n } = useI18n()
 const localePath = useLocalePath()
-const cv = useCv()
+const grid = useTemplateRef<HTMLElement>('grid')
+const cv = useSectionCv(grid)
 const { positions, education } = useCareer()
 const pinnedEducation = usePinnedEducation()
-const { layers } = useTechnologies()
+const { layers } = useTechnologies(cv)
 const degrees = computed(() => education.value.map((entry) => {
   const pinned = byId(pinnedEducation.value, entry.id)
   const grade = Number(pinned?.grade?.replace(',', '.') ?? Number.NaN)
@@ -43,7 +44,7 @@ const experience = computed(() => positions.value.map((position) => ({
         <NuxtLink :to="`${localePath('/')}#contact`">{{ t('hero.cta') }}</NuxtLink>
       </UiButton>
     </div>
-    <div class="cv-grid">
+    <div ref="grid" class="cv-grid">
       <section>
         <h2>{{ t('career.experience') }}</h2>
         <ol class="cv-jobs" role="list">

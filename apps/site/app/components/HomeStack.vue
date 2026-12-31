@@ -2,7 +2,8 @@
 <script setup lang="ts">
 import { deck, stackDrawings } from '../../shared/stack-drawing'
 const { t } = useI18n()
-const { layers, hosting, hostingGroup } = useTechnologies()
+const section = useTemplateRef<HTMLElement>('section')
+const { layers, hosting, hostingGroup } = useTechnologies(useSectionCv(section))
 const illustrated = computed(() => layers.value.filter(({ presentation }) => presentation !== undefined))
 const steps = useTemplateRef('steps')
 const active = ref<number | 'all' | null>(null)
@@ -61,7 +62,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section id="stack" class="home-band">
+  <section id="stack" ref="section" class="home-band">
     <div class="frame section">
       <div class="section-split">
         <div>

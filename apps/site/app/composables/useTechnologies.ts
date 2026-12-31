@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { byId } from '../../shared/cv'
+import type { Ref } from 'vue'
+import { byId, type Cv } from '../../shared/cv'
 
 type Presentation = 'infrastructure' | 'kubernetes' | 'software' | 'agents'
 
@@ -13,8 +14,7 @@ const groupPresentation = new Map<string, Presentation>([
   ['01a2c9a8-fc16-771a-a728-7ac64bd30287', 'agents'],
 ])
 
-export function useTechnologies() {
-  const cv = useCv()
+export function useTechnologies(cv: Readonly<Ref<Cv>> = useCv()) {
   const catalog = computed(() => cv.value.technologies ?? [])
   const hosting = computed(() => (cv.value.hosting_technology_ids ?? []).flatMap((id) => {
     const tool = byId(catalog.value, id)
