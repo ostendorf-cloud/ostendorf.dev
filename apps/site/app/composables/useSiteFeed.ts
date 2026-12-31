@@ -22,7 +22,10 @@ export function defineSiteFeed<T extends object>(
       const response = await fetch(`${baseURL}api/v1/${name}?lang=${lang}`, {
         headers: { Accept: 'application/json' },
       })
-      if (response.status !== 200) return
+      if (response.status !== 200) {
+        await response.body?.cancel()
+        return
+      }
       const answer: unknown = await response.json()
       if (isValid(answer)) fresh[lang] = answer
     } catch {
