@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.7.0](https://github.com/ostendorf-cloud/ostendorf.dev/compare/v0.6.0...v0.7.0) (2027-01-01)
+
+### Features
+
+- give the API a host of its own ([#33](https://github.com/ostendorf-cloud/ostendorf.dev/pull/33))
+- **site:** read technologies and client work from CV data ([#30](https://github.com/ostendorf-cloud/ostendorf.dev/pull/30))
+
+### Bug Fixes
+
+- **site:** show the consumer dispute note in the imprint ([#32](https://github.com/ostendorf-cloud/ostendorf.dev/pull/32))
+
 ## [v0.6.0](https://github.com/ostendorf-cloud/ostendorf.dev/compare/v0.5.0...v0.6.0) (2026-12-30)
 
 ### Features
