@@ -99,6 +99,13 @@ seccompProfile:
   type: RuntimeDefault
 {{- end }}
 
+{{/* Non-empty when contactEmail and operator.email are both set and their domains differ. Domains
+have no case. */}}
+{{- define "ostendorf-dev.contactOnOtherDomain" -}}
+{{- $operatorEmail := (.Values.operator | default dict).email | default "" }}
+{{- if and .Values.contactEmail $operatorEmail (ne (.Values.contactEmail | splitList "@" | last | lower) ($operatorEmail | splitList "@" | last | lower)) }}true{{- end }}
+{{- end }}
+
 {{/* The variables the chart sets itself. extraEnv may not name one of them. */}}
 {{- define "ostendorf-dev.ownedEnv" -}}
 STATIC_SERVER_LISTEN_ADDR STATIC_SERVER_PUBLIC_URL STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_VAR_CONTACT_EMAIL STATIC_SERVER_VAR_API_URL STATIC_SERVER_VAR_REPOSITORY_URL STATIC_SERVER_METRICS_LISTEN_ADDR STATIC_SERVER_TLS_CERT_FILE STATIC_SERVER_TLS_KEY_FILE STATIC_SERVER_BEHIND_TLS_PROXY STATIC_SERVER_LOG_LEVEL STATIC_SERVER_DIR STATIC_SERVER_MANIFEST STATIC_SERVER_MODE
@@ -106,6 +113,7 @@ STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING
 STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING
 STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE
 STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL
+STATIC_SERVER_VAR_PRIVACY_CONTACT_MICROSOFT
 STATIC_SERVER_VAR_OPERATOR_NAME
 STATIC_SERVER_VAR_OPERATOR_STREET
 STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE
@@ -151,6 +159,8 @@ allowed unless the chart sets it. Argument: the list. */}}
 - name: STATIC_SERVER_VAR_{{ $field | snakecase | upper }}
   value: "{{ if index $.Values $field }}true{{ end }}"
 {{- end }}
+- name: STATIC_SERVER_VAR_PRIVACY_CONTACT_MICROSOFT
+  value: {{ include "ostendorf-dev.contactOnOtherDomain" . | quote }}
 {{- $operator := .Values.operator | default dict }}
 {{- range $field := list "name" "street" "postalCode" "city" "email" "country" "phone" "representative" "register" "vatId" "contentResponsible" "dataProtection" }}
 - name: STATIC_SERVER_VAR_OPERATOR_{{ $field | snakecase | upper }}

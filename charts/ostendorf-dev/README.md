@@ -14,6 +14,8 @@ All fields under `operator` are optional. The built-in pages show their text onl
 
 Enable only the sections that apply to the deployment. Set `privacySelfHosting` for your own hardware or `privacyHetznerHosting` for a rented server in the European Union. Both include server logs. If both are on, the rented server takes precedence. Set `privacyCloudflare` for a Cloudflare proxy with TLS to the server and `privacyHetznerMail` for a mail server you run at Hetzner. The chart sends `true` for each enabled setting and an empty string for each disabled one.
 
+When `contactEmail` and `operator.email` have different domains, the privacy page also says that mail to `contactEmail` is stored in a mailbox at Microsoft 365. Use a `contactEmail` on another domain only when its mailbox is at Microsoft 365.
+
 ## Host of the API
 
 Set `api.ingressHost` to give the API its own host, for example `api.example.com`. The chart then creates a second Ingress or HTTPRoute, and the page calls `https://api.example.com/v1/...`. The API allows the origin of the site by CORS and no other origin. The content security policy of the page names the API host.

@@ -52,6 +52,12 @@ export const variables: Record<keyof Settings, string> = {
 const optional: (keyof Settings)[] = ['repositoryUrl', 'imprintUrl', 'privacyUrl', 'contactEmail', 'apiUrl']
 const plain: (keyof Settings)[] = ['contactEmail']
 
+/**
+ * The placeholder of the variable privacy_contact_microsoft. It is one whole string, because the file
+ * server does not find a marker that code builds from parts.
+ */
+export const contactMicrosoftPlaceholder = 'https://__ss_privacy_contact_microsoft__.invalid'
+
 /** Checks that a value is an http or https address and returns it without a trailing slash. */
 export function normalizeUrl(name: string, value: string): string {
   let url: URL

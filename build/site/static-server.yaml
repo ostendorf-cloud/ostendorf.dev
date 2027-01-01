@@ -9,6 +9,9 @@ variables:
   privacy_hetzner_hosting: {type: text}
   privacy_cloudflare: {type: text}
   privacy_hetzner_mail: {type: text}
+  # Set when mail to contact_email is stored at Microsoft. The chart sets it when the domain of
+  # contact_email differs from that of operator_email.
+  privacy_contact_microsoft: {type: text}
   operator_name: {type: text}
   operator_street: {type: text}
   operator_postal_code: {type: text}

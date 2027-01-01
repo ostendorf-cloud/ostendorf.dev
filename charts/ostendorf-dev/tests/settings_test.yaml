@@ -369,3 +369,47 @@ tests:
     asserts:
       - failedTemplate:
           errorPattern: STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE is set by the chart
+
+  - it: names the mailbox at Microsoft when the contact address has another domain than the operator
+    set:
+      contactEmail: me@example.com
+      operator.email: operator@example.org
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_CONTACT_MICROSOFT
+            value: "true"
+
+  - it: leaves out the mailbox at Microsoft when both addresses have the same domain in another case
+    set:
+      contactEmail: me@Example.com
+      operator.email: operator@example.com
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_CONTACT_MICROSOFT
+            value: ""
+
+  - it: leaves out the mailbox at Microsoft without a contact address
+    set:
+      contactEmail: ""
+      operator.email: operator@example.com
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_CONTACT_MICROSOFT
+            value: ""
+
+  - it: leaves out the mailbox at Microsoft without an operator address
+    set:
+      contactEmail: me@example.com
+      operator.email: ""
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_CONTACT_MICROSOFT
+            value: ""
