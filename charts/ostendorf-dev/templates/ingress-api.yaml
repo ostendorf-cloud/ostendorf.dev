@@ -1,0 +1,35 @@
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
+{{- $values := .Values.api }}
+{{- if and .Values.ingressEnabled $values.enabled $values.ingressHost }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "ostendorf-dev.apiFullname" . }}
+  labels:
+    {{- include "ostendorf-dev.apiLabels" . | nindent 4 }}
+  {{- with merge (dict) $values.ingressAnnotations .Values.ingressAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingressClassName }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with $values.ingressTlsSecret }}
+  tls:
+    - hosts:
+        - {{ $values.ingressHost | quote }}
+      secretName: {{ . }}
+  {{- end }}
+  rules:
+    - host: {{ $values.ingressHost | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "ostendorf-dev.apiFullname" . }}
+                port:
+                  name: http
+{{- end }}

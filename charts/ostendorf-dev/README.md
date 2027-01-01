@@ -14,6 +14,17 @@ All fields under `operator` are optional. The built-in pages show their text onl
 
 Enable only the sections that apply to the deployment. Set `privacySelfHosting` for your own hardware or `privacyHetznerHosting` for a rented server in the European Union. Both include server logs. If both are on, the rented server takes precedence. Set `privacyCloudflare` for a Cloudflare proxy with TLS to the server and `privacyHetznerMail` for a mail server you run at Hetzner. The chart sends `true` for each enabled setting and an empty string for each disabled one.
 
+## Host of the API
+
+Set `api.ingressHost` to give the API its own host, for example `api.example.com`. The chart then creates a second Ingress or HTTPRoute, and the page calls `https://api.example.com/v1/...`. The API allows the origin of the site by CORS and no other origin. The content security policy of the page names the API host.
+
+- `api.ingressTlsSecret`: the TLS Secret of the Ingress. An HTTPRoute uses the certificate of your Gateway.
+- `api.ingressAnnotations`: extra annotations of this Ingress.
+
+The page calls the API over `https` when the site has an `https` address or `api.ingressTlsSecret` is set.
+
+Without `api.ingressHost` the Ingress and the HTTPRoute of the site send `{site.ingressPath}/api` to the API Service. The HTTPRoute cuts the prefix off.
+
 ## Project and CV data
 
 The pages hold the projects and the CV data of their build. For data that is newer than the image, the API reads the CV service `cvd` and the browser asks the API. Turn it on with `api.enabled` and these values:
@@ -33,7 +44,7 @@ The API can also take the messages of a contact form, with or without `cvd`. Tur
 - `api.secretName`: an existing Secret with the key `challenge-key` and, when `api.smtpUsername` is set, `smtp-password`. Add `challenge-key-previous` and turn on `api.challengeKeyPreviousEnabled` to rotate the key. The chart mounts the Secret read-only as files at `/run/secrets/api/`. A secret never goes into an environment variable.
 - `site.publicUrl` or `site.ingressHost`: the address of the site. The API accepts submissions only from this origin.
 
-The Ingress and the HTTPRoute send `{site.ingressPath}/api` on the host of the site to the API Service, so the form and the API share one origin. The HTTPRoute cuts the prefix off. The API runs as one pod, because its limits and its record of used challenges live in memory.
+The API runs as one pod, because its limits and its record of used challenges live in memory.
 
 The API sees the address of the ingress controller, not the one of the visitor, unless it trusts the proxy header. Put the pod range of your ingress controller in `api.trustedProxies`. Without it all visitors share one rate limit.
 
@@ -58,13 +69,16 @@ helm install ostendorf-dev oci://ghcr.io/ostendorf-cloud/charts/ostendorf-dev \
 | api.cvdTokenSecretKey | string | `"token"` | Key in `api.cvdTokenSecretName` holding the cvd reader token. |
 | api.cvdTokenSecretName | string | `""` | Name of an existing Secret with the cvd reader token under `api.cvdTokenSecretKey`. Mounted read-only at `/run/secrets/cvd/`. |
 | api.cvdUrl | string | `""` | Base HTTPS address of the private cvd service, for example `https://cvd.ostendorf.cloud`. Requires `api.cvdTokenSecretName`. |
-| api.enabled | bool | `false` | Run the API (site data from cvd, the contact form, or both) and route `/api` of the site host to it. Off by default. |
+| api.enabled | bool | `false` | Run the API (site data from cvd, the contact form, or both) and route `api.ingressHost`, or without it `/api` of the site host, to it. Off by default. |
 | api.extraEnv | list | `[]` | Extra environment variables of the container, as a list of Kubernetes `env` entries. A name that the chart sets itself, a name of a secret setting and `GODEBUG` fail the install. Use the values of the chart for these settings. |
 | api.hardeningEnabled | bool | `true` | Container hardening: user 65532 that is not root, read-only root file system, no capabilities, no privilege escalation and seccomp `RuntimeDefault`. With it off the chart sets no security context of its own and `podSecurityContext` and `securityContext` apply. With it on they must be empty, and the schema rejects any other value. |
 | api.imageDigest | string | `""` | Image digest, for example `sha256:...`. It wins over the tag. |
 | api.imagePullPolicy | string | `"IfNotPresent"` | Image pull policy. |
 | api.imageRepository | string | `"ghcr.io/ostendorf-cloud/ostendorf-dev-api"` | Image repository. |
 | api.imageTag | string | `""` | Image tag. Empty means the `appVersion` of the chart. |
+| api.ingressAnnotations | object | `{}` | Extra annotations of the Ingress of `api.ingressHost`. |
+| api.ingressHost | string | `""` | Host of the API with an Ingress and an HTTPRoute of its own, for example `api.example.com`. The page then calls `/v1` on this host, and the API allows the origin of the site by CORS. It must differ from the host of the site. Empty keeps the API on the host of the site below `/api`. |
+| api.ingressTlsSecret | string | `""` | Name of the TLS Secret of the Ingress of `api.ingressHost`. The page calls the API over `https` when this is set or when the address of the site is `https`. |
 | api.logLevel | string | `"info"` | Log level: `debug`, `info`, `warn` or `error`. |
 | api.mailBurst | string | `""` | Burst of the ceiling of mails for all clients. Empty means the default of the API. |
 | api.mailPeriod | string | `""` | Period in which the mail ceiling refills one token. Empty means the default of the API. |

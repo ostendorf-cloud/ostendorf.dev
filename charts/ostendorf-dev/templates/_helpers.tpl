@@ -101,7 +101,7 @@ seccompProfile:
 
 {{/* The variables the chart sets itself. extraEnv may not name one of them. */}}
 {{- define "ostendorf-dev.ownedEnv" -}}
-STATIC_SERVER_LISTEN_ADDR STATIC_SERVER_PUBLIC_URL STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_VAR_CONTACT_EMAIL STATIC_SERVER_VAR_REPOSITORY_URL STATIC_SERVER_METRICS_LISTEN_ADDR STATIC_SERVER_TLS_CERT_FILE STATIC_SERVER_TLS_KEY_FILE STATIC_SERVER_BEHIND_TLS_PROXY STATIC_SERVER_LOG_LEVEL STATIC_SERVER_DIR STATIC_SERVER_MANIFEST STATIC_SERVER_MODE
+STATIC_SERVER_LISTEN_ADDR STATIC_SERVER_PUBLIC_URL STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_VAR_CONTACT_EMAIL STATIC_SERVER_VAR_API_URL STATIC_SERVER_VAR_REPOSITORY_URL STATIC_SERVER_METRICS_LISTEN_ADDR STATIC_SERVER_TLS_CERT_FILE STATIC_SERVER_TLS_KEY_FILE STATIC_SERVER_BEHIND_TLS_PROXY STATIC_SERVER_LOG_LEVEL STATIC_SERVER_DIR STATIC_SERVER_MANIFEST STATIC_SERVER_MODE
 STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING
 STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING
 STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE
@@ -158,6 +158,8 @@ allowed unless the chart sets it. Argument: the list. */}}
 {{- end }}
 - name: STATIC_SERVER_VAR_CONTACT_EMAIL
   value: {{ .Values.contactEmail | quote }}
+- name: STATIC_SERVER_VAR_API_URL
+  value: {{ include "ostendorf-dev.apiUrl" . | quote }}
 - name: STATIC_SERVER_VAR_REPOSITORY_URL
   value: {{ $values.repositoryUrl | quote }}
 {{- if $values.metricsEnabled }}
@@ -222,6 +224,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- printf "%s/api" (trimSuffix "/" (default "" .Values.site.ingressPath)) -}}
 {{- end }}
 
+{{/* The public address of the API on a host of its own, or empty. A page on https may only call https. */}}
+{{- define "ostendorf-dev.apiUrl" -}}
+{{- if and .Values.api.enabled .Values.api.ingressHost -}}
+{{- $site := include "ostendorf-dev.publicUrl" .Values.site -}}
+{{- if eq .Values.api.ingressHost (regexReplaceAll "^https?://([^/:]+).*$" $site "${1}") -}}
+{{- fail "api.ingressHost must differ from the host of the site. Leave it empty to keep the API below /api of the site" -}}
+{{- end -}}
+{{- printf "%s://%s" (ternary "https" "http" (or (ne .Values.api.ingressTlsSecret "") (hasPrefix "https://" $site))) .Values.api.ingressHost -}}
+{{- end -}}
+{{- end }}
+
 {{/* Non-empty when any contact form setting is set. */}}
 {{- define "ostendorf-dev.apiHasContact" -}}
 {{- if or .Values.api.contactTo .Values.api.smtpHost .Values.api.secretName }}true{{- end }}
@@ -239,7 +252,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 
 {{/* The variables the chart sets itself in the API. extraEnv may not name one of them. */}}
 {{- define "ostendorf-dev.apiOwnedEnv" -}}
-OSTENDORF_DEV_API_LISTEN_ADDR OSTENDORF_DEV_API_METRICS_ADDR OSTENDORF_DEV_API_LOG_LEVEL OSTENDORF_DEV_API_SITE_URL OSTENDORF_DEV_API_TRUSTED_PROXIES OSTENDORF_DEV_API_CVD_URL OSTENDORF_DEV_API_CVD_TOKEN_FILE OSTENDORF_DEV_API_CVD_REFRESH_INTERVAL OSTENDORF_DEV_API_CONTACT_TO OSTENDORF_DEV_API_CONTACT_FROM OSTENDORF_DEV_API_SMTP_HOST OSTENDORF_DEV_API_SMTP_PORT OSTENDORF_DEV_API_SMTP_TLS OSTENDORF_DEV_API_SMTP_INSECURE OSTENDORF_DEV_API_SMTP_USERNAME OSTENDORF_DEV_API_SMTP_PASSWORD_FILE OSTENDORF_DEV_API_CHALLENGE_KEY_FILE OSTENDORF_DEV_API_CHALLENGE_KEY_PREVIOUS_FILE OSTENDORF_DEV_API_CHALLENGE_BURST OSTENDORF_DEV_API_CHALLENGE_PERIOD OSTENDORF_DEV_API_SUBMIT_BURST OSTENDORF_DEV_API_SUBMIT_PERIOD OSTENDORF_DEV_API_MAIL_BURST OSTENDORF_DEV_API_MAIL_PERIOD
+OSTENDORF_DEV_API_LISTEN_ADDR OSTENDORF_DEV_API_METRICS_ADDR OSTENDORF_DEV_API_LOG_LEVEL OSTENDORF_DEV_API_SITE_URL OSTENDORF_DEV_API_PUBLIC_URL OSTENDORF_DEV_API_TRUSTED_PROXIES OSTENDORF_DEV_API_CVD_URL OSTENDORF_DEV_API_CVD_TOKEN_FILE OSTENDORF_DEV_API_CVD_REFRESH_INTERVAL OSTENDORF_DEV_API_CONTACT_TO OSTENDORF_DEV_API_CONTACT_FROM OSTENDORF_DEV_API_SMTP_HOST OSTENDORF_DEV_API_SMTP_PORT OSTENDORF_DEV_API_SMTP_TLS OSTENDORF_DEV_API_SMTP_INSECURE OSTENDORF_DEV_API_SMTP_USERNAME OSTENDORF_DEV_API_SMTP_PASSWORD_FILE OSTENDORF_DEV_API_CHALLENGE_KEY_FILE OSTENDORF_DEV_API_CHALLENGE_KEY_PREVIOUS_FILE OSTENDORF_DEV_API_CHALLENGE_BURST OSTENDORF_DEV_API_CHALLENGE_PERIOD OSTENDORF_DEV_API_SUBMIT_BURST OSTENDORF_DEV_API_SUBMIT_PERIOD OSTENDORF_DEV_API_MAIL_BURST OSTENDORF_DEV_API_MAIL_PERIOD
 {{- end }}
 
 {{/* Fails when extraEnv names a variable that the chart owns, a plain secret setting or GODEBUG.
@@ -267,6 +280,10 @@ A secret comes only from a file of the Secret. Argument: the list. */}}
   value: ":8080"
 - name: OSTENDORF_DEV_API_SITE_URL
   value: {{ $siteUrl | quote }}
+{{- with include "ostendorf-dev.apiUrl" . }}
+- name: OSTENDORF_DEV_API_PUBLIC_URL
+  value: {{ . | quote }}
+{{- end }}
 - name: OSTENDORF_DEV_API_LOG_LEVEL
   value: {{ $values.logLevel | quote }}
 {{- if $values.metricsEnabled }}

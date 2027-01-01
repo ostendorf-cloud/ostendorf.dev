@@ -5,8 +5,11 @@ templates:
   - service-api.yaml
   - service-metrics-api.yaml
   - networkpolicy-api.yaml
+  - deployment.yaml
   - ingress.yaml
+  - ingress-api.yaml
   - httproute.yaml
+  - httproute-api.yaml
 tests:
   - it: creates no API object by default
     template: deployment-api.yaml
@@ -343,6 +346,134 @@ tests:
       - equal:
           path: spec.rules[1].filters[0].urlRewrite.path.replacePrefixMatch
           value: /
+
+  - it: keeps the API on the host of the site without a host of its own
+    values:
+      - ../ci/api-values.yaml
+    asserts:
+      - template: ingress-api.yaml
+        hasDocuments:
+          count: 0
+      - template: httproute-api.yaml
+        hasDocuments:
+          count: 0
+      - template: deployment-api.yaml
+        notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: OSTENDORF_DEV_API_PUBLIC_URL
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_API_URL
+            value: ""
+  - it: gives the API an Ingress and an HTTPRoute of its own host
+    values:
+      - ../ci/cvd-values.yaml
+    set:
+      ingressAnnotations: {shared: everywhere}
+      api.ingressAnnotations: {own: api}
+    asserts:
+      - template: ingress-api.yaml
+        equal:
+          path: spec
+          value:
+            ingressClassName: nginx
+            tls:
+              - hosts: [api.example.com]
+                secretName: example-api-tls
+            rules:
+              - host: api.example.com
+                http:
+                  paths:
+                    - path: /
+                      pathType: Prefix
+                      backend:
+                        service:
+                          name: RELEASE-NAME-ostendorf-dev-api
+                          port:
+                            name: http
+      - template: ingress-api.yaml
+        equal:
+          path: metadata.annotations
+          value: {shared: everywhere, own: api}
+      - template: httproute-api.yaml
+        equal:
+          path: spec
+          value:
+            parentRefs:
+              - name: gateway
+                namespace: infra
+            hostnames: [api.example.com]
+            rules:
+              - matches:
+                  - path:
+                      type: PathPrefix
+                      value: /
+                backendRefs:
+                  - name: RELEASE-NAME-ostendorf-dev-api
+                    port: 8080
+      - template: ingress.yaml
+        lengthEqual:
+          path: spec.rules[0].http.paths
+          count: 1
+      - template: httproute.yaml
+        lengthEqual:
+          path: spec.rules
+          count: 1
+  - it: tells the page and the API the address of the API
+    values:
+      - ../ci/cvd-values.yaml
+    asserts:
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_API_URL
+            value: https://api.example.com
+      - template: deployment-api.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OSTENDORF_DEV_API_PUBLIC_URL
+            value: https://api.example.com
+  - it: calls the API over https when a gateway ends TLS for the site
+    template: deployment.yaml
+    values:
+      - ../ci/cvd-values.yaml
+    set:
+      site.ingressTlsSecret: ""
+      site.publicUrl: https://example.com
+      api.ingressTlsSecret: ""
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_API_URL
+            value: https://api.example.com
+  - it: names no address of the API while the API is off
+    template: deployment.yaml
+    values:
+      - ../ci/cvd-values.yaml
+    set:
+      api.enabled: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_API_URL
+            value: ""
+  - it: refuses the host of the site as the host of the API
+    template: deployment.yaml
+    values:
+      - ../ci/cvd-values.yaml
+    set:
+      api.ingressHost: example.com
+    asserts:
+      - failedTemplate:
+          errorPattern: api.ingressHost must differ
 
   - it: rejects a second replica
     template: deployment-api.yaml

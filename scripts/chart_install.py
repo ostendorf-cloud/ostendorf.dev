@@ -3,9 +3,9 @@
 
 It builds the site image and the API image, starts k3s in a privileged container with its
 NetworkPolicy controller on, imports the images, and installs the chart once for each layout of its
-values (the site at the root of a host, the site below a path, the API with cvd only, and the API
-with cvd and the contact form), with the NetworkPolicy of the chart on. The API layouts run on
-Secrets with generated test values, and no cvd is reachable. It waits until
+values (the site at the root of a host, the site below a path, the API on its own host with cvd
+only, and the API with cvd and the contact form), with the NetworkPolicy of the chart on. The API
+layouts run on Secrets with generated test values, and no cvd is reachable. It waits until
 the pods and jobs are ready, runs `helm test`, and requests the pages of the site through its
 Service from a pod of an allowed namespace; the API layouts also request the health paths of the
 API Service. The cluster has no ingress controller, so a request
@@ -85,11 +85,13 @@ LAYOUTS: dict[str, tuple[str, list[Expectation]]] = {
             Expectation("/site/robots.txt", "Sitemap: https://example.com/site/sitemap.xml"),
         ],
     ),
-    # The API with cvd only and no reachable cvd: /readyz stays 200 and the site answers.
+    # The API on a host of its own, with cvd only and no reachable cvd: /readyz stays 200, the site
+    # answers and its page holds the address of the API.
     "cvd": (
         "cvd-values.yaml",
         [
             Expectation("/en-US/", "https://example.com/en-US"),
+            Expectation("/en-US/", "https://api.example.com"),
             Expectation("/robots.txt", "Sitemap: https://example.com/sitemap.xml"),
             Expectation("/healthz", "", "api"),
             Expectation("/readyz", "", "api"),
