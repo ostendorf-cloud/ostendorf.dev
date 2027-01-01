@@ -25,6 +25,8 @@ export interface Settings {
   privacyUrl: string
   /** The address of the email link on the home page. Empty means no link. */
   contactEmail: string
+  /** The public address of the API on a host of its own. Empty means the API is below `/api` of this site. */
+  apiUrl: string
 }
 
 const defaults: Settings = {
@@ -33,6 +35,7 @@ const defaults: Settings = {
   imprintUrl: '',
   privacyUrl: '',
   contactEmail: '',
+  apiUrl: '',
 }
 
 // The environment variable of each setting.
@@ -42,10 +45,11 @@ export const variables: Record<keyof Settings, string> = {
   imprintUrl: 'IMPRINT_URL',
   privacyUrl: 'PRIVACY_URL',
   contactEmail: 'CONTACT_EMAIL',
+  apiUrl: 'API_URL',
 }
 
 // A setting that may be empty, and a setting that is a plain value and no address.
-const optional: (keyof Settings)[] = ['repositoryUrl', 'imprintUrl', 'privacyUrl', 'contactEmail']
+const optional: (keyof Settings)[] = ['repositoryUrl', 'imprintUrl', 'privacyUrl', 'contactEmail', 'apiUrl']
 const plain: (keyof Settings)[] = ['contactEmail']
 
 /** Checks that a value is an http or https address and returns it without a trailing slash. */
@@ -85,6 +89,11 @@ export function readSettings(env: Record<string, string | undefined>): Settings 
 /** The address of a page of this site in one locale. The path starts with a slash, or is empty for the home page. */
 export function pageUrl(settings: Settings, locale: string, path = ''): string {
   return `${settings.siteUrl}/${locale}${path}`
+}
+
+/** The address that the version of the API follows, without a trailing slash. The base URL ends with a slash. */
+export function apiBase(settings: Settings, baseURL: string): string {
+  return settings.apiUrl === '' ? `${baseURL}api` : settings.apiUrl.replace(/\/+$/, '')
 }
 
 /** The `mailto:` address of the email link, or null without a contact address. */

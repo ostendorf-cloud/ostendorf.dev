@@ -97,7 +97,9 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 	if dataStore != nil {
 		dataProvider = dataStore
 	}
-	handler, err := httpserver.New(httpserver.Options{Contact: svc, Data: dataProvider, Logger: logger, Metrics: metrics})
+	handler, err := httpserver.New(httpserver.Options{
+		Contact: svc, Data: dataProvider, CrossOrigin: cfg.CrossOrigin(), Logger: logger, Metrics: metrics,
+	})
 	if err != nil {
 		return nil, err
 	}

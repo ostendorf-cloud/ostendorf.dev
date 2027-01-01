@@ -120,6 +120,22 @@ class HeaderFindings(unittest.TestCase):
         self.assertEqual(len(image_check.header_findings(headers)), 1)
 
 
+class ApiOriginFindings(unittest.TestCase):
+    API = "https://api.example.com"
+
+    def test_a_page_that_may_call_the_api_has_none(self) -> None:
+        headers = {"Content-Security-Policy": f"connect-src 'self' {self.API}; font-src 'self'"}
+        for body in (f'apiUrl:"{self.API}"', 'apiUrl:"https:\\u002F\\u002Fapi.example.com"'):
+            self.assertEqual(image_check.api_origin_findings(headers, body, self.API), [])
+
+    def test_a_policy_and_a_page_without_the_address_are_found(self) -> None:
+        headers = {"Content-Security-Policy": f"connect-src 'self'; img-src {self.API}"}
+        self.assertEqual(
+            image_check.api_origin_findings(headers, "", self.API),
+            [f"connect-src does not name {self.API}", f"the page does not hold {self.API}"],
+        )
+
+
 class Commands(unittest.TestCase):
     def test_the_hardened_run_has_every_flag(self) -> None:
         command = image_check.hardened_run_command("podman", "c", "i", {"A": "1"}, False)

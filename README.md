@@ -16,9 +16,9 @@
 
 ## ✨ What it is
 
-The home page, project list, CV, imprint and privacy policy are available in two languages (`en-US` and `de-DE`) with a light, dark and system theme. The home page shows a server-room illustration, a stack of tools, client work, three product previews and contact links. The project list at `/en-US/projects` and `/de-DE/projects` has a search, filters by status, category, technology and license, and a sort by release or name. The address holds the selection, so you can share it. The site has no tracking and no request to another origin. The stack uses the pinned CV catalog and its logos. [CV artwork credits](https://github.com/ostendorf-cloud/cv/blob/main/NOTICE) list their sources and usage rules.
+The home page, project list, CV, imprint and privacy policy are available in two languages (`en-US` and `de-DE`) with a light, dark and system theme. The home page shows a server-room illustration, a stack of tools, client work, three product previews and contact links. The project list at `/en-US/projects` and `/de-DE/projects` has a search, filters by status, category, technology and license, and a sort by release or name. The address holds the selection, so you can share it. The site has no tracking. Its only request to another origin goes to its own API, when the API has its own host. The stack uses the pinned CV catalog and its logos. [CV artwork credits](https://github.com/ostendorf-cloud/cv/blob/main/NOTICE) list their sources and usage rules.
 
-The CV at `/en-US/cv` and `/de-DE/cv` shows employment, selected client projects, education and the tool stack. The build includes employment, education, client work, projects and technologies from a pinned version of [cv](https://github.com/ostendorf-cloud/cv). The browser asks the site API for fresh data after loading. The site uses the bundled copy when the API is unavailable.
+The CV at `/en-US/cv` and `/de-DE/cv` shows employment, selected client projects, education and the tool stack. The build includes employment, education, client work, projects and technologies from a pinned version of [cv](https://github.com/ostendorf-cloud/cv). The browser asks the API for fresh data after loading. The site uses the bundled copy when the API is unavailable.
 
 Nuxt prerenders the pages as static files. The image `ghcr.io/ostendorf-cloud/ostendorf-dev-site` serves them with [static-server](https://github.com/ostendorf-cloud/static-server) and the Helm chart `ostendorf-dev` runs the image in a cluster.
 
@@ -37,7 +37,7 @@ task dev
 
 The site answers on <http://127.0.0.1:3000>. `task dev` also runs the API on `127.0.0.1:8080`, the CV service `cvd` on `127.0.0.1:8081` and Mailpit, a local mail server, on <http://127.0.0.1:8025>.
 
-To run the built images as they run in the cluster, use `task up` and `task down`. A gateway on <http://localhost:3000> sends `/api` to the API and everything else to the site, so the browser sees one origin as it does in the cluster. The challenge key and the `cvd` token of this setup are fixed development values in `build/compose`. Never use them elsewhere.
+To run the built images as they run in the cluster, use `task up` and `task down`. A gateway on <http://localhost:3000> sends `/api` to the API and everything else to the site. This is the setup in which the site and the API share one host. The challenge key and the `cvd` token of this setup are fixed development values in `build/compose`. Never use them elsewhere.
 
 ## ⚙️ Settings
 
@@ -54,6 +54,7 @@ Leave a privacy variable empty to omit its section. Any nonempty value, even `fa
 | `STATIC_SERVER_VAR_IMPRINT_URL` | The imprint page, linked in the footer. |
 | `STATIC_SERVER_VAR_PRIVACY_URL` | The privacy page, linked in the footer. |
 | `STATIC_SERVER_VAR_CONTACT_EMAIL` | The mail address in the contact section, shown as a `mailto:` link. The repository holds no address. |
+| `STATIC_SERVER_VAR_API_URL` | The address of the API on its own host, for example `https://api.example.com`. The page calls `/v1` there, and `connect-src` of the content security policy names it. Empty means `/api` on the host of the site. |
 | `STATIC_SERVER_VAR_OPERATOR_NAME` | Name of the operator. |
 | `STATIC_SERVER_VAR_OPERATOR_STREET` | Street and house number. |
 | `STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE` | Postal code. |
@@ -75,13 +76,24 @@ The [chart](charts/ostendorf-dev/README.md) takes the addresses from `site.repos
 
 ## 🔌 API
 
-The API in `cmd/api`, described in [api/openapi.yaml](api/openapi.yaml), has two parts. Each one works without the other, and the chart runs the API when `api.enabled` is `true` and at least one part has its settings. The chart routes `/api` of the site host to it.
+The API in `cmd/api`, described in [api/openapi.yaml](api/openapi.yaml), has two parts. Each one works without the other, and the chart runs the API when `api.enabled` is `true` and at least one part has its settings.
+
+The API has its own host or shares the host of the site:
+
+| | Own host | Host of the site |
+| --- | --- | --- |
+| Chart | `api.ingressHost` is set, for example `api.example.com` | `api.ingressHost` is empty, the default |
+| Address of the project list | `https://api.example.com/v1/projects` | `https://example.com/api/v1/projects` |
+| CORS | Allows only the origin of the site, without credentials | Sends no CORS header |
+
+The chart passes the address to the site and to the API. Without the chart, set `STATIC_SERVER_VAR_API_URL` and `OSTENDORF_DEV_API_PUBLIC_URL` to the same address. [Decision 0001](decisions/0001-give-the-api-its-own-host.md) gives the reasons.
 
 The API reads its secrets only from files. The settings carry the prefix `OSTENDORF_DEV_API_`:
 
 | Variable | What it does |
 | --- | --- |
 | `SITE_URL` | The public address of the site, which may have a path. Only its origin counts. The API accepts a message only with this `Origin`. Required. |
+| `PUBLIC_URL` | The address of the API on its own host, without a path. It turns on CORS for the origin of `SITE_URL` and turns off the prefix `/api`. Its host must differ from the one in `SITE_URL`. Empty means the API shares the host of the site. |
 | `CVD_URL` | The address of `cvd`. It needs `https`, except on a loopback address. |
 | `CVD_TOKEN_FILE` | The file with the token for `cvd`. It belongs to `CVD_URL`: one without the other is an error. A plain `CVD_TOKEN` is refused. |
 | `CVD_REFRESH_INTERVAL` | The time between two refreshes, from `1m` to `24h`. The default is `10m`. |
@@ -97,7 +109,7 @@ The API starts without the settings of a part, and the routes of that part answe
 
 ### Project and CV data
 
-`GET /api/v1/projects` and `GET /api/v1/cv` answer in the language of the query `lang` (`de` or `en`). The API reads `cvd` in the background and keeps the last good answer when `cvd` fails. Before the first good answer it says `503 data_unavailable`. `cvd` itself can stay in a private network, and its token never reaches the browser.
+`GET /v1/projects` and `GET /v1/cv` answer in the language of the query `lang` (`de` or `en`). The API reads `cvd` in the background and keeps the last good answer when `cvd` fails. Before the first good answer it says `503 data_unavailable`. `cvd` itself can stay in a private network, and its token never reaches the browser.
 
 1. Create a Secret in the namespace of the release with the key `token`.
 2. Set `api.enabled`, `api.cvdUrl` and `api.cvdTokenSecretName`.

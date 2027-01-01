@@ -289,6 +289,16 @@
             "Never"
           ]
         },
+        "ingressHost": {
+          "type": "string",
+          "pattern": "^$|^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$"
+        },
+        "ingressTlsSecret": {
+          "type": "string"
+        },
+        "ingressAnnotations": {
+          "type": "object"
+        },
         "cvdUrl": {
           "type": "string",
           "pattern": "^$|^https://[^/\\s?#]+(:[0-9]+)?(/[^\\s?#]*)?$"

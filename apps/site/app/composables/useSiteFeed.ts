@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { langOf, type Lang } from '../../shared/cv'
+import { apiBase } from '../../shared/settings'
 
 /**
  * One feed of the API of this site, with the data of the build as its start. A page shows the build
@@ -15,11 +16,11 @@ export function defineSiteFeed<T extends object>(
   const fresh = shallowReactive<Partial<Record<Lang, T>>>({})
   const running = new Set<Lang>()
 
-  async function refresh(baseURL: string, lang: Lang) {
+  async function refresh(base: string, lang: Lang) {
     if (fresh[lang] || running.has(lang)) return
     running.add(lang)
     try {
-      const response = await fetch(`${baseURL}api/v1/${name}?lang=${lang}`, {
+      const response = await fetch(`${base}/v1/${name}?lang=${lang}`, {
         headers: { Accept: 'application/json' },
       })
       if (response.status !== 200) {
@@ -37,11 +38,11 @@ export function defineSiteFeed<T extends object>(
 
   return function useSiteFeed() {
     const { locale } = useI18n()
-    const baseURL = useRuntimeConfig().app.baseURL
+    const base = apiBase(useSiteSettings(), useRuntimeConfig().app.baseURL)
     const lang = computed(() => langOf(locale.value))
 
-    onMounted(() => refresh(baseURL, lang.value))
-    if (import.meta.client) watch(lang, (next) => refresh(baseURL, next))
+    onMounted(() => refresh(base, lang.value))
+    if (import.meta.client) watch(lang, (next) => refresh(base, next))
 
     return {
       data: computed(() => fresh[lang.value] ?? bundled[lang.value]),

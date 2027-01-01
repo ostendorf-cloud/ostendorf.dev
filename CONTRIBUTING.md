@@ -12,7 +12,7 @@ task install:web
 
 The commit hook needs `python3` on the path. You need a container engine for `check:image` and `check:chart-install`. The default is Podman. Set `ENGINE=docker` to use Docker for the chart install.
 
-The repository holds the site (`apps/site`), the image (`build/site`), the Helm chart (`charts/ostendorf-dev`) and the scripts of the checks (`scripts`, with tests in `tests`).
+The repository holds the site (`apps/site`), the image (`build/site`), the Helm chart (`charts/ostendorf-dev`) and the scripts of the checks (`scripts`, with tests in `tests`). `decisions` holds the decision records.
 
 ## Checks
 
@@ -29,7 +29,7 @@ Each check is its own task named `check:<name>`. CI runs one job per check, name
 - `check:seo` builds the site as the image builds it, serves it in two layouts (the root of a host, and below a path) and checks the search engine data of every page the sitemap lists. In both layouts it also checks that the images on each localized home page load.
 - `check:image` builds the site and API images, runs each read-only, without capabilities and without network, and reads real answers.
 - `check:go-lint`, `check:go-fmt` and `check:go-test` cover the Go code of the API. The tests run with the race detector, which needs cgo and so a C compiler. `check:generate` runs oapi-codegen on `api/openapi.yaml` and fails when a generated file changes. `task generate` writes them.
-- `check:chart-lint`, `check:chart-unittest`, `check:chart-kubeconform`, `check:chart-docs` and `check:chart-install` cover the chart. The last one installs it into a k3s cluster that enforces NetworkPolicy, in four layouts (the root of a host, below a path, the API with `cvd` only, and the API with `cvd` and the contact form), and requests the page and the API. The container engine must be able to run a privileged container. Rootless podman may not, and then `ENGINE=docker task check:chart-install` works.
+- `check:chart-lint`, `check:chart-unittest`, `check:chart-kubeconform`, `check:chart-docs` and `check:chart-install` cover the chart. The last one installs it into a k3s cluster that enforces NetworkPolicy, in four layouts (the root of a host, below a path, the API on its own host with `cvd` only, and the API with `cvd` and the contact form), and requests the page and the API. The container engine must be able to run a privileged container. Rootless podman may not, and then `ENGINE=docker task check:chart-install` works.
 - `check:lint` and `check:test` cover the Python scripts. `check:spelling`, `check:wording`, `check:license-headers` and `check:license-spdx` cover the text and the files.
 - `check:commit-subjects` and `check:commit-signoff` check the commit messages of the range from `origin/main`. `check:commit-signatures` asks GitHub whether every commit of the pull request is verified. It has nothing to do outside a pull request run, and a pull request run that cannot check fails.
 - `check:gitignore` fails when the `.gitignore` differs from the stacks in its managed region. `task gitignore:sync` renders the region again after a tool update. Add own lines below the region, with a comment that says why.
@@ -41,7 +41,7 @@ The pages read CV, project and technology data from [cv](https://github.com/oste
 
 `task generate:cv` writes the fields the site shows and the verified PNG logos to `apps/site/data/cv`.
 Git ignores the folder. Both the local and image builds run the same generator. The browser
-starts with this data and refreshes it through the site API. Updates to the stack and client
+starts with this data and refreshes it through the API. Updates to the stack and client
 work wait while their sections are in view. Grades and German thesis titles come from the build. When a tool refers to a logo absent from the build, the site shows its name.
 
 Edit technologies, groups, logos and short client project texts in `cv`. Renovate raises the

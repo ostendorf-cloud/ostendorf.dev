@@ -66,6 +66,9 @@ type Config struct {
 	// SiteURL is the public address of the site. Its host is the audience of
 	// the proof of work and its origin the only origin a submission may have.
 	SiteURL *url.URL
+	// PublicURL is the public address of the API when it has a host of its
+	// own. It is nil when the API shares the host of the site, below /api.
+	PublicURL *url.URL
 	// TrustedProxies are the proxies whose X-Forwarded-For counts.
 	TrustedProxies []netip.Prefix
 
@@ -89,6 +92,15 @@ type Config struct {
 
 // Origin returns the origin of the site, scheme and host.
 func (c Config) Origin() string { return c.SiteURL.Scheme + "://" + c.SiteURL.Host }
+
+// CrossOrigin returns the origin of the site when the page calls the API on
+// another host, and "" when both share one host.
+func (c Config) CrossOrigin() string {
+	if c.PublicURL == nil {
+		return ""
+	}
+	return c.Origin()
+}
 
 // Missing returns the names of the settings that keep the contact form off.
 // The API starts without them and answers not_configured.
@@ -247,6 +259,7 @@ func Load(getenv func(string) string) (Config, error) {
 		l.fail("LOG_LEVEL", "must be debug, info, warn or error")
 	}
 	c.SiteURL = l.siteURL()
+	c.PublicURL = l.publicURL(c.SiteURL)
 
 	proxies, err := clientip.ParseCIDRs(l.str("TRUSTED_PROXIES", ""))
 	if err != nil {
@@ -289,6 +302,24 @@ func (l *loader) siteURL() *url.URL {
 		u.User != nil || u.RawQuery != "" || u.Fragment != "" {
 		l.fail("SITE_URL", "must be an http or https address with a host, a path is allowed and ignored")
 		return &url.URL{}
+	}
+	return &url.URL{Scheme: u.Scheme, Host: u.Host}
+}
+
+func (l *loader) publicURL(site *url.URL) *url.URL {
+	raw := l.str("PUBLIC_URL", "")
+	if raw == "" {
+		return nil
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" ||
+		u.User != nil || u.RawQuery != "" || u.Fragment != "" || strings.Trim(u.Path, "/") != "" {
+		l.fail("PUBLIC_URL", "must be an http or https address with a host and without a path")
+		return nil
+	}
+	if strings.EqualFold(u.Host, site.Host) {
+		l.fail("PUBLIC_URL", "must name another host than %sSITE_URL, leave it empty when the API shares the host of the site", Prefix)
+		return nil
 	}
 	return &url.URL{Scheme: u.Scheme, Host: u.Host}
 }

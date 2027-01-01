@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package httpserver builds the HTTP handler of the API and the servers around
-// it. The API serves /v1/... and also /api/v1/..., for a proxy that cannot
-// rewrite a path. Middleware from outside in: request ID, panic recovery,
-// access log with metrics, body limit.
+// it. The API serves /v1/... . On the host of the site it also serves
+// /api/v1/..., for a proxy that cannot rewrite a path. On a host of its own it
+// has no such prefix and answers the page with CORS headers. Middleware from
+// outside in: request ID, CORS, panic recovery, access log with metrics, body
+// limit.
 package httpserver
 
 import (
@@ -56,8 +58,12 @@ func (contactStrict) HeadProjects(context.Context, gen.HeadProjectsRequestObject
 type Options struct {
 	Contact *contact.Service
 	// Data is optional; nil answers 503 not_configured on /v1/projects and /v1/cv.
-	Data   DataProvider
-	Logger *slog.Logger
+	Data DataProvider
+	// CrossOrigin is the origin of the page when the API has a host of its own.
+	// It is the only origin CORS allows. Empty means the page and the API share
+	// one host, with the API below /api and without CORS.
+	CrossOrigin string
+	Logger      *slog.Logger
 	// Metrics is optional.
 	Metrics *Metrics
 }
@@ -68,8 +74,8 @@ func New(opts Options) (http.Handler, error) {
 	if err != nil {
 		return nil, fmt.Errorf("httpserver: embedded spec: %w", err)
 	}
-	// The servers entry names the proxy prefix. The router of the validator
-	// matches the path without it.
+	// The servers entries name hosts and the proxy prefix. The router of the
+	// validator matches the path without them.
 	spec.Servers = nil
 	validator := nethttpmiddleware.OapiRequestValidatorWithOptions(spec, &nethttpmiddleware.Options{
 		Options:               openapi3filter.Options{},
@@ -114,12 +120,20 @@ func New(opts Options) (http.Handler, error) {
 	}))
 	mux.Handle("POST /v1/contact-challenges", api)
 	mux.Handle("POST /v1/contact-messages", api)
+	if opts.CrossOrigin != "" {
+		mux.HandleFunc("OPTIONS /v1/projects", preflight(opts.CrossOrigin, "GET, HEAD"))
+		mux.HandleFunc("OPTIONS /v1/cv", preflight(opts.CrossOrigin, "GET, HEAD"))
+		mux.HandleFunc("OPTIONS /v1/contact-challenges", preflight(opts.CrossOrigin, "POST"))
+		mux.HandleFunc("OPTIONS /v1/contact-messages", preflight(opts.CrossOrigin, "POST"))
+	}
 
 	h := limitBody(contact.MaxBodyBytes, mux)
 	h = observe(logger, opts.Metrics, h)
 	h = recoverPanic(logger, h)
-	h = requestID(h)
-	return stripAPIPrefix(h), nil
+	if opts.CrossOrigin != "" {
+		return requestID(allowOrigin(opts.CrossOrigin, h)), nil
+	}
+	return stripAPIPrefix(requestID(h)), nil
 }
 
 func serveData(provider DataProvider, lookup func(DataProvider, string) (sitedata.Resource, bool)) http.HandlerFunc {

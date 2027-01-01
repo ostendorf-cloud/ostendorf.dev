@@ -53,6 +53,7 @@ EXAMPLE_ENV: Mapping[str, Mapping[str, str]] = {
         "STATIC_SERVER_VAR_OPERATOR_CITY": "Example City",
         "STATIC_SERVER_VAR_OPERATOR_EMAIL": "operator@example.com",
         "STATIC_SERVER_VAR_CONTACT_EMAIL": "me@example.com",
+        "STATIC_SERVER_VAR_API_URL": "https://api.example.com",
     },
     "api": {"OSTENDORF_DEV_API_SITE_URL": "https://example.com"},
 }
@@ -143,6 +144,20 @@ def header_findings(headers: Mapping[str, str]) -> list[str]:
     ):
         if lowered.get(name) != want:
             findings.append(f"{name} is {lowered.get(name)!r}, want {want!r}")
+    return findings
+
+
+def api_origin_findings(headers: Mapping[str, str], body: str, api: str) -> list[str]:
+    """Findings when the page does not know the address of the API or its policy blocks it."""
+    policy = {key.lower(): value for key, value in headers.items()}.get(
+        "content-security-policy", ""
+    )
+    connect = re.search(r"(?:^|;)\s*connect-src\s+([^;]*)", policy)
+    findings = []
+    if connect is None or api not in connect.group(1).split():
+        findings.append(f"connect-src does not name {api}")
+    if api not in body.replace("\\u002F", "/"):
+        findings.append(f"the page does not hold {api}")
     return findings
 
 
@@ -277,6 +292,8 @@ def check_published(engine: str, name: str, container: str) -> list[str]:
         value = EXAMPLE_ENV[name][setting]
         if want.format(value) not in body:
             findings.append(f"{name}: {setting.lower()} is not in the page")
+    api = EXAMPLE_ENV[name]["STATIC_SERVER_VAR_API_URL"]
+    findings += [f"{name}: {item}" for item in api_origin_findings(headers, body, api)]
     findings += asset_findings(name, body, PREFIXES[name], base)
     operator = EXAMPLE_ENV[name]["STATIC_SERVER_VAR_OPERATOR_NAME"]
     findings += [f"{name}: {item}" for item in legal_page_findings(prefix, operator)]

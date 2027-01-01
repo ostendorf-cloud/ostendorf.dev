@@ -132,8 +132,14 @@ site:
   affinity: {}
 
 api:
-  # -- Run the API (site data from cvd, the contact form, or both) and route `/api` of the site host to it. Off by default.
+  # -- Run the API (site data from cvd, the contact form, or both) and route `api.ingressHost`, or without it `/api` of the site host, to it. Off by default.
   enabled: false
+  # -- Host of the API with an Ingress and an HTTPRoute of its own, for example `api.example.com`. The page then calls `/v1` on this host, and the API allows the origin of the site by CORS. It must differ from the host of the site. Empty keeps the API on the host of the site below `/api`.
+  ingressHost: ""
+  # -- Name of the TLS Secret of the Ingress of `api.ingressHost`. The page calls the API over `https` when this is set or when the address of the site is `https`.
+  ingressTlsSecret: ""
+  # -- Extra annotations of the Ingress of `api.ingressHost`.
+  ingressAnnotations: {}
   # -- Number of pods. It is always 1: the rate limits and the record of used challenges live in the memory of the process, and the schema rejects any other number.
   replicaCount: 1
   # -- Image repository.
