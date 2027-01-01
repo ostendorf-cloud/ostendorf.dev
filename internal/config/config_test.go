@@ -160,6 +160,9 @@ func TestLoadRefuses(t *testing.T) {
 		{"no site url", map[string]string{p + "SITE_URL": ""}, "SITE_URL: is required"},
 		{"site url with a query", map[string]string{p + "SITE_URL": "https://example.org/?a=b"}, "SITE_URL"},
 		{"site url with another scheme", map[string]string{p + "SITE_URL": "ftp://example.org"}, "SITE_URL"},
+		{"public url with a path", map[string]string{p + "PUBLIC_URL": "https://api.ostendorf.example/api"}, "PUBLIC_URL: must be"},
+		{"public url without a scheme", map[string]string{p + "PUBLIC_URL": "api.ostendorf.example"}, "PUBLIC_URL: must be"},
+		{"public url on the host of the site", map[string]string{p + "PUBLIC_URL": "https://ostendorf.example"}, "PUBLIC_URL: must name another host"},
 		{"plain smtp password", map[string]string{p + "SMTP_PASSWORD": "x"}, "SMTP_PASSWORD_FILE"},
 		{"plain challenge key", map[string]string{p + "CHALLENGE_KEY": "x"}, "CHALLENGE_KEY_FILE"},
 		{"plain previous challenge key", map[string]string{p + "CHALLENGE_KEY_PREVIOUS": "x"}, "CHALLENGE_KEY_PREVIOUS_FILE"},
@@ -320,6 +323,26 @@ func TestCVDConfig(t *testing.T) {
 			}
 			if strings.Contains(err.Error(), token) {
 				t.Fatalf("error leaked token: %v", err)
+			}
+		})
+	}
+}
+
+func TestPublicURL(t *testing.T) {
+	t.Parallel()
+	p := config.Prefix
+	for _, tc := range []struct{ name, publicURL, want string }{
+		{"shared host", "", ""},
+		{"own host", "https://api.example.org/", "https://example.org"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			c, err := config.Load(env(map[string]string{p + "SITE_URL": "https://example.org/site", p + "PUBLIC_URL": tc.publicURL}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := c.CrossOrigin(); got != tc.want {
+				t.Fatalf("CrossOrigin = %q, want %q", got, tc.want)
 			}
 		})
 	}

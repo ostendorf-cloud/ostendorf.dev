@@ -20,12 +20,18 @@ info:
     salt is the string as sent, the number is written in decimal, nothing sits between
     them. The salt ends with `&`, which is the boundary between the two. The client sends
     the five fields of the challenge back, with `number` in place of `max_number`.
+
+    The API runs on a host of its own or on the host of the site below `/api`. On its own
+    host it answers with CORS headers for the origin of the site only, without
+    credentials. On the host of the site it sends no CORS header.
   license:
     name: Apache-2.0
     url: https://www.apache.org/licenses/LICENSE-2.0.html
 servers:
+  - url: https://api.ostendorf.dev
+    description: The API on its own host.
   - url: /api
-    description: The same origin as the site. The Ingress sends this prefix to the API.
+    description: The API on the host of the site. The Ingress sends this prefix to the API.
 tags:
   - name: data
     description: Reduced public project and CV data from cvd.
