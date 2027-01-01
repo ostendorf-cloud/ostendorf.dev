@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from 'vitest'
-import { mailtoLink, normalizeUrl, pageUrl, readSettings, variables } from '../shared/settings'
+import { apiBase, mailtoLink, normalizeUrl, pageUrl, readSettings, variables } from '../shared/settings'
 
 describe('readSettings', () => {
   it('has the public repository and no legal link and no email address as defaults', () => {
@@ -11,6 +11,7 @@ describe('readSettings', () => {
       imprintUrl: '',
       privacyUrl: '',
       contactEmail: '',
+      apiUrl: '',
     })
   })
 
@@ -64,6 +65,18 @@ describe('mailtoLink', () => {
     expect(mailtoLink(readSettings({ [variables.contactEmail]: 'me@example.com' }))).toBe(
       'mailto:me@example.com',
     )
+  })
+})
+
+describe('apiBase', () => {
+  it('is below the base path of the site without an address of the API', () => {
+    expect(apiBase(readSettings({}), '/')).toBe('/api')
+    expect(apiBase(readSettings({}), '/site/')).toBe('/site/api')
+  })
+
+  it('is the address of the API without /api, also below a base path', () => {
+    const settings = { ...readSettings({}), apiUrl: 'https://api.example.com/' }
+    expect(apiBase(settings, '/site/')).toBe('https://api.example.com')
   })
 })
 

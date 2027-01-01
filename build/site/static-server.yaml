@@ -23,10 +23,14 @@ variables:
   operator_data_protection: {type: text}
   # The address of the email link on the home page, written as it is after `mailto:`.
   contact_email: {type: text}
+  # The address of the API on a host of its own. Empty means /api on the host of the site.
+  api_url: {type: url}
 
 csp:
-  # The pages of the build hold a few style attributes. No other origin is named: the page loads
-  # nothing from outside.
+  # The page calls the API and loads nothing else from outside. Without api_url no other origin
+  # is named.
+  connect: ["${api_url}"]
+  # The pages of the build hold a few style attributes.
   style_attributes: true
 
 cache:

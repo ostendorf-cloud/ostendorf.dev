@@ -9,6 +9,8 @@ import { defineConfig, devices } from '@playwright/test'
 const port = 4273
 // A second server for the same build with no setting at all: no legal link, no email, no source link.
 const barePort = 4274
+// A third server whose API has a host of its own.
+const apiHostPort = 4275
 
 export default defineConfig({
   testDir: 'e2e',
@@ -20,13 +22,18 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: '**/bare.spec.ts',
+      testIgnore: ['**/bare.spec.ts', '**/api-host.spec.ts'],
       use: { ...devices['Desktop Chrome'], baseURL: `http://127.0.0.1:${port}` },
     },
     {
       name: 'bare',
       testMatch: '**/bare.spec.ts',
       use: { ...devices['Desktop Chrome'], baseURL: `http://127.0.0.1:${barePort}` },
+    },
+    {
+      name: 'api-host',
+      testMatch: '**/api-host.spec.ts',
+      use: { ...devices['Desktop Chrome'], baseURL: `http://127.0.0.1:${apiHostPort}` },
     },
   ],
   webServer: [
@@ -64,6 +71,18 @@ export default defineConfig({
         STATIC_SERVER_PUBLIC_URL: `http://127.0.0.1:${barePort}`,
         // An empty value removes the link that the image has by default.
         STATIC_SERVER_VAR_REPOSITORY_URL: '',
+      },
+    },
+    {
+      command: 'python ../../scripts/site_server.py',
+      url: `http://127.0.0.1:${apiHostPort}/site/en-US`,
+      reuseExistingServer: false,
+      env: {
+        STATIC_SERVER_DIR: '.output/public',
+        STATIC_SERVER_MANIFEST: '../../build/site/static-server.yaml',
+        STATIC_SERVER_LISTEN_ADDR: `127.0.0.1:${apiHostPort}`,
+        STATIC_SERVER_PUBLIC_URL: `http://127.0.0.1:${apiHostPort}/site`,
+        STATIC_SERVER_VAR_API_URL: 'https://api.example.com',
       },
     },
   ],
