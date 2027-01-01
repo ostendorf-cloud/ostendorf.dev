@@ -33,6 +33,7 @@ const locales = [
     flagMark: '#3c3b6e',
     imprint: /Imprint/,
     titles: { imprint: 'Imprint', privacy: 'Privacy policy' },
+    dispute: 'dispute resolution proceedings',
     links: 'Links to other providers',
     hosting: 'on a rented server in the European Union',
     privacy: /Privacy/,
@@ -50,6 +51,7 @@ const locales = [
     flagMark: '#dd0000',
     imprint: /Impressum/,
     titles: { imprint: 'Impressum', privacy: 'Datenschutzerklärung' },
+    dispute: 'Streitbeilegungsverfahren',
     links: 'Links zu anderen Anbietern',
     hosting: 'auf einem gemieteten Server in der Europäischen Union',
     privacy: /Datenschutz/,
@@ -232,6 +234,7 @@ for (const locale of locales) {
         await expect(heading).toHaveText(locale.titles[path])
         const main = page.getByRole('main')
         await expect(main).toContainText('Example Person')
+        if (path === 'imprint') await expect(main).toContainText(locale.dispute)
         if (path === 'privacy') {
           await expect(main.getByRole('heading', { name: locale.links })).toBeVisible()
           await expect(main.getByRole('heading', { name: /Cloudflare/ })).toBeVisible()
