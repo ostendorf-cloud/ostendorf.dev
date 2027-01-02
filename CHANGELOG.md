@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.8.0](https://github.com/ostendorf-cloud/ostendorf.dev/compare/v0.7.0...v0.8.0) (2027-01-02)
+
+### Features
+
+- **site:** say where mail to the contact address goes ([#34](https://github.com/ostendorf-cloud/ostendorf.dev/pull/34))
+
+### Bug Fixes
+
+- **deps:** update shared UI to 0.21.1 ([#36](https://github.com/ostendorf-cloud/ostendorf.dev/pull/36))
+
 ## [v0.7.0](https://github.com/ostendorf-cloud/ostendorf.dev/compare/v0.6.0...v0.7.0) (2027-01-01)
 
 ### Features
