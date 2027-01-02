@@ -18,3 +18,13 @@ test('asks the API on its own host, without /api, and shows the answer', async (
   expect(asked).toContain('https://api.example.com/v1/projects?lang=en')
   expect(asked.filter((url) => !url.startsWith('https://api.example.com/v1/'))).toEqual([])
 })
+
+for (const code of ['en-US', 'de-DE']) {
+  test(`${code}: the privacy page names no mailbox at Microsoft when the setting is empty`, async ({ page }) => {
+    const response = await page.goto(`/site/${code}/privacy`)
+    expect(await response!.text()).not.toContain('Microsoft 365')
+    await page.waitForFunction(() => '__vue_app__' in (document.querySelector('#__nuxt') ?? {}))
+    await expect(page.locator('#contact-by-email')).toBeVisible()
+    await expect(page.getByRole('main')).not.toContainText('Microsoft')
+  })
+}

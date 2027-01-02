@@ -36,6 +36,7 @@ const locales = [
     dispute: 'dispute resolution proceedings',
     links: 'Links to other providers',
     hosting: 'on a rented server in the European Union',
+    mailbox: 'in a mailbox at Microsoft (Microsoft 365)',
     privacy: /Privacy/,
     source: 'Source code',
     otherName: 'Deutsch',
@@ -54,6 +55,7 @@ const locales = [
     dispute: 'Streitbeilegungsverfahren',
     links: 'Links zu anderen Anbietern',
     hosting: 'auf einem gemieteten Server in der Europäischen Union',
+    mailbox: 'in einem Postfach bei Microsoft (Microsoft 365)',
     privacy: /Datenschutz/,
     source: 'Quellcode',
     otherName: 'English',
@@ -242,6 +244,7 @@ for (const locale of locales) {
           // Only the paragraph on the mail server names the company.
           await expect(main.getByText('Hetzner')).toHaveCount(1)
           await expect(main.locator('#contact-by-email')).toContainText('Hetzner Online GmbH')
+          await expect(main.getByText(locale.mailbox)).toHaveCount(1)
         }
         await choose(page, locale.language, locale.otherName)
         await expect(page).toHaveURL(new RegExp(`${locale.otherPath}/${path}/?$`))

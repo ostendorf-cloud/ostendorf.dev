@@ -71,6 +71,7 @@ Leave a privacy variable empty to omit its section. Any nonempty value, even `fa
 | `STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING` | Hosting on a rented server in the European Union and server logs. |
 | `STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE` | Cloudflare proxy with TLS to the server. Leave empty for DNS alone. |
 | `STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL` | Mail server you operate on a rented Hetzner server. |
+| `STATIC_SERVER_VAR_PRIVACY_CONTACT_MICROSOFT` | Mailbox of the contact address at Microsoft 365. The chart sets it when the contact address and the operator address have different domains. Without the chart, set it to `true` in that case. |
 
 The [chart](charts/ostendorf-dev/README.md) takes the addresses from `site.repositoryUrl`, `imprintUrl`, `privacyUrl` and `contactEmail`. Set the operator fields under `operator`. The chart takes booleans for `privacySelfHosting`, `privacyHetznerHosting`, `privacyCloudflare` and `privacyHetznerMail` and sends an empty string for each disabled option.
 
